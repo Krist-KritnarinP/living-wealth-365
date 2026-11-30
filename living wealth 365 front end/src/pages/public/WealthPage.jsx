@@ -14,12 +14,12 @@ import {
   Landmark,
   Layers,
   SlidersHorizontal,
+  ChevronDown,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { ROUTES } from '../../constants/routes';
 import PlanCard from '../../components/insurance/PlanCard';
 import InsurancePlanFinder from '../../components/insurance/InsurancePlanFinder';
-import TaxCalculator from '../../components/tax/TaxCalculator';
 import LeadCaptureForm from '../../components/forms/LeadCaptureForm';
 import { CATEGORY_GROUPS } from '../../utils/insuranceInfographic';
 import FramedImage from '../../components/common/FramedImage';
@@ -28,12 +28,14 @@ export default function WealthPage() {
   const location = useLocation();
   const { posts, insurancePlans } = useAuth();
 
-  // Query parameter tab support (?tab=finder | ?tab=calculator | ?tab=protection | ?tab=architecture)
+  // Query parameter tab support (?tab=finder | ?tab=protection | ?tab=architecture)
   const searchParams = new URLSearchParams(location.search);
-  const initialTab = searchParams.get('tab') || 'protection';
-  const validTabs = ['protection', 'finder', 'calculator', 'architecture'];
+  const initialTabParam = searchParams.get('tab');
   const [activeTab, setActiveTab] = useState(
-    validTabs.includes(initialTab) ? initialTab : 'protection'
+    initialTabParam === 'architecture' ? 'architecture' : 'protection'
+  );
+  const [isFinderExpanded, setIsFinderExpanded] = useState(
+    initialTabParam === 'finder' || initialTabParam === 'protection' || !initialTabParam
   );
 
   const [categoryFilter, setCategoryFilter] = useState('ALL');
@@ -41,8 +43,15 @@ export default function WealthPage() {
 
   useEffect(() => {
     const tabParam = new URLSearchParams(location.search).get('tab');
-    if (tabParam && validTabs.includes(tabParam)) {
-      setActiveTab(tabParam);
+    if (tabParam === 'architecture') {
+      setActiveTab('architecture');
+    } else if (tabParam === 'finder') {
+      setActiveTab('protection');
+      setIsFinderExpanded(true);
+      const el = document.getElementById('aia-finder-section');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      setActiveTab('protection');
     }
   }, [location.search]);
 
@@ -102,31 +111,7 @@ export default function WealthPage() {
                 }`}
               >
                 <ShieldCheck className="w-4 h-4 shrink-0" />
-                <span>แผนความคุ้มครอง & ประกัน</span>
-              </button>
-
-              <button
-                onClick={() => setActiveTab('finder')}
-                className={`btn btn-md rounded-2xl font-bold px-5 gap-2 transition-all ${
-                  activeTab === 'finder'
-                    ? 'btn-secondary text-secondary-content shadow-xs'
-                    : 'btn-outline border-secondary/60 text-primary hover:bg-secondary/15'
-                }`}
-              >
-                <SlidersHorizontal className="w-4 h-4 shrink-0" />
-                <span>คัดกรอง & ประมาณการเบี้ย AIA</span>
-              </button>
-
-              <button
-                onClick={() => setActiveTab('calculator')}
-                className={`btn btn-md rounded-2xl font-bold px-5 gap-2 transition-all ${
-                  activeTab === 'calculator'
-                    ? 'btn-primary shadow-xs'
-                    : 'btn-outline border-base-300'
-                }`}
-              >
-                <Calculator className="w-4 h-4 shrink-0" />
-                <span>เครื่องคำนวณภาษี 2568</span>
+                <span>แผนประกันชีวิต AIA & คัดกรองประมาณการเบี้ย</span>
               </button>
 
               <button
@@ -140,38 +125,63 @@ export default function WealthPage() {
                 <Layers className="w-4 h-4 shrink-0" />
                 <span>สถาปัตยกรรม 4 เสาหลัก</span>
               </button>
+
+              <Link
+                to={ROUTES.TAX}
+                className="btn btn-md btn-outline border-base-300 rounded-2xl font-bold px-5 gap-2 text-base-content/80 hover:text-primary hover:border-primary transition-all"
+              >
+                <Calculator className="w-4 h-4 shrink-0 text-secondary" />
+                <span>คำนวณภาษี 2568</span>
+                <ArrowRight className="w-3.5 h-3.5 shrink-0 opacity-60" />
+              </Link>
             </div>
           </div>
         </div>
       </section>
 
       {/* 2. TAB CONTENT */}
-      {/* --- TAB A: PROTECTION & SOLUTIONS --- */}
+      {/* --- TAB A: PROTECTION & SOLUTIONS + FINDER (TOGETHER) --- */}
       {activeTab === 'protection' && (
-        <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 space-y-8 animate-fade-in">
-          {/* Quick Callout to Smart Tap-Only Plan Finder */}
-          <div className="zen-surface rounded-3xl p-4 sm:p-5 border border-secondary/40 bg-secondary/8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-start sm:items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-2xl bg-secondary text-secondary-content flex items-center justify-center shrink-0 shadow-xs">
-                <SlidersHorizontal className="w-5 h-5" />
-              </div>
-              <div className="min-w-0">
-                <div className="text-sm sm:text-base font-black text-primary leading-snug">
-                  ยังไม่แน่ใจว่าแผนไหนเหมาะกับอายุและงบของคุณ?
+        <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 space-y-10 animate-fade-in">
+          {/* 🔍 Smart AIA Plan Finder & Premium Estimator — อยู่ร่วมกับแผนประกันที่นี่ */}
+          <div id="aia-finder-section" className="space-y-4 scroll-mt-24">
+            <div className="zen-surface rounded-3xl p-4 sm:p-5 border border-secondary/40 bg-secondary/8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-secondary text-secondary-content flex items-center justify-center shrink-0 shadow-xs">
+                  <SlidersHorizontal className="w-5 h-5" />
                 </div>
-                <p className="text-xs sm:text-sm text-base-content/75 leading-snug mt-0.5">
-                  เลือกช่วงอายุ รายได้ และความคุ้มครองที่ต้องการ เพื่อค้นหาแผน AIA ที่เหมาะสมพร้อมประเมินค่าเบี้ยเบื้องต้นได้ทันที
-                </p>
+                <div className="min-w-0">
+                  <div className="text-sm sm:text-base font-black text-primary leading-snug">
+                    ระบบคัดกรอง & ประมาณการเบี้ยแผนประกัน AIA
+                  </div>
+                  <p className="text-xs sm:text-sm text-base-content/75 leading-snug mt-0.5">
+                    เลือกช่วงอายุ เพศ และเป้าหมายความคุ้มครอง เพื่อดูช่วงเบี้ยประมาณการและแผนที่ตรงโจทย์ได้ทันที
+                  </p>
+                </div>
               </div>
+              <button
+                type="button"
+                onClick={() => setIsFinderExpanded((prev) => !prev)}
+                className="btn btn-secondary text-secondary-content btn-sm sm:btn-md rounded-2xl font-black px-5 gap-1.5 shrink-0 shadow-xs"
+              >
+                <span>{isFinderExpanded ? 'ย่อตัวคัดกรอง' : 'เปิดตัวคัดกรอง & ประมาณการเบี้ย'}</span>
+                <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isFinderExpanded ? 'rotate-180' : ''}`} />
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => setActiveTab('finder')}
-              className="btn btn-secondary text-secondary-content btn-sm sm:btn-md rounded-2xl font-black px-5 gap-1.5 shrink-0 shadow-xs"
-            >
-              <span>คัดกรอง & ประมาณการเบี้ย</span>
-              <ArrowRight className="w-4 h-4 shrink-0" />
-            </button>
+
+            {isFinderExpanded && (
+              <div className="animate-fade-in pt-1">
+                <InsurancePlanFinder
+                  plans={insurancePlans}
+                  onRequestQuote={({ plan, interest, notes }) =>
+                    setSelectedPlanForModal({
+                      name: interest || plan?.name || 'แผนประกัน AIA',
+                      prefillNotes: notes || '',
+                    })
+                  }
+                />
+              </div>
+            )}
           </div>
 
           {/* Filter Pills */}
@@ -287,29 +297,7 @@ export default function WealthPage() {
         </section>
       )}
 
-      {/* --- TAB A2: SMART AIA PLAN FINDER & ESTIMATOR --- */}
-      {activeTab === 'finder' && (
-        <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 animate-fade-in">
-          <InsurancePlanFinder
-            plans={insurancePlans}
-            onRequestQuote={({ plan, interest, notes }) =>
-              setSelectedPlanForModal({
-                name: interest || plan?.name || 'แผนประกัน AIA',
-                prefillNotes: notes || '',
-              })
-            }
-          />
-        </section>
-      )}
-
-      {/* --- TAB B: EMBEDDED TAX CALCULATOR --- */}
-      {activeTab === 'calculator' && (
-        <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 animate-fade-in">
-          <TaxCalculator hideHeader={false} />
-        </section>
-      )}
-
-      {/* --- TAB C: 4 PILLARS OF WEALTH ARCHITECTURE --- */}
+      {/* --- TAB B: 4 PILLARS OF WEALTH ARCHITECTURE --- */}
       {activeTab === 'architecture' && (
         <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 space-y-12 animate-fade-in">
           <div className="text-center max-w-2xl mx-auto space-y-3">

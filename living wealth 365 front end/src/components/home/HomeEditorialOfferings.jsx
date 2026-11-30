@@ -148,14 +148,8 @@ export default function HomeEditorialOfferings({
                   to={ROUTES.WEALTH}
                   className="inline-flex items-center gap-2 text-sm sm:text-base font-bold text-primary hover:text-secondary transition-colors"
                 >
-                  <span>สำรวจแผนประกัน AIA</span>
+                  <span>สำรวจแผนประกัน AIA &amp; คัดกรองประมาณการเบี้ย</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </Link>
-                <Link
-                  to={`${ROUTES.WEALTH}?tab=finder`}
-                  className="text-sm font-semibold text-base-content/75 hover:text-primary underline underline-offset-4"
-                >
-                  คัดกรองตามงบประมาณ
                 </Link>
               </div>
             </div>

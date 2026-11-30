@@ -1381,3 +1381,31 @@ npm start     # Runs on http://localhost:5001 (Health check: /api/health)
   - `38/38` unit tests passed (`npm test`), including new `securityHardening.test.js`.
   - `0 errors` on linter (`oxlint`).
   - Production build completed successfully (`vite build`, 1.93s).
+
+## 61. Menu Separation (Articles vs Tools) & Unified AIA Insurance + Estimator (November 30, 2026)
+- **Status**: **Completed, Browser QAQC Verified & Pushed**
+- **User Request Addressed**:
+  1. แยกหมวด "บทความ" และ "เครื่องมือ" ออกจากกันให้เป็น 2 เมนูหลักอย่างชัดเจน ไม่รวมกัน
+  2. รวม "แผนประกันชีวิต AIA" และ "การคัดกรอง & ประมาณการเบี้ย" ให้อยู่ร่วมกันในที่เดียว ไม่แยกแท็บหรือแยกเมนูให้สับสน
+- **Navbar Architecture (`src/components/common/Navbar.jsx`)**:
+  - **`บทความ` (Articles / Knowledge)**:
+    - บทความ & เรื่องเล่าวางแผนชีวิต (`/journal`)
+    - สมดุลชีวิต 6 มิติ (Life Map) (`/life`)
+    - สุขภาพ & โลกภายใน (Wellbeing & Longevity) (`/wellbeing`)
+  - **`เครื่องมือ` (Financial Tools)**:
+    - คำนวณงบและแผนเกษียณ (`/tools/retirement-budget`)
+    - คำนวณภาษี 2568 (`/tax`)
+    - ศูนย์รวมเครื่องมือทั้งหมด (`/tools`)
+  - **`สินค้า & บริการ` (Products & Services)**:
+    - ประกันชีวิต & สุขภาพ AIA พร้อมระบบคัดกรองและคำนวณเบี้ย (`/wealth`)
+    - แร่ธาตุ & หินธรรมชาติคัดสรร (`/earth-energy`)
+  - **`Workshops`** (`/workshops`)
+  - **`About`** (`/about`)
+- **Unified AIA Insurance & Plan Finder (`src/pages/public/WealthPage.jsx`)**:
+  - เลิกแยก `protection` และ `finder` คนละแท็บ — รวม **Smart AIA Plan Finder & Premium Estimator** เข้ามาอยู่ด้านบนของ **แคตตาล็อกแผนประกัน AIA ทั้งหมด (6 หมวดหมู่)** ในหน้าเดียวกัน
+  - เพิ่มปุ่ม Toggle ย่อ/ขยายตัวคัดกรอง (`isFinderExpanded`) พร้อม dynamic calculation คำนวณเบี้ยตามช่วงอายุ เพศ และงบประมาณ
+  - แยกแท็บภาษีออกจากหน้า AIA ไปเป็นปุ่มลิงก์ด่วนตรงสู่หน้า `/tax` ไม่ปะปนกับแผนประกัน
+- **Verification**:
+  - Browser QAQC subagent verified across Desktop (`1280x800`) and Mobile (`375x812`).
+  - Unit tests: `38/38 passed` (`npm test`).
+  - Production build: `vite build` completed in `976ms`.

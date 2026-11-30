@@ -76,47 +76,54 @@ export default function Navbar() {
     return location.pathname.startsWith(path);
   };
 
-  // Intuitive Dropdown Menus (Desktop 5-item top bar: Home | บทความ & เครื่องมือ | สินค้า & บริการ | Workshops | About)
+  // Intuitive Dropdown Menus: หน้าแรก | บทความ | เครื่องมือ | สินค้า & บริการ | Workshops | About
   const menuGroups = [
     {
-      id: 'articles-tools',
-      title: language === 'th' ? 'บทความ & เครื่องมือ' : 'Articles & Tools',
+      id: 'articles',
+      title: language === 'th' ? 'บทความ' : 'Articles',
       icon: BookOpen,
       items: [
         {
-          label: language === 'th' ? "บทความ & Admin A's Notes" : "Journal & Admin A's Notes",
-          desc: language === 'th' ? 'ซีรีส์วางแผนเกษียณ ภาษี และเรื่องราวจาก Admin A & Admin B' : 'Retirement series, tax insights & field notes',
+          label: language === 'th' ? "บทความ & เรื่องเล่าวางแผนชีวิต" : "Journal & Life Stories",
+          desc: language === 'th' ? 'ซีรีส์เกษียณ 36 ตอน ภาษี และบันทึกจาก Admin A & Admin B' : 'Retirement 36 series, tax insights & founder notes',
           path: ROUTES.JOURNAL,
           icon: Feather,
         },
         {
           label: language === 'th' ? 'สมดุลชีวิต 6 มิติ (Life Map)' : 'Life Map (6 Dimensions)',
-          desc: language === 'th' ? 'ออกแบบเป้าหมายชีวิต เวลา และความสมดุลทั้ง 6 ด้าน' : 'Purpose, time design & 6 life dimensions',
+          desc: language === 'th' ? 'ออกแบบเป้าหมายชีวิต เวลา และความสุขรอบด้าน' : 'Purpose, time design & 6 life dimensions',
           path: ROUTES.LIFE,
           icon: Compass,
         },
         {
-          label: language === 'th' ? 'สุขภาพ & โลกภายใน (Wellbeing)' : 'Wellbeing & Inner Life',
-          desc: language === 'th' ? 'ศาสตร์ชะลอวัย การพักผ่อน และการฝึกสติ' : 'Longevity, sleep recovery & stillness',
+          label: language === 'th' ? 'สุขภาพ & โลกภายใน (Wellbeing)' : 'Wellbeing & Longevity',
+          desc: language === 'th' ? 'ศาสตร์ชะลอวัย สุขภาพกาย และการฝึกจิตใจให้สงบ' : 'Longevity, sleep recovery & inner stillness',
           path: ROUTES.WELLBEING,
           icon: Activity,
         },
+      ],
+    },
+    {
+      id: 'tools',
+      title: language === 'th' ? 'เครื่องมือ' : 'Tools',
+      icon: Calculator,
+      items: [
         {
-          label: language === 'th' ? 'คำนวณงบและวางแผนเกษียณ' : 'Retirement Budget & Planner',
-          desc: language === 'th' ? 'ประเมินรายรับ-รายจ่ายหลังเกษียณ เงินเฟ้อ และกราฟเงินสะสม' : 'Plan retirement expenses, inflation & projection',
+          label: language === 'th' ? 'คำนวณงบและแผนเกษียณ' : 'Retirement Budget & Planner',
+          desc: language === 'th' ? 'สำรวจค่าใช้จ่ายหลังเกษียณ เงินเฟ้อ และกราฟเงินสะสม' : 'Plan retirement expenses, inflation & projection',
           path: ROUTES.TOOL_RETIREMENT_BUDGET,
           icon: Wallet,
-          badge: 'Tools',
+          badge: 'EP12',
         },
         {
           label: language === 'th' ? 'คำนวณภาษี 2568' : 'Tax Calculator 2025',
-          desc: language === 'th' ? 'ประเมินฐานภาษีบุคคลธรรมดาและสิทธิลดหย่อนเบื้องต้น' : 'Personal income tax & deduction estimator',
+          desc: language === 'th' ? 'ประเมินฐานภาษีบุคคลธรรมดาและสิทธิลดหย่อนประจำปี' : 'Personal income tax & deduction estimator',
           path: ROUTES.TAX,
           icon: Calculator,
         },
         {
-          label: language === 'th' ? 'ศูนย์รวมเครื่องมือทั้งหมด' : 'All Financial Tools',
-          desc: language === 'th' ? 'รวมเครื่องคำนวณชุดวางแผนชีวิตและการเงินของ LW365' : 'Explore the complete LW365 financial tools suite',
+          label: language === 'th' ? 'ศูนย์รวมเครื่องมือทั้งหมด' : 'All Financial Tools Hub',
+          desc: language === 'th' ? 'เครื่องคำนวณและชุดวางแผนชีวิตการเงินของ LW365 ทั้งหมด' : 'Explore the complete LW365 financial tools suite',
           path: ROUTES.TOOLS,
           icon: Brain,
         },
@@ -128,24 +135,18 @@ export default function Navbar() {
       icon: Sparkles,
       items: [
         {
+          label: language === 'th' ? 'ประกันชีวิต & สุขภาพ AIA' : 'AIA Life & Health Protection',
+          desc: language === 'th' ? 'เปรียบเทียบแผนสุขภาพ โรคร้ายแรง บำนาญ พร้อมระบบคัดกรองและคำนวณเบี้ย' : 'Protection, health & annuity plans with instant premium estimator',
+          path: ROUTES.WEALTH,
+          icon: Coins,
+          badge: 'AIA',
+        },
+        {
           label: language === 'th' ? 'แร่ธาตุ & หินธรรมชาติคัดสรร' : 'Curated Minerals & Crystals',
-          desc: language === 'th' ? 'แคตตาล็อกแร่ธาตุ SiO₂ และหินคัดสรรประจำวันเกิด' : 'Curated mineralogy & natural crystals',
+          desc: language === 'th' ? 'แคตตาล็อกแร่ธาตุ SiO₂ และหินธรรมชาติคัดสรรประจำวันเกิด' : 'Curated mineralogy & natural crystals',
           path: ROUTES.EARTH_ENERGY,
           icon: Gem,
           badge: '3D Orb',
-        },
-        {
-          label: language === 'th' ? 'แผนประกันชีวิต & สุขภาพ AIA' : 'AIA Life & Health Protection',
-          desc: language === 'th' ? 'เปรียบเทียบแผนความคุ้มครองสุขภาพ โรคร้ายแรง และบำนาญ' : 'Protection, health & annuity insurance plans',
-          path: ROUTES.WEALTH,
-          icon: Coins,
-        },
-        {
-          label: language === 'th' ? 'คัดกรอง & ประมาณการเบี้ย AIA' : 'AIA Plan Finder & Estimator',
-          desc: language === 'th' ? 'เลือกช่วงอายุและงบประมาณเพื่อค้นหาแผนที่เหมาะกับคุณ' : 'Match AIA plans by age, income & budget',
-          path: `${ROUTES.WEALTH}?tab=finder`,
-          icon: Shield,
-          badge: 'Finder',
         },
       ],
     },
