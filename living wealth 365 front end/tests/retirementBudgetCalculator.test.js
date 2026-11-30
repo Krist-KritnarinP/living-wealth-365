@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   parseMoneyInput,
+  formatInputDisplay,
   formatBaht,
   calculateBasicRetirementBudget,
   calculateAdvancedRetirementPlan,
@@ -14,6 +15,8 @@ test('parseMoneyInput parses formatted numbers and clamps invalid/negative input
   assert.equal(parseMoneyInput(-500), 0);
   assert.equal(parseMoneyInput(''), 0);
   assert.equal(parseMoneyInput('abc'), 0);
+  assert.equal(formatInputDisplay(15000), '15,000');
+  assert.equal(formatInputDisplay(0), '');
 });
 
 test('calculateBasicRetirementBudget sums monthly items and divides annual irregular by 12', () => {

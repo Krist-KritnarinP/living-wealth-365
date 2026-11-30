@@ -40,7 +40,7 @@ export default function RetirementBudgetPage() {
         </header>
 
         {/* Main Interactive Calculator with PDPA Consent Dialog */}
-        <RetirementBudgetCalculator initialMode={initialMode} autoPromptPdpa={true} />
+        <RetirementBudgetCalculator key={initialMode} initialMode={initialMode} autoPromptPdpa={true} />
       </div>
     </div>
   );

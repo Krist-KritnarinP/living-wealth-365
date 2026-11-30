@@ -10,7 +10,11 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { RETIREMENT_EXPENSE_FIELDS } from '../../constants/financialTools';
-import { formatBaht, parseMoneyInput } from '../../utils/retirementBudgetCalculator';
+import {
+  formatBaht,
+  formatInputDisplay,
+  parseMoneyInput,
+} from '../../utils/retirementBudgetCalculator';
 
 const ICON_MAP = {
   ShoppingBasket,
@@ -20,11 +24,6 @@ const ICON_MAP = {
   CreditCard,
   CalendarDays,
 };
-
-function formatInputDisplay(val) {
-  const num = parseMoneyInput(val);
-  return num > 0 ? Math.round(num).toLocaleString('th-TH') : '';
-}
 
 export default function RetirementBasicForm({
   inputs,

@@ -18,6 +18,16 @@ import RetirementProjectionChart from './RetirementProjectionChart';
 
 const PDPA_STORAGE_KEY = 'lw365_retirement_pdpa_mode_v1';
 
+function readSavedPdpaMode() {
+  try {
+    const saved = sessionStorage.getItem(PDPA_STORAGE_KEY);
+    if (saved === 'SAVE_FOR_CONSULTATION' || saved === 'PRIVACY_ONLY') return saved;
+  } catch {
+    // ignore storage errors
+  }
+  return null;
+}
+
 const SAMPLE_BASIC = {
   essential: 18000,
   lifestyle: 10000,
@@ -37,26 +47,8 @@ export default function RetirementBudgetCalculator({
   const [mode, setMode] = useState(initialMode === 'ADVANCED' ? 'ADVANCED' : 'BASIC');
   const [basicInputs, setBasicInputs] = useState(DEFAULT_BASIC_INPUTS);
   const [advancedInputs, setAdvancedInputs] = useState(DEFAULT_ADVANCED_INPUTS);
-
-  const [pdpaMode, setPdpaMode] = useState(() => {
-    try {
-      const saved = sessionStorage.getItem(PDPA_STORAGE_KEY);
-      if (saved === 'SAVE_FOR_CONSULTATION' || saved === 'PRIVACY_ONLY') return saved;
-    } catch {
-      // ignore storage errors
-    }
-    return null;
-  });
-
-  const [pdpaDialogOpen, setPdpaDialogOpen] = useState(() => {
-    if (!autoPromptPdpa) return false;
-    try {
-      const saved = sessionStorage.getItem(PDPA_STORAGE_KEY);
-      return !(saved === 'SAVE_FOR_CONSULTATION' || saved === 'PRIVACY_ONLY');
-    } catch {
-      return true;
-    }
-  });
+  const [pdpaMode, setPdpaMode] = useState(readSavedPdpaMode);
+  const [pdpaDialogOpen, setPdpaDialogOpen] = useState(() => autoPromptPdpa && !readSavedPdpaMode());
   const [copied, setCopied] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submittedRef, setSubmittedRef] = useState('');

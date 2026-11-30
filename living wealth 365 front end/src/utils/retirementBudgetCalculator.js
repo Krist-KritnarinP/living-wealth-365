@@ -34,6 +34,11 @@ export function parseMoneyInput(raw) {
   return Number.isFinite(num) && num > 0 ? num : 0;
 }
 
+export function formatInputDisplay(val) {
+  const num = parseMoneyInput(val);
+  return num > 0 ? Math.round(num).toLocaleString('th-TH') : '';
+}
+
 export function formatBaht(amount, { showSign = false } = {}) {
   const rounded = Math.round(Number(amount) || 0);
   const absFormatted = Math.abs(rounded).toLocaleString('th-TH');

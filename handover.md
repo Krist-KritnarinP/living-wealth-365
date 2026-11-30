@@ -1296,6 +1296,10 @@ npm start     # Runs on http://localhost:5001 (Health check: /api/health)
   - Wired into `routes.js`, `App.jsx`, `api.js`, `Navbar.jsx` (`Learning` menu), `HomeToolsHub.jsx` (4th tab `งบหลังเกษียณ`), and `BlogDetailPage.jsx` (related tool banner).
 - **Verification & Browser QAQC**:
   - **34/34 unit tests pass** (`npm test`), **0 lint warnings & 0 errors** on all new files (`oxlint`), clean `vite build`.
+  - **Ponytail Refactoring (`ponytail-review` Items 1–5 Applied)**:
+    - Extracted `src/components/tools/RetirementConsultForm.jsx` (279 lines) from `RetirementSummaryCard.jsx` (reduced 521 → 228 lines) to strictly separate summary display from PDPA contact form validation/submission.
+    - Extracted `src/components/tools/RetirementMilestoneTable.jsx` (46 lines) from `RetirementProjectionChart.jsx` (reduced 345 → 224 lines) and consolidated SVG chart config constants.
+    - Deduplicated `formatInputDisplay` into `src/utils/retirementBudgetCalculator.js`, `readSavedPdpaMode()` in `RetirementBudgetCalculator.jsx`, single-effect `refreshKey` in `AdminRetirementPlansSection.jsx`, and added `key={initialMode}` in `RetirementBudgetPage.jsx` so URL query transitions (`?mode=advanced`) sync reliably.
   - Backend verified: `POST /api/retirement-plans` rejects `consentAccepted: false` with HTTP `400`, stores `consentAccepted: true` with HTTP `201` (creating linked `Lead`), and QAQC test rows were cleanly removed.
   - Browser QAQC verified Desktop (`1280×800`) and Mobile (`375×812`) with 0 horizontal overflow, 0 console/network errors; caught & fixed Dark Mode Navy card contrast (`#0D2444`), Dark Mode SVG curve contrast (`var(--color-primary)`), copied button contrast, advanced label alignment, and age-60 milestone table retirement income, then re-verified PASS.
 

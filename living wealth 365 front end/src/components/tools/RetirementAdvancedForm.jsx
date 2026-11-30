@@ -1,11 +1,6 @@
 import { CalendarRange, PiggyBank, TrendingUp, Percent } from 'lucide-react';
 import { ADVANCED_SCENARIO_PRESETS } from '../../constants/financialTools';
-import { parseMoneyInput } from '../../utils/retirementBudgetCalculator';
-
-function formatInputDisplay(val) {
-  const num = parseMoneyInput(val);
-  return num > 0 ? Math.round(num).toLocaleString('th-TH') : '';
-}
+import { formatInputDisplay, parseMoneyInput } from '../../utils/retirementBudgetCalculator';
 
 export default function RetirementAdvancedForm({
   advancedInputs,

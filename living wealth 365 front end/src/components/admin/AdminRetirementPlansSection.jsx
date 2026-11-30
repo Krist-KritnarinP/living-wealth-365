@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Wallet,
   ShieldCheck,
@@ -18,18 +18,7 @@ export default function AdminRetirementPlansSection() {
   const [submissions, setSubmissions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState(null);
-
-  const loadSubmissions = useCallback(async () => {
-    setLoading(true);
-    try {
-      const list = await retirementPlansApi.getAll();
-      setSubmissions(Array.isArray(list) ? list : []);
-    } catch {
-      setSubmissions([]);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -47,7 +36,7 @@ export default function AdminRetirementPlansSection() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [refreshKey]);
 
   const handleStatusChange = async (id, status) => {
     try {
@@ -99,7 +88,10 @@ export default function AdminRetirementPlansSection() {
 
         <button
           type="button"
-          onClick={loadSubmissions}
+          onClick={() => {
+            setLoading(true);
+            setRefreshKey((k) => k + 1);
+          }}
           disabled={loading}
           className="btn btn-sm btn-outline border-base-300 rounded-xl font-bold gap-1.5 self-start sm:self-auto cursor-pointer"
         >
