@@ -40,8 +40,8 @@ export function AuthProvider({ children }) {
     return saved ? JSON.parse(saved) : INITIAL_PRODUCTS;
   });
   const [leads, setLeads] = useState(() => {
-    const saved = localStorage.getItem('lw365_leads');
-    return saved ? JSON.parse(saved) : INITIAL_LEADS;
+    localStorage.removeItem('lw365_leads');
+    return [];
   });
   const [wishlist, setWishlist] = useState(() => {
     const saved = localStorage.getItem('lw365_wishlist');
@@ -70,11 +70,6 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     localStorage.setItem('lw365_wishlist', JSON.stringify(wishlist));
   }, [wishlist]);
-
-  // Persist leads
-  useEffect(() => {
-    localStorage.setItem('lw365_leads', JSON.stringify(leads));
-  }, [leads]);
 
   // Persist posts
   useEffect(() => {
@@ -159,24 +154,6 @@ export function AuthProvider({ children }) {
     refreshData();
   }, [refreshData]);
 
-  // ซิงค์ JWT Token อัตโนมัติหากเข้าสู่ระบบในบทบาท Admin แล้วยังไม่มี Token ในเครื่อง
-  useEffect(() => {
-    const token = localStorage.getItem('lw365_token');
-    if (currentUser?.role === 'ADMIN' && !token) {
-      authApi
-        .demoSession('ADMIN')
-        .then((res) => {
-          if (res?.token) {
-            localStorage.setItem('lw365_token', res.token);
-            if (res.user) setCurrentUser(res.user);
-          }
-        })
-        .catch((err) => {
-          console.warn('[Auto Admin Session Sync]:', err.message);
-        });
-    }
-  }, [currentUser?.role]);
-
   const toggleTheme = () => {
     setTheme((prev) => (prev === 'zen-light' ? 'zen-dark' : 'zen-light'));
   };
@@ -217,8 +194,11 @@ export function AuthProvider({ children }) {
       // Ignore network errors on logout
     } finally {
       localStorage.removeItem('lw365_token');
+      localStorage.removeItem('lw365_user');
+      localStorage.removeItem('lw365_leads');
       setCurrentUser(null);
       setWishlist([]);
+      setLeads([]);
     }
   };
 
@@ -314,6 +294,7 @@ export function AuthProvider({ children }) {
   };
 
   const updateLeadStatus = async (leadId, newStatus, newNotes) => {
+    const previousLeads = [...leads];
     setLeads((prev) =>
       prev.map((l) =>
         l.id === leadId
@@ -329,7 +310,21 @@ export function AuthProvider({ children }) {
     try {
       await leadsApi.updateStatus(leadId, { status: newStatus, notes: newNotes });
     } catch (err) {
+      setLeads(previousLeads);
       console.error('Update lead status error:', err);
+      throw err;
+    }
+  };
+
+  const deleteLead = async (leadId) => {
+    const previousLeads = [...leads];
+    setLeads((prev) => prev.filter((l) => l.id !== leadId));
+    try {
+      await leadsApi.delete(leadId);
+    } catch (err) {
+      setLeads(previousLeads);
+      console.error('Delete lead error:', err);
+      throw err;
     }
   };
 
@@ -350,12 +345,14 @@ export function AuthProvider({ children }) {
         return serverPlan;
       }
     } catch (err) {
-      console.warn('Backend unavailable, saved insurance plan locally:', err?.message);
+      setInsurancePlans((prev) => prev.filter((p) => p.id !== newPlan.id));
+      throw err;
     }
     return newPlan;
   };
 
   const updateInsurancePlan = async (planId, updates) => {
+    const previousPlans = [...insurancePlans];
     let updatedPlan = null;
     setInsurancePlans((prev) =>
       prev.map((p) => {
@@ -374,17 +371,20 @@ export function AuthProvider({ children }) {
         return serverUpdated;
       }
     } catch (err) {
-      console.warn('Backend unavailable, updated insurance plan locally:', err?.message);
+      setInsurancePlans(previousPlans);
+      throw err;
     }
     return updatedPlan;
   };
 
   const deleteInsurancePlan = async (planId) => {
+    const previousPlans = [...insurancePlans];
     setInsurancePlans((prev) => prev.filter((p) => p.id !== planId));
     try {
       await insurancePlansApi.delete(planId);
     } catch (err) {
-      console.warn('Backend unavailable, deleted insurance plan locally:', err?.message);
+      setInsurancePlans(previousPlans);
+      throw err;
     }
   };
 
@@ -393,7 +393,7 @@ export function AuthProvider({ children }) {
     const newPost = {
       id: `post-${Date.now()}`,
       slug: postData.title.toLowerCase().replace(/[^a-z0-9ก-๙]+/g, '-'),
-      author: currentUser?.name || 'ทีมงาน Living Wealth 365',
+      author: currentUser?.name || 'Admin B',
       publishedAt: new Date().toISOString().substring(0, 10),
       published: true,
       ...postData,
@@ -406,27 +406,35 @@ export function AuthProvider({ children }) {
         setPosts((prev) => prev.map((p) => (p.id === newPost.id ? serverPost : p)));
         return serverPost;
       }
-    } catch {
-      // Local fallback
+    } catch (err) {
+      setPosts((prev) => prev.filter((p) => p.id !== newPost.id));
+      throw err;
     }
     return newPost;
   };
 
   const updatePost = async (postId, updates) => {
+    const previousPosts = [...posts];
     setPosts((prev) => prev.map((p) => (p.id === postId ? { ...p, ...updates } : p)));
     try {
-      await postsApi.update(postId, updates);
-    } catch {
-      // Local fallback
+      const serverPost = await postsApi.update(postId, updates);
+      if (serverPost) {
+        setPosts((prev) => prev.map((p) => (p.id === postId ? serverPost : p)));
+      }
+    } catch (err) {
+      setPosts(previousPosts);
+      throw err;
     }
   };
 
   const deletePost = async (postId) => {
+    const previousPosts = [...posts];
     setPosts((prev) => prev.filter((p) => p.id !== postId));
     try {
       await postsApi.delete(postId);
-    } catch {
-      // Local fallback
+    } catch (err) {
+      setPosts(previousPosts);
+      throw err;
     }
   };
 
@@ -444,27 +452,35 @@ export function AuthProvider({ children }) {
         setProducts((prev) => prev.map((p) => (p.id === newProd.id ? serverProd : p)));
         return serverProd;
       }
-    } catch {
-      // Local fallback
+    } catch (err) {
+      setProducts((prev) => prev.filter((p) => p.id !== newProd.id));
+      throw err;
     }
     return newProd;
   };
 
   const updateProduct = async (prodId, updates) => {
+    const previousProducts = [...products];
     setProducts((prev) => prev.map((p) => (p.id === prodId ? { ...p, ...updates } : p)));
     try {
-      await productsApi.update(prodId, updates);
-    } catch {
-      // Local fallback
+      const serverProd = await productsApi.update(prodId, updates);
+      if (serverProd) {
+        setProducts((prev) => prev.map((p) => (p.id === prodId ? serverProd : p)));
+      }
+    } catch (err) {
+      setProducts(previousProducts);
+      throw err;
     }
   };
 
   const deleteProduct = async (prodId) => {
+    const previousProducts = [...products];
     setProducts((prev) => prev.filter((p) => p.id !== prodId));
     try {
       await productsApi.delete(prodId);
-    } catch {
-      // Local fallback
+    } catch (err) {
+      setProducts(previousProducts);
+      throw err;
     }
   };
 
@@ -487,6 +503,7 @@ export function AuthProvider({ children }) {
         leads,
         addLead,
         updateLeadStatus,
+        deleteLead,
         insurancePlans,
         addInsurancePlan,
         updateInsurancePlan,

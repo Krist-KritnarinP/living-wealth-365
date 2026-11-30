@@ -1,8 +1,34 @@
 import { Router } from 'express';
+import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { authenticateUser, requireAdmin, optionalUser } from '../middleware/auth.js';
 
 export const insurancePlansRouter = Router();
+
+const isValidMediaUrl = (url) => {
+  if (!url) return true;
+  return /^(https?:\/\/|\/)/i.test(url.trim());
+};
+
+const createInsurancePlanSchema = z.object({
+  type: z.string().trim().min(1, 'กรุณาระบุประเภทแผน').max(50),
+  category: z.string().trim().min(1, 'กรุณาระบุหมวดหมู่').max(50),
+  categoryName: z.string().trim().max(100).optional().default('ประกันภัยและการเงิน'),
+  name: z.string().trim().min(2, 'กรุณาระบุชื่อแผนอย่างน้อย 2 ตัวอักษร').max(200),
+  slug: z.string().trim().max(200).optional(),
+  tagline: z.string().trim().max(300).nullable().optional(),
+  coverageAmount: z.string().trim().max(100).nullable().optional(),
+  startingPrice: z.string().trim().max(100).nullable().optional(),
+  features: z.union([z.string(), z.array(z.unknown()), z.record(z.string(), z.unknown())]).optional(),
+  recommendedFor: z.string().trim().max(300).nullable().optional(),
+  description: z.string().trim().max(5000).optional().default(''),
+  imageUrl: z.string().trim().max(2048).refine(isValidMediaUrl, 'URL รูปภาพต้องขึ้นต้นด้วย http://, https:// หรือ /').nullable().optional(),
+  brochureUrl: z.string().trim().max(2048).refine(isValidMediaUrl, 'URL โบรชัวร์ต้องขึ้นต้นด้วย http://, https:// หรือ /').nullable().optional(),
+  isActive: z.boolean().optional().default(true),
+  sortOrder: z.coerce.number().int().min(0).max(10000).optional().default(0),
+});
+
+const updateInsurancePlanSchema = createInsurancePlanSchema.partial();
 
 /**
  * 1. GET /api/insurance-plans
@@ -65,47 +91,42 @@ insurancePlansRouter.get('/:slug', optionalUser, async (req, res) => {
  */
 insurancePlansRouter.post('/', authenticateUser, requireAdmin, async (req, res) => {
   try {
-    const {
-      type,
-      category,
-      categoryName,
-      name,
-      slug,
-      tagline,
-      coverageAmount,
-      startingPrice,
-      features,
-      recommendedFor,
-      description,
-      imageUrl,
-      brochureUrl,
-      isActive,
-      sortOrder,
-    } = req.body;
-
-    if (!type || !category || !name) {
-      return res.status(400).json({ error: 'กรุณาระบุประเภท, หมวดหมู่ และชื่อแผนประกัน' });
+    const parsed = createInsurancePlanSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: parsed.error.issues[0]?.message || 'ข้อมูลแผนประกันไม่ถูกต้อง' });
     }
 
-    const planSlug = slug || name.toLowerCase().replace(/[^a-z0-9ก-๙]+/g, '-');
+    const data = parsed.data;
+    let planSlug = data.slug || data.name.toLowerCase().replace(/[^a-z0-9ก-๙]+/g, '-').replace(/^-|-$/g, '');
+    if (!planSlug) planSlug = `plan-${Date.now()}`;
+
+    const existing = await prisma.insurancePlan.findUnique({ where: { slug: planSlug } });
+    if (existing) {
+      planSlug = `${planSlug}-${Date.now().toString().slice(-4)}`;
+    }
+
+    const formattedFeatures =
+      typeof data.features === 'string'
+        ? data.features
+        : JSON.stringify(data.features || []);
 
     const newPlan = await prisma.insurancePlan.create({
       data: {
-        type: type.toUpperCase(),
-        category: category.toUpperCase(),
-        categoryName: categoryName || 'ประกันภัยและการเงิน',
-        name: name.trim(),
+        type: data.type.toUpperCase(),
+        category: data.category.toUpperCase(),
+        categoryName: data.categoryName,
+        name: data.name,
         slug: planSlug,
-        tagline: tagline ? tagline.trim() : null,
-        coverageAmount: coverageAmount ? coverageAmount.trim() : null,
-        startingPrice: startingPrice ? startingPrice.trim() : null,
-        features: typeof features === 'string' ? features : JSON.stringify(features || []),
-        recommendedFor: recommendedFor ? recommendedFor.trim() : null,
-        description: description ? description.trim() : '',
-        imageUrl: imageUrl ? imageUrl.trim() : null,
-        brochureUrl: brochureUrl ? brochureUrl.trim() : null,
-        isActive: isActive ?? true,
-        sortOrder: sortOrder ? parseInt(sortOrder, 10) : 0,
+        tagline: data.tagline ?? null,
+        coverageAmount: data.coverageAmount ?? null,
+        startingPrice: data.startingPrice ?? null,
+        features: formattedFeatures,
+        recommendedFor: data.recommendedFor ?? null,
+        description: data.description,
+        imageUrl: data.imageUrl ?? null,
+        brochureUrl: data.brochureUrl ?? null,
+        isActive: data.isActive,
+        sortOrder: data.sortOrder,
       },
     });
 
@@ -123,42 +144,46 @@ insurancePlansRouter.post('/', authenticateUser, requireAdmin, async (req, res) 
 insurancePlansRouter.patch('/:id', authenticateUser, requireAdmin, async (req, res) => {
   try {
     const { id } = req.params;
-    const {
-      type,
-      category,
-      categoryName,
-      name,
-      slug,
-      tagline,
-      coverageAmount,
-      startingPrice,
-      features,
-      recommendedFor,
-      description,
-      imageUrl,
-      brochureUrl,
-      isActive,
-      sortOrder,
-    } = req.body;
+    const parsed = updateInsurancePlanSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: parsed.error.issues[0]?.message || 'ข้อมูลอัปเดตไม่ถูกต้อง' });
+    }
+
+    const data = parsed.data;
+    let planSlug = data.slug;
+    if (planSlug) {
+      planSlug = planSlug.toLowerCase().replace(/[^a-z0-9ก-๙]+/g, '-').replace(/^-|-$/g, '');
+      const existing = await prisma.insurancePlan.findUnique({ where: { slug: planSlug } });
+      if (existing && existing.id !== id) {
+        planSlug = `${planSlug}-${Date.now().toString().slice(-4)}`;
+      }
+    }
+
+    const formattedFeatures =
+      data.features !== undefined
+        ? typeof data.features === 'string'
+          ? data.features
+          : JSON.stringify(data.features)
+        : undefined;
 
     const updatedPlan = await prisma.insurancePlan.update({
       where: { id },
       data: {
-        type: type ? type.toUpperCase() : undefined,
-        category: category ? category.toUpperCase() : undefined,
-        categoryName: categoryName !== undefined ? categoryName : undefined,
-        name: name ? name.trim() : undefined,
-        slug: slug ? slug.trim() : undefined,
-        tagline: tagline !== undefined ? tagline : undefined,
-        coverageAmount: coverageAmount !== undefined ? coverageAmount : undefined,
-        startingPrice: startingPrice !== undefined ? startingPrice : undefined,
-        features: features !== undefined ? (typeof features === 'string' ? features : JSON.stringify(features)) : undefined,
-        recommendedFor: recommendedFor !== undefined ? recommendedFor : undefined,
-        description: description !== undefined ? description : undefined,
-        imageUrl: imageUrl !== undefined ? imageUrl : undefined,
-        brochureUrl: brochureUrl !== undefined ? brochureUrl : undefined,
-        isActive: isActive !== undefined ? isActive : undefined,
-        sortOrder: sortOrder !== undefined ? parseInt(sortOrder, 10) : undefined,
+        ...(data.type !== undefined ? { type: data.type.toUpperCase() } : {}),
+        ...(data.category !== undefined ? { category: data.category.toUpperCase() } : {}),
+        ...(data.categoryName !== undefined ? { categoryName: data.categoryName } : {}),
+        ...(data.name !== undefined ? { name: data.name } : {}),
+        ...(planSlug !== undefined ? { slug: planSlug } : {}),
+        ...(data.tagline !== undefined ? { tagline: data.tagline } : {}),
+        ...(data.coverageAmount !== undefined ? { coverageAmount: data.coverageAmount } : {}),
+        ...(data.startingPrice !== undefined ? { startingPrice: data.startingPrice } : {}),
+        ...(formattedFeatures !== undefined ? { features: formattedFeatures } : {}),
+        ...(data.recommendedFor !== undefined ? { recommendedFor: data.recommendedFor } : {}),
+        ...(data.description !== undefined ? { description: data.description } : {}),
+        ...(data.imageUrl !== undefined ? { imageUrl: data.imageUrl } : {}),
+        ...(data.brochureUrl !== undefined ? { brochureUrl: data.brochureUrl } : {}),
+        ...(data.isActive !== undefined ? { isActive: data.isActive } : {}),
+        ...(data.sortOrder !== undefined ? { sortOrder: data.sortOrder } : {}),
       },
     });
 

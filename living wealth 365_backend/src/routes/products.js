@@ -1,8 +1,31 @@
 import { Router } from 'express';
+import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { authenticateUser, requireAdmin, optionalUser } from '../middleware/auth.js';
 
 export const productsRouter = Router();
+
+const isValidMediaUrl = (url) => {
+  if (!url) return true;
+  return /^(https?:\/\/|\/)/i.test(url.trim());
+};
+
+const createProductSchema = z.object({
+  name: z.string().trim().min(1, 'กรุณาระบุชื่อสินค้า').max(200),
+  category: z.string().trim().max(100).optional().default('แร่ธาตุและคริสตัล'),
+  price: z.coerce.number().min(0).max(100000000).nullable().optional(),
+  description: z.string().trim().min(1, 'กรุณาระบุรายละเอียดสินค้า').max(5000),
+  imageUrl: z.string().trim().max(2048).refine(isValidMediaUrl, 'URL รูปภาพต้องขึ้นต้นด้วย http://, https:// หรือ /').nullable().optional(),
+  stoneType: z.string().trim().max(100).nullable().optional(),
+  dayOfWeek: z.string().trim().max(50).nullable().optional(),
+  aspect: z.string().trim().max(50).optional().default('CHAKRA_ENERGY'),
+  chakra: z.string().trim().max(100).nullable().optional(),
+  mineralFormula: z.string().trim().max(200).nullable().optional(),
+  isCurated: z.boolean().optional().default(true),
+  isActive: z.boolean().optional().default(true),
+});
+
+const updateProductSchema = createProductSchema.partial();
 
 /**
  * 1. GET /api/products
@@ -33,13 +56,13 @@ productsRouter.get('/', optionalUser, async (req, res) => {
 
 /**
  * 2. GET /api/products/:id
- * ดึงรายละเอียดสินค้าเดี่ยว
+ * ดึงรายละเอียดสินค้าเดี่ยว (ตรวจเช็ก isActive สำหรับบุคคลทั่วไป)
  */
-productsRouter.get('/:id', async (req, res) => {
+productsRouter.get('/:id', optionalUser, async (req, res) => {
   try {
     const { id } = req.params;
     const product = await prisma.product.findUnique({ where: { id } });
-    if (!product) {
+    if (!product || (!product.isActive && req.user?.role !== 'ADMIN')) {
       return res.status(404).json({ error: 'ไม่พบสินค้าที่ต้องการ' });
     }
     res.json({ product });
@@ -55,39 +78,26 @@ productsRouter.get('/:id', async (req, res) => {
  */
 productsRouter.post('/', authenticateUser, requireAdmin, async (req, res) => {
   try {
-    const {
-      name,
-      category,
-      price,
-      description,
-      imageUrl,
-      stoneType,
-      dayOfWeek,
-      aspect,
-      chakra,
-      mineralFormula,
-      isCurated,
-      isActive,
-    } = req.body;
-
-    if (!name || !description) {
-      return res.status(400).json({ error: 'กรุณาระบุชื่อสินค้าและรายละเอียด' });
+    const parsed = createProductSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: parsed.error.issues[0]?.message || 'ข้อมูลสินค้าไม่ถูกต้อง' });
     }
 
+    const data = parsed.data;
     const newProduct = await prisma.product.create({
       data: {
-        name: name.trim(),
-        category: category || 'แร่ธาตุและคริสตัล',
-        price: price ? parseFloat(price) : null,
-        description: description.trim(),
-        imageUrl: imageUrl ? imageUrl.trim() : null,
-        stoneType: stoneType || null,
-        dayOfWeek: dayOfWeek || null,
-        aspect: aspect || 'CHAKRA_ENERGY',
-        chakra: chakra || null,
-        mineralFormula: mineralFormula || null,
-        isCurated: isCurated ?? true,
-        isActive: isActive ?? true,
+        name: data.name,
+        category: data.category,
+        price: data.price ?? null,
+        description: data.description,
+        imageUrl: data.imageUrl ?? null,
+        stoneType: data.stoneType ?? null,
+        dayOfWeek: data.dayOfWeek ?? null,
+        aspect: data.aspect,
+        chakra: data.chakra ?? null,
+        mineralFormula: data.mineralFormula ?? null,
+        isCurated: data.isCurated,
+        isActive: data.isActive,
       },
     });
 
@@ -105,36 +115,27 @@ productsRouter.post('/', authenticateUser, requireAdmin, async (req, res) => {
 productsRouter.patch('/:id', authenticateUser, requireAdmin, async (req, res) => {
   try {
     const { id } = req.params;
-    const {
-      name,
-      category,
-      price,
-      description,
-      imageUrl,
-      stoneType,
-      dayOfWeek,
-      aspect,
-      chakra,
-      mineralFormula,
-      isCurated,
-      isActive,
-    } = req.body;
+    const parsed = updateProductSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: parsed.error.issues[0]?.message || 'ข้อมูลอัปเดตไม่ถูกต้อง' });
+    }
 
+    const data = parsed.data;
     const updatedProduct = await prisma.product.update({
       where: { id },
       data: {
-        name: name ? name.trim() : undefined,
-        category: category !== undefined ? category : undefined,
-        price: price !== undefined ? (price ? parseFloat(price) : null) : undefined,
-        description: description ? description.trim() : undefined,
-        imageUrl: imageUrl !== undefined ? imageUrl : undefined,
-        stoneType: stoneType !== undefined ? stoneType : undefined,
-        dayOfWeek: dayOfWeek !== undefined ? dayOfWeek : undefined,
-        aspect: aspect !== undefined ? aspect : undefined,
-        chakra: chakra !== undefined ? chakra : undefined,
-        mineralFormula: mineralFormula !== undefined ? mineralFormula : undefined,
-        isCurated: isCurated !== undefined ? isCurated : undefined,
-        isActive: isActive !== undefined ? isActive : undefined,
+        ...(data.name !== undefined ? { name: data.name } : {}),
+        ...(data.category !== undefined ? { category: data.category } : {}),
+        ...(data.price !== undefined ? { price: data.price } : {}),
+        ...(data.description !== undefined ? { description: data.description } : {}),
+        ...(data.imageUrl !== undefined ? { imageUrl: data.imageUrl } : {}),
+        ...(data.stoneType !== undefined ? { stoneType: data.stoneType } : {}),
+        ...(data.dayOfWeek !== undefined ? { dayOfWeek: data.dayOfWeek } : {}),
+        ...(data.aspect !== undefined ? { aspect: data.aspect } : {}),
+        ...(data.chakra !== undefined ? { chakra: data.chakra } : {}),
+        ...(data.mineralFormula !== undefined ? { mineralFormula: data.mineralFormula } : {}),
+        ...(data.isCurated !== undefined ? { isCurated: data.isCurated } : {}),
+        ...(data.isActive !== undefined ? { isActive: data.isActive } : {}),
       },
     });
 

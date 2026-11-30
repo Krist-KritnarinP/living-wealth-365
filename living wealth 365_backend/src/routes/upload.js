@@ -19,7 +19,7 @@ if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
 }
 
-// ตรวจสอบประเภทไฟล์ที่รองรับ (รูปภาพและ PDF)
+// ตรวจสอบประเภทไฟล์ที่รองรับ (รูปภาพและ PDF - ไม่อนุญาต SVG เพื่อป้องกัน Stored XSS)
 const fileFilter = (req, file, cb) => {
   const allowedMimeTypes = [
     'image/jpeg',
@@ -27,7 +27,6 @@ const fileFilter = (req, file, cb) => {
     'image/png',
     'image/webp',
     'image/gif',
-    'image/svg+xml',
     'application/pdf',
   ];
 
@@ -36,7 +35,7 @@ const fileFilter = (req, file, cb) => {
   } else {
     cb(
       new Error(
-        'ประเภทไฟล์ไม่ถูกต้อง! รองรับเฉพาะไฟล์รูปภาพ (JPG, PNG, WebP, GIF, SVG) หรือไฟล์เอกสาร PDF เท่านั้น'
+        'ประเภทไฟล์ไม่ถูกต้อง! รองรับเฉพาะไฟล์รูปภาพ (JPG, PNG, WebP, GIF) หรือไฟล์เอกสาร PDF เท่านั้น'
       ),
       false
     );
@@ -72,9 +71,9 @@ const upload = multer({
 
 /**
  * GET /api/upload/status
- * ตรวจสอบสถานะการเชื่อมต่อ Cloudflare R2
+ * ตรวจสอบสถานะการเชื่อมต่อ Cloudflare R2 (เฉพาะ Admin)
  */
-uploadRouter.get('/status', (req, res) => {
+uploadRouter.get('/status', authenticateUser, requireAdmin, (req, res) => {
   res.json({
     storage: isR2Configured ? 'CLOUDFLARE_R2' : 'LOCAL',
     isR2: isR2Configured,
@@ -86,9 +85,9 @@ uploadRouter.get('/status', (req, res) => {
 
 /**
  * GET /api/upload/storage
- * ดึงสถิติพื้นที่จัดเก็บจริงแบบเรียลไทม์ 100% ตรงจาก Cloudflare R2 Bucket
+ * ดึงสถิติพื้นที่จัดเก็บจริงแบบเรียลไทม์ 100% ตรงจาก Cloudflare R2 Bucket (เฉพาะ Admin)
  */
-uploadRouter.get('/storage', async (req, res) => {
+uploadRouter.get('/storage', authenticateUser, requireAdmin, async (req, res) => {
   try {
     if (isR2Configured) {
       const stats = await getR2StorageUsage();

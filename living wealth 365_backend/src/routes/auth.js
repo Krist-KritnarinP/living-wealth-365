@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
+import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { signToken } from '../lib/jwt.js';
 import { authenticateUser } from '../middleware/auth.js';
@@ -7,29 +8,38 @@ import { authLimiter } from '../middleware/rateLimiter.js';
 
 export const authRouter = Router();
 
+const registerSchema = z.object({
+  username: z
+    .string()
+    .trim()
+    .min(3, 'Username ต้องมีความยาวอย่างน้อย 3 ตัวอักษร')
+    .max(30, 'Username ต้องมีความยาวไม่เกิน 30 ตัวอักษร')
+    .regex(/^[a-zA-Z0-9_]+$/, 'Username ต้องเป็นภาษาอังกฤษ ตัวเลข หรือ _ เท่านั้น'),
+  name: z.string().trim().min(2, 'กรุณากรอกชื่อ-นามสกุลอย่างน้อย 2 ตัวอักษร').max(100),
+  email: z.string().trim().email('รูปแบบอีเมลไม่ถูกต้อง').max(100),
+  password: z.string().min(8, 'รหัสผ่านต้องมีความยาวอย่างน้อย 8 ตัวอักษรตามมาตรฐานความปลอดภัย').max(128),
+  phone: z.string().trim().max(20).nullable().optional(),
+  birthDate: z.string().nullable().optional(),
+});
+
+const updateProfileSchema = z.object({
+  name: z.string().trim().min(2, 'ชื่อ-นามสกุลต้องมีอย่างน้อย 2 ตัวอักษร').max(100).optional(),
+  phone: z.string().trim().max(20).nullable().optional(),
+  birthDate: z.string().nullable().optional(),
+});
+
 /**
  * 1. POST /api/auth/register
  * สมัครสมาชิกใหม่ (รองรับ Username, Full Name, Email, Phone, BirthDate, Password >= 8 chars)
  */
 authRouter.post('/register', authLimiter, async (req, res) => {
   try {
-    const { username, name, email, phone, birthDate, password } = req.body;
-
-    // ตรวจสอบความครบถ้วนของข้อมูล
-    if (!username || !name || !email || !password) {
-      return res.status(400).json({ error: 'กรุณากรอก Username, ชื่อ-นามสกุล, อีเมล และรหัสผ่านให้ครบถ้วน' });
+    const parsed = registerSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: parsed.error.issues[0]?.message || 'ข้อมูลการสมัครไม่ถูกต้อง' });
     }
 
-    // ตรวจสอบความถูกต้องของ Username (ภาษาอังกฤษ/ตัวเลข/_ 3-30 ตัวอักษร)
-    const usernameRegex = /^[a-zA-Z0-9_]{3,30}$/;
-    if (!usernameRegex.test(username.trim())) {
-      return res.status(400).json({ error: 'Username ต้องเป็นภาษาอังกฤษ ตัวเลข หรือ _ ความยาว 3-30 ตัวอักษร' });
-    }
-
-    // ตรวจสอบความยาวรหัสผ่านตามมาตรฐานเริ่มต้น 8 ตัวอักษร
-    if (password.length < 8) {
-      return res.status(400).json({ error: 'รหัสผ่านต้องมีความยาวอย่างน้อย 8 ตัวอักษรตามมาตรฐานความปลอดภัย' });
-    }
+    const { username, name, email, phone, birthDate, password } = parsed.data;
 
     // ตรวจสอบว่า Username ซ้ำหรือไม่
     const existingUsername = await prisma.user.findUnique({
@@ -160,8 +170,8 @@ authRouter.post('/login', authLimiter, async (req, res) => {
  */
 authRouter.post('/demo-session', authLimiter, async (req, res) => {
   try {
-    if (process.env.NODE_ENV === 'production' && !process.env.ALLOW_DEMO_SWITCHER) {
-      return res.status(403).json({ error: 'Demo role simulator is disabled in production' });
+    if (process.env.NODE_ENV !== 'development') {
+      return res.status(403).json({ error: 'Demo role simulator is disabled in non-development environments' });
     }
 
     const { targetRole } = req.body;
@@ -215,12 +225,17 @@ authRouter.get('/me', authenticateUser, async (req, res) => {
  */
 authRouter.patch('/profile', authenticateUser, async (req, res) => {
   try {
-    const { name, phone, birthDate } = req.body;
+    const parsed = updateProfileSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: parsed.error.issues[0]?.message || 'ข้อมูลอัปเดตไม่ถูกต้อง' });
+    }
+
+    const { name, phone, birthDate } = parsed.data;
     const updatedUser = await prisma.user.update({
       where: { id: req.user.id },
       data: {
         name: name !== undefined ? name.trim() : undefined,
-        phone: phone !== undefined ? phone.trim() : undefined,
+        phone: phone !== undefined ? (phone ? phone.trim() : null) : undefined,
         birthDate: birthDate !== undefined ? (birthDate ? new Date(birthDate) : null) : undefined,
       },
       select: {

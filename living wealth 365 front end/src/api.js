@@ -18,38 +18,10 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Interceptor จัดการกรณี Token หมดอายุหรือยังไม่มี Token (Auto-Renew for Admin Session)
+// Response interceptor: on 401 Unauthorized, reject immediately
 api.interceptors.response.use(
   (response) => response,
-  async (error) => {
-    const originalRequest = error.config;
-    if (
-      error.response?.status === 401 &&
-      !originalRequest._retry &&
-      originalRequest.url &&
-      !originalRequest.url.includes('/auth/login') &&
-      !originalRequest.url.includes('/auth/demo-session')
-    ) {
-      try {
-        const savedUserStr = localStorage.getItem('lw365_user');
-        const savedUser = savedUserStr ? JSON.parse(savedUserStr) : null;
-        if (savedUser?.role === 'ADMIN') {
-          originalRequest._retry = true;
-          const loginRes = await axios.post(
-            `${api.defaults.baseURL}/auth/demo-session`,
-            { targetRole: 'ADMIN' },
-            { timeout: 8000 }
-          );
-          if (loginRes.data?.token) {
-            localStorage.setItem('lw365_token', loginRes.data.token);
-            originalRequest.headers.Authorization = `Bearer ${loginRes.data.token}`;
-            return api(originalRequest);
-          }
-        }
-      } catch (renewalErr) {
-        console.warn('[Session Renewal Notice]:', renewalErr.message);
-      }
-    }
+  (error) => {
     return Promise.reject(error);
   }
 );
@@ -84,6 +56,7 @@ export const leadsApi = {
   create: (data) => api.post('/leads', data).then((res) => res.data.lead),
   getAll: (params) => api.get('/leads', { params }).then((res) => res.data.leads),
   updateStatus: (id, data) => api.patch(`/leads/${id}`, data).then((res) => res.data.lead),
+  delete: (id) => api.delete(`/leads/${id}`).then((res) => res.data),
 };
 
 // 📰 Blog Posts APIs

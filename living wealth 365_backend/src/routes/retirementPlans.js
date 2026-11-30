@@ -3,10 +3,12 @@ import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { optionalUser, authenticateUser, requireAdmin } from '../middleware/auth.js';
 import { leadLimiter } from '../middleware/rateLimiter.js';
+import { encrypt, decryptFields } from '../lib/crypto.js';
 
 export const retirementPlansRouter = Router();
 
 const VALID_STATUSES = ['NEW', 'CONTACTED', 'CLOSED', 'CANCELLED'];
+const SUBMISSION_PII_FIELDS = ['phone', 'lineId', 'notes'];
 
 const createSubmissionSchema = z.object({
   consentAccepted: z.literal(true, {
@@ -100,8 +102,8 @@ retirementPlansRouter.post('/', leadLimiter, optionalUser, async (req, res) => {
           consentVersion: data.consentVersion,
           consentAt: new Date(),
           name: data.name,
-          phone: data.phone,
-          lineId: data.lineId || null,
+          phone: encrypt(data.phone),
+          lineId: data.lineId ? encrypt(data.lineId) : null,
           preferredTime: data.preferredTime || null,
           mode: data.mode,
           inputsJson: data.inputs,
@@ -112,20 +114,20 @@ retirementPlansRouter.post('/', leadLimiter, optionalUser, async (req, res) => {
           requiredFund: data.requiredFund ?? null,
           projectedFund: data.projectedFund ?? null,
           status: 'NEW',
-          notes: data.notes || null,
+          notes: data.notes ? encrypt(data.notes) : null,
           userId: req.user?.id || null,
         },
       }),
       prisma.lead.create({
         data: {
           name: data.name,
-          phone: data.phone,
+          phone: encrypt(data.phone),
           interest:
             data.mode === 'ADVANCED'
               ? 'วางแผนเกษียณเชิงลึก (LW365 Retirement Planner)'
               : 'วางแผนงบประมาณหลังเกษียณ (LW365 Budget Calculator)',
           preferredTime: data.preferredTime || null,
-          notes: leadSummaryLines.join('\n'),
+          notes: encrypt(leadSummaryLines.join('\n')),
           userId: req.user?.id || null,
           status: 'NEW',
         },
@@ -134,7 +136,7 @@ retirementPlansRouter.post('/', leadLimiter, optionalUser, async (req, res) => {
 
     return res.status(201).json({
       message: 'บันทึกแผนและส่งข้อมูลให้ที่ปรึกษาเรียบร้อยแล้ว ทีมงานจะติดต่อกลับภายใน 24 ชั่วโมง',
-      submission,
+      submission: decryptFields(submission, SUBMISSION_PII_FIELDS),
       leadId: lead.id,
     });
   } catch (error) {
@@ -168,14 +170,18 @@ retirementPlansRouter.get('/', authenticateUser, async (req, res) => {
           },
         },
       });
-      return res.json({ submissions });
+      return res.json({
+        submissions: submissions.map((s) => decryptFields(s, SUBMISSION_PII_FIELDS)),
+      });
     }
 
     const ownSubmissions = await prisma.retirementPlanSubmission.findMany({
       where: { userId: req.user.id },
       orderBy: { createdAt: 'desc' },
     });
-    return res.json({ submissions: ownSubmissions });
+    return res.json({
+      submissions: ownSubmissions.map((s) => decryptFields(s, SUBMISSION_PII_FIELDS)),
+    });
   } catch (error) {
     console.error('[Get Retirement Plan Submissions Error]:', error);
     return res.status(500).json({ error: 'ไม่สามารถดึงข้อมูลแผนหลังเกษียณได้' });
@@ -201,10 +207,15 @@ retirementPlansRouter.patch('/:id', authenticateUser, requireAdmin, async (req, 
       where: { id },
       data: {
         ...(parsed.data.status ? { status: parsed.data.status } : {}),
-        ...(parsed.data.notes !== undefined ? { notes: parsed.data.notes } : {}),
+        ...(parsed.data.notes !== undefined
+          ? { notes: parsed.data.notes ? encrypt(parsed.data.notes) : null }
+          : {}),
       },
     });
-    return res.json({ message: 'อัปเดตสถานะสำเร็จ', submission: updated });
+    return res.json({
+      message: 'อัปเดตสถานะสำเร็จ',
+      submission: decryptFields(updated, SUBMISSION_PII_FIELDS),
+    });
   } catch (error) {
     console.error('[Update Retirement Plan Submission Error]:', error);
     return res.status(500).json({ error: 'ไม่สามารถอัปเดตข้อมูลได้' });

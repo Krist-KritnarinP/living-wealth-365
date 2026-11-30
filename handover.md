@@ -1346,3 +1346,38 @@ npm start     # Runs on http://localhost:5001 (Health check: /api/health)
 
 
 
+
+## 60. International Security Hardening & Publication of Article EP.3 (November 30, 2026)
+- **Status**: **Completed, Tested & Pushed**
+- **Security Hardening (International Security Standards & PDPA Protection)**:
+  1. **Privilege Escalation Mitigation**:
+     - Strict development barrier: `POST /api/auth/demo-session` locked with `if (process.env.NODE_ENV !== 'development') return res.status(403)`.
+     - Frontend sanitization: Removed auto-admin elevation `useEffect` from `AuthContext.jsx` and removed auto-admin demo-session request from `api.js` response interceptor.
+  2. **Application-Level Customer PII Field Encryption (AES-256-GCM)**:
+     - Implemented `src/lib/crypto.js` with 256-bit AES-GCM encryption using `ENCRYPTION_KEY` (format: `enc:v1:<iv>:<authTag>:<ciphertext>`).
+     - Customer sensitive data (`phone`, `lineId`, `notes`) encrypted prior to storing in PostgreSQL across `leads` and `retirementPlanSubmissions`, and decrypted on-the-fly only for authenticated requests.
+     - Backwards compatibility built-in for legacy unencrypted records.
+     - Customer PII removed from browser `localStorage` (`lw365_leads` removed, memory state cleared on `logout()`).
+  3. **File Upload Hardening**:
+     - Removed `image/svg+xml` from `allowedMimeTypes` in `upload.js` to eliminate Stored XSS vectors.
+     - Protected `GET /api/upload/storage` and `GET /api/upload/status` with `authenticateUser, requireAdmin`.
+  4. **Backend Infrastructure Hardening**:
+     - Added `app.set('trust proxy', 1)` in `src/index.js` for reverse proxy IP rate-limiting accuracy.
+     - Added `express.json({ limit: '1mb' })` and urlencoded limit to protect against payload flooding.
+     - Enforced `isActive === true` check on public `GET /api/products/:id` (with Admin bypass).
+     - Applied Zod validation across `auth` (`/register`, `/profile`), `products`, `posts`, and `insurancePlans`.
+     - Added collision-safe slug generation in `posts.js` and `insurancePlans.js`.
+  5. **Admin CMS Sync & Error Handling**:
+     - Added `DELETE /api/leads/:id` with `requireAdmin` check on backend and UI deletion in `AdminDashboardPage.jsx` protected by enterprise 4-digit PIN modal (`SecurityConfirmModal`).
+     - Removed error-swallowing `catch {}` in `AuthContext.jsx` and implemented optimistic rollbacks with real error propagation to the UI.
+- **Publication of Article EP.3**:
+  - Title: `"EP3 : รายจ่ายที่ไม่ได้มาทุกเดือน อาจทำให้แผนเกษียณสะดุดได้อย่างไร?"`
+  - Slug: `ep3-irregular-expenses-retirement`
+  - Author: `Admin B` (linked to `joy_curator` in PostgreSQL database)
+  - Pillar: `WEALTH` | PostType: `ARTICLE` | Category: `การวางแผนการเงิน` | ReadTime: `4 นาที` | Published: `true`
+  - Cover Image: User-uploaded infographic saved to `living wealth 365 front end/public/images/ep3-irregular-expenses.jpg` and `uploads/`.
+  - Content: 100% verbatim Thai prose as specified by the user.
+- **Verification**:
+  - `38/38` unit tests passed (`npm test`), including new `securityHardening.test.js`.
+  - `0 errors` on linter (`oxlint`).
+  - Production build completed successfully (`vite build`, 1.93s).

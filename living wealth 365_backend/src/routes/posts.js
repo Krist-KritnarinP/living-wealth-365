@@ -1,8 +1,31 @@
 import { Router } from 'express';
+import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { authenticateUser, requireAdmin, optionalUser } from '../middleware/auth.js';
 
 export const postsRouter = Router();
+
+const isValidMediaUrl = (url) => {
+  if (!url) return true;
+  return /^(https?:\/\/|\/)/i.test(url.trim());
+};
+
+const createPostSchema = z.object({
+  title: z.string().trim().min(2, 'กรุณาระบุหัวข้อบทความอย่างน้อย 2 ตัวอักษร').max(300),
+  slug: z.string().trim().max(300).optional(),
+  content: z.string().trim().min(10, 'กรุณาระบุเนื้อหาบทความอย่างน้อย 10 ตัวอักษร'),
+  excerpt: z.string().trim().max(1000).nullable().optional(),
+  imageUrl: z.string().trim().max(2048).refine(isValidMediaUrl, 'URL รูปภาพต้องขึ้นต้นด้วย http://, https:// หรือ /').nullable().optional(),
+  category: z.string().trim().max(100).optional().default('การวางแผนการเงิน'),
+  pillar: z.string().trim().max(50).optional().default('JOURNAL'),
+  postType: z.string().trim().max(50).optional().default('ARTICLE'),
+  authorName: z.string().trim().max(100).optional().default('Admin B'),
+  readTime: z.string().trim().max(50).optional().default('5 นาที'),
+  tags: z.string().trim().max(300).nullable().optional(),
+  published: z.boolean().optional().default(true),
+});
+
+const updatePostSchema = createPostSchema.partial();
 
 /**
  * 1. GET /api/posts
@@ -67,45 +90,39 @@ postsRouter.get('/:slug', optionalUser, async (req, res) => {
 
 /**
  * 3. POST /api/posts
- * สร้างบทความใหม่ (สำหรับ Admin)
+ * สร้างบทความใหม่ (สำหรับ Admin - ป้องกัน Slug ชน)
  */
 postsRouter.post('/', authenticateUser, requireAdmin, async (req, res) => {
   try {
-    const {
-      title,
-      slug,
-      content,
-      excerpt,
-      imageUrl,
-      category,
-      pillar,
-      postType,
-      authorName,
-      readTime,
-      tags,
-      published,
-    } = req.body;
-
-    if (!title || !content) {
-      return res.status(400).json({ error: 'กรุณาระบุหัวข้อและเนื้อหาบทความ' });
+    const parsed = createPostSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: parsed.error.issues[0]?.message || 'ข้อมูลบทความไม่ถูกต้อง' });
     }
 
-    const postSlug = slug || title.toLowerCase().replace(/[^a-z0-9ก-๙]+/g, '-');
+    const data = parsed.data;
+    let postSlug = data.slug || data.title.toLowerCase().replace(/[^a-z0-9ก-๙]+/g, '-').replace(/^-|-$/g, '');
+    if (!postSlug) postSlug = `post-${Date.now()}`;
+
+    // เช็กความซ้ำของ Slug เพื่อป้องกัน DB Unique Constraint Error (500)
+    const existing = await prisma.post.findUnique({ where: { slug: postSlug } });
+    if (existing) {
+      postSlug = `${postSlug}-${Date.now().toString().slice(-4)}`;
+    }
 
     const newPost = await prisma.post.create({
       data: {
-        title: title.trim(),
+        title: data.title,
         slug: postSlug,
-        content: content.trim(),
-        excerpt: excerpt ? excerpt.trim() : null,
-        imageUrl: imageUrl ? imageUrl.trim() : null,
-        category: category || 'การวางแผนการเงิน',
-        pillar: pillar || 'JOURNAL',
-        postType: postType || 'ARTICLE',
-        authorName: authorName ? authorName.trim() : 'Admin A & Admin B',
-        readTime: readTime ? readTime.trim() : '5 นาที',
-        tags: tags ? tags.trim() : null,
-        published: published ?? true,
+        content: data.content,
+        excerpt: data.excerpt ?? null,
+        imageUrl: data.imageUrl ?? null,
+        category: data.category,
+        pillar: data.pillar,
+        postType: data.postType,
+        authorName: data.authorName,
+        readTime: data.readTime,
+        tags: data.tags ?? null,
+        published: data.published,
         authorId: req.user.id,
       },
     });
@@ -124,36 +141,36 @@ postsRouter.post('/', authenticateUser, requireAdmin, async (req, res) => {
 postsRouter.patch('/:id', authenticateUser, requireAdmin, async (req, res) => {
   try {
     const { id } = req.params;
-    const {
-      title,
-      slug,
-      content,
-      excerpt,
-      imageUrl,
-      category,
-      pillar,
-      postType,
-      authorName,
-      readTime,
-      tags,
-      published,
-    } = req.body;
+    const parsed = updatePostSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: parsed.error.issues[0]?.message || 'ข้อมูลบทความไม่ถูกต้อง' });
+    }
+
+    const data = parsed.data;
+    let postSlug = data.slug;
+    if (postSlug) {
+      postSlug = postSlug.toLowerCase().replace(/[^a-z0-9ก-๙]+/g, '-').replace(/^-|-$/g, '');
+      const existing = await prisma.post.findUnique({ where: { slug: postSlug } });
+      if (existing && existing.id !== id) {
+        postSlug = `${postSlug}-${Date.now().toString().slice(-4)}`;
+      }
+    }
 
     const updatedPost = await prisma.post.update({
       where: { id },
       data: {
-        title: title ? title.trim() : undefined,
-        slug: slug ? slug.trim() : undefined,
-        content: content ? content.trim() : undefined,
-        excerpt: excerpt !== undefined ? excerpt : undefined,
-        imageUrl: imageUrl !== undefined ? imageUrl : undefined,
-        category: category !== undefined ? category : undefined,
-        pillar: pillar !== undefined ? pillar : undefined,
-        postType: postType !== undefined ? postType : undefined,
-        authorName: authorName !== undefined ? authorName : undefined,
-        readTime: readTime !== undefined ? readTime : undefined,
-        tags: tags !== undefined ? tags : undefined,
-        published: published !== undefined ? published : undefined,
+        ...(data.title !== undefined ? { title: data.title } : {}),
+        ...(postSlug !== undefined ? { slug: postSlug } : {}),
+        ...(data.content !== undefined ? { content: data.content } : {}),
+        ...(data.excerpt !== undefined ? { excerpt: data.excerpt } : {}),
+        ...(data.imageUrl !== undefined ? { imageUrl: data.imageUrl } : {}),
+        ...(data.category !== undefined ? { category: data.category } : {}),
+        ...(data.pillar !== undefined ? { pillar: data.pillar } : {}),
+        ...(data.postType !== undefined ? { postType: data.postType } : {}),
+        ...(data.authorName !== undefined ? { authorName: data.authorName } : {}),
+        ...(data.readTime !== undefined ? { readTime: data.readTime } : {}),
+        ...(data.tags !== undefined ? { tags: data.tags } : {}),
+        ...(data.published !== undefined ? { published: data.published } : {}),
       },
     });
 

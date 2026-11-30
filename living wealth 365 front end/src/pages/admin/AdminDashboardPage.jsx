@@ -16,6 +16,7 @@ import {
   Check,
   X,
   Smartphone,
+  Trash2,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -24,15 +25,17 @@ import StatusBadge from '../../components/common/StatusBadge';
 import DashboardLayout from '../../components/common/DashboardLayout';
 import StorageUsageCard from '../../components/admin/StorageUsageCard';
 import AdminRetirementPlansSection from '../../components/admin/AdminRetirementPlansSection';
+import SecurityConfirmModal from '../../components/common/SecurityConfirmModal';
 
 export default function AdminDashboardPage() {
-  const { leads, updateLeadStatus } = useAuth();
+  const { leads, updateLeadStatus, deleteLead } = useAuth();
   const { t } = useLanguage();
   const { showToast } = useToast();
 
   const [filterStatus, setFilterStatus] = useState('ALL');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedLeadForNote, setSelectedLeadForNote] = useState(null);
+  const [selectedLeadForDelete, setSelectedLeadForDelete] = useState(null);
   const [selectedLeadForCall, setSelectedLeadForCall] = useState(null);
   const [copiedPhone, setCopiedPhone] = useState(false);
   const [noteText, setNoteText] = useState('');
@@ -80,6 +83,20 @@ export default function AdminDashboardPage() {
   const handleStatusChange = (leadId, newStatus) => {
     updateLeadStatus(leadId, newStatus);
     showToast(t('statusUpdated'), 'info');
+  };
+
+  const handleDeleteLeadConfirm = async () => {
+    if (!selectedLeadForDelete) return;
+    try {
+      await deleteLead(selectedLeadForDelete.id);
+      showToast(`ลบข้อมูลคำขอของ ${selectedLeadForDelete.name} เรียบร้อยแล้ว`, 'success');
+      if (selectedLeadForCall?.id === selectedLeadForDelete.id) {
+        setSelectedLeadForCall(null);
+      }
+      setSelectedLeadForDelete(null);
+    } catch (err) {
+      showToast(err.response?.data?.error || 'เกิดข้อผิดพลาดในการลบคำขอ', 'error');
+    }
   };
 
   return (
@@ -369,20 +386,30 @@ export default function AdminDashboardPage() {
                         </button>
                       </td>
 
-                      {/* Quick Contact & Call Action Button */}
+                      {/* Quick Contact & Call Action Button + Delete Lead Button */}
                       <td className="py-4 pr-4 text-right whitespace-nowrap">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedLeadForCall(lead);
-                            setCopiedPhone(false);
-                          }}
-                          className="btn btn-sm btn-outline btn-primary rounded-xl font-bold gap-1.5 shadow-xs whitespace-nowrap cursor-pointer hover:scale-105 transition-transform"
-                          title="คลิกเพื่อเปิดข้อมูลติดต่อและจัดการโทรหาลูกค้า"
-                        >
-                          <PhoneCall className="w-3.5 h-3.5" />
-                          <span>{lead.phone}</span>
-                        </button>
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedLeadForCall(lead);
+                              setCopiedPhone(false);
+                            }}
+                            className="btn btn-sm btn-outline btn-primary rounded-xl font-bold gap-1.5 shadow-xs whitespace-nowrap cursor-pointer hover:scale-105 transition-transform"
+                            title="คลิกเพื่อเปิดข้อมูลติดต่อและจัดการโทรหาลูกค้า"
+                          >
+                            <PhoneCall className="w-3.5 h-3.5" />
+                            <span>{lead.phone}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedLeadForDelete(lead)}
+                            className="btn btn-sm btn-ghost text-error/70 hover:text-error hover:bg-error/10 rounded-xl px-2"
+                            title="ลบคำขอคำปรึกษานี้"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))
@@ -606,6 +633,18 @@ export default function AdminDashboardPage() {
             ></div>
           </div>
         )}
+
+        {/* 🔐 Security PIN Confirmation for Lead Deletion */}
+        <SecurityConfirmModal
+          isOpen={!!selectedLeadForDelete}
+          onClose={() => setSelectedLeadForDelete(null)}
+          onConfirm={handleDeleteLeadConfirm}
+          action="delete"
+          title="ยืนยันการลบคำขอคำปรึกษา"
+          itemName={selectedLeadForDelete?.name || 'รายการ Lead'}
+          warningText="เมื่อยืนยันการลบแล้ว ข้อมูลลูกค้าและการติดต่อนี้จะถูกลบออกจากระบบอย่างถาวรตามมาตรฐาน PDPA ไม่สามารถกู้คืนได้"
+          confirmButtonText="ยืนยันการลบ Lead"
+        />
       </div>
     </DashboardLayout>
   );
