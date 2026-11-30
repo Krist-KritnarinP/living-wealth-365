@@ -22,6 +22,7 @@ import {
   Feather,
   Info,
   Calculator,
+  Wallet,
   ShoppingBag,
   Presentation,
 } from 'lucide-react';
@@ -126,6 +127,13 @@ export default function Navbar() {
           path: `${ROUTES.WEALTH}?tab=finder`,
           icon: Sparkles,
           badge: 'Finder',
+        },
+        {
+          label: language === 'th' ? 'คำนวณงบและวางแผนเกษียณ (LW365 Tools)' : 'Retirement Budget & Financial Tools',
+          desc: language === 'th' ? 'คำนวณรายรับ-รายจ่ายหลังเกษียณ เงินเฟ้อ และกราฟเงินสะสม พร้อมสิทธิ์ PDPA' : 'Plan retirement expenses, inflation & savings projection',
+          path: ROUTES.TOOL_RETIREMENT_BUDGET,
+          icon: Wallet,
+          badge: 'Tools',
         },
         {
           label: language === 'th' ? 'วางแผนและคำนวณภาษี 2568' : 'Tax Planning & Calculator',

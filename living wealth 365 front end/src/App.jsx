@@ -30,6 +30,8 @@ import JournalPage from './pages/public/JournalPage';
 import BlogDetailPage from './pages/public/BlogDetailPage';
 import AboutPage from './pages/public/AboutPage';
 import TaxPlanningPage from './pages/public/TaxPlanningPage';
+import ToolsHubPage from './pages/public/ToolsHubPage';
+import RetirementBudgetPage from './pages/public/RetirementBudgetPage';
 import WorkshopsPage from './pages/public/WorkshopsPage';
 import WorkshopDetailPage from './pages/public/WorkshopDetailPage';
 
@@ -94,6 +96,8 @@ function AppShell() {
           <Route path="/journal/:slug" element={<BlogDetailPage />} />
           <Route path={ROUTES.ABOUT} element={<AboutPage />} />
           <Route path={ROUTES.TAX} element={<TaxPlanningPage />} />
+          <Route path={ROUTES.TOOLS} element={<ToolsHubPage />} />
+          <Route path={ROUTES.TOOL_RETIREMENT_BUDGET} element={<RetirementBudgetPage />} />
           <Route path={ROUTES.WORKSHOPS} element={<WorkshopsPage />} />
           <Route path="/workshops/:slug" element={<WorkshopDetailPage />} />
 

@@ -6,6 +6,7 @@ import { ROUTES } from '../../constants/routes';
 import { resolveAssetUrl } from '../../api';
 import { stripImageFrame } from '../../utils/imageFrame';
 import LeadCaptureForm from '../../components/forms/LeadCaptureForm';
+import RelatedToolBanner from '../../components/tools/RelatedToolBanner';
 
 export default function BlogDetailPage() {
   const { slug } = useParams();
@@ -194,6 +195,11 @@ export default function BlogDetailPage() {
           </button>
         </div>
       </article>
+
+      {/* Related LW365 Financial Tool CTA */}
+      <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 max-w-4xl mx-auto">
+        <RelatedToolBanner post={post} />
+      </section>
 
       {/* Consult on this topic */}
       <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 max-w-4xl mx-auto">

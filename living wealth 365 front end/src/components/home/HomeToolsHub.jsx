@@ -1,10 +1,19 @@
 import { useState } from 'react';
-import { Compass, Calculator, ShieldCheck } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Compass, Calculator, ShieldCheck, Wallet, ArrowRight } from 'lucide-react';
+import { ROUTES } from '../../constants/routes';
 import LifeMapTeaser from '../common/LifeMapTeaser';
 import TaxTeaser from '../tax/TaxTeaser';
 import InsurancePlanFinder from '../insurance/InsurancePlanFinder';
+import RetirementBudgetCalculator from '../tools/RetirementBudgetCalculator';
 
 const TOOL_TABS = [
+  {
+    id: 'retirement',
+    label: 'งบหลังเกษียณ',
+    shortDesc: 'คำนวณรายรับ-รายจ่ายและแผนเกษียณ',
+    icon: Wallet,
+  },
   {
     id: 'lifemap',
     label: 'Life Map 6 มิติ',
@@ -43,7 +52,7 @@ export default function HomeToolsHub({ plans = [], onRequestQuote }) {
             เครื่องมือช่วยวางแผนชีวิตและการเงิน
           </h2>
           <p className="text-sm sm:text-base text-base-content/75">
-            เลือกเครื่องมือที่ต้องการเพื่อประเมินสมดุลชีวิต คำนวณภาษี หรือค้นหาแผนประกันที่เหมาะสม
+            เลือกเครื่องมือที่ต้องการเพื่อวางแผนงบหลังเกษียณ ประเมินสมดุลชีวิต คำนวณภาษี หรือค้นหาแผนประกันที่เหมาะสม
           </p>
         </div>
 
@@ -84,6 +93,20 @@ export default function HomeToolsHub({ plans = [], onRequestQuote }) {
         id={`tool-panel-${activeTool}`}
         aria-labelledby={`tool-tab-${activeTool}`}
       >
+        {activeTool === 'retirement' && (
+          <div className="space-y-4">
+            <div className="flex justify-end">
+              <Link
+                to={ROUTES.TOOL_RETIREMENT_BUDGET}
+                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-primary hover:text-secondary transition-colors"
+              >
+                <span>เปิดหน้าเครื่องคำนวณเต็มจอ</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
+            </div>
+            <RetirementBudgetCalculator initialMode="BASIC" autoPromptPdpa={false} />
+          </div>
+        )}
         {activeTool === 'lifemap' && <LifeMapTeaser standalone={false} />}
         {activeTool === 'tax' && <TaxTeaser />}
         {activeTool === 'finder' && (

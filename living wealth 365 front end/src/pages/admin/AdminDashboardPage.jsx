@@ -23,6 +23,7 @@ import { useToast } from '../../context/ToastContext';
 import StatusBadge from '../../components/common/StatusBadge';
 import DashboardLayout from '../../components/common/DashboardLayout';
 import StorageUsageCard from '../../components/admin/StorageUsageCard';
+import AdminRetirementPlansSection from '../../components/admin/AdminRetirementPlansSection';
 
 export default function AdminDashboardPage() {
   const { leads, updateLeadStatus } = useAuth();
@@ -183,6 +184,9 @@ export default function AdminDashboardPage() {
 
         {/* 📊 Cloudflare R2 Storage & Image Size Inspector */}
         <StorageUsageCard />
+
+        {/* 📊 PDPA-Consented Retirement Budget & Planner Submissions */}
+        <AdminRetirementPlansSection />
 
         {/* CRM Pipeline Table Card */}
         <div className="zen-surface rounded-3xl p-6 sm:p-8 border border-base-300/60 shadow-xs space-y-6">

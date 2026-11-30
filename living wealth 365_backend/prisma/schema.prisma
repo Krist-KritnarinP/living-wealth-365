@@ -70,9 +70,10 @@ model User {
   role        Role       @default(CUSTOMER)
   
   // Relations
-  leads       Lead[]     // ประวัติการส่งฟอร์มขอคำปรึกษา
-  posts       Post[]     // บทความที่เขียน (สำหรับ Admin)
-  wishlists   Wishlist[] // สินค้าสายมูที่บันทึกไว้ใน Wishlist
+  leads           Lead[]                     // ประวัติการส่งฟอร์มขอคำปรึกษา
+  posts           Post[]                     // บทความที่เขียน (สำหรับ Admin)
+  wishlists       Wishlist[]                 // สินค้าสายมูที่บันทึกไว้ใน Wishlist
+  retirementPlans RetirementPlanSubmission[] // แผนงบประมาณหลังเกษียณที่ยินยอมบันทึกตาม PDPA
   
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
@@ -240,4 +241,34 @@ model WorkshopFeedback {
   updatedAt  DateTime  @updatedAt
 
   @@map("workshop_feedbacks")
+}
+
+// 9. แผนงบประมาณหลังเกษียณ (LW365 Retirement Budget & Planner - เก็บเฉพาะผู้ที่ยินยอม PDPA)
+model RetirementPlanSubmission {
+  id              String     @id @default(uuid())
+  consentAccepted Boolean    @default(true)
+  consentVersion  String     @default("PDPA-2562-v1")
+  consentAt       DateTime   @default(now())
+  name            String
+  phone           String
+  lineId          String?
+  preferredTime   String?
+  mode            String     @default("BASIC") // 'BASIC' | 'ADVANCED'
+  inputsJson      Json
+  summaryJson     Json
+  monthlyExpense  Int        @default(0)
+  monthlyIncome   Int        @default(0)
+  monthlyGap      Int        @default(0)
+  requiredFund    Float?
+  projectedFund   Float?
+  status          LeadStatus @default(NEW)
+  notes           String?    @db.Text
+
+  userId          String?
+  user            User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  @@map("retirement_plan_submissions")
 }

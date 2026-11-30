@@ -1275,6 +1275,30 @@ npm start     # Runs on http://localhost:5001 (Health check: /api/health)
   - `npm test`: **28/28 pass**.
   - `npm run build` (`vite build` + `@tailwindcss/vite` 4.3.3): clean in ~964ms; compiled CSS verified to contain `data-theme="zen-dark"`, `wrap-anywhere`, `bg-linear-to-*`, `inset-shadow-sm`, `rounded-4xl`, `animate-fade-in`, `animate-draw-line`, and `z-60`.
 
+## 58. LW365 Retirement Budget & Planner (Option C: Phase 1 + Phase 2 + PDPA Backend + Financial Tools Hub) (November 30, 2026)
+- **Status**: **Completed, Browser QAQC Verified & Pushed**
+- **Skills Applied**: `interface-design`, `anti-slop-craft`, `ux-writing`, `modern-web-guidance` (`dialog`, `forms`).
+- **Backend (PostgreSQL + Prisma + Express ESM)**:
+  - Added `RetirementPlanSubmission` model (`retirement_plan_submissions`) in `living wealth 365_backend/prisma/schema.prisma` and synced live Supabase PostgreSQL via `npx prisma db push`.
+  - Created `living wealth 365_backend/src/routes/retirementPlans.js` mounted at `/api/retirement-plans` in `src/index.js`:
+    - `POST /api/retirement-plans` (public, `leadLimiter` rate-limited, Zod-validated, strictly enforces `consentAccepted: true` per PDPA 2562, honeypot spam guard, atomically saves structured plan AND creates a CRM `Lead` in `prisma.$transaction`).
+    - `GET /api/retirement-plans` (Admin sees all / Customer sees own), `PATCH /api/retirement-plans/:id` (Admin status/notes update), `DELETE /api/retirement-plans/:id` (Admin PDPA Right to Erasure).
+- **Frontend (Pure JS + React 19 + Tailwind CSS v4 + DaisyUI 5)**:
+  - Created `src/constants/financialTools.js` (registry for LW365 Financial Tools & Retirement Series EP6–EP36) and `src/utils/retirementBudgetCalculator.js` (Phase 1 basic budget math + Phase 2 inflation/age/savings/returns year-by-year simulator + formal Thai copy builder) with 6 new unit tests in `tests/retirementBudgetCalculator.test.js`.
+  - Built modular components in `src/components/tools/`:
+    - `PdpaConsentGate.jsx` (native `<dialog>` with `showModal()`, Zen Glass theme, 2 explicit choices: `SAVE_FOR_CONSULTATION` vs `PRIVACY_ONLY`, plus `PdpaStatusBar` to switch anytime)
+    - `RetirementBasicForm.jsx` (Section 01: 6 expense categories + annual irregular ÷ 12 preview + monthly retirement income + sample fill/reset)
+    - `RetirementAdvancedForm.jsx` (Phase 2: Conservative/Balanced/Growth presets, age timeline, inflation, savings, pre/post returns)
+    - `RetirementSummaryCard.jsx` (Section 02: deep Navy CI card `#023E8D` / `#0D2444` in Light & Dark modes, real-time comparison bars, category breakdown, Phase 2 KPIs, Copy / Reset / Print PDF, and PDPA-gated consultation submit form)
+    - `RetirementProjectionChart.jsx` (responsive interactive SVG area chart using theme tokens `--color-primary`/`--color-secondary`, age scrubber, collapsible milestone table)
+    - `RetirementBudgetCalculator.jsx` & `RelatedToolBanner.jsx`.
+  - Created pages `src/pages/public/ToolsHubPage.jsx` (`/tools`), `src/pages/public/RetirementBudgetPage.jsx` (`/tools/retirement-budget`), and `src/components/admin/AdminRetirementPlansSection.jsx` integrated into `AdminDashboardPage.jsx`.
+  - Wired into `routes.js`, `App.jsx`, `api.js`, `Navbar.jsx` (`Learning` menu), `HomeToolsHub.jsx` (4th tab `งบหลังเกษียณ`), and `BlogDetailPage.jsx` (related tool banner).
+- **Verification & Browser QAQC**:
+  - **34/34 unit tests pass** (`npm test`), **0 lint warnings & 0 errors** on all new files (`oxlint`), clean `vite build`.
+  - Backend verified: `POST /api/retirement-plans` rejects `consentAccepted: false` with HTTP `400`, stores `consentAccepted: true` with HTTP `201` (creating linked `Lead`), and QAQC test rows were cleanly removed.
+  - Browser QAQC verified Desktop (`1280×800`) and Mobile (`375×812`) with 0 horizontal overflow, 0 console/network errors; caught & fixed Dark Mode Navy card contrast (`#0D2444`), Dark Mode SVG curve contrast (`var(--color-primary)`), copied button contrast, advanced label alignment, and age-60 milestone table retirement income, then re-verified PASS.
+
 
 
 

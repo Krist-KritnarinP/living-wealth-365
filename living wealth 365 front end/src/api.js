@@ -124,6 +124,18 @@ export const workshopsApi = {
   deleteFeedback: (id) => api.delete(`/workshops/feedbacks/${id}`).then((res) => res.data),
 };
 
+// 📊 LW365 Financial Tools — Retirement Budget & Planner APIs (PDPA Consent Required)
+export const retirementPlansApi = {
+  submit: (data) => api.post('/retirement-plans', data).then((res) => res.data),
+  getAll: (status) =>
+    api
+      .get('/retirement-plans', { params: status ? { status } : {} })
+      .then((res) => res.data.submissions),
+  update: (id, data) =>
+    api.patch(`/retirement-plans/${id}`, data).then((res) => res.data.submission),
+  delete: (id) => api.delete(`/retirement-plans/${id}`).then((res) => res.data),
+};
+
 // 📂 File Upload APIs (Images & PDFs)
 export const uploadApi = {
   uploadFile: (file, onProgress) => {

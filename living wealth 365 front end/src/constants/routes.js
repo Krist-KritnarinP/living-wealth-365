@@ -20,6 +20,8 @@ export const ROUTES = {
   ABOUT: '/about',
 
   // 🔄 Backwards Compatibility & Direct Gateways
+  TOOLS: '/tools',
+  TOOL_RETIREMENT_BUDGET: '/tools/retirement-budget',
   BLOG: '/journal',
   BLOG_DETAIL: (slug = ':slug') => `/journal/${slug}`,
   MUTELU: '/earth-energy',
