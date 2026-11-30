@@ -32,7 +32,8 @@ export function AuthProvider({ children }) {
   });
   const [posts, setPosts] = useState(() => {
     localStorage.removeItem('lw365_posts');
-    const saved = localStorage.getItem('lw365_posts_v2');
+    localStorage.removeItem('lw365_posts_v2');
+    const saved = localStorage.getItem('lw365_posts_v3');
     return saved ? JSON.parse(saved) : INITIAL_POSTS;
   });
   const [products, setProducts] = useState(() => {
@@ -73,7 +74,7 @@ export function AuthProvider({ children }) {
 
   // Persist posts
   useEffect(() => {
-    localStorage.setItem('lw365_posts_v2', JSON.stringify(posts));
+    localStorage.setItem('lw365_posts_v3', JSON.stringify(posts));
   }, [posts]);
 
   // Persist products

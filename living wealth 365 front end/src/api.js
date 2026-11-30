@@ -144,6 +144,15 @@ export const resolveAssetUrl = (url, fallback = '') => {
   if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:')) {
     return url;
   }
+  // Frontend static assets served directly by Vite / Vercel public directory
+  if (
+    url.startsWith('/images/') ||
+    url.startsWith('/assets/') ||
+    url.startsWith('/icons/') ||
+    url.startsWith('/favicon')
+  ) {
+    return url;
+  }
   const serverBase =
     import.meta.env.VITE_SERVER_URL ||
     (import.meta.env.VITE_API_URL

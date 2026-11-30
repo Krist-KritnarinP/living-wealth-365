@@ -1409,3 +1409,11 @@ npm start     # Runs on http://localhost:5001 (Health check: /api/health)
   - Browser QAQC subagent verified across Desktop (`1280x800`) and Mobile (`375x812`).
   - Unit tests: `38/38 passed` (`npm test`).
   - Production build: `vite build` completed in `976ms`.
+
+### [MILESTONE UPDATE - 2026-12-01]: Fix Article EP.3 Data Fallback & Asset URL Resolution
+- **Issue Resolved**: Article EP.3 (`EP3 : รายจ่ายที่ไม่ได้มาทุกเดือน อาจทำให้แผนเกษียณสะดุดได้อย่างไร?`) was not appearing on the frontend if the user visited while the backend port was disconnected or if the browser had cached an older `lw365_posts_v2` key without EP.3. Additionally, `/images/` paths were being incorrectly rewritten to backend origin by `resolveAssetUrl`, causing local cover images to 404 and fall back to Unsplash stock photos.
+- **Key Changes**:
+  1. `living wealth 365 front end/src/constants/mockData.js`: Populated `INITIAL_POSTS` with all 3 published articles (EP.1, EP.2, EP.3) with full Thai content, metadata, and author tags (`Admin A` and `Admin B`).
+  2. `living wealth 365 front end/src/context/AuthContext.jsx`: Upgraded post cache key to `lw365_posts_v3` and removed `lw365_posts_v2` on initialization to force immediate client-side refresh.
+  3. `living wealth 365 front end/src/api.js`: Updated `resolveAssetUrl` to bypass backend proxying for frontend static directories (`/images/`, `/assets/`, `/icons/`, `/favicon`).
+  4. Visual Verification: Confirmed with headless browser QAQC on `http://localhost:5173/journal` and `http://localhost:5173/journal/ep3-irregular-expenses-retirement` that the EP.03 infographic image, title, author "Admin B", article copy, and retirement calculator CTA render cleanly.
