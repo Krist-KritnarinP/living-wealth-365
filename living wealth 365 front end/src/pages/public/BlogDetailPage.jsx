@@ -8,6 +8,23 @@ import { stripImageFrame } from '../../utils/imageFrame';
 import LeadCaptureForm from '../../components/forms/LeadCaptureForm';
 import RelatedToolBanner from '../../components/tools/RelatedToolBanner';
 
+// Helper to render bold (**text**) and inline formatting
+function renderInlineFormatting(text) {
+  if (!text || typeof text !== 'string') return text;
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  if (parts.length === 1) return text;
+  return parts.map((part, i) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return (
+        <strong key={i} className="font-bold text-primary">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return part;
+  });
+}
+
 export default function BlogDetailPage() {
   const { slug } = useParams();
   const { posts } = useAuth();
@@ -152,7 +169,7 @@ export default function BlogDetailPage() {
                   <ul key={idx} className="space-y-2 pl-4 list-disc">
                     {paragraph.split('\n').map((item, iIdx) => (
                       <li key={iIdx} className="text-base">
-                        {item.replace('- ', '')}
+                        {renderInlineFormatting(item.replace('- ', ''))}
                       </li>
                     ))}
                   </ul>
@@ -161,13 +178,13 @@ export default function BlogDetailPage() {
               if (paragraph.startsWith('> ')) {
                 return (
                   <blockquote key={idx} className="p-4 rounded-xl border-l-4 border-secondary bg-secondary/10 text-base italic">
-                    {paragraph.replace('> ', '')}
+                    {renderInlineFormatting(paragraph.replace('> ', ''))}
                   </blockquote>
                 );
               }
               return (
                 <p key={idx} className="leading-relaxed">
-                  {paragraph}
+                  {renderInlineFormatting(paragraph)}
                 </p>
               );
             })}
