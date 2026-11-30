@@ -1301,6 +1301,26 @@ npm start     # Runs on http://localhost:5001 (Health check: /api/health)
     - Extracted `src/components/tools/RetirementMilestoneTable.jsx` (46 lines) from `RetirementProjectionChart.jsx` (reduced 345 → 224 lines) and consolidated SVG chart config constants.
     - Deduplicated `formatInputDisplay` into `src/utils/retirementBudgetCalculator.js`, `readSavedPdpaMode()` in `RetirementBudgetCalculator.jsx`, single-effect `refreshKey` in `AdminRetirementPlansSection.jsx`, and added `key={initialMode}` in `RetirementBudgetPage.jsx` so URL query transitions (`?mode=advanced`) sync reliably.
   - Backend verified: `POST /api/retirement-plans` rejects `consentAccepted: false` with HTTP `400`, stores `consentAccepted: true` with HTTP `201` (creating linked `Lead`), and QAQC test rows were cleanly removed.
+
+## 59. Intuitive 5-Menu Navbar & Soft Editorial Home Page — Option B (November 30, 2026)
+- **Status**: **Completed, Browser QAQC Verified & Pushed**
+- **Navbar Restructuring (`src/components/common/Navbar.jsx`)**:
+  - Replaced internal philosophical groupings (`Living / Learning / Connecting`) with **5 unmistakable top-level menus**:
+    1. `หน้าแรก` (`/`)
+    2. `บทความ & เครื่องมือ` (dropdown: Journal & Notes, Life Map 6 มิติ, Wellbeing & Inner Life, คำนวณงบหลังเกษียณ, คำนวณภาษี 2568, ศูนย์รวมเครื่องมือ)
+    3. `สินค้า & บริการ` (dropdown: แร่ธาตุ & หินคัดสรร `/earth-energy`, แผนประกันชีวิต & สุขภาพ AIA `/wealth`, คัดกรอง & ประมาณการเบี้ย AIA)
+    4. `Workshops` (`/workshops`)
+    5. `About` (`/about`)
+  - Mirrored cleanly in Mobile Drawer; widened dropdown to `w-96` without truncation and refined `1280px` (`xl`) spacing/sizing so rightmost buttons stay inside the pill (`1239px <= 1256px`), plus fixed `text-neutral` -> `text-base-content/75` contrast on Dark Mode Wishlist Heart & Moon icons.
+- **Soft Editorial Home Page — Option B (`src/pages/public/HomePage.jsx` & `src/components/home/`)**:
+  - Removed filler sentence `"จัดหมวดหมู่ชัดเจนเพื่อให้คุณเข้าถึงข้อมูลและบริการที่ตรงใจได้ทันที"` (`siteCustomizerDefaults.js`), bumped `SiteCustomizerContext.jsx` key to `lw365_site_customizer_v6`.
+  - Replaced boxy 4-card Bento / heavy embedded widgets (`HomePathwaysBento`, `HomeToolsHub`, `HomeCuratedShowcase`, `HomeContactHub`) with 3 breathing, low-border editorial components:
+    1. **`HomeToolsStrip.jsx`**: Compact 4-tab 10-second micro-preview strip (`งบหลังเกษียณ`, `คำนวณภาษี 2568`, `สมดุลชีวิต 6 มิติ`, `คัดกรองแผน AIA`) linking smoothly into full tool pages.
+    2. **`HomeEditorialOfferings.jsx`**: Stories & Articles first → organic scroll into Offerings (`Workshops`, `Wealth & AIA`, `Curated Minerals`) using open editorial alternating splits and hairline dividers instead of stacked boxes.
+    3. **`HomeSoftConnect.jsx`**: Unified Admin A & Admin B introduction + 1-click LINE quick-copy + collapsible callback form (`LeadCaptureForm`) hidden at rest.
+- **Verification**:
+  - `34/34` unit tests pass (`npm test`), `0 warnings / 0 errors` on all new Home modules (`oxlint`), clean `vite build` (`1.61s`).
+  - Browser QAQC verified `1280×800` & `375×812` with 0 page horizontal overflow, exact `1239px` rightmost button inside `1256px` navbar pill, fixed Tax marginal rate display (`15%`), Dark Mode icon contrast, and collapsible contact form toggle.
   - Browser QAQC verified Desktop (`1280×800`) and Mobile (`375×812`) with 0 horizontal overflow, 0 console/network errors; caught & fixed Dark Mode Navy card contrast (`#0D2444`), Dark Mode SVG curve contrast (`var(--color-primary)`), copied button contrast, advanced label alignment, and age-60 milestone table retirement income, then re-verified PASS.
 
 

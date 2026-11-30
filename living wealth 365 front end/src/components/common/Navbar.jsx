@@ -14,7 +14,6 @@ import {
   Compass,
   Sparkles,
   BookOpen,
-  MessageCircle,
   Activity,
   Gem,
   Coins,
@@ -29,7 +28,6 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { useSiteCustomizer } from '../../context/SiteCustomizerContext';
 import { ROUTES } from '../../constants/routes';
 import BrandLogo from './BrandLogo';
 
@@ -37,7 +35,6 @@ export default function Navbar() {
   const { theme, toggleTheme, currentUser, wishlist } = useAuth();
   const { cartCount, openCart } = useCart();
   const { language, toggleLanguage, t } = useLanguage();
-  const { content } = useSiteCustomizer();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(null);
@@ -79,110 +76,86 @@ export default function Navbar() {
     return location.pathname.startsWith(path);
   };
 
-  // 3 Core Gateways with 7 Content Pillars
-  const gateways = [
+  // Intuitive Dropdown Menus (Desktop 5-item top bar: Home | บทความ & เครื่องมือ | สินค้า & บริการ | Workshops | About)
+  const menuGroups = [
     {
-      id: 'living',
-      title: 'Living',
-      thaiSub: '(วิถีชีวิต)',
-      icon: Sparkles,
+      id: 'articles-tools',
+      title: language === 'th' ? 'บทความ & เครื่องมือ' : 'Articles & Tools',
+      icon: BookOpen,
       items: [
         {
-          label: language === 'th' ? 'Life (สมดุลชีวิต 6 มิติ)' : 'Life (6 Dimensions)',
-          desc: language === 'th' ? 'เป้าหมายชีวิต การออกแบบเวลา และความสุข' : 'Purpose, Time Design & Life Map',
-          path: ROUTES.LIFE,
-          icon: Compass,
-          badge: 'Life Map',
+          label: language === 'th' ? "บทความ & Admin A's Notes" : "Journal & Admin A's Notes",
+          desc: language === 'th' ? 'ซีรีส์วางแผนเกษียณ ภาษี และเรื่องราวจาก Admin A & Admin B' : 'Retirement series, tax insights & field notes',
+          path: ROUTES.JOURNAL,
+          icon: Feather,
         },
         {
-          label: language === 'th' ? 'Wellbeing (อายุวัฒนะ & สุขภาพ)' : 'Wellbeing (Longevity)',
-          desc: language === 'th' ? 'ศาสตร์ชะลอวัย สุขภาพระดับเซลล์ และ Health Sanctuary' : 'Cellular health, sleep & holistic recovery',
+          label: language === 'th' ? 'สมดุลชีวิต 6 มิติ (Life Map)' : 'Life Map (6 Dimensions)',
+          desc: language === 'th' ? 'ออกแบบเป้าหมายชีวิต เวลา และความสมดุลทั้ง 6 ด้าน' : 'Purpose, time design & 6 life dimensions',
+          path: ROUTES.LIFE,
+          icon: Compass,
+        },
+        {
+          label: language === 'th' ? 'สุขภาพ & โลกภายใน (Wellbeing)' : 'Wellbeing & Inner Life',
+          desc: language === 'th' ? 'ศาสตร์ชะลอวัย การพักผ่อน และการฝึกสติ' : 'Longevity, sleep recovery & stillness',
           path: ROUTES.WELLBEING,
           icon: Activity,
         },
         {
-          label: language === 'th' ? 'Earth & Energy (แร่ธาตุธรรมชาติ)' : 'Earth & Energy (Minerals)',
-          desc: language === 'th' ? 'วิทยาศาสตร์ผลึก หินคัดสรร และพลังงานจักระ' : 'Mineralogy, curated crystals & natural stones',
-          path: ROUTES.EARTH_ENERGY,
-          icon: Gem,
-          badge: '3D Orb',
-        },
-      ],
-    },
-    {
-      id: 'learning',
-      title: 'Learning',
-      thaiSub: '(การเรียนรู้)',
-      icon: BookOpen,
-      items: [
-        {
-          label: language === 'th' ? 'Wealth (สถาปัตยกรรมการเงิน)' : 'Wealth Architecture',
-          desc: language === 'th' ? 'การปกป้อง พอร์ตเกษียณ และแผนความคุ้มครองชีวิต' : 'Protection, annuity & life coverage plans',
-          path: ROUTES.WEALTH,
-          icon: Coins,
-        },
-        {
-          label: language === 'th' ? 'คัดกรอง & ประมาณการเบี้ย AIA' : 'AIA Plan Finder & Estimator',
-          desc: language === 'th' ? 'เลือกช่วงอายุ รายได้ และเป้าหมาย เพื่อประเมินเบี้ยและค้นหาแผนที่เหมาะกับคุณ' : 'Match AIA plans and estimate premiums by age, income & goals',
-          path: `${ROUTES.WEALTH}?tab=finder`,
-          icon: Sparkles,
-          badge: 'Finder',
-        },
-        {
-          label: language === 'th' ? 'คำนวณงบและวางแผนเกษียณ (LW365 Tools)' : 'Retirement Budget & Financial Tools',
-          desc: language === 'th' ? 'คำนวณรายรับ-รายจ่ายหลังเกษียณ เงินเฟ้อ และกราฟเงินสะสม พร้อมสิทธิ์ PDPA' : 'Plan retirement expenses, inflation & savings projection',
+          label: language === 'th' ? 'คำนวณงบและวางแผนเกษียณ' : 'Retirement Budget & Planner',
+          desc: language === 'th' ? 'ประเมินรายรับ-รายจ่ายหลังเกษียณ เงินเฟ้อ และกราฟเงินสะสม' : 'Plan retirement expenses, inflation & projection',
           path: ROUTES.TOOL_RETIREMENT_BUDGET,
           icon: Wallet,
           badge: 'Tools',
         },
         {
-          label: language === 'th' ? 'วางแผนและคำนวณภาษี 2568' : 'Tax Planning & Calculator',
-          desc: language === 'th' ? 'คำนวณภาษีเงินได้บุคคลธรรมดาและสิทธิลดหย่อน AIA' : 'Personal income tax calculator & tax-saving strategies',
+          label: language === 'th' ? 'คำนวณภาษี 2568' : 'Tax Calculator 2025',
+          desc: language === 'th' ? 'ประเมินฐานภาษีบุคคลธรรมดาและสิทธิลดหย่อนเบื้องต้น' : 'Personal income tax & deduction estimator',
           path: ROUTES.TAX,
           icon: Calculator,
         },
         {
-          label: language === 'th' ? 'Inner Life (โลกภายใน & สมาธิ)' : 'Inner Life & Stillness',
-          desc: language === 'th' ? 'ความเงียบสงบ การสังเกตใจ และจิตตื่นรู้' : 'The art of stillness & emotional clarity',
-          path: ROUTES.INNER_LIFE,
+          label: language === 'th' ? 'ศูนย์รวมเครื่องมือทั้งหมด' : 'All Financial Tools',
+          desc: language === 'th' ? 'รวมเครื่องคำนวณชุดวางแผนชีวิตและการเงินของ LW365' : 'Explore the complete LW365 financial tools suite',
+          path: ROUTES.TOOLS,
           icon: Brain,
-        },
-        {
-          label: language === 'th' ? "Journal & Admin A's Notes" : "Journal & Admin A's Notes",
-          desc: language === 'th' ? 'บันทึกความคิด การค้นพบ และเรื่องราวการเดินทาง' : 'Thoughts, book explorations & travel notes',
-          path: ROUTES.JOURNAL,
-          icon: Feather,
         },
       ],
     },
     {
-      id: 'connecting',
-      title: 'Connecting',
-      thaiSub: '(เพื่อนร่วมทาง)',
-      icon: MessageCircle,
+      id: 'products-services',
+      title: language === 'th' ? 'สินค้า & บริการ' : 'Products & Services',
+      icon: Sparkles,
       items: [
         {
-          label: language === 'th' ? 'About Admin A & Admin B' : 'About Admin A & Admin B',
-          desc: language === 'th' ? 'ปรัชญา A Life Well Planned. A Life Well Lived.' : 'Our philosophy & curated journey',
-          path: ROUTES.ABOUT,
-          icon: Info,
+          label: language === 'th' ? 'แร่ธาตุ & หินธรรมชาติคัดสรร' : 'Curated Minerals & Crystals',
+          desc: language === 'th' ? 'แคตตาล็อกแร่ธาตุ SiO₂ และหินคัดสรรประจำวันเกิด' : 'Curated mineralogy & natural crystals',
+          path: ROUTES.EARTH_ENERGY,
+          icon: Gem,
+          badge: '3D Orb',
         },
         {
-          label: language === 'th' ? 'สนทนากับเรา (Let\'s Talk)' : "Let's Talk Session",
-          desc: language === 'th' ? 'นัดหมายพูดคุยเรื่องชีวิตและการเงินอย่างเป็นกันเอง' : 'Warm, pressure-free life & wealth consultation',
-          path: '/about#talk',
-          icon: MessageCircle,
-          badge: 'Free',
+          label: language === 'th' ? 'แผนประกันชีวิต & สุขภาพ AIA' : 'AIA Life & Health Protection',
+          desc: language === 'th' ? 'เปรียบเทียบแผนความคุ้มครองสุขภาพ โรคร้ายแรง และบำนาญ' : 'Protection, health & annuity insurance plans',
+          path: ROUTES.WEALTH,
+          icon: Coins,
+        },
+        {
+          label: language === 'th' ? 'คัดกรอง & ประมาณการเบี้ย AIA' : 'AIA Plan Finder & Estimator',
+          desc: language === 'th' ? 'เลือกช่วงอายุและงบประมาณเพื่อค้นหาแผนที่เหมาะกับคุณ' : 'Match AIA plans by age, income & budget',
+          path: `${ROUTES.WEALTH}?tab=finder`,
+          icon: Shield,
+          badge: 'Finder',
         },
       ],
     },
   ];
 
   return (
-    <header className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 py-2.5 sm:py-3 sticky top-0 z-40" ref={navRef}>
+    <header className="w-full px-3 sm:px-6 xl:px-6 2xl:px-12 py-2.5 sm:py-3 sticky top-0 z-40" ref={navRef}>
       <nav
         aria-label="เมนูหลัก"
-        className="zen-surface w-full px-3 sm:px-4 lg:px-5 2xl:px-6 py-2 rounded-full flex items-center justify-between gap-2 sm:gap-3 transition-[box-shadow,background-color] duration-300"
+        className="zen-surface w-full px-3 sm:px-4 xl:px-4 2xl:px-6 py-2 rounded-full flex items-center justify-between gap-2 transition-[box-shadow,background-color] duration-300"
       >
         {/* Brand Logo & Identity */}
         <Link
@@ -192,26 +165,26 @@ export default function Navbar() {
         >
           <BrandLogo collapsed={true} size="sm" className="sm:hidden shrink-0" />
           <BrandLogo size="sm" className="hidden sm:block sm:h-8 2xl:h-9 w-auto group-hover:scale-105 transition-transform duration-300 shrink-0" />
-          <span className="hidden min-[360px]:inline text-sm sm:text-base 2xl:text-xl font-black tracking-tight text-primary leading-tight whitespace-nowrap notranslate" translate="no">
+          <span className="hidden min-[360px]:inline text-sm sm:text-base xl:text-sm 2xl:text-xl font-black tracking-tight text-primary leading-tight whitespace-nowrap notranslate" translate="no">
             Living Wealth <span className="text-secondary notranslate" translate="no">365</span>
           </span>
         </Link>
 
-        {/* Desktop Gateway Navigation Links (xl: 1280px+) — shrink-0 prevents center links from colliding into Logo */}
+        {/* Desktop Navigation (5 Clear Menus: หน้าแรก | บทความ & เครื่องมือ | สินค้า & บริการ | Workshops | About) */}
         <div className="hidden xl:flex items-center justify-center gap-0.5 2xl:gap-2 shrink-0">
           <Link
             to={ROUTES.HOME}
-            className={`px-2.5 2xl:px-3.5 py-2 rounded-full text-sm font-semibold whitespace-nowrap shrink-0 transition-[background-color,color,transform] duration-200 ${
+            className={`px-2.5 2xl:px-3.5 py-1.5 rounded-full text-[13px] 2xl:text-sm font-semibold whitespace-nowrap shrink-0 transition-[background-color,color,transform] duration-200 ${
               isActive(ROUTES.HOME) && location.pathname === '/'
                 ? 'bg-primary/14 text-primary font-bold shadow-xs'
                 : 'text-base-content/85 hover:bg-white/40 hover:text-primary'
             }`}
           >
-            {t('home')}
+            {language === 'th' ? 'หน้าแรก' : 'Home'}
           </Link>
 
-          {gateways.map((gw) => {
-            const hasActiveChild = gw.items.some((item) => isActive(item.path));
+          {menuGroups.map((gw) => {
+            const hasActiveChild = gw.items.some((item) => isActive(item.path.split('?')[0]));
             const isOpen = openDropdown === gw.id;
 
             return (
@@ -219,7 +192,7 @@ export default function Navbar() {
                 <button
                   type="button"
                   onClick={() => setOpenDropdown(isOpen ? null : gw.id)}
-                  className={`px-2.5 2xl:px-3.5 py-2 rounded-full text-sm font-semibold flex items-center gap-1 2xl:gap-1.5 whitespace-nowrap shrink-0 transition-[background-color,color,transform] duration-200 cursor-pointer ${
+                  className={`px-2.5 2xl:px-3.5 py-1.5 rounded-full text-[13px] 2xl:text-sm font-semibold flex items-center gap-1 2xl:gap-1.5 whitespace-nowrap shrink-0 transition-[background-color,color,transform] duration-200 cursor-pointer ${
                     hasActiveChild || isOpen
                       ? 'bg-primary/14 text-primary font-bold shadow-xs'
                       : 'text-base-content/85 hover:bg-white/40 hover:text-primary'
@@ -227,20 +200,13 @@ export default function Navbar() {
                   aria-expanded={isOpen}
                 >
                   <gw.icon className="w-4 h-4 opacity-75 shrink-0" />
-                  <span>
-                    {gw.title}
-                    {language === 'th' && (
-                      <span className="hidden 2xl:inline font-medium opacity-80 ml-1">
-                        {gw.thaiSub}
-                      </span>
-                    )}
-                  </span>
+                  <span>{gw.title}</span>
                   <ChevronDown className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
                 </button>
 
                 {/* Dropdown Menu — High-contrast solid liquid glass */}
                 {isOpen && (
-                  <div className="absolute top-full left-0 mt-2 w-80 p-2 rounded-2xl liquid-glass-solid flex flex-col gap-1 z-50 animate-pop-in">
+                  <div className="absolute top-full left-0 mt-2 w-96 p-2.5 rounded-2xl liquid-glass-solid flex flex-col gap-1 z-50 animate-pop-in">
                     {gw.items.map((item) => {
                       const ItemIcon = item.icon;
                       return (
@@ -249,7 +215,7 @@ export default function Navbar() {
                           to={item.path}
                           onClick={() => setOpenDropdown(null)}
                           className={`p-2.5 rounded-xl transition-all flex items-start gap-3 group ${
-                            isActive(item.path)
+                            isActive(item.path.split('?')[0])
                               ? 'bg-primary/10 text-primary font-medium'
                               : 'hover:bg-base-200/60 text-base-content'
                           }`}
@@ -259,16 +225,16 @@ export default function Navbar() {
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-1.5">
-                              <span className="text-sm font-bold truncate group-hover:text-primary transition-colors">
+                              <span className="text-sm font-bold group-hover:text-primary transition-colors">
                                 {item.label}
                               </span>
                               {item.badge && (
-                                <span className="badge badge-xs badge-secondary text-[9px] font-bold px-1.5 py-0.5">
+                                <span className="badge badge-xs badge-secondary text-[9px] font-bold px-1.5 py-0.5 shrink-0">
                                   {item.badge}
                                 </span>
                               )}
                             </div>
-                            <p className="text-xs zen-muted line-clamp-1 mt-0.5 font-normal">
+                            <p className="text-xs zen-muted leading-snug mt-0.5 font-normal">
                               {item.desc}
                             </p>
                           </div>
@@ -281,40 +247,47 @@ export default function Navbar() {
             );
           })}
 
-          {/* 4th Top-Level Menu: Workshops & Experiences */}
+          {/* 4th Menu: Workshops */}
           <Link
             to={ROUTES.WORKSHOPS}
             onClick={() => setOpenDropdown(null)}
-            className={`px-2.5 2xl:px-3.5 py-2 rounded-full text-sm font-semibold flex items-center gap-1 2xl:gap-1.5 whitespace-nowrap shrink-0 transition-[background-color,color,transform] duration-200 ${
+            className={`px-2.5 2xl:px-3.5 py-1.5 rounded-full text-[13px] 2xl:text-sm font-semibold flex items-center gap-1 2xl:gap-1.5 whitespace-nowrap shrink-0 transition-[background-color,color,transform] duration-200 ${
               isActive(ROUTES.WORKSHOPS)
                 ? 'bg-primary/14 text-primary font-bold shadow-xs'
                 : 'text-base-content/85 hover:bg-white/40 hover:text-primary'
             }`}
           >
             <Presentation className="w-4 h-4 opacity-75 shrink-0" />
-            <span>
-              Workshops
-              {language === 'th' && (
-                <span className="hidden 2xl:inline font-medium opacity-80 ml-1">
-                  (เวิร์กชอป)
-                </span>
-              )}
-            </span>
+            <span>Workshops</span>
+          </Link>
+
+          {/* 5th Menu: About */}
+          <Link
+            to={ROUTES.ABOUT}
+            onClick={() => setOpenDropdown(null)}
+            className={`px-2.5 2xl:px-3.5 py-1.5 rounded-full text-[13px] 2xl:text-sm font-semibold flex items-center gap-1 2xl:gap-1.5 whitespace-nowrap shrink-0 transition-[background-color,color,transform] duration-200 ${
+              isActive(ROUTES.ABOUT)
+                ? 'bg-primary/14 text-primary font-bold shadow-xs'
+                : 'text-base-content/85 hover:bg-white/40 hover:text-primary'
+            }`}
+          >
+            <Info className="w-4 h-4 opacity-75 shrink-0" />
+            <span>About</span>
           </Link>
         </div>
 
         {/* Action Items */}
-        <div className="flex items-center gap-1 2xl:gap-2 shrink-0">
+        <div className="flex items-center gap-1 2xl:gap-1.5 shrink-0">
           {/* Shopping Cart Button */}
           <button
             type="button"
             id="nav-cart-btn"
             onClick={openCart}
-            className="btn btn-ghost btn-circle btn-sm sm:btn-md relative"
+            className="btn btn-ghost btn-circle btn-sm 2xl:btn-md relative"
             title="ตะกร้าสินค้า"
             aria-label="เปิดตะกร้าสินค้า"
           >
-            <ShoppingBag className="w-5 h-5 text-primary" />
+            <ShoppingBag className="w-4 h-4 2xl:w-5 2xl:h-5 text-primary" />
             {cartCount > 0 && (
               <span className="badge badge-xs badge-secondary text-secondary-content absolute -top-1 -right-1 font-bold text-[10px] min-w-5 h-5 flex items-center justify-center p-0 shadow-xs">
                 {cartCount}
@@ -325,12 +298,12 @@ export default function Navbar() {
           {/* Wishlist Icon */}
           <Link
             to={currentUser ? ROUTES.ACCOUNT_WISHLIST : ROUTES.EARTH_ENERGY}
-            className="btn btn-ghost btn-circle btn-sm sm:btn-md relative hidden sm:inline-flex"
+            className="btn btn-ghost btn-circle btn-sm 2xl:btn-md relative hidden sm:inline-flex"
             title={t('savedWishlist')}
           >
             <Heart
-              className={`w-5 h-5 ${
-                wishlist.length > 0 ? 'text-error fill-error' : 'text-neutral'
+              className={`w-4 h-4 2xl:w-5 2xl:h-5 ${
+                wishlist.length > 0 ? 'text-error fill-error' : 'text-base-content/75'
               }`}
             />
             {wishlist.length > 0 && (
@@ -343,7 +316,7 @@ export default function Navbar() {
           {/* Bilingual Switcher (TH / EN) */}
           <button
             onClick={toggleLanguage}
-            className="btn btn-ghost btn-sm rounded-full font-bold gap-1 px-2.5 border border-base-300/40 hidden sm:inline-flex whitespace-nowrap shrink-0"
+            className="btn btn-ghost btn-sm rounded-full font-bold gap-1 px-2 border border-base-300/40 hidden sm:inline-flex whitespace-nowrap shrink-0"
             title="สลับภาษา / Switch Language"
           >
             <Globe className="w-4 h-4 text-primary shrink-0" />
@@ -355,14 +328,14 @@ export default function Navbar() {
           {/* Theme Toggle */}
           <button
             onClick={toggleTheme}
-            className="btn btn-ghost btn-circle btn-sm sm:btn-md hidden sm:inline-flex shrink-0"
+            className="btn btn-ghost btn-circle btn-sm 2xl:btn-md hidden sm:inline-flex shrink-0"
             title="สลับโหมดสว่าง / มืด"
             aria-label="Toggle Theme"
           >
             {theme === 'zen-light' ? (
-              <Moon className="w-5 h-5 text-neutral" />
+              <Moon className="w-4 h-4 2xl:w-5 2xl:h-5 text-base-content/75" />
             ) : (
-              <Sun className="w-5 h-5 text-secondary" />
+              <Sun className="w-4 h-4 2xl:w-5 2xl:h-5 text-secondary" />
             )}
           </button>
 
@@ -371,16 +344,16 @@ export default function Navbar() {
             currentUser.role === 'ADMIN' ? (
               <Link
                 to={ROUTES.ADMIN_DASHBOARD}
-                className="btn btn-secondary btn-sm text-white font-bold gap-1.5 px-3 sm:px-4 rounded-full shadow-xs whitespace-nowrap shrink-0"
+                className="btn btn-secondary btn-sm text-secondary-content font-bold gap-1 px-2.5 2xl:px-4 rounded-full shadow-xs whitespace-nowrap shrink-0"
               >
                 <Shield className="w-4 h-4 shrink-0" />
-                <span className="hidden md:inline">{t('adminCrm')}</span>
-                <span className="md:hidden">CRM</span>
+                <span className="hidden 2xl:inline">{t('adminCrm')}</span>
+                <span className="2xl:hidden">CRM</span>
               </Link>
             ) : (
               <Link
                 to={ROUTES.ACCOUNT}
-                className="btn btn-primary btn-outline btn-sm font-bold gap-1.5 px-3 sm:px-4 rounded-full whitespace-nowrap shrink-0 max-w-[165px]"
+                className="btn btn-primary btn-outline btn-sm font-bold gap-1.5 px-3 2xl:px-4 rounded-full whitespace-nowrap shrink-0 max-w-36"
                 title={currentUser.name || t('account')}
               >
                 <User className="w-4 h-4 shrink-0" />
@@ -393,9 +366,9 @@ export default function Navbar() {
           ) : (
             <Link
               to={ROUTES.LOGIN}
-              className="btn btn-primary btn-sm text-xs sm:text-sm font-bold gap-1 sm:gap-1.5 px-2.5 sm:px-4 rounded-full shadow-xs whitespace-nowrap shrink-0"
+              className="btn btn-primary btn-sm text-xs 2xl:text-sm font-bold gap-1 px-3 2xl:px-4 rounded-full shadow-xs whitespace-nowrap shrink-0"
             >
-              <LogIn className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+              <LogIn className="w-3.5 h-3.5 shrink-0" />
               <span>{t('login')}</span>
             </Link>
           )}
@@ -418,7 +391,7 @@ export default function Navbar() {
           role="dialog"
           aria-modal="true"
           aria-label="เมนูบนมือถือ"
-          className="xl:hidden mt-2 p-4 sm:p-5 rounded-3xl liquid-glass-solid flex flex-col gap-4 animate-pop-in max-h-[85vh] overflow-y-auto"
+          className="xl:hidden mt-2 p-4 sm:p-5 pb-20 sm:pb-5 rounded-3xl liquid-glass-solid flex flex-col gap-4 animate-pop-in max-h-[82vh] overflow-y-auto"
         >
           {/* Quick Toolbar on Mobile */}
           <div className="flex sm:hidden items-center justify-between pb-3 border-b border-base-300/60">
@@ -441,7 +414,7 @@ export default function Navbar() {
               >
                 <Heart
                   className={`w-5 h-5 ${
-                    wishlist.length > 0 ? 'text-error fill-error' : 'text-neutral'
+                    wishlist.length > 0 ? 'text-error fill-error' : 'text-base-content/75'
                   }`}
                 />
                 {wishlist.length > 0 && (
@@ -457,7 +430,7 @@ export default function Navbar() {
                 aria-label="Toggle Theme"
               >
                 {theme === 'zen-light' ? (
-                  <Moon className="w-5 h-5 text-neutral" />
+                  <Moon className="w-5 h-5 text-base-content/75" />
                 ) : (
                   <Sun className="w-5 h-5 text-secondary" />
                 )}
@@ -473,29 +446,15 @@ export default function Navbar() {
               location.pathname === '/' ? 'bg-primary text-white font-bold' : 'text-base-content/80 hover:bg-base-200'
             }`}
           >
-            {t('home')}
+            <span>{language === 'th' ? 'หน้าแรก' : 'Home'}</span>
           </Link>
 
-          {/* Workshops Direct Link */}
-          <Link
-            to={ROUTES.WORKSHOPS}
-            onClick={() => setMobileMenuOpen(false)}
-            className={`px-4 py-2.5 rounded-xl text-base font-semibold transition-all flex items-center justify-between ${
-              isActive(ROUTES.WORKSHOPS) ? 'bg-primary text-white font-bold' : 'text-base-content/80 hover:bg-base-200'
-            }`}
-          >
-            <span className="flex items-center gap-2">
-              <Presentation className="w-4 h-4" />
-              <span>Workshops {language === 'th' ? '(เวิร์กชอป)' : ''}</span>
-            </span>
-          </Link>
-
-          {/* Gateways Breakdown */}
-          {gateways.map((gw) => (
+          {/* Menu Groups Breakdown */}
+          {menuGroups.map((gw) => (
             <div key={gw.id} className="flex flex-col gap-1.5">
               <div className="px-3 py-1 text-xs font-bold text-secondary flex items-center gap-1.5">
                 <gw.icon className="w-3.5 h-3.5" />
-                <span>{gw.title} {language === 'th' ? gw.thaiSub : ''}</span>
+                <span>{gw.title}</span>
               </div>
               <div className="grid grid-cols-1 gap-1 pl-2">
                 {gw.items.map((item) => (
@@ -504,7 +463,7 @@ export default function Navbar() {
                     to={item.path}
                     onClick={() => setMobileMenuOpen(false)}
                     className={`px-3 py-2 rounded-xl text-sm font-semibold transition-all flex items-center justify-between ${
-                      isActive(item.path)
+                      isActive(item.path.split('?')[0])
                         ? 'bg-primary/10 text-primary font-bold'
                         : 'text-base-content/80 hover:bg-base-200'
                     }`}
@@ -520,6 +479,30 @@ export default function Navbar() {
               </div>
             </div>
           ))}
+
+          {/* Direct Links: Workshops & About */}
+          <div className="grid grid-cols-2 gap-2 pt-1">
+            <Link
+              to={ROUTES.WORKSHOPS}
+              onClick={() => setMobileMenuOpen(false)}
+              className={`px-4 py-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 ${
+                isActive(ROUTES.WORKSHOPS) ? 'bg-primary text-white' : 'bg-base-200/70 text-primary'
+              }`}
+            >
+              <Presentation className="w-4 h-4" />
+              <span>Workshops</span>
+            </Link>
+            <Link
+              to={ROUTES.ABOUT}
+              onClick={() => setMobileMenuOpen(false)}
+              className={`px-4 py-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 ${
+                isActive(ROUTES.ABOUT) ? 'bg-primary text-white' : 'bg-base-200/70 text-primary'
+              }`}
+            >
+              <Info className="w-4 h-4" />
+              <span>About</span>
+            </Link>
+          </div>
 
           {/* Customer / Account Quick Links */}
           {currentUser && (

@@ -1,0 +1,226 @@
+import { Link } from 'react-router-dom';
+import { ArrowRight, Presentation, ShieldCheck, Gem, Feather } from 'lucide-react';
+import { ROUTES } from '../../constants/routes';
+import FramedImage from '../common/FramedImage';
+import ProductCard from '../mutelu/ProductCard';
+import EditableText from '../common/EditableText';
+
+export default function HomeEditorialOfferings({
+  posts = [],
+  products = [],
+  content,
+  onSelectProduct,
+}) {
+  const featuredPosts = posts.filter((p) => p.published).slice(0, 3);
+  const curatedProducts = products.filter((p) => p.isActive).slice(0, 3);
+
+  return (
+    <div id="explore" className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 space-y-20 lg:space-y-24 scroll-mt-24">
+      {/* 1. OPEN EDITORIAL ARTICLES (Free Knowledge First — Minimal Framing) */}
+      <section aria-labelledby="home-journal-heading" className="max-w-6xl mx-auto space-y-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-base-300/60 pb-5">
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-secondary">
+              <Feather className="w-4 h-4" aria-hidden="true" />
+              <span>บทความ &amp; แนวคิดเพื่อการวางแผนชีวิต</span>
+            </div>
+            <h2 id="home-journal-heading" className="editorial-display text-2xl sm:text-3xl lg:text-4xl font-bold text-primary">
+              <EditableText
+                fieldKey="journal.title"
+                label="หมวดวารสาร หัวข้อ"
+                fallback="วารสารความคิดและ Admin A's Notes"
+              />
+            </h2>
+          </div>
+
+          <Link
+            to={content?.journal?.btnLink || ROUTES.JOURNAL}
+            className="inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:text-secondary transition-colors shrink-0"
+          >
+            <span>อ่านบทความทั้งหมด</span>
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </Link>
+        </div>
+
+        {featuredPosts.length === 0 ? (
+          <p className="text-sm text-base-content/70 py-6">
+            กำลังเตรียมบทความชุดใหม่จาก Admin A &amp; Admin B
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {featuredPosts.map((post) => (
+              <Link
+                key={post.id || post.slug}
+                to={`/journal/${post.slug}`}
+                className="group flex flex-col justify-between gap-4 min-w-0"
+              >
+                <div className="space-y-3.5">
+                  <div className="aspect-16/10 w-full overflow-hidden rounded-2xl bg-base-200/70">
+                    <FramedImage
+                      src={post.imageUrl}
+                      alt={post.title}
+                      className="w-full h-full transition-transform duration-500 group-hover:scale-103"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <span className="text-xs font-semibold text-base-content/60 block">
+                      {post.pillar || post.category} • {post.readTime || '5 นาที'}
+                    </span>
+                    <h3 className="text-lg sm:text-xl font-bold text-primary group-hover:text-secondary transition-colors leading-snug line-clamp-2">
+                      {post.title}
+                    </h3>
+                    <p className="text-sm text-base-content/75 leading-relaxed line-clamp-2">
+                      {post.excerpt}
+                    </p>
+                  </div>
+                </div>
+
+                <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-primary/80 group-hover:text-secondary transition-colors">
+                  <span>อ่านเรื่องนี้</span>
+                  <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                </span>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* 2. SOFT DISCOVERY OF OFFERINGS (Workshops -> Wealth/AIA -> Minerals) */}
+      <section aria-labelledby="home-offerings-heading" className="max-w-6xl mx-auto space-y-12">
+        <div className="border-b border-base-300/60 pb-5 space-y-1">
+          <span className="text-xs sm:text-sm font-bold text-secondary block">
+            เมื่อคุณพร้อมลงมือวางแผนและดูแลตัวเองอย่างต่อเนื่อง
+          </span>
+          <h2 id="home-offerings-heading" className="editorial-display text-2xl sm:text-3xl lg:text-4xl font-bold text-primary">
+            บริการ กิจกรรม และสิ่งที่เราคัดสรรไว้ให้คุณ
+          </h2>
+        </div>
+
+        {/* Offering A & B: Clean Alternating Open Editorial Split (No Hard 4-Box Bento) */}
+        <div className="divide-y divide-base-300/60">
+          {/* 01: Workshops */}
+          <div className="pb-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+            <div className="lg:col-span-7 space-y-3">
+              <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-secondary">
+                <Presentation className="w-4 h-4" aria-hidden="true" />
+                <span>เวิร์กชอปองค์กร &amp; กลุ่มเล็ก</span>
+              </div>
+              <h3 className="editorial-display text-2xl sm:text-3xl font-bold text-primary">
+                Workshops &amp; ประสบการณ์ลงมือทำจริง
+              </h3>
+              <p className="text-sm sm:text-base text-base-content/80 leading-relaxed max-w-2xl">
+                กิจกรรมเชิงปฏิบัติการที่ผสานการออกแบบหินมงคล การดูแลสุขภาพใจ และการวางแผนชีวิต-การเงิน มีทั้งรูปแบบองค์กรและกลุ่มเล็ก พร้อมดูรายละเอียดกระบวนการและเสียงตอบรับจากผู้เข้าร่วมจริง
+              </p>
+              <Link
+                to={ROUTES.WORKSHOPS}
+                className="inline-flex items-center gap-2 text-sm sm:text-base font-bold text-primary hover:text-secondary transition-colors pt-1"
+              >
+                <span>ดูหลักสูตรเวิร์กชอปและรีวิว</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
+            </div>
+
+            <div className="lg:col-span-5 rounded-3xl overflow-hidden aspect-16/10 bg-base-200/70">
+              <img
+                src="https://images.unsplash.com/photo-1552664730-d307ca884978?w=900&auto=format&fit=crop&q=80"
+                alt="บรรยากาศเวิร์กชอป Living Wealth 365"
+                loading="lazy"
+                className="w-full h-full object-cover"
+              />
+            </div>
+          </div>
+
+          {/* 02: Wealth & AIA Protection */}
+          <div className="py-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+            <div className="lg:col-span-7 space-y-3 lg:order-2">
+              <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-secondary">
+                <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+                <span>วางแผนการเงิน ภาษี &amp; ประกัน AIA</span>
+              </div>
+              <h3 className="editorial-display text-2xl sm:text-3xl font-bold text-primary">
+                โครงสร้างการเงินและความคุ้มครองที่เข้าใจง่าย
+              </h3>
+              <p className="text-sm sm:text-base text-base-content/80 leading-relaxed max-w-2xl">
+                เปรียบเทียบแผนประกันสุขภาพเหมาจ่าย โรคร้ายแรง อุบัติเหตุ และบำนาญหลังเกษียณอย่างเป็นระบบ ช่วยโอนย้ายความเสี่ยงและใช้สิทธิลดหย่อนภาษีให้เหมาะกับจังหวะชีวิต
+              </p>
+              <div className="flex flex-wrap items-center gap-5 pt-1">
+                <Link
+                  to={ROUTES.WEALTH}
+                  className="inline-flex items-center gap-2 text-sm sm:text-base font-bold text-primary hover:text-secondary transition-colors"
+                >
+                  <span>สำรวจแผนประกัน AIA</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  to={`${ROUTES.WEALTH}?tab=finder`}
+                  className="text-sm font-semibold text-base-content/75 hover:text-primary underline underline-offset-4"
+                >
+                  คัดกรองตามงบประมาณ
+                </Link>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 lg:order-1 rounded-3xl bg-base-200/55 p-6 sm:p-8 space-y-3">
+              <p className="text-xs font-bold uppercase tracking-wider text-secondary">
+                ความคุ้มครองหลักที่ดูแล
+              </p>
+              <ul className="space-y-2.5 text-sm font-semibold text-primary">
+                <li className="flex items-center justify-between border-b border-base-300/50 pb-2">
+                  <span>สุขภาพเหมาจ่าย &amp; โรคร้ายแรง</span>
+                  <span className="text-xs text-base-content/65 font-normal">โอนย้ายความเสี่ยงค่ารักษา</span>
+                </li>
+                <li className="flex items-center justify-between border-b border-base-300/50 pb-2">
+                  <span>ประกันบำนาญ &amp; เตรียมเกษียณ</span>
+                  <span className="text-xs text-base-content/65 font-normal">สร้างกระแสเงินสดระยะยาว</span>
+                </li>
+                <li className="flex items-center justify-between">
+                  <span>วางแผนลดหย่อนภาษี 2568</span>
+                  <span className="text-xs text-base-content/65 font-normal">จัดสรรสิทธิอย่างคุ้มค่า</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          {/* 03: Curated Minerals (Earth & Energy) */}
+          <div className="pt-10 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div className="space-y-1.5 max-w-2xl">
+                <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-secondary">
+                  <Gem className="w-4 h-4" aria-hidden="true" />
+                  <span>แร่ธาตุธรรมชาติ &amp; งานคัดสรร</span>
+                </div>
+                <h3 className="editorial-display text-2xl sm:text-3xl font-bold text-primary">
+                  <EditableText
+                    fieldKey="minerals.title"
+                    label="หมวดแร่ธาตุ หัวข้อ"
+                    fallback="แร่ธาตุธรรมชาติ คัดสรรตามหลักวิทยาศาสตร์และจักระ"
+                  />
+                </h3>
+              </div>
+
+              <Link
+                to={content?.minerals?.btnLink || ROUTES.EARTH_ENERGY}
+                className="inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:text-secondary transition-colors shrink-0"
+              >
+                <span>ชมคลังแร่ธาตุทั้งหมด</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
+            </div>
+
+            {curatedProducts.length > 0 && (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {curatedProducts.map((product) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    onSelectForLead={onSelectProduct}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

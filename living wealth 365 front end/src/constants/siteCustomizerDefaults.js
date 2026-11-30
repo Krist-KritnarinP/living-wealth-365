@@ -25,8 +25,8 @@ export const DEFAULT_SITE_CONTENT = {
     titleLine1: 'วันนี้... อะไรคือสิ่งที่คุณ',
     titleLine2: 'อยากรักษาไว้มากที่สุด?',
     description:
-      'ดูแลสุขภาพที่แข็งแรง เวลาอยู่กับคนที่รัก และความสบายใจไปพร้อมกับการวางแผนการเงิน Living Wealth 365 รวมเวิร์กชอป แผนประกัน AIA ภาษี สุขภาพ และแร่ธาตุธรรมชาติไว้ในที่เดียว โดย Admin A & Admin B',
-    primaryBtnText: 'เครื่องมือประเมินและวางแผน',
+      'ดูแลสุขภาพ เวลาที่อยู่กับคนที่รัก และความสบายใจทางการเงินไปพร้อมกัน โดย Admin A & Admin B',
+    primaryBtnText: 'อ่านเรื่องราว & ทดลองวางแผน',
     primaryBtnLink: '#lifemap',
     secondaryBtnText: 'รู้จัก Admin A & Admin B',
     secondaryBtnLink: '/about',
@@ -42,8 +42,8 @@ export const DEFAULT_SITE_CONTENT = {
   // 4. Core Pathways
   gateways: {
     sectionBadge: '4 เส้นทางหลักของ Living Wealth 365',
-    sectionTitle: 'เลือกเรื่องที่คุณต้องการดูแลวันนี้',
-    sectionSubtitle: 'จัดหมวดหมู่ชัดเจนเพื่อให้คุณเข้าถึงข้อมูลและบริการที่ตรงใจได้ทันที',
+    sectionTitle: 'เรื่องราว ความรู้ และสิ่งที่เราดูแล',
+    sectionSubtitle: '',
     living: {
       badge: 'Gateway 01',
       title: 'Living (วิถีชีวิต)',
