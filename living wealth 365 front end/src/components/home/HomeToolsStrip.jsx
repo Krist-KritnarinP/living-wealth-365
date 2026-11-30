@@ -58,7 +58,7 @@ export default function HomeToolsStrip({ plans = [] }) {
       aria-labelledby="quick-tools-heading"
       className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 scroll-mt-24"
     >
-      <div className="max-w-6xl mx-auto rounded-3xl bg-base-100/60 backdrop-blur-md border border-base-300/60 p-6 sm:p-8 lg:p-10 space-y-6">
+      <div className="w-full rounded-3xl bg-base-100/60 backdrop-blur-md border border-base-300/60 p-6 sm:p-8 lg:p-10 space-y-6">
         {/* Header + Light Pill Selector */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-base-300/50 pb-5">
           <div className="space-y-1">

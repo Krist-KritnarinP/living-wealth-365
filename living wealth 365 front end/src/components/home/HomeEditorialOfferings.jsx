@@ -17,7 +17,7 @@ export default function HomeEditorialOfferings({
   return (
     <div id="explore" className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 space-y-20 lg:space-y-24 scroll-mt-24">
       {/* 1. OPEN EDITORIAL ARTICLES (Free Knowledge First — Minimal Framing) */}
-      <section aria-labelledby="home-journal-heading" className="max-w-6xl mx-auto space-y-8">
+      <section aria-labelledby="home-journal-heading" className="w-full space-y-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-base-300/60 pb-5">
           <div className="space-y-1.5">
             <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-secondary">
@@ -86,7 +86,7 @@ export default function HomeEditorialOfferings({
       </section>
 
       {/* 2. SOFT DISCOVERY OF OFFERINGS (Workshops -> Wealth/AIA -> Minerals) */}
-      <section aria-labelledby="home-offerings-heading" className="max-w-6xl mx-auto space-y-12">
+      <section aria-labelledby="home-offerings-heading" className="w-full space-y-12">
         <div className="border-b border-base-300/60 pb-5 space-y-1">
           <span className="text-xs sm:text-sm font-bold text-secondary block">
             เมื่อคุณพร้อมลงมือวางแผนและดูแลตัวเองอย่างต่อเนื่อง

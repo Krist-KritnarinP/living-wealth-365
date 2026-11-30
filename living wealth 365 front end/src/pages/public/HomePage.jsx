@@ -31,7 +31,7 @@ export default function HomePage() {
     <div className="w-full space-y-16 sm:space-y-20 lg:space-y-24 py-6 sm:py-10">
       {/* 1. AIRY EDITORIAL HERO */}
       <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 pt-4 sm:pt-8">
-        <div className="max-w-4xl mx-auto text-center space-y-6">
+        <div className="w-full text-center space-y-6">
           <p className="text-xs sm:text-sm font-bold tracking-wider uppercase text-secondary">
             <EditableText
               fieldKey="hero.badge"

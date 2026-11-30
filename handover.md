@@ -1314,7 +1314,7 @@ npm start     # Runs on http://localhost:5001 (Health check: /api/health)
   - Mirrored cleanly in Mobile Drawer; widened dropdown to `w-96` without truncation and refined `1280px` (`xl`) spacing/sizing so rightmost buttons stay inside the pill (`1239px <= 1256px`), plus fixed `text-neutral` -> `text-base-content/75` contrast on Dark Mode Wishlist Heart & Moon icons.
 - **Soft Editorial Home Page — Option B (`src/pages/public/HomePage.jsx` & `src/components/home/`)**:
   - Removed filler sentence `"จัดหมวดหมู่ชัดเจนเพื่อให้คุณเข้าถึงข้อมูลและบริการที่ตรงใจได้ทันที"` (`siteCustomizerDefaults.js`), bumped `SiteCustomizerContext.jsx` key to `lw365_site_customizer_v6`.
-  - Replaced boxy 4-card Bento / heavy embedded widgets (`HomePathwaysBento`, `HomeToolsHub`, `HomeCuratedShowcase`, `HomeContactHub`) with 3 breathing, low-border editorial components:
+  - Replaced boxy 4-card Bento / heavy embedded widgets (`HomePathwaysBento`, `HomeToolsHub`, `HomeCuratedShowcase`, `HomeContactHub`) with 3 breathing, low-border 100% Edge-to-Edge (`w-full px-4 sm:px-8 lg:px-12 xl:px-16`, zero `max-w-6xl` side gutters) editorial components:
     1. **`HomeToolsStrip.jsx`**: Compact 4-tab 10-second micro-preview strip (`งบหลังเกษียณ`, `คำนวณภาษี 2568`, `สมดุลชีวิต 6 มิติ`, `คัดกรองแผน AIA`) linking smoothly into full tool pages.
     2. **`HomeEditorialOfferings.jsx`**: Stories & Articles first → organic scroll into Offerings (`Workshops`, `Wealth & AIA`, `Curated Minerals`) using open editorial alternating splits and hairline dividers instead of stacked boxes.
     3. **`HomeSoftConnect.jsx`**: Unified Admin A & Admin B introduction + 1-click LINE quick-copy + collapsible callback form (`LeadCaptureForm`) hidden at rest.

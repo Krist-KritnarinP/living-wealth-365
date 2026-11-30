@@ -61,7 +61,7 @@ export default function HomeSoftConnect({
       aria-labelledby="home-connect-heading"
       className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 pb-8 scroll-mt-24"
     >
-      <div className="max-w-6xl mx-auto border-t border-base-300/60 pt-12 space-y-8">
+      <div className="w-full border-t border-base-300/60 pt-12 space-y-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Left: Warm Human Intro (Admin A & Admin B) */}
           <div className="lg:col-span-6 flex flex-col sm:flex-row items-start sm:items-center gap-5">
