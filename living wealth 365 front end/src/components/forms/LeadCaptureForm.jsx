@@ -228,10 +228,23 @@ export default function LeadCaptureForm({
                 <option value="วางแผนเกษียณ & บำนาญตลอดชีพ">วางแผนเกษียณ & บำนาญตลอดชีพ</option>
                 <option value="วางแผนภาษีบุคคลธรรมดา">วางแผนภาษีบุคคลธรรมดา</option>
                 <option value="ประกันวินาศภัย (รถยนต์/อัคคีภัย)">ประกันวินาศภัย (รถยนต์/อัคคีภัย)</option>
-                <option value="แร่ธาตุธรรมชาติ & คริสตัลคัดสรร">แร่ธาตุธรรมชาติ & คริสตัลคัดสรร</option>
+                <option value="แร่ธาตุธรรมชาติ & คริสตัลคัดสรร">แร่ธาตุธรรมชาติ &amp; คริสตัลคัดสรร</option>
                 {selectedItem && (
                   <option value={selectedItem.name}>{selectedItem.name}</option>
                 )}
+                {defaultInterest &&
+                  defaultInterest !== selectedItem?.name &&
+                  ![
+                    'ประกันสุขภาพเหมาจ่าย AIA',
+                    'ประกันชีวิตคุ้มครองโรคร้ายแรง',
+                    'ประกันอุบัติเหตุส่วนบุคคล (AIA PA)',
+                    'วางแผนเกษียณ & บำนาญตลอดชีพ',
+                    'วางแผนภาษีบุคคลธรรมดา',
+                    'ประกันวินาศภัย (รถยนต์/อัคคีภัย)',
+                    'แร่ธาตุธรรมชาติ & คริสตัลคัดสรร',
+                  ].includes(defaultInterest) && (
+                    <option value={defaultInterest}>{defaultInterest}</option>
+                  )}
               </select>
             </div>
 

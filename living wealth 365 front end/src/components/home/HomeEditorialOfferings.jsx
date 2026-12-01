@@ -151,6 +151,13 @@ export default function HomeEditorialOfferings({
                   <span>สำรวจแผนประกัน AIA &amp; คัดกรองประมาณการเบี้ย</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </Link>
+                <Link
+                  to={ROUTES.NON_LIFE}
+                  className="inline-flex items-center gap-2 text-sm sm:text-base font-bold text-secondary hover:text-primary transition-colors"
+                >
+                  <span>ประกันวินาศภัย (รถยนต์ บ้าน &amp; เดินทาง)</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </Link>
               </div>
             </div>
 
@@ -166,6 +173,10 @@ export default function HomeEditorialOfferings({
                 <li className="flex items-center justify-between border-b border-base-300/50 pb-2">
                   <span>ประกันบำนาญ &amp; เตรียมเกษียณ</span>
                   <span className="text-xs text-base-content/65 font-normal">สร้างกระแสเงินสดระยะยาว</span>
+                </li>
+                <li className="flex items-center justify-between border-b border-base-300/50 pb-2">
+                  <span>ประกันวินาศภัย รถยนต์ &amp; ทรัพย์สิน</span>
+                  <span className="text-xs text-base-content/65 font-normal">รถ บ้าน เดินทาง &amp; ธุรกิจ</span>
                 </li>
                 <li className="flex items-center justify-between">
                   <span>วางแผนลดหย่อนภาษี 2568</span>

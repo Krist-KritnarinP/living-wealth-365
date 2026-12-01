@@ -1439,3 +1439,12 @@ npm start     # Runs on http://localhost:5001 (Health check: /api/health)
 - Added `EP6 : ช่องว่างระหว่างรายได้กับรายจ่ายหลังเกษียณ` (`slug: ep6-retirement-income-gap`, `authorName: Admin A & Admin B`, `pillar: WEALTH`) to PostgreSQL `posts` table (`id: 8548efff-8c0d-48be-a60f-8017b372c339`).
 - Added cover infographic `living wealth 365 front end/public/images/ep6-retirement-income-gap.jpg`.
 - Updated `INITIAL_POSTS` in `living wealth 365 front end/src/constants/mockData.js`.
+
+## 66. Restore & Complete Non-Life Insurance (Public & Admin CMS) (December 2, 2026)
+- Created `src/constants/insuranceCategories.js` with shared `LIFE_CATEGORIES` (6 categories) and `NON_LIFE_CATEGORIES` (6 categories: `MOTOR`, `PROPERTY`, `TRAVEL`, `PA`, `HEALTH_NON_LIFE`, `BUSINESS`).
+- Restored `/non-life` (`ROUTES.NON_LIFE`, `ROUTES.INSURANCE_NON_LIFE`), `/insurance/non-life` redirect -> `/non-life`, and `/non-life/plan/:slug` detail route in `src/App.jsx` and `src/constants/routes.js`.
+- Added **"ประกันวินาศภัย & ทรัพย์สิน" (`Non-Life`)** to `Navbar.jsx` ("สินค้า & บริการ" dropdown), `Footer.jsx`, `HomeEditorialOfferings.jsx`, and cross-link button in `WealthPage.jsx`.
+- Rebuilt `NonLifeInsurancePage.jsx` with 100% full-screen layout, 4 core asset/liability pillars, category filter tabs, active Non-Life plans grid, clean empty state (ready for user's own mock plans, with Admin CMS shortcut), and pre-filled `LeadCaptureForm`.
+- Made `PlanCard.jsx`, `InsurancePlanDetailPage.jsx`, `insuranceInfographic.js`, `InsuranceLivePreview.jsx`, and `LeadCaptureForm.jsx` cleanly type-aware (`LIFE` vs `NON_LIFE`).
+- Upgraded `AdminInsurancePage.jsx` with KPI filter cards, `LIFE`/`NON_LIFE` table badges, `+ แผนวินาศภัย` quick button, `?type=NON_LIFE` support, and dynamic category selector & placeholders that switch automatically between `LIFE` and `NON_LIFE`.
+- Added 2 unit tests in `tests/insuranceInfographic.test.js` (40/40 passing).

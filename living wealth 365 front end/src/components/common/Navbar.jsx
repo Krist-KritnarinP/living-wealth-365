@@ -24,6 +24,7 @@ import {
   Wallet,
   ShoppingBag,
   Presentation,
+  Umbrella,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
@@ -140,6 +141,13 @@ export default function Navbar() {
           path: ROUTES.WEALTH,
           icon: Coins,
           badge: 'AIA',
+        },
+        {
+          label: language === 'th' ? 'ประกันวินาศภัย & ทรัพย์สิน' : 'Non-Life & Asset Protection',
+          desc: language === 'th' ? 'ประกันรถยนต์ บ้าน อัคคีภัย เดินทาง อุบัติเหตุ และทรัพย์สินธุรกิจ' : 'Motor, home, fire, travel, PA & business asset coverage',
+          path: ROUTES.NON_LIFE,
+          icon: Umbrella,
+          badge: 'Non-Life',
         },
         {
           label: language === 'th' ? 'แร่ธาตุ & หินธรรมชาติคัดสรร' : 'Curated Minerals & Crystals',

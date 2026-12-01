@@ -111,7 +111,16 @@ export default function Footer() {
                   className="hover:text-primary transition-colors flex items-center gap-1.5"
                 >
                   <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                  Wealth: สถาปัตยกรรมการเงิน 4 เสา
+                  Wealth: ประกันชีวิต AIA & สถาปัตยกรรมการเงิน
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to={ROUTES.NON_LIFE}
+                  className="hover:text-primary transition-colors flex items-center gap-1.5"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                  Non-Life: ประกันวินาศภัย รถยนต์ บ้าน &amp; เดินทาง
                 </Link>
               </li>
               <li>

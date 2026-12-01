@@ -321,6 +321,72 @@ export function getPlanInfographic(plan) {
     return String(plan.features).split('\n').filter(Boolean);
   })();
 
+  if (plan.type === 'NON_LIFE') {
+    const isMotor = plan.category === 'MOTOR';
+    const isProperty = plan.category === 'PROPERTY';
+    const isTravel = plan.category === 'TRAVEL';
+    const isBusiness = plan.category === 'BUSINESS';
+
+    return {
+      planBadge: `NON-LIFE • ${plan.categoryName || plan.category || 'ASSET PROTECTION'}`,
+      entryAge: isMotor ? 'ต่ออายุได้ตามเงื่อนไขรถ' : 'คุ้มครองรายปี / รายเที่ยว',
+      coverageDuration: isTravel ? 'คุ้มครองตามระยะเวลาเดินทาง' : 'คุ้มครองรายปี ต่ออายุได้ต่อเนื่อง',
+      keyMechanism: plan.tagline || 'คุ้มครองทรัพย์สินและบุคคลภายนอกอย่างรอบด้าน',
+      kpis: [
+        {
+          label: 'วงเงินความคุ้มครอง',
+          value: plan.coverageAmount || 'ตามทุนประกันที่เลือก',
+          hint: plan.categoryName || 'ประกันวินาศภัย',
+        },
+        {
+          label: 'เบี้ยประกันเริ่มต้น',
+          value: plan.startingPrice || 'เทียบเบี้ยหลายบริษัท',
+          hint: 'เลือกปรับทุนและค่าเสียหายส่วนแรกได้',
+        },
+        {
+          label: 'ขอบเขตการดูแล',
+          value: isMotor ? 'รถเรา + บุคคลภายนอก' : isProperty ? 'โครงสร้าง + ทรัพย์สิน' : isBusiness ? 'กิจการ + ความรับผิด' : 'ค่ารักษา + เหตุฉุกเฉิน',
+          hint: 'ครอบคลุมความเสี่ยงหลักตามกรมธรรม์',
+        },
+        {
+          label: 'สิทธิประโยชน์หลัก',
+          value: `${Math.max(featuresList.length, 3)} รายการคุ้มครอง`,
+          hint: 'พร้อมบริการประสานงานเคลม',
+        },
+      ],
+      flowSteps: [
+        {
+          step: '01',
+          title: 'สำรวจทรัพย์สินและความเสี่ยง',
+          desc: isMotor
+            ? 'ประเมินรุ่นรถ ปีรถ พฤติกรรมการขับขี่ และอู่/ศูนย์ซ่อมที่สะดวก'
+            : isProperty
+            ? 'ประเมินมูลค่าสิ่งปลูกสร้าง ทรัพย์สินภายใน และความเสี่ยงภัยธรรมชาติ'
+            : 'ระบุรายละเอียดทรัพย์สิน ระยะเวลาคุ้มครอง และวงเงินที่ต้องการ',
+        },
+        {
+          step: '02',
+          title: 'เปรียบเทียบเบี้ยและเงื่อนไข',
+          desc: plan.tagline || 'คัดสรรข้อเสนอที่คุ้มค่าจากบริษัทประกันวินาศภัยชั้นนำ',
+        },
+        {
+          step: '03',
+          title: 'คุ้มครองต่อเนื่องและดูแลการเคลม',
+          desc: 'ออกกรมธรรม์รวดเร็ว พร้อมทีมช่วยประสานงานเคลมและเตือนต่ออายุทุกปี',
+        },
+      ],
+      scores: {
+        medicalShield: isTravel ? 90 : isMotor ? 75 : isProperty ? 55 : 70,
+        criticalIllness: isMotor ? 92 : isProperty ? 95 : isBusiness ? 90 : 82,
+        legacyProtection: isProperty ? 90 : isBusiness ? 92 : isMotor ? 85 : 75,
+        wealthTaxReturn: 88,
+      },
+      personaTags: plan.recommendedFor
+        ? plan.recommendedFor.split(',').map((s) => s.trim()).filter(Boolean)
+        : ['เจ้าของรถยนต์ & บ้าน', 'ผู้ประกอบการและผู้เดินทาง'],
+    };
+  }
+
   return {
     planBadge: `AIA • ${plan.categoryName || plan.category || 'INSURANCE'}`,
     taxDeductionMax: isRetirement ? 'สูงสุด 200,000 บ./ปี' : isHealth ? 'สูงสุด 25,000 บ./ปี' : 'สูงสุด 100,000 บ./ปี',

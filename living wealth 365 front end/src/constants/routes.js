@@ -28,7 +28,9 @@ export const ROUTES = {
   TAX: '/tax',
   TAX_CALCULATOR: '/tax',
   INSURANCE_LIFE: '/wealth?tab=protection',
-  INSURANCE_NON_LIFE: '/wealth?tab=protection',
+  INSURANCE_NON_LIFE: '/non-life',
+  NON_LIFE: '/non-life',
+  NON_LIFE_DETAIL: (slug = ':slug') => `/non-life/plan/${slug}`,
 
   // 👤 Auth & Onboarding
   LOGIN: '/login',

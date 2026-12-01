@@ -68,32 +68,61 @@ export default function InsurancePlanDetailPage() {
     );
   }
 
-  const scoreBars = [
-    {
-      label: 'เกราะป้องกันค่ารักษาพยาบาล (Medical Shield)',
-      value: infographic?.scores?.medicalShield ?? 70,
-      icon: HeartPulse,
-      barClass: 'from-sky-500 to-blue-600',
-    },
-    {
-      label: 'คุ้มครองโรคร้ายแรง & รายได้ (Critical Care)',
-      value: infographic?.scores?.criticalIllness ?? 60,
-      icon: Activity,
-      barClass: 'from-rose-500 to-amber-500',
-    },
-    {
-      label: 'ความมั่นคงครอบครัว & ส่งต่อมรดก (Legacy)',
-      value: infographic?.scores?.legacyProtection ?? 65,
-      icon: Landmark,
-      barClass: 'from-indigo-500 to-violet-600',
-    },
-    {
-      label: 'สิทธิลดหย่อนภาษี & มูลค่าการเงิน (Tax & Return)',
-      value: infographic?.scores?.wealthTaxReturn ?? 75,
-      icon: TrendingUp,
-      barClass: 'from-emerald-500 to-teal-600',
-    },
-  ];
+  const isNonLife = plan?.type === 'NON_LIFE';
+
+  const scoreBars = isNonLife
+    ? [
+        {
+          label: 'ความคุ้มครองทรัพย์สิน & สินทรัพย์หลัก (Asset Shield)',
+          value: infographic?.scores?.criticalIllness ?? 85,
+          icon: ShieldCheck,
+          barClass: 'from-sky-500 to-blue-600',
+        },
+        {
+          label: 'คุ้มครองบุคคลภายนอก & ความรับผิด (Third-Party Liability)',
+          value: infographic?.scores?.legacyProtection ?? 82,
+          icon: Landmark,
+          barClass: 'from-indigo-500 to-violet-600',
+        },
+        {
+          label: 'ช่วยเหลือฉุกเฉิน & ค่ารักษาที่เกี่ยวข้อง (Emergency Care)',
+          value: infographic?.scores?.medicalShield ?? 78,
+          icon: HeartPulse,
+          barClass: 'from-rose-500 to-amber-500',
+        },
+        {
+          label: 'ความคุ้มค่าของเบี้ย & เงื่อนไขเคลม (Value & Claims)',
+          value: infographic?.scores?.wealthTaxReturn ?? 88,
+          icon: TrendingUp,
+          barClass: 'from-emerald-500 to-teal-600',
+        },
+      ]
+    : [
+        {
+          label: 'เกราะป้องกันค่ารักษาพยาบาล (Medical Shield)',
+          value: infographic?.scores?.medicalShield ?? 70,
+          icon: HeartPulse,
+          barClass: 'from-sky-500 to-blue-600',
+        },
+        {
+          label: 'คุ้มครองโรคร้ายแรง & รายได้ (Critical Care)',
+          value: infographic?.scores?.criticalIllness ?? 60,
+          icon: Activity,
+          barClass: 'from-rose-500 to-amber-500',
+        },
+        {
+          label: 'ความมั่นคงครอบครัว & ส่งต่อมรดก (Legacy)',
+          value: infographic?.scores?.legacyProtection ?? 65,
+          icon: Landmark,
+          barClass: 'from-indigo-500 to-violet-600',
+        },
+        {
+          label: 'สิทธิลดหย่อนภาษี & มูลค่าการเงิน (Tax & Return)',
+          value: infographic?.scores?.wealthTaxReturn ?? 75,
+          icon: TrendingUp,
+          barClass: 'from-emerald-500 to-teal-600',
+        },
+      ];
 
   const resolvedPdfUrl = plan.brochureUrl ? resolveAssetUrl(plan.brochureUrl) : null;
 
@@ -104,11 +133,15 @@ export default function InsurancePlanDetailPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
-            onClick={() => navigate('/wealth?tab=protection')}
+            onClick={() => navigate(isNonLife ? ROUTES.NON_LIFE : '/wealth?tab=protection')}
             className="btn btn-ghost btn-sm rounded-full font-bold gap-2 text-primary hover:bg-primary/10 px-3"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>กลับไปหน้าแผนประกัน & หมวดหมู่ทั้งหมด</span>
+            <span>
+              {isNonLife
+                ? 'กลับไปหน้าประกันวินาศภัยทั้งหมด'
+                : 'กลับไปหน้าแผนประกัน & หมวดหมู่ทั้งหมด'}
+            </span>
           </button>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -120,7 +153,7 @@ export default function InsurancePlanDetailPage() {
                 className="btn btn-outline btn-secondary btn-sm rounded-full font-bold gap-1.5"
               >
                 <FileText className="w-4 h-4" />
-                <span>เปิดโบรชัวร์ AIA (PDF)</span>
+                <span>{isNonLife ? 'เปิดโบรชัวร์แผนประกัน (PDF)' : 'เปิดโบรชัวร์ AIA (PDF)'}</span>
                 <Download className="w-3.5 h-3.5" />
               </a>
             )}
@@ -383,20 +416,20 @@ export default function InsurancePlanDetailPage() {
               </ul>
             </div>
 
-            {/* Official AIA PDF Card */}
+            {/* Official PDF Card */}
             <div className="zen-surface rounded-3xl p-6 sm:p-8 border border-secondary/35 shadow-xs space-y-4">
               <div className="flex items-start justify-between gap-4">
                 <div className="space-y-1">
                   <span className="text-xs font-bold uppercase tracking-wider text-secondary block">
-                    OFFICIAL AIA BROCHURE (PDF)
+                    {isNonLife ? 'POLICY BROCHURE (PDF)' : 'OFFICIAL AIA BROCHURE (PDF)'}
                   </span>
                   <h3 className="text-lg sm:text-xl font-black text-primary">
                     เอกสารรายละเอียดแผนประกันอย่างเป็นทางการ
                   </h3>
                   <p className="text-xs sm:text-sm text-base-content/75 leading-relaxed">
                     {resolvedPdfUrl
-                      ? 'สามารถดาวน์โหลดหรือเปิดอ่านตารางผลประโยชน์และเงื่อนไขฉบับเต็มจากเอไอเอ ประเทศไทย ได้โดยตรง'
-                      : 'สอบถาม Admin A เพื่อรับตารางเบี้ยและโบรชัวร์ฉบับอัปเดตล่าสุดเฉพาะช่วงอายุของคุณ'}
+                      ? 'สามารถดาวน์โหลดหรือเปิดอ่านตารางผลประโยชน์และเงื่อนไขความคุ้มครองฉบับเต็มได้โดยตรง'
+                      : 'สอบถามทีมที่ปรึกษาเพื่อรับตารางเบี้ยและโบรชัวร์ฉบับอัปเดตล่าสุดเฉพาะความต้องการของคุณ'}
                   </p>
                 </div>
                 <div className="w-12 h-12 rounded-2xl bg-secondary/15 text-secondary flex items-center justify-center shrink-0">
@@ -413,7 +446,11 @@ export default function InsurancePlanDetailPage() {
                     className="btn btn-primary text-white rounded-full font-bold gap-2 shadow-sm"
                   >
                     <Download className="w-4 h-4" />
-                    <span>เปิดอ่าน & ดาวน์โหลดโบรชัวร์ AIA (PDF)</span>
+                    <span>
+                      {isNonLife
+                        ? 'เปิดอ่าน & ดาวน์โหลดโบรชัวร์ (PDF)'
+                        : 'เปิดอ่าน & ดาวน์โหลดโบรชัวร์ AIA (PDF)'}
+                    </span>
                   </a>
                   {!resolvedPdfUrl.includes('aia.co.th') && (
                     <button
@@ -461,7 +498,11 @@ export default function InsurancePlanDetailPage() {
           </div>
 
           <LeadCaptureForm
-            defaultInterest={`แผนประกัน AIA: ${plan.name}`}
+            defaultInterest={
+              isNonLife
+                ? `ประกันวินาศภัย: ${plan.name}`
+                : `แผนประกัน AIA: ${plan.name}`
+            }
             onSuccess={() => {}}
           />
         </div>

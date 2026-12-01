@@ -17,9 +17,11 @@ import { getPlanInfographic } from '../../../utils/insuranceInfographic';
  * InsuranceLivePreview — Renders an insurance plan exactly as viewers see it on InsurancePlanDetailPage.
  */
 export default function InsuranceLivePreview({ plan = {} }) {
-  const name = plan.name || 'ชื่อแผนประกัน AIA';
+  const isNonLife = plan.type === 'NON_LIFE';
+  const name = plan.name || (isNonLife ? 'ชื่อแผนประกันวินาศภัย' : 'ชื่อแผนประกัน AIA');
   const tagline = plan.tagline || 'คำโปรยจุดเด่นแผนประกัน...';
-  const categoryName = plan.categoryName || 'ประกันชีวิต & สุขภาพ AIA';
+  const categoryName =
+    plan.categoryName || (isNonLife ? 'ประกันวินาศภัย & ทรัพย์สิน' : 'ประกันชีวิต & สุขภาพ AIA');
   const coverageAmount = plan.coverageAmount || 'ตามเงื่อนไขกรมธรรม์';
   const startingPrice = plan.startingPrice || 'คำนวณตามช่วงอายุ';
   const recommendedFor = plan.recommendedFor || 'ผู้บริหาร, เจ้าของธุรกิจ และครอบครัว';
@@ -55,7 +57,7 @@ export default function InsuranceLivePreview({ plan = {} }) {
         <div className="text-xs text-base-content/60 flex items-center gap-2">
           <span>หน้าหลัก</span>
           <span>/</span>
-          <span>สถาปัตยกรรมการเงิน (Wealth)</span>
+          <span>{isNonLife ? 'ประกันวินาศภัย & ทรัพย์สิน' : 'สถาปัตยกรรมการเงิน (Wealth)'}</span>
           <span>/</span>
           <span className="text-primary font-bold truncate max-w-xs">{name}</span>
         </div>
@@ -83,7 +85,7 @@ export default function InsuranceLivePreview({ plan = {} }) {
                   {categoryName}
                 </span>
                 <span className="px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-md">
-                  AIA Authorized
+                  {isNonLife ? 'Non-Life Protection' : 'AIA Authorized'}
                 </span>
               </div>
             </div>
@@ -96,7 +98,7 @@ export default function InsuranceLivePreview({ plan = {} }) {
                     {categoryName}
                   </span>
                   <span className="badge badge-outline font-bold text-xs">
-                    AIA Thailand
+                    {isNonLife ? 'ประกันวินาศภัย' : 'AIA Thailand'}
                   </span>
                 </div>
 
@@ -165,7 +167,11 @@ export default function InsuranceLivePreview({ plan = {} }) {
           <div className="p-4 rounded-2xl bg-base-200/50 border border-base-300 flex items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-2 font-bold text-primary">
               <FileText className="w-4 h-4 text-secondary" />
-              <span>เอกสารโบรชัวร์ทางการ AIA (PDF พร้อมดาวน์โหลด)</span>
+              <span>
+                {isNonLife
+                  ? 'เอกสารโบรชัวร์แผนประกัน (PDF พร้อมดาวน์โหลด)'
+                  : 'เอกสารโบรชัวร์ทางการ AIA (PDF พร้อมดาวน์โหลด)'}
+              </span>
             </div>
             <span className="btn btn-outline btn-primary btn-xs rounded-xl font-bold gap-1">
               <Download className="w-3.5 h-3.5" />

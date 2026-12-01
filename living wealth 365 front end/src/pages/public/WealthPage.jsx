@@ -55,26 +55,31 @@ export default function WealthPage() {
     }
   }, [location.search]);
 
+  // Filter strictly Life / AIA plans on WealthPage (Non-Life has its own dedicated page at /non-life)
+  const lifePlans = insurancePlans.filter(
+    (plan) => plan.type !== 'NON_LIFE' && plan.isActive !== false
+  );
+
   // Filter plans cleanly by AIA categories
-  const filteredPlans = insurancePlans.filter((plan) => {
+  const filteredPlans = lifePlans.filter((plan) => {
     if (categoryFilter === 'ALL') return true;
     if (categoryFilter === 'ACCIDENT') {
       return plan.category === 'ACCIDENT' || plan.category === 'PA';
     }
-    return plan.category === categoryFilter || (categoryFilter === 'NON_LIFE' && plan.type === 'NON_LIFE');
+    return plan.category === categoryFilter;
   });
 
   const knownCategories = [...CATEGORY_GROUPS.map((g) => g.id), 'PA'];
-  const uncategorizedPlans = insurancePlans.filter((plan) => !knownCategories.includes(plan.category));
+  const uncategorizedPlans = lifePlans.filter((plan) => !knownCategories.includes(plan.category));
 
   const filterTabs = [
-    { id: 'ALL', label: 'ทั้งหมด', count: insurancePlans.length },
-    { id: 'HEALTH', label: 'สุขภาพเหมาจ่าย', count: insurancePlans.filter((p) => p.category === 'HEALTH').length },
-    { id: 'CRITICAL_ILLNESS', label: 'โรคร้ายแรง', count: insurancePlans.filter((p) => p.category === 'CRITICAL_ILLNESS').length },
-    { id: 'ACCIDENT', label: 'อุบัติเหตุ (PA)', count: insurancePlans.filter((p) => p.category === 'ACCIDENT' || p.category === 'PA').length },
-    { id: 'WHOLE_LIFE', label: 'ตลอดชีพ & มรดก', count: insurancePlans.filter((p) => p.category === 'WHOLE_LIFE').length },
-    { id: 'RETIREMENT', label: 'เกษียณ & บำนาญ', count: insurancePlans.filter((p) => p.category === 'RETIREMENT').length },
-    { id: 'INVESTMENT_LINKED', label: 'Unit Linked', count: insurancePlans.filter((p) => p.category === 'INVESTMENT_LINKED').length },
+    { id: 'ALL', label: 'ทั้งหมด', count: lifePlans.length },
+    { id: 'HEALTH', label: 'สุขภาพเหมาจ่าย', count: lifePlans.filter((p) => p.category === 'HEALTH').length },
+    { id: 'CRITICAL_ILLNESS', label: 'โรคร้ายแรง', count: lifePlans.filter((p) => p.category === 'CRITICAL_ILLNESS').length },
+    { id: 'ACCIDENT', label: 'อุบัติเหตุ (PA)', count: lifePlans.filter((p) => p.category === 'ACCIDENT' || p.category === 'PA').length },
+    { id: 'WHOLE_LIFE', label: 'ตลอดชีพ & มรดก', count: lifePlans.filter((p) => p.category === 'WHOLE_LIFE').length },
+    { id: 'RETIREMENT', label: 'เกษียณ & บำนาญ', count: lifePlans.filter((p) => p.category === 'RETIREMENT').length },
+    { id: 'INVESTMENT_LINKED', label: 'Unit Linked', count: lifePlans.filter((p) => p.category === 'INVESTMENT_LINKED').length },
   ];
 
   const wealthPosts = posts.filter((p) => p.pillar === 'WEALTH' || p.category?.includes('การเงิน') || p.category?.includes('ภาษี'));
@@ -134,6 +139,15 @@ export default function WealthPage() {
                 <span>คำนวณภาษี 2568</span>
                 <ArrowRight className="w-3.5 h-3.5 shrink-0 opacity-60" />
               </Link>
+
+              <Link
+                to={ROUTES.NON_LIFE}
+                className="btn btn-md btn-outline border-base-300 rounded-2xl font-bold px-5 gap-2 text-base-content/80 hover:text-primary hover:border-primary transition-all"
+              >
+                <Umbrella className="w-4 h-4 shrink-0 text-secondary" />
+                <span>ประกันวินาศภัย (รถ/บ้าน/เดินทาง)</span>
+                <ArrowRight className="w-3.5 h-3.5 shrink-0 opacity-60" />
+              </Link>
             </div>
           </div>
         </div>
@@ -172,7 +186,7 @@ export default function WealthPage() {
             {isFinderExpanded && (
               <div className="animate-fade-in pt-1">
                 <InsurancePlanFinder
-                  plans={insurancePlans}
+                  plans={lifePlans}
                   onRequestQuote={({ plan, interest, notes }) =>
                     setSelectedPlanForModal({
                       name: interest || plan?.name || 'แผนประกัน AIA',
@@ -223,7 +237,7 @@ export default function WealthPage() {
           {categoryFilter === 'ALL' ? (
             <div className="space-y-12">
               {CATEGORY_GROUPS.map((group) => {
-                const groupPlans = insurancePlans.filter((p) =>
+                const groupPlans = lifePlans.filter((p) =>
                   group.id === 'ACCIDENT'
                     ? p.category === 'ACCIDENT' || p.category === 'PA'
                     : p.category === group.id

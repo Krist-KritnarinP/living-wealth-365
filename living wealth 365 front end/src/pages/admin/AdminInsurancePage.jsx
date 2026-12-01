@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useSearchParams, Link } from 'react-router-dom';
 import {
   ShieldCheck,
   Plus,
@@ -9,14 +10,18 @@ import {
   Eye,
   Search,
   Filter,
-  Check,
   FileText,
-  Image as ImageIcon,
   Move,
+  Umbrella,
+  ExternalLink,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
+import { ROUTES } from '../../constants/routes';
+import {
+  getCategoriesForType,
+  getDefaultCategoryForType,
+} from '../../constants/insuranceCategories';
 import DashboardLayout from '../../components/common/DashboardLayout';
 import FileUploadZone from '../../components/common/FileUploadZone';
 import CoverFramePicker from '../../components/common/CoverFramePicker';
@@ -27,26 +32,12 @@ import InsuranceLivePreview from '../../components/admin/preview/InsuranceLivePr
 import { logActivity } from '../../utils/activityLogger';
 import { resolveAssetUrl } from '../../api';
 
-export default function AdminInsurancePage() {
-  const { insurancePlans, addInsurancePlan, updateInsurancePlan, deleteInsurancePlan } = useAuth();
-  const { t } = useLanguage();
-  const { showToast } = useToast();
-
-  const [searchTerm, setSearchTerm] = useState('');
-  const [filterType, setFilterType] = useState('ALL');
-
-  // Modal State for Add / Edit
-  const [modalOpen, setModalOpen] = useState(false);
-  const [modalTab, setModalTab] = useState('form'); // 'form' | 'preview'
-  const [editingPlan, setEditingPlan] = useState(null);
-
-  // 🖼️ Quick Frame Modal State
-  const [quickFrameTarget, setQuickFrameTarget] = useState(null);
-  const [quickFrameOpen, setQuickFrameOpen] = useState(false);
-  const [formData, setFormData] = useState({
-    type: 'LIFE',
-    category: 'HEALTH',
-    categoryName: 'ประกันสุขภาพเหมาจ่าย',
+function buildInitialFormData(type = 'LIFE') {
+  const defaultCat = getDefaultCategoryForType(type);
+  return {
+    type,
+    category: defaultCat.id,
+    categoryName: defaultCat.categoryName,
     name: '',
     slug: '',
     tagline: '',
@@ -58,7 +49,35 @@ export default function AdminInsurancePage() {
     imageUrl: '',
     brochureUrl: '',
     isActive: true,
-  });
+  };
+}
+
+export default function AdminInsurancePage() {
+  const { insurancePlans, addInsurancePlan, updateInsurancePlan, deleteInsurancePlan } = useAuth();
+  const { showToast } = useToast();
+  const [searchParams] = useSearchParams();
+
+  const initialTypeParam = searchParams.get('type');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterType, setFilterType] = useState(
+    initialTypeParam === 'NON_LIFE' || initialTypeParam === 'LIFE' ? initialTypeParam : 'ALL'
+  );
+
+  useEffect(() => {
+    if (initialTypeParam === 'NON_LIFE' || initialTypeParam === 'LIFE') {
+      setFilterType(initialTypeParam);
+    }
+  }, [initialTypeParam]);
+
+  // Modal State for Add / Edit
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalTab, setModalTab] = useState('form'); // 'form' | 'preview'
+  const [editingPlan, setEditingPlan] = useState(null);
+
+  // 🖼️ Quick Frame Modal State
+  const [quickFrameTarget, setQuickFrameTarget] = useState(null);
+  const [quickFrameOpen, setQuickFrameOpen] = useState(false);
+  const [formData, setFormData] = useState(() => buildInitialFormData('LIFE'));
 
   // 🔐 Security 2-Step Verification Modal State (Before Active, Edit, Delete)
   const [securityModalOpen, setSecurityModalOpen] = useState(false);
@@ -75,24 +94,15 @@ export default function AdminInsurancePage() {
     return matchesSearch && matchesType;
   });
 
-  const handleOpenAdd = () => {
+  const handleOpenAdd = (presetType) => {
+    const resolvedType =
+      presetType === 'NON_LIFE' || presetType === 'LIFE'
+        ? presetType
+        : filterType === 'NON_LIFE'
+        ? 'NON_LIFE'
+        : 'LIFE';
     setEditingPlan(null);
-    setFormData({
-      type: 'LIFE',
-      category: 'HEALTH',
-      categoryName: 'ประกันสุขภาพเหมาจ่าย',
-      name: '',
-      slug: '',
-      tagline: '',
-      coverageAmount: '',
-      startingPrice: '',
-      features: '',
-      recommendedFor: '',
-      description: '',
-      imageUrl: '',
-      brochureUrl: '',
-      isActive: true,
-    });
+    setFormData(buildInitialFormData(resolvedType));
     setModalTab('form');
     setModalOpen(true);
   };
@@ -262,6 +272,13 @@ export default function AdminInsurancePage() {
     }
   };
 
+  const lifeCount = insurancePlans.filter((p) => p.type === 'LIFE').length;
+  const nonLifeCount = insurancePlans.filter((p) => p.type === 'NON_LIFE').length;
+  const activeCount = insurancePlans.filter((p) => p.isActive).length;
+  const currentTypeCategories = getCategoriesForType(formData.type);
+  const hasCurrentCatInList = currentTypeCategories.some((c) => c.id === formData.category);
+  const isNonLifeForm = formData.type === 'NON_LIFE';
+
   return (
     <DashboardLayout type="admin">
       <div className="space-y-6 w-full">
@@ -269,23 +286,80 @@ export default function AdminInsurancePage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-base-300 pb-4">
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-secondary">
-              Insurance Plans CMS
+              Insurance Plans CMS (Life &amp; Non-Life)
             </span>
             <h1 className="text-2xl sm:text-3xl font-black text-primary">
-              จัดการแผนประกันภัย & หมวดหมู่
+              จัดการแผนประกันชีวิต &amp; ประกันวินาศภัย
             </h1>
             <p className="text-sm text-base-content/70">
-              ควบคุม เพิ่ม ลบ และปรับปรุงเงื่อนไขความคุ้มครองแผนประกันในฐานข้อมูล MySQL
+              ควบคุม เพิ่ม ลบ และปรับปรุงเงื่อนไขความคุ้มครองทั้งกลุ่ม AIA และกลุ่มประกันวินาศภัยในฐานข้อมูล PostgreSQL
             </p>
           </div>
 
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <Link
+              to={filterType === 'NON_LIFE' ? ROUTES.NON_LIFE : ROUTES.WEALTH}
+              target="_blank"
+              className="btn btn-outline btn-sm sm:btn-md rounded-xl font-bold gap-1.5"
+            >
+              <ExternalLink className="w-4 h-4" />
+              <span>{filterType === 'NON_LIFE' ? 'ดูหน้าเว็บวินาศภัย' : 'ดูหน้าเว็บประกัน'}</span>
+            </Link>
+            <button
+              type="button"
+              onClick={() => handleOpenAdd('NON_LIFE')}
+              className="btn btn-secondary btn-sm sm:btn-md rounded-xl font-bold gap-1.5 text-secondary-content shadow-xs"
+            >
+              <Umbrella className="w-4 h-4" />
+              <span>+ แผนวินาศภัย</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleOpenAdd()}
+              className="btn btn-primary btn-sm sm:btn-md rounded-xl font-bold gap-1.5 shadow-md"
+            >
+              <Plus className="w-4 h-4" />
+              <span>เพิ่มแผนใหม่</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Summary KPI Strip */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           <button
-            onClick={handleOpenAdd}
-            className="btn btn-primary rounded-xl font-bold gap-2 text-white shadow-md self-start sm:self-auto"
+            type="button"
+            onClick={() => setFilterType('ALL')}
+            className={`text-left p-4 rounded-2xl zen-surface border transition-all cursor-pointer ${
+              filterType === 'ALL' ? 'border-primary ring-1 ring-primary/30' : 'border-base-300/60'
+            }`}
           >
-            <Plus className="w-5 h-5" />
-            <span>เพิ่มแผนประกันใหม่</span>
+            <span className="text-xs font-bold text-base-content/65 block">แผนประกันทั้งหมด</span>
+            <span className="text-2xl font-black text-primary">{insurancePlans.length}</span>
           </button>
+          <button
+            type="button"
+            onClick={() => setFilterType('LIFE')}
+            className={`text-left p-4 rounded-2xl zen-surface border transition-all cursor-pointer ${
+              filterType === 'LIFE' ? 'border-primary ring-1 ring-primary/30' : 'border-base-300/60'
+            }`}
+          >
+            <span className="text-xs font-bold text-base-content/65 block">ชีวิต &amp; สุขภาพ (AIA)</span>
+            <span className="text-2xl font-black text-primary">{lifeCount}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setFilterType('NON_LIFE')}
+            className={`text-left p-4 rounded-2xl zen-surface border transition-all cursor-pointer ${
+              filterType === 'NON_LIFE' ? 'border-secondary ring-1 ring-secondary/40' : 'border-base-300/60'
+            }`}
+          >
+            <span className="text-xs font-bold text-base-content/65 block">วินาศภัย (รถ/บ้าน/เดินทาง)</span>
+            <span className="text-2xl font-black text-secondary">{nonLifeCount}</span>
+          </button>
+          <div className="p-4 rounded-2xl zen-surface border border-base-300/60">
+            <span className="text-xs font-bold text-base-content/65 block">เปิดแสดงผลบนเว็บ</span>
+            <span className="text-2xl font-black text-success">{activeCount}</span>
+          </div>
         </div>
 
         {/* Toolbar: Search & Filter */}
@@ -336,7 +410,7 @@ export default function AdminInsurancePage() {
         <div
           tabIndex={0}
           role="region"
-          aria-label="ตารางรายการแผนประกัน AIA"
+          aria-label="ตารางรายการแผนประกันชีวิตและวินาศภัย"
           className="zen-surface rounded-3xl p-4 sm:p-5 border border-base-300/60 shadow-xs overflow-x-auto"
         >
           <table className="table table-zebra table-sm w-full text-xs sm:text-sm">
@@ -353,8 +427,22 @@ export default function AdminInsurancePage() {
             <tbody>
               {filteredPlans.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="text-center py-12 text-base-content/60">
-                    ไม่พบแผนประกันที่ตรงกับเงื่อนไขการค้นหา
+                  <td colSpan={6} className="text-center py-12 space-y-3">
+                    <p className="text-base-content/60 font-medium">
+                      {filterType === 'NON_LIFE' && !searchTerm
+                        ? 'ยังไม่มีแผนประกันวินาศภัยในระบบ (คุณสามารถกดเพิ่มข้อมูลได้เลย)'
+                        : 'ไม่พบแผนประกันที่ตรงกับเงื่อนไขการค้นหา'}
+                    </p>
+                    {filterType === 'NON_LIFE' && !searchTerm && (
+                      <button
+                        type="button"
+                        onClick={() => handleOpenAdd('NON_LIFE')}
+                        className="btn btn-secondary btn-sm rounded-xl font-bold gap-1.5 text-secondary-content"
+                      >
+                        <Plus className="w-4 h-4" />
+                        <span>เพิ่มแผนประกันวินาศภัยแผนแรก</span>
+                      </button>
+                    )}
                   </td>
                 </tr>
               ) : (
@@ -401,9 +489,20 @@ export default function AdminInsurancePage() {
                       </div>
                     </td>
                     <td>
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-base-200/80 border border-base-300 text-base-content/80">
-                        {plan.categoryName}
-                      </span>
+                      <div className="flex flex-col items-start gap-1">
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black ${
+                            plan.type === 'NON_LIFE'
+                              ? 'bg-secondary/15 text-secondary border border-secondary/30'
+                              : 'bg-primary/10 text-primary border border-primary/20'
+                          }`}
+                        >
+                          {plan.type === 'NON_LIFE' ? 'วินาศภัย' : 'AIA ชีวิต'}
+                        </span>
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-base-200/80 border border-base-300 text-base-content/80">
+                          {plan.categoryName}
+                        </span>
+                      </div>
                     </td>
                     <td className="font-bold text-primary max-w-40 leading-snug">
                       {plan.coverageAmount || '-'}
@@ -526,11 +625,22 @@ export default function AdminInsurancePage() {
                     <label className="text-xs font-bold text-base-content/80">ประเภทประกัน</label>
                     <select
                       value={formData.type}
-                      onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+                      onChange={(e) => {
+                        const nextType = e.target.value;
+                        const nextCategories = getCategoriesForType(nextType);
+                        const matching = nextCategories.find((c) => c.id === formData.category);
+                        const fallbackCat = matching || nextCategories[0];
+                        setFormData({
+                          ...formData,
+                          type: nextType,
+                          category: fallbackCat.id,
+                          categoryName: fallbackCat.categoryName,
+                        });
+                      }}
                       className="select select-bordered w-full rounded-xl text-sm bg-base-100"
                     >
-                      <option value="LIFE">ชีวิต, สุขภาพ, อุบัติเหตุ, โรคร้าย & เกษียณ (AIA)</option>
-                      <option value="NON_LIFE">วินาศภัย รถยนต์ & ทรัพย์สิน (Non-Life)</option>
+                      <option value="LIFE">ชีวิต, สุขภาพ, อุบัติเหตุ, โรคร้าย &amp; เกษียณ (AIA)</option>
+                      <option value="NON_LIFE">วินาศภัย รถยนต์, บ้าน, เดินทาง &amp; ธุรกิจ (Non-Life)</option>
                     </select>
                   </div>
 
@@ -541,28 +651,23 @@ export default function AdminInsurancePage() {
                       value={formData.category}
                       onChange={(e) => {
                         const nextCat = e.target.value;
-                        const defaultLabels = {
-                          HEALTH: 'ประกันสุขภาพเหมาจ่าย',
-                          CRITICAL_ILLNESS: 'ประกันโรคร้ายแรง',
-                          ACCIDENT: 'ประกันอุบัติเหตุส่วนบุคคล (AIA PA)',
-                          WHOLE_LIFE: 'ประกันชีวิตตลอดชีพ & ส่งต่อมรดก',
-                          RETIREMENT: 'วางแผนเกษียณ & บำนาญ',
-                          INVESTMENT_LINKED: 'ประกันชีวิตควบการลงทุน (Unit Linked)',
-                        };
+                        const found = currentTypeCategories.find((c) => c.id === nextCat);
                         setFormData({
                           ...formData,
                           category: nextCat,
-                          categoryName: defaultLabels[nextCat] || formData.categoryName,
+                          categoryName: found ? found.categoryName : formData.categoryName,
                         });
                       }}
                       className="select select-bordered w-full rounded-xl text-sm bg-base-100"
                     >
-                      <option value="HEALTH">HEALTH — สุขภาพเหมาจ่าย</option>
-                      <option value="CRITICAL_ILLNESS">CRITICAL_ILLNESS — โรคร้ายแรง</option>
-                      <option value="ACCIDENT">ACCIDENT — อุบัติเหตุส่วนบุคคล (AIA PA)</option>
-                      <option value="WHOLE_LIFE">WHOLE_LIFE — ตลอดชีพ & มรดก</option>
-                      <option value="RETIREMENT">RETIREMENT — เกษียณ & บำนาญ</option>
-                      <option value="INVESTMENT_LINKED">INVESTMENT_LINKED — Unit Linked</option>
+                      {currentTypeCategories.map((cat) => (
+                        <option key={cat.id} value={cat.id}>
+                          {cat.label}
+                        </option>
+                      ))}
+                      {!hasCurrentCatInList && formData.category && (
+                        <option value={formData.category}>{formData.category}</option>
+                      )}
                     </select>
                   </div>
 
@@ -572,7 +677,7 @@ export default function AdminInsurancePage() {
                     <input
                       type="text"
                       required
-                      placeholder="เช่น ประกันสุขภาพเหมาจ่าย"
+                      placeholder={isNonLifeForm ? 'เช่น ประกันภัยรถยนต์' : 'เช่น ประกันสุขภาพเหมาจ่าย'}
                       value={formData.categoryName}
                       onChange={(e) => setFormData({ ...formData, categoryName: e.target.value })}
                       className="input input-bordered w-full rounded-xl text-sm bg-base-100"
@@ -588,7 +693,11 @@ export default function AdminInsurancePage() {
                   <input
                     type="text"
                     required
-                    placeholder="เช่น AIA Health Happy เหมาเบิ้ลคุ้ม"
+                    placeholder={
+                      isNonLifeForm
+                        ? 'เช่น ประกันภัยรถยนต์ชั้น 1 ซ่อมห้าง Premium Care'
+                        : 'เช่น AIA Health Happy เหมาเบิ้ลคุ้ม'
+                    }
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     className="input input-bordered w-full rounded-xl text-sm bg-base-100"
@@ -600,7 +709,11 @@ export default function AdminInsurancePage() {
                   <label className="text-xs font-bold text-base-content/80">คำโปรย / จุดขายสั้นๆ</label>
                   <input
                     type="text"
-                    placeholder="เช่น เหมาจ่ายค่ารักษาพยาบาลสูงสุด 25 ล้านบาท/ปี"
+                    placeholder={
+                      isNonLifeForm
+                        ? 'เช่น คุ้มครองชน สูญหาย ไฟไหม้ น้ำท่วม พร้อมรถใช้ระหว่างซ่อม'
+                        : 'เช่น เหมาจ่ายค่ารักษาพยาบาลสูงสุด 25 ล้านบาท/ปี'
+                    }
                     value={formData.tagline}
                     onChange={(e) => setFormData({ ...formData, tagline: e.target.value })}
                     className="input input-bordered w-full rounded-xl text-sm bg-base-100"
@@ -613,7 +726,11 @@ export default function AdminInsurancePage() {
                     <label className="text-xs font-bold text-base-content/80">วงเงินความคุ้มครอง</label>
                     <input
                       type="text"
-                      placeholder="เช่น สูงสุด 25,000,000 บาท/ปี"
+                      placeholder={
+                        isNonLifeForm
+                          ? 'เช่น ตามมูลค่ารถ + บุคคลภายนอก 10 ล้านบาท'
+                          : 'เช่น สูงสุด 25,000,000 บาท/ปี'
+                      }
                       value={formData.coverageAmount}
                       onChange={(e) => setFormData({ ...formData, coverageAmount: e.target.value })}
                       className="input input-bordered w-full rounded-xl text-sm bg-base-100"
@@ -625,7 +742,11 @@ export default function AdminInsurancePage() {
                     <label className="text-xs font-bold text-base-content/80">ราคาเริ่มต้น</label>
                     <input
                       type="text"
-                      placeholder="เช่น เริ่มต้น 1,850 บ./เดือน"
+                      placeholder={
+                        isNonLifeForm
+                          ? 'เช่น เริ่มต้น 15,900 บ./ปี'
+                          : 'เช่น เริ่มต้น 1,850 บ./เดือน'
+                      }
                       value={formData.startingPrice}
                       onChange={(e) => setFormData({ ...formData, startingPrice: e.target.value })}
                       className="input input-bordered w-full rounded-xl text-sm bg-base-100"
@@ -640,7 +761,11 @@ export default function AdminInsurancePage() {
                   </label>
                   <textarea
                     rows={4}
-                    placeholder="เหมาจ่ายค่ารักษาพยาบาล IPD ตามจริง&#10;เบิ้ลวงเงินเป็น 2 เท่าเมื่อพบโรคร้ายแรง&#10;ลดหย่อนภาษีได้สูงสุด 25,000 บาท"
+                    placeholder={
+                      isNonLifeForm
+                        ? 'ซ่อมห้างศูนย์บริการมาตรฐาน อะไหล่แท้ 100%\nบริการช่วยเหลือฉุกเฉิน 24 ชั่วโมง\nคุ้มครองภัยธรรมชาติ น้ำท่วม ลมพายุ'
+                        : 'เหมาจ่ายค่ารักษาพยาบาล IPD ตามจริง\nเบิ้ลวงเงินเป็น 2 เท่าเมื่อพบโรคร้ายแรง\nลดหย่อนภาษีได้สูงสุด 25,000 บาท'
+                    }
                     value={formData.features}
                     onChange={(e) => setFormData({ ...formData, features: e.target.value })}
                     className="textarea textarea-bordered w-full rounded-xl text-sm bg-base-100 leading-relaxed"
@@ -652,7 +777,11 @@ export default function AdminInsurancePage() {
                   <label className="text-xs font-bold text-base-content/80">เหมาะสำหรับใคร</label>
                   <input
                     type="text"
-                    placeholder="เช่น คนวัยทำงาน, เจ้าของธุรกิจ, หัวหน้าครอบครัว"
+                    placeholder={
+                      isNonLifeForm
+                        ? 'เช่น รถยนต์อายุ 1-7 ปี, เจ้าของบ้านเดี่ยว/คอนโด, ผู้เดินทางต่างประเทศ'
+                        : 'เช่น คนวัยทำงาน, เจ้าของธุรกิจ, หัวหน้าครอบครัว'
+                    }
                     value={formData.recommendedFor}
                     onChange={(e) => setFormData({ ...formData, recommendedFor: e.target.value })}
                     className="input input-bordered w-full rounded-xl text-sm bg-base-100"

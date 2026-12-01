@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CATEGORY_GROUPS, getPlanInfographic } from '../src/utils/insuranceInfographic.js';
+import {
+  LIFE_CATEGORIES,
+  NON_LIFE_CATEGORIES,
+  getCategoriesForType,
+  getDefaultCategoryForType,
+} from '../src/constants/insuranceCategories.js';
 
 test('CATEGORY_GROUPS defines all 6 AIA Thailand insurance categories including ACCIDENT', () => {
   const ids = CATEGORY_GROUPS.map((g) => g.id);
@@ -52,4 +58,31 @@ test('getPlanInfographic falls back cleanly for custom Admin-created plans', () 
   assert.equal(custom.kpis.length, 4);
   assert.equal(custom.scores.wealthTaxReturn, 95);
   assert.deepEqual(custom.personaTags, ['คนวัยเกษียณ', 'พนักงานบริษัท']);
+});
+
+test('insuranceCategories provides dedicated categories for LIFE and NON_LIFE types', () => {
+  assert.equal(getCategoriesForType('LIFE').length, LIFE_CATEGORIES.length);
+  assert.equal(getCategoriesForType('NON_LIFE').length, NON_LIFE_CATEGORIES.length);
+  assert.equal(getDefaultCategoryForType('LIFE').id, 'HEALTH');
+  assert.equal(getDefaultCategoryForType('NON_LIFE').id, 'MOTOR');
+  assert.ok(NON_LIFE_CATEGORIES.some((c) => c.id === 'PROPERTY'));
+  assert.ok(NON_LIFE_CATEGORIES.some((c) => c.id === 'TRAVEL'));
+});
+
+test('getPlanInfographic returns Non-Life tailored KPIs & flow steps for NON_LIFE plans', () => {
+  const motorInfo = getPlanInfographic({
+    type: 'NON_LIFE',
+    slug: 'motor-class-1-test',
+    category: 'MOTOR',
+    categoryName: 'ประกันภัยรถยนต์',
+    name: 'ประกันรถยนต์ชั้น 1 ซ่อมห้าง',
+    coverageAmount: 'ทุนตามมูลค่ารถ',
+    startingPrice: '15,900 บ./ปี',
+    features: JSON.stringify(['ซ่อมห้างอะไหล่แท้', 'รถใช้ระหว่างซ่อม', 'ช่วยเหลือ 24 ชม.']),
+  });
+  assert.ok(motorInfo);
+  assert.ok(motorInfo.planBadge.startsWith('NON-LIFE'));
+  assert.equal(motorInfo.kpis.length, 4);
+  assert.equal(motorInfo.flowSteps.length, 3);
+  assert.equal(motorInfo.kpis[2].value, 'รถเรา + บุคคลภายนอก');
 });

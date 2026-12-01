@@ -9,7 +9,10 @@ import {
 import { resolveAssetUrl } from '../../api';
 
 export default function PlanCard({ plan, onSelectPlan }) {
-  const detailPath = `/wealth/plan/${plan.slug || plan.id}`;
+  const isNonLife = plan.type === 'NON_LIFE';
+  const detailPath = isNonLife
+    ? `/non-life/plan/${plan.slug || plan.id}`
+    : `/wealth/plan/${plan.slug || plan.id}`;
 
   const featuresList = (() => {
     if (!plan.features) return [];
@@ -54,7 +57,7 @@ export default function PlanCard({ plan, onSelectPlan }) {
         {/* Header Badges */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="badge badge-primary badge-outline text-xs font-bold py-1 px-3">
-            {plan.categoryName || 'แผนประกัน AIA'}
+            {plan.categoryName || (isNonLife ? 'ประกันวินาศภัย' : 'แผนประกัน AIA')}
           </span>
           {plan.startingPrice && (
             <span className="text-xs font-black text-secondary bg-secondary/10 px-2.5 py-1 rounded-full">
@@ -127,7 +130,7 @@ export default function PlanCard({ plan, onSelectPlan }) {
             className="btn btn-outline btn-primary btn-sm w-full rounded-xl font-bold gap-1.5 text-xs shadow-xs"
           >
             <FileText className="w-3.5 h-3.5" />
-            <span>ดาวน์โหลดโบรชัวร์ AIA (PDF)</span>
+            <span>{isNonLife ? 'ดาวน์โหลดโบรชัวร์แผนประกัน (PDF)' : 'ดาวน์โหลดโบรชัวร์ AIA (PDF)'}</span>
             <Download className="w-3.5 h-3.5 ml-auto opacity-70" />
           </a>
         )}
@@ -142,7 +145,7 @@ export default function PlanCard({ plan, onSelectPlan }) {
           <button
             type="button"
             onClick={() => onSelectPlan && onSelectPlan(plan)}
-            className="btn btn-primary btn-sm rounded-xl font-bold gap-1 shadow-sm text-xs text-white"
+            className="btn btn-primary btn-sm rounded-xl font-bold gap-1 shadow-sm text-xs"
           >
             <span>ขอใบเสนอราคา</span>
             <ArrowRight className="w-3.5 h-3.5" />

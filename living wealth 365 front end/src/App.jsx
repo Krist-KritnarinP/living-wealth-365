@@ -22,6 +22,7 @@ import { PageSkeleton, ArticleDetailSkeleton, DashboardSkeleton } from './compon
 import HomePage from './pages/public/HomePage';
 const LifePage = lazy(() => import('./pages/public/LifePage'));
 const WealthPage = lazy(() => import('./pages/public/WealthPage'));
+const NonLifeInsurancePage = lazy(() => import('./pages/public/NonLifeInsurancePage'));
 const InsurancePlanDetailPage = lazy(() => import('./pages/public/InsurancePlanDetailPage'));
 const WellbeingPage = lazy(() => import('./pages/public/WellbeingPage'));
 const InnerLifePage = lazy(() => import('./pages/public/InnerLifePage'));
@@ -98,6 +99,8 @@ function AppShell() {
           <Route path={ROUTES.LIFE} element={<LifePage />} />
           <Route path={ROUTES.WEALTH} element={<WealthPage />} />
           <Route path="/wealth/plan/:slug" element={<InsurancePlanDetailPage />} />
+          <Route path={ROUTES.NON_LIFE} element={<NonLifeInsurancePage />} />
+          <Route path="/non-life/plan/:slug" element={<InsurancePlanDetailPage />} />
           <Route path={ROUTES.WELLBEING} element={<WellbeingPage />} />
           <Route path={ROUTES.INNER_LIFE} element={<InnerLifePage />} />
           <Route path={ROUTES.EARTH_ENERGY} element={<EarthEnergyPage />} />
@@ -115,7 +118,7 @@ function AppShell() {
 
           {/* 🔄 Backwards Compatibility & Shortlinks */}
           <Route path="/insurance/life" element={<Navigate to="/wealth?tab=protection" replace />} />
-          <Route path="/insurance/non-life" element={<Navigate to="/wealth?tab=protection" replace />} />
+          <Route path="/insurance/non-life" element={<Navigate to={ROUTES.NON_LIFE} replace />} />
           <Route path="/mutelu" element={<Navigate to="/earth-energy" replace />} />
           <Route path="/blog" element={<Navigate to="/journal" replace />} />
           <Route path="/blog/:slug" element={<BlogDetailPage />} />
