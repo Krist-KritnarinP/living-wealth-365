@@ -1434,3 +1434,8 @@ npm start     # Runs on http://localhost:5001 (Health check: /api/health)
 - Added `EP5 : เงินก้อนกับรายได้ประจำหลังเกษียณ ต่างกันอย่างไร?` (`slug: ep5-lump-sum-vs-regular-income`, `authorName: Admin A & Admin B`, `pillar: WEALTH`) to PostgreSQL `posts` table (`id: 10739bc5-0b89-4ee7-ab35-a604cc4e8e10`).
 - Added cover infographic `living wealth 365 front end/public/images/ep5-lump-sum-vs-regular-income.jpg`.
 - Updated `INITIAL_POSTS` in `living wealth 365 front end/src/constants/mockData.js`.
+
+## 65. Publish Retirement Planning Series EP.6 (December 1, 2026)
+- Added `EP6 : ช่องว่างระหว่างรายได้กับรายจ่ายหลังเกษียณ` (`slug: ep6-retirement-income-gap`, `authorName: Admin A & Admin B`, `pillar: WEALTH`) to PostgreSQL `posts` table (`id: 8548efff-8c0d-48be-a60f-8017b372c339`).
+- Added cover infographic `living wealth 365 front end/public/images/ep6-retirement-income-gap.jpg`.
+- Updated `INITIAL_POSTS` in `living wealth 365 front end/src/constants/mockData.js`.
