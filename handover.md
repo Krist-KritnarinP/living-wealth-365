@@ -1429,3 +1429,8 @@ npm start     # Runs on http://localhost:5001 (Health check: /api/health)
 - Added `EP4 : เกษียณแล้ว เงินจะเข้ามาจากทางไหนบ้าง?` (`slug: ep4-retirement-income-sources`, `authorName: Admin A & Admin B`, `pillar: WEALTH`) directly to PostgreSQL `posts` table (`id: 35484420-62db-48d3-b3e8-e08d2d2a5bdb`).
 - Added cover infographic `living wealth 365 front end/public/images/ep4-retirement-income-sources.jpg`.
 - Updated `INITIAL_POSTS` in `living wealth 365 front end/src/constants/mockData.js` with EP.4 for instant fallback rendering.
+
+## 64. Publish Retirement Planning Series EP.5 (December 1, 2026)
+- Added `EP5 : เงินก้อนกับรายได้ประจำหลังเกษียณ ต่างกันอย่างไร?` (`slug: ep5-lump-sum-vs-regular-income`, `authorName: Admin A & Admin B`, `pillar: WEALTH`) to PostgreSQL `posts` table (`id: 10739bc5-0b89-4ee7-ab35-a604cc4e8e10`).
+- Added cover infographic `living wealth 365 front end/public/images/ep5-lump-sum-vs-regular-income.jpg`.
+- Updated `INITIAL_POSTS` in `living wealth 365 front end/src/constants/mockData.js`.
