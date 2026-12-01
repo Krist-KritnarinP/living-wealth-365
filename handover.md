@@ -1424,3 +1424,8 @@ npm start     # Runs on http://localhost:5001 (Health check: /api/health)
 - `src/App.jsx`: all pages except `HomePage` are now `React.lazy` code-split; one `<Suspense>` picks the matching skeleton (`skeletonFor`). Main bundle 432 kB.
 - `JournalPage` shows the grid skeleton and `BlogDetailPage` the article skeleton while `loading` is true and no cached post matches.
 - Unlisted review page: `/preview/loading` (tabs for splash + every skeleton).
+
+## 63. Publish Retirement Planning Series EP.4 (December 1, 2026)
+- Added `EP4 : เกษียณแล้ว เงินจะเข้ามาจากทางไหนบ้าง?` (`slug: ep4-retirement-income-sources`, `authorName: Admin A & Admin B`, `pillar: WEALTH`) directly to PostgreSQL `posts` table (`id: 35484420-62db-48d3-b3e8-e08d2d2a5bdb`).
+- Added cover infographic `living wealth 365 front end/public/images/ep4-retirement-income-sources.jpg`.
+- Updated `INITIAL_POSTS` in `living wealth 365 front end/src/constants/mockData.js` with EP.4 for instant fallback rendering.
