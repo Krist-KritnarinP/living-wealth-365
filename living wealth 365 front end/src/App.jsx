@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { LanguageProvider } from './context/LanguageContext';
@@ -16,44 +16,54 @@ import VisualEditBar from './components/common/VisualEditBar';
 import VisualEditModal from './components/common/VisualEditModal';
 import AmbientBokeh from './components/common/AmbientBokeh';
 import CartDrawer from './components/common/CartDrawer';
+import { PageSkeleton, ArticleDetailSkeleton, DashboardSkeleton } from './components/common/Skeletons';
 
 // 🏛️ The 7 Content Pillar Pages
 import HomePage from './pages/public/HomePage';
-import LifePage from './pages/public/LifePage';
-import WealthPage from './pages/public/WealthPage';
-import InsurancePlanDetailPage from './pages/public/InsurancePlanDetailPage';
-import WellbeingPage from './pages/public/WellbeingPage';
-import InnerLifePage from './pages/public/InnerLifePage';
-import EarthEnergyPage from './pages/public/EarthEnergyPage';
-import ProductDetailPage from './pages/public/ProductDetailPage';
-import JournalPage from './pages/public/JournalPage';
-import BlogDetailPage from './pages/public/BlogDetailPage';
-import AboutPage from './pages/public/AboutPage';
-import TaxPlanningPage from './pages/public/TaxPlanningPage';
-import ToolsHubPage from './pages/public/ToolsHubPage';
-import RetirementBudgetPage from './pages/public/RetirementBudgetPage';
-import WorkshopsPage from './pages/public/WorkshopsPage';
-import WorkshopDetailPage from './pages/public/WorkshopDetailPage';
+const LifePage = lazy(() => import('./pages/public/LifePage'));
+const WealthPage = lazy(() => import('./pages/public/WealthPage'));
+const InsurancePlanDetailPage = lazy(() => import('./pages/public/InsurancePlanDetailPage'));
+const WellbeingPage = lazy(() => import('./pages/public/WellbeingPage'));
+const InnerLifePage = lazy(() => import('./pages/public/InnerLifePage'));
+const EarthEnergyPage = lazy(() => import('./pages/public/EarthEnergyPage'));
+const ProductDetailPage = lazy(() => import('./pages/public/ProductDetailPage'));
+const JournalPage = lazy(() => import('./pages/public/JournalPage'));
+const BlogDetailPage = lazy(() => import('./pages/public/BlogDetailPage'));
+const AboutPage = lazy(() => import('./pages/public/AboutPage'));
+const TaxPlanningPage = lazy(() => import('./pages/public/TaxPlanningPage'));
+const ToolsHubPage = lazy(() => import('./pages/public/ToolsHubPage'));
+const RetirementBudgetPage = lazy(() => import('./pages/public/RetirementBudgetPage'));
+const WorkshopsPage = lazy(() => import('./pages/public/WorkshopsPage'));
+const WorkshopDetailPage = lazy(() => import('./pages/public/WorkshopDetailPage'));
 
 // Auth & Utility Pages
-import LoginPage from './pages/public/LoginPage';
-import RegisterPage from './pages/public/RegisterPage';
-import ThankYouPage from './pages/public/ThankYouPage';
+const LoginPage = lazy(() => import('./pages/public/LoginPage'));
+const RegisterPage = lazy(() => import('./pages/public/RegisterPage'));
+const ThankYouPage = lazy(() => import('./pages/public/ThankYouPage'));
 
 // Customer Pages
-import AccountDashboardPage from './pages/account/AccountDashboardPage';
-import AccountHistoryPage from './pages/account/AccountHistoryPage';
-import AccountWishlistPage from './pages/account/AccountWishlistPage';
-import AccountCartPage from './pages/account/AccountCartPage';
+const AccountDashboardPage = lazy(() => import('./pages/account/AccountDashboardPage'));
+const AccountHistoryPage = lazy(() => import('./pages/account/AccountHistoryPage'));
+const AccountWishlistPage = lazy(() => import('./pages/account/AccountWishlistPage'));
+const AccountCartPage = lazy(() => import('./pages/account/AccountCartPage'));
 
 // Admin Pages
-import AdminDashboardPage from './pages/admin/AdminDashboardPage';
-import AdminSiteCustomizerPage from './pages/admin/AdminSiteCustomizerPage';
-import AdminInsurancePage from './pages/admin/AdminInsurancePage';
-import AdminBlogPage from './pages/admin/AdminBlogPage';
-import AdminProductsPage from './pages/admin/AdminProductsPage';
-import AdminWorkshopsPage from './pages/admin/AdminWorkshopsPage';
-import AdminActivityLogPage from './pages/admin/AdminActivityLogPage';
+const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage'));
+const AdminSiteCustomizerPage = lazy(() => import('./pages/admin/AdminSiteCustomizerPage'));
+const AdminInsurancePage = lazy(() => import('./pages/admin/AdminInsurancePage'));
+const AdminBlogPage = lazy(() => import('./pages/admin/AdminBlogPage'));
+const AdminProductsPage = lazy(() => import('./pages/admin/AdminProductsPage'));
+const AdminWorkshopsPage = lazy(() => import('./pages/admin/AdminWorkshopsPage'));
+const AdminActivityLogPage = lazy(() => import('./pages/admin/AdminActivityLogPage'));
+
+const LoadingPreviewPage = lazy(() => import('./pages/public/LoadingPreviewPage'));
+
+// Suspense fallback that matches the layout of the page being loaded
+function skeletonFor(pathname, isDashboard) {
+  if (isDashboard) return <DashboardSkeleton />;
+  if (/^\/(journal|blog)\/[^/]+/.test(pathname)) return <ArticleDetailSkeleton />;
+  return <PageSkeleton />;
+}
 
 // Helper to scroll to top on route change
 function ScrollToTop() {
@@ -81,6 +91,7 @@ function AppShell() {
 
       {/* Main Viewport Content */}
       <main className="flex-1 w-full relative z-10">
+        <Suspense fallback={skeletonFor(location.pathname, isDashboard)}>
         <Routes>
           {/* 🏛️ 1. The 7 Pillar Public Routes */}
           <Route path={ROUTES.HOME} element={<HomePage />} />
@@ -100,6 +111,7 @@ function AppShell() {
           <Route path={ROUTES.TOOL_RETIREMENT_BUDGET} element={<RetirementBudgetPage />} />
           <Route path={ROUTES.WORKSHOPS} element={<WorkshopsPage />} />
           <Route path="/workshops/:slug" element={<WorkshopDetailPage />} />
+          <Route path="/preview/loading" element={<LoadingPreviewPage />} />
 
           {/* 🔄 Backwards Compatibility & Shortlinks */}
           <Route path="/insurance/life" element={<Navigate to="/wealth?tab=protection" replace />} />
@@ -218,6 +230,7 @@ function AppShell() {
           {/* Fallback to Home */}
           <Route path="*" element={<Navigate to={ROUTES.HOME} replace />} />
         </Routes>
+        </Suspense>
       </main>
 
       {/* Show marketing footer only on public pages */}

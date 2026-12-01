@@ -14,9 +14,10 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import FramedImage from '../../components/common/FramedImage';
+import { ArticleGridSkeleton } from '../../components/common/Skeletons';
 
 export default function JournalPage() {
-  const { posts } = useAuth();
+  const { posts, loading } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [searchTerm, setSearchTerm] = useState('');
@@ -132,7 +133,9 @@ export default function JournalPage() {
 
       {/* 3. POSTS GRID */}
       <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16">
-        {filteredPosts.length === 0 ? (
+        {loading && filteredPosts.length === 0 ? (
+          <ArticleGridSkeleton count={6} />
+        ) : filteredPosts.length === 0 ? (
           <div className="p-12 text-center rounded-3xl zen-surface border border-base-300/60 space-y-3">
             <BookOpen className="w-12 h-12 text-base-content/30 mx-auto" />
             <h3 className="text-lg font-bold text-base-content/70">ไม่พบบทความที่ค้นหา</h3>

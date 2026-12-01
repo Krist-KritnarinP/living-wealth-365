@@ -1417,3 +1417,10 @@ npm start     # Runs on http://localhost:5001 (Health check: /api/health)
   2. `living wealth 365 front end/src/context/AuthContext.jsx`: Upgraded post cache key to `lw365_posts_v3` and removed `lw365_posts_v2` on initialization to force immediate client-side refresh.
   3. `living wealth 365 front end/src/api.js`: Updated `resolveAssetUrl` to bypass backend proxying for frontend static directories (`/images/`, `/assets/`, `/icons/`, `/favicon`).
   4. Visual Verification: Confirmed with headless browser QAQC on `http://localhost:5173/journal` and `http://localhost:5173/journal/ep3-irregular-expenses-retirement` that the EP.03 infographic image, title, author "Admin B", article copy, and retirement calculator CTA render cleanly.
+
+## 62. Branded Splash Loader & Skeleton Loading States (December 1, 2026)
+- `index.html`: inline splash (`#lw-splash`) painted before the JS bundle — logo icon, rotating gold ring, tagline, indeterminate bar; follows `lw365_theme` (light/dark) and `prefers-reduced-motion`. `src/main.jsx` fades it out after React's first frame.
+- `src/components/common/Skeletons.jsx`: `Skel`, `ArticleCardSkeleton`, `ArticleGridSkeleton`, `ArticleDetailSkeleton`, `PageSkeleton`, `DashboardSkeleton` (shimmer via `.lw-skel` in `index.css`).
+- `src/App.jsx`: all pages except `HomePage` are now `React.lazy` code-split; one `<Suspense>` picks the matching skeleton (`skeletonFor`). Main bundle 432 kB.
+- `JournalPage` shows the grid skeleton and `BlogDetailPage` the article skeleton while `loading` is true and no cached post matches.
+- Unlisted review page: `/preview/loading` (tabs for splash + every skeleton).

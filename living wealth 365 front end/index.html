@@ -51,6 +51,56 @@
   </head>
   <body>
     <div id="google_translate_element" style="display:none;"></div>
+
+    <!-- Splash: painted before the JS bundle arrives, faded out by main.jsx -->
+    <style>
+      #lw-splash {
+        --bg: #F5F7FA; --ink: #023E8D; --muted: #5B6B80; --gold: #E0A83A; --track: #DCE4EE;
+        position: fixed; inset: 0; z-index: 9999;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
+        background:
+          radial-gradient(60% 50% at 50% 38%, rgba(255,181,59,0.10), transparent 70%),
+          var(--bg);
+        font-family: 'Plus Jakarta Sans', 'Noto Sans Thai', -apple-system, sans-serif;
+        transition: opacity .45s ease, visibility .45s ease;
+      }
+      html[data-theme="zen-dark"] #lw-splash { --bg: #101820; --ink: #8AB8FF; --muted: #93A3B8; --track: #26333F; }
+      #lw-splash .lw-dark, html[data-theme="zen-dark"] #lw-splash .lw-light { display: none; }
+      html[data-theme="zen-dark"] #lw-splash .lw-dark { display: block; }
+      #lw-splash.is-done { opacity: 0; visibility: hidden; }
+      #lw-splash .lw-mark { position: relative; width: 132px; height: 132px; display: grid; place-items: center; }
+      #lw-splash .lw-mark img { width: 84px; height: 84px; object-fit: contain; border-radius: 22px; }
+      #lw-splash svg { position: absolute; inset: 0; animation: lw-spin 2.4s linear infinite; }
+      #lw-splash .lw-word { text-align: center; line-height: 1.15; }
+      #lw-splash .lw-word b { display: block; color: var(--ink); font-size: 22px; font-weight: 800; letter-spacing: -.01em; }
+      #lw-splash .lw-word span { display: block; margin-top: 8px; color: var(--muted); font-size: 12px; font-style: italic; letter-spacing: .04em; }
+      #lw-splash .lw-bar { width: 140px; height: 3px; border-radius: 3px; background: var(--track); overflow: hidden; }
+      #lw-splash .lw-bar i { display: block; width: 40%; height: 100%; border-radius: 3px; background: var(--gold); animation: lw-slide 1.3s ease-in-out infinite; }
+      @keyframes lw-spin { to { transform: rotate(360deg); } }
+      @keyframes lw-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+      @media (prefers-reduced-motion: reduce) {
+        #lw-splash svg, #lw-splash .lw-bar i { animation: none; }
+      }
+    </style>
+    <script>
+      try { var t = localStorage.getItem('lw365_theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+    </script>
+    <div id="lw-splash" role="status" aria-live="polite" aria-label="กำลังโหลด Living Wealth 365">
+      <div class="lw-mark">
+        <svg viewBox="0 0 132 132" aria-hidden="true">
+          <circle cx="66" cy="66" r="60" fill="none" stroke="var(--track)" stroke-width="2" />
+          <circle cx="66" cy="66" r="60" fill="none" stroke="var(--gold)" stroke-width="3" stroke-linecap="round" stroke-dasharray="90 287" />
+        </svg>
+        <img class="lw-light" src="/logo-icon-light.png" alt="" />
+        <img class="lw-dark" src="/logo-icon-dark.png" alt="" />
+      </div>
+      <div class="lw-word">
+        <b>Living Wealth 365</b>
+        <span>A Life Well Planned. A Life Well Lived.</span>
+      </div>
+      <div class="lw-bar"><i></i></div>
+    </div>
+
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

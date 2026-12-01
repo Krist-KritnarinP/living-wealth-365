@@ -7,6 +7,7 @@ import { resolveAssetUrl } from '../../api';
 import { stripImageFrame } from '../../utils/imageFrame';
 import LeadCaptureForm from '../../components/forms/LeadCaptureForm';
 import RelatedToolBanner from '../../components/tools/RelatedToolBanner';
+import { ArticleDetailSkeleton } from '../../components/common/Skeletons';
 
 // Helper to render bold (**text**) and inline formatting
 function renderInlineFormatting(text) {
@@ -27,10 +28,12 @@ function renderInlineFormatting(text) {
 
 export default function BlogDetailPage() {
   const { slug } = useParams();
-  const { posts } = useAuth();
+  const { posts, loading } = useAuth();
   const { showToast } = useToast();
 
-  const post = posts.find((p) => p.slug === slug) || posts[0];
+  const match = posts.find((p) => p.slug === slug);
+  if (!match && loading) return <ArticleDetailSkeleton />;
+  const post = match || posts[0];
 
   if (!post) {
     return (
