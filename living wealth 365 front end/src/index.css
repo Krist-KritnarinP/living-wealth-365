@@ -576,3 +576,16 @@ dialog::backdrop {
 @media (prefers-reduced-motion: reduce) {
   .lw-skel::after { animation: none; }
 }
+
+/* Day Mode (zen-light): map yellow text utilities to Accent / Error (#B62B1C) for legibility on Swiss Coffee */
+[data-theme="zen-light"] :is(
+  .text-secondary,
+  .text-warning,
+  .text-amber-400,
+  .text-amber-500,
+  .text-amber-600,
+  .text-yellow-400,
+  .text-yellow-500
+) {
+  color: var(--color-error);
+}
