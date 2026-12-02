@@ -119,12 +119,13 @@ export default function WorkshopDetailPage() {
         <div className="rounded-3xl zen-surface border border-base-300/60 overflow-hidden shadow-xs">
           <div className="grid grid-cols-1 lg:grid-cols-12">
             {/* Cover Image Carousel */}
-            <div className="lg:col-span-5 relative">
+            <div className="lg:col-span-5 relative flex flex-col justify-center bg-base-200/40">
               <WorkshopImageCarousel
                 images={getWorkshopImages(workshop)}
                 alt={workshop.title}
-                heightClass="aspect-[9/10] sm:aspect-[4/4.3] lg:h-full lg:min-h-[480px]"
-                fit="contain"
+                heightClass="aspect-[9/10]"
+                fit="cover"
+                showThumbnails
               />
             </div>
 
