@@ -38,8 +38,18 @@ export default function WorkshopImageCarousel({
 }) {
   const validImages = Array.isArray(images) ? images.filter(Boolean) : [];
   const [activeIndex, setActiveIndex] = useState(0);
+  const [landscapeMap, setLandscapeMap] = useState({});
   const dragStartX = useRef(null);
   const didDrag = useRef(false);
+
+  const handleImageLoad = (idx, e) => {
+    const img = e.currentTarget;
+    if (!img?.naturalWidth || !img?.naturalHeight) return;
+    const isLandscape = img.naturalWidth / img.naturalHeight > 1.18;
+    setLandscapeMap((prev) =>
+      prev[idx] === isLandscape ? prev : { ...prev, [idx]: isLandscape }
+    );
+  };
 
   const count = validImages.length;
   const safeIndex = count > 0 ? Math.min(activeIndex, count - 1) : 0;
@@ -130,29 +140,44 @@ export default function WorkshopImageCarousel({
           className="flex w-full h-full transition-transform duration-500 ease-out"
           style={{ transform: `translateX(-${safeIndex * 100}%)` }}
         >
-          {validImages.map((src, idx) => (
-            <div
-              key={`${src}-${idx}`}
-              className="relative w-full h-full shrink-0 overflow-hidden cursor-pointer"
-              onClick={(e) => handleSlideClick(e, idx, src)}
-            >
-              {fit === 'contain' ? (
-                <img
-                  src={src}
-                  alt={`${alt} (${idx + 1}/${count})`}
-                  loading={idx === 0 ? 'eager' : 'lazy'}
-                  draggable={false}
-                  className="w-full h-full object-contain bg-base-200"
-                />
-              ) : (
-                <FramedImage
-                  src={src}
-                  alt={`${alt} (${idx + 1}/${count})`}
-                  className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
-                />
-              )}
-            </div>
-          ))}
+          {validImages.map((src, idx) => {
+            const useContain = fit === 'contain' || landscapeMap[idx];
+            return (
+              <div
+                key={`${src}-${idx}`}
+                className="relative w-full h-full shrink-0 overflow-hidden cursor-pointer flex items-center justify-center"
+                onClick={(e) => handleSlideClick(e, idx, src)}
+              >
+                {useContain ? (
+                  <>
+                    <img
+                      src={src}
+                      alt=""
+                      aria-hidden="true"
+                      className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-45 pointer-events-none"
+                    />
+                    <img
+                      src={src}
+                      alt={`${alt} (${idx + 1}/${count})`}
+                      loading={idx === 0 ? 'eager' : 'lazy'}
+                      draggable={false}
+                      onLoad={(e) => handleImageLoad(idx, e)}
+                      className="relative z-10 w-full h-full object-contain transition-transform duration-500 group-hover:scale-[1.02]"
+                    />
+                  </>
+                ) : (
+                  <img
+                    src={src}
+                    alt={`${alt} (${idx + 1}/${count})`}
+                    loading={idx === 0 ? 'eager' : 'lazy'}
+                    draggable={false}
+                    onLoad={(e) => handleImageLoad(idx, e)}
+                    className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                )}
+              </div>
+            );
+          })}
         </div>
 
         {/* Subtle gradient for overlay badge legibility */}

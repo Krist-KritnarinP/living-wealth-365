@@ -153,13 +153,12 @@ export default function WorkshopsPage() {
             </div>
 
             <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-primary leading-[1.15] tracking-tight">
-              เวิร์กชอปฟื้นสมดุลพลังชีวิต <br />
-              <span className="text-secondary">Essential Oil และภาวะผู้นำองค์กร</span>
+              เวิร์กชอปออกแบบสมดุลชีวิต <br />
+              <span className="text-secondary">เพื่อตัวคุณและองค์กร</span>
             </h1>
 
             <p className="text-base sm:text-lg lg:text-xl text-base-content/80 leading-relaxed">
-              กิจกรรมเชิงปฏิบัติการสำหรับองค์กรและกลุ่มเล็ก ทั้งการปรุงน้ำหอม Essential Oil เฉพาะบุคคลตามบุคลิกภาพ-จักระ
-              และ Corporate Workshop สร้างภาวะผู้นำ (Spiritual Quotient) ผสานศาสตร์องค์รวมผ่านทั้ง 5 ประสาทสัมผัส
+              พื้นที่เรียนรู้และลงมือทำจริง เพื่อฟื้นฟูพลังใจ พัฒนาศักยภาพ และสร้างความสมดุลให้ชีวิตการทำงาน — ออกแบบยืดหยุ่นได้ทั้งสำหรับกลุ่มเล็กและองค์กร
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2 print:hidden">
