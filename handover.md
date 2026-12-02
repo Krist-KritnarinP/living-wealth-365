@@ -1461,3 +1461,7 @@ npm start     # Runs on http://localhost:5001 (Health check: /api/health)
 
 ## 69. Revert Day Mode to Original Palette (December 2, 2026)
 - Reverted `living wealth 365 front end/src/index.css` and `living wealth 365 front end/index.html` back to the pre-Swiss-Coffee Day Mode (`#F5F7FA` / `#FFFFFF` Zen Glass palette) without the Navy drop-shadow on yellow text.
+
+## 70. Day Mode Base 100 Swiss Coffee (#EEECE1) & Primary Navy Glow on Yellow Text (December 2, 2026)
+- Changed only `--color-base-100` in `[data-theme="zen-light"]` (`living wealth 365 front end/src/index.css`) to `#EEECE1` (Swiss Coffee), keeping `--zen-surface: #FFFFFF` and all other Day Mode tokens unchanged.
+- Added a soft Primary Navy (`#023E8D`) glow (`text-shadow` / `drop-shadow`) behind yellow text & icons (`.text-secondary`, `.text-amber-500`, `.text-warning`) in Day Mode for readability.

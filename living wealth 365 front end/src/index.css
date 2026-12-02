@@ -106,7 +106,7 @@
   default: true;
   prefersdark: false;
   color-scheme: light;
-  --color-base-100: #F5F7FA;
+  --color-base-100: #EEECE1;
   --color-base-200: #EAF0F6;
   --color-base-300: #CDD7E3;
   --color-base-content: #18283B;
@@ -430,6 +430,33 @@
       min-block-size: var(--size, 2.75rem);
     }
   }
+}
+
+/* Soft Primary Navy (#023E8D) glow behind yellow text & icons in Day Mode for readability */
+[data-theme="zen-light"] .text-secondary:not(.btn-primary):not(.btn-secondary):not(.btn-accent):not(.badge-primary):not(.badge-secondary):not(.bg-primary *):not(.bg-secondary *),
+[data-theme="zen-light"] .hover\:text-secondary:hover:not(.btn-primary):not(.btn-secondary):not(.badge-primary):not(.badge-secondary):not(.bg-primary *),
+[data-theme="zen-light"] .group:hover .group-hover\:text-secondary:not(.btn-primary):not(.btn-secondary):not(.badge-primary):not(.badge-secondary),
+[data-theme="zen-light"] .text-amber-500,
+[data-theme="zen-light"] .text-amber-500\/80,
+[data-theme="zen-light"] .text-warning:not(.btn-warning):not(.badge-warning) {
+  color: #FFB53B;
+  text-shadow:
+    0 0 8px rgba(2, 62, 141, 0.55),
+    0 0 18px rgba(2, 62, 141, 0.35),
+    0 1px 3px rgba(2, 62, 141, 0.65);
+}
+[data-theme="zen-light"] h1 .text-secondary,
+[data-theme="zen-light"] h2 .text-secondary,
+[data-theme="zen-light"] h3 .text-secondary,
+[data-theme="zen-light"] .editorial-display .text-secondary {
+  text-shadow:
+    0 0 14px rgba(2, 62, 141, 0.55),
+    0 0 28px rgba(2, 62, 141, 0.32),
+    0 2px 6px rgba(2, 62, 141, 0.65);
+}
+[data-theme="zen-light"] svg.text-secondary:not(.bg-primary *):not(.btn-primary *):not(.btn-secondary *),
+[data-theme="zen-light"] .text-secondary:not(.btn-primary):not(.btn-secondary):not(.bg-primary *) > svg {
+  filter: drop-shadow(0 0 6px rgba(2, 62, 141, 0.55));
 }
 
 @utility animate-draw-line {
