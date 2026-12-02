@@ -323,8 +323,7 @@ export default function WorkshopsPage() {
               return (
                 <article
                   key={ws.id}
-                  onClick={() => navigate(detailPath)}
-                  className={`rounded-3xl zen-surface border border-base-300/60 overflow-hidden shadow-xs hover:border-primary/45 hover:shadow-md transition-all cursor-pointer ${
+                  className={`rounded-3xl zen-surface border border-base-300/60 overflow-hidden shadow-xs hover:border-primary/35 transition-colors ${
                     isSingleFeatured
                       ? 'grid grid-cols-1 lg:grid-cols-12'
                       : 'flex flex-col justify-between'
@@ -342,11 +341,7 @@ export default function WorkshopsPage() {
                     {/* Body */}
                     <div className="p-6 sm:p-8 space-y-5">
                       <div className="space-y-2">
-                        <Link
-                          to={detailPath}
-                          onClick={(e) => e.stopPropagation()}
-                          className="hover:underline"
-                        >
+                        <Link to={detailPath} className="hover:underline">
                           <h3 className="text-xl sm:text-2xl lg:text-3xl font-black text-primary leading-snug">
                             {ws.title}
                           </h3>
@@ -390,10 +385,7 @@ export default function WorkshopsPage() {
                     </div>
 
                     {/* Card Actions */}
-                    <div
-                      className="px-6 sm:px-8 pb-6 sm:pb-8 pt-2 flex flex-wrap items-center gap-2.5 print:hidden"
-                      onClick={(e) => e.stopPropagation()}
-                    >
+                    <div className="px-6 sm:px-8 pb-6 sm:pb-8 pt-2 flex flex-wrap items-center gap-2.5 print:hidden">
                       <Link
                         to={detailPath}
                         className="btn btn-primary btn-sm sm:btn-md rounded-2xl font-bold flex-1 gap-2"
