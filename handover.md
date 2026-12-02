@@ -1465,3 +1465,6 @@ npm start     # Runs on http://localhost:5001 (Health check: /api/health)
 ## 70. Day Mode Base 100 Swiss Coffee (#EEECE1) & Primary Navy Glow on Yellow Text (December 2, 2026)
 - Changed only `--color-base-100` in `[data-theme="zen-light"]` (`living wealth 365 front end/src/index.css`) to `#EEECE1` (Swiss Coffee), keeping `--zen-surface: #FFFFFF` and all other Day Mode tokens unchanged.
 - Added a soft Primary Navy (`#023E8D`) glow (`text-shadow` / `drop-shadow`) behind yellow text & icons (`.text-secondary`, `.text-amber-500`, `.text-warning`) in Day Mode for readability.
+
+## 71. Remove Primary Navy Glow on Yellow Text (December 2, 2026)
+- Removed the Primary Navy glow (`text-shadow` / `drop-shadow`) rules from `living wealth 365 front end/src/index.css`, keeping `--color-base-100: #EEECE1` (Swiss Coffee) in Day Mode.
