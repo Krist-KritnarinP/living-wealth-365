@@ -273,20 +273,13 @@ export default function WorkshopsPage() {
             </button>
           </div>
         ) : (
-          <div
-            className={
-              filteredWorkshops.length === 1
-                ? 'grid grid-cols-1 gap-6 lg:gap-8'
-                : 'grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8'
-            }
-          >
+          <div className="grid grid-cols-1 gap-6 lg:gap-8">
             {filteredWorkshops.map((ws) => {
               const TrackIcon = TRACK_ICONS[ws.track] || Sparkles;
               const audiences = Array.isArray(ws.audiences) ? ws.audiences : [];
               const highlights = Array.isArray(ws.highlights) ? ws.highlights : [];
               const detailPath = ROUTES.WORKSHOP_DETAIL(ws.slug || ws.id);
               const images = getWorkshopImages(ws);
-              const isSingleFeatured = filteredWorkshops.length === 1;
 
               const carouselNode = (
                 <WorkshopImageCarousel
@@ -323,21 +316,15 @@ export default function WorkshopsPage() {
               return (
                 <article
                   key={ws.id}
-                  className={`rounded-3xl zen-surface border border-base-300/60 overflow-hidden shadow-xs hover:border-primary/35 transition-colors ${
-                    isSingleFeatured
-                      ? 'grid grid-cols-1 lg:grid-cols-12'
-                      : 'flex flex-col justify-between'
-                  }`}
+                  className="rounded-3xl zen-surface border border-base-300/60 overflow-hidden shadow-xs hover:border-primary/35 transition-colors grid grid-cols-1 lg:grid-cols-12 items-stretch"
                 >
-                  <div className={isSingleFeatured ? 'lg:col-span-5' : ''}>
+                  {/* Left ~35% Poster Carousel */}
+                  <div className="lg:col-span-4 flex flex-col justify-center bg-base-200/40">
                     {carouselNode}
                   </div>
 
-                  <div
-                    className={`flex flex-col justify-between ${
-                      isSingleFeatured ? 'lg:col-span-7' : 'flex-1'
-                    }`}
-                  >
+                  {/* Right ~65% Workshop Details */}
+                  <div className="lg:col-span-8 flex flex-col justify-between">
                     {/* Body */}
                     <div className="p-6 sm:p-8 space-y-5">
                       <div className="space-y-2">
