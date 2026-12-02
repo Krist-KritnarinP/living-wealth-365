@@ -1468,3 +1468,6 @@ npm start     # Runs on http://localhost:5001 (Health check: /api/health)
 
 ## 71. Remove Primary Navy Glow on Yellow Text (December 2, 2026)
 - Removed the Primary Navy glow (`text-shadow` / `drop-shadow`) rules from `living wealth 365 front end/src/index.css`, keeping `--color-base-100: #EEECE1` (Swiss Coffee) in Day Mode.
+
+## 72. Deep Gold (#A65E00) for Yellow Text Only in Day Mode (December 2, 2026)
+- Added unlayered `[data-theme="zen-light"]` rule in `living wealth 365 front end/src/index.css` changing yellow text (`.text-secondary`, `.text-amber-500`, `.text-warning`) to deep gold `#A65E00` for crisp legibility on `#EEECE1` / `#FFFFFF`, while explicitly preserving `#FFB53B` on SVG icons, buttons, badges, and brand wordmarks (`.notranslate`).
