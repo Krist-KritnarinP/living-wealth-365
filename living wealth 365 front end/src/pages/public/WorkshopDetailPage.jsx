@@ -17,7 +17,9 @@ import {
 import { workshopsApi } from '../../api';
 import { ROUTES } from '../../constants/routes';
 import { WORKSHOPS_CATALOG } from '../../constants/workshopsData';
-import FramedImage from '../../components/common/FramedImage';
+import WorkshopImageCarousel, {
+  getWorkshopImages,
+} from '../../components/workshops/WorkshopImageCarousel';
 import LeadCaptureForm from '../../components/forms/LeadCaptureForm';
 import WorkshopJourneySection from '../../components/workshops/WorkshopJourneySection';
 import WorkshopCreditsSection from '../../components/workshops/WorkshopCreditsSection';
@@ -116,12 +118,13 @@ export default function WorkshopDetailPage() {
 
         <div className="rounded-3xl zen-surface border border-base-300/60 overflow-hidden shadow-xs">
           <div className="grid grid-cols-1 lg:grid-cols-12">
-            {/* Cover Image */}
-            <div className="lg:col-span-5 relative min-h-65 sm:min-h-85 lg:min-h-full">
-              <FramedImage
-                src={workshop.imageUrl}
+            {/* Cover Image Carousel */}
+            <div className="lg:col-span-5 relative">
+              <WorkshopImageCarousel
+                images={getWorkshopImages(workshop)}
                 alt={workshop.title}
-                className="w-full h-full object-cover"
+                heightClass="aspect-[9/10] sm:aspect-[4/4.3] lg:h-full lg:min-h-[480px]"
+                fit="contain"
               />
             </div>
 

@@ -7,6 +7,7 @@ import { leadLimiter } from '../middleware/rateLimiter.js';
 export const workshopsRouter = Router();
 
 const TRACK_LABELS = {
+  AROMA_WELLNESS: 'ปรุงน้ำหอม Essential Oil & พลังงาน',
   CRYSTAL: 'ทำหินมงคล & แร่ธาตุ',
   LIFE_WEALTH: 'ศาสตร์ชีวิต & การเงิน',
   WELLBEING_THERAPY: 'บำบัด สมาธิ & คำปรึกษา',

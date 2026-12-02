@@ -1,5 +1,5 @@
 import { Clock, Users, MapPin, UserCheck, Building2, CheckCircle2, AlertCircle, Compass } from 'lucide-react';
-import FramedImage from '../../common/FramedImage';
+import WorkshopImageCarousel, { getWorkshopImages } from '../../workshops/WorkshopImageCarousel';
 
 /**
  * Audience-faithful Live Preview of a Workshop inside Admin CMS modal
@@ -20,11 +20,12 @@ export default function WorkshopLivePreview({ data }) {
       {/* Hero Preview */}
       <div className="rounded-2xl border border-base-300/60 overflow-hidden bg-base-200/30">
         <div className="grid grid-cols-1 md:grid-cols-12">
-          <div className="md:col-span-5 h-48 md:h-auto relative">
-            <FramedImage
-              src={data.imageUrl}
+          <div className="md:col-span-5 relative">
+            <WorkshopImageCarousel
+              images={getWorkshopImages(data)}
               alt={data.title || 'Workshop preview'}
-              className="w-full h-full object-cover"
+              heightClass="aspect-[9/10] md:h-full md:min-h-[260px]"
+              fit="contain"
             />
           </div>
           <div className="md:col-span-7 p-5 space-y-3">

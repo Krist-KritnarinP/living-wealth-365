@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Presentation,
   Building2,
@@ -7,6 +7,7 @@ import {
   Gem,
   Compass,
   HeartHandshake,
+  Droplets,
   Clock,
   MapPin,
   CheckCircle2,
@@ -18,7 +19,9 @@ import {
 } from 'lucide-react';
 import { workshopsApi } from '../../api';
 import { ROUTES } from '../../constants/routes';
-import FramedImage from '../../components/common/FramedImage';
+import WorkshopImageCarousel, {
+  getWorkshopImages,
+} from '../../components/workshops/WorkshopImageCarousel';
 import LeadCaptureForm from '../../components/forms/LeadCaptureForm';
 import WorkshopPresentationModal from '../../components/workshops/WorkshopPresentationModal';
 import WorkshopJourneySection from '../../components/workshops/WorkshopJourneySection';
@@ -32,12 +35,14 @@ import {
 } from '../../constants/workshopsData';
 
 const TRACK_ICONS = {
+  AROMA_WELLNESS: Droplets,
   CRYSTAL: Gem,
   LIFE_WEALTH: Compass,
   WELLBEING_THERAPY: HeartHandshake,
 };
 
 export default function WorkshopsPage() {
+  const navigate = useNavigate();
   const [workshops, setWorkshops] = useState(WORKSHOPS_CATALOG);
   const [feedbacks, setFeedbacks] = useState(() =>
     WORKSHOPS_CATALOG.flatMap((ws) =>
@@ -147,13 +152,13 @@ export default function WorkshopsPage() {
             </div>
 
             <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-primary leading-[1.15] tracking-tight">
-              เวิร์กชอปออกแบบชีวิต <br />
-              <span className="text-secondary">แร่ธาตุธรรมชาติ และการเงิน</span>
+              เวิร์กชอปปรุงน้ำหอม Essential Oil <br />
+              <span className="text-secondary">ตามบุคลิกและพลังงานเฉพาะคุณ</span>
             </h1>
 
             <p className="text-base sm:text-lg lg:text-xl text-base-content/80 leading-relaxed">
-              กิจกรรมเชิงปฏิบัติการสำหรับองค์กรและกลุ่มเล็ก ครอบคลุมตั้งแต่การทำชิ้นงานหินมงคลตามหลักวิทยาศาสตร์แร่ธาตุ
-              การออกแบบสมดุลชีวิตและเตรียมเกษียณ ไปจนถึงการฟื้นฟูความล้าและวงสนทนาให้คำปรึกษาโดย Admin A &amp; Admin B
+              กิจกรรมเชิงปฏิบัติการสำหรับองค์กรและกลุ่มเล็ก ออกแบบกลิ่นน้ำหอมจากน้ำมันหอมระเหยแท้ (Top • Middle • Base Note)
+              ให้สอดคล้องกับบุคลิกภาพและศูนย์พลังงานจักระเฉพาะบุคคล พร้อมแนวทางดูแลสมดุลชีวิตโดย Admin A &amp; Admin B
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2 print:hidden">
@@ -267,54 +272,80 @@ export default function WorkshopsPage() {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
+          <div
+            className={
+              filteredWorkshops.length === 1
+                ? 'grid grid-cols-1 gap-6 lg:gap-8'
+                : 'grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8'
+            }
+          >
             {filteredWorkshops.map((ws) => {
               const TrackIcon = TRACK_ICONS[ws.track] || Sparkles;
               const audiences = Array.isArray(ws.audiences) ? ws.audiences : [];
               const highlights = Array.isArray(ws.highlights) ? ws.highlights : [];
               const detailPath = ROUTES.WORKSHOP_DETAIL(ws.slug || ws.id);
+              const images = getWorkshopImages(ws);
+              const isSingleFeatured = filteredWorkshops.length === 1;
+
+              const carouselNode = (
+                <WorkshopImageCarousel
+                  images={images}
+                  alt={ws.title}
+                  heightClass={
+                    isSingleFeatured
+                      ? 'aspect-[9/10] sm:aspect-[4/4.3] lg:h-full lg:min-h-[460px]'
+                      : 'aspect-[9/10] sm:aspect-[4/4.2]'
+                  }
+                  fit="contain"
+                  onImageClick={() => navigate(detailPath)}
+                  topLeftBadge={
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-base-100/90 text-primary text-xs font-black shadow-xs">
+                      <TrackIcon className="w-3.5 h-3.5 text-secondary shrink-0" />
+                      {ws.trackLabel}
+                    </span>
+                  }
+                  bottomLeftBadges={
+                    <>
+                      {audiences.includes('CORPORATE') && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary/90 text-primary-content text-xs font-bold">
+                          <Building2 className="w-3 h-3" />
+                          องค์กร
+                        </span>
+                      )}
+                      {audiences.includes('SMALL_GROUP') && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary/95 text-secondary-content text-xs font-bold">
+                          <Users className="w-3 h-3" />
+                          กลุ่มเล็ก &amp; ส่วนตัว
+                        </span>
+                      )}
+                    </>
+                  }
+                />
+              );
 
               return (
                 <article
                   key={ws.id}
-                  className="rounded-3xl zen-surface border border-base-300/60 overflow-hidden flex flex-col justify-between shadow-xs hover:border-primary/35 transition-colors"
+                  className={`rounded-3xl zen-surface border border-base-300/60 overflow-hidden shadow-xs hover:border-primary/35 transition-colors ${
+                    isSingleFeatured
+                      ? 'grid grid-cols-1 lg:grid-cols-12'
+                      : 'flex flex-col justify-between'
+                  }`}
                 >
-                  <div>
-                    {/* Cover Image */}
-                    <Link to={detailPath} className="block relative h-56 sm:h-64 w-full overflow-hidden group">
-                      <FramedImage
-                        src={ws.imageUrl}
-                        alt={ws.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                      <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/20 to-transparent" />
-                      <div className="absolute top-4 left-4 flex flex-wrap gap-2">
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-base-100/90 text-primary text-xs font-black shadow-xs">
-                          <TrackIcon className="w-3.5 h-3.5 text-secondary shrink-0" />
-                          {ws.trackLabel}
-                        </span>
-                      </div>
-                      <div className="absolute bottom-4 left-4 right-4 flex flex-wrap gap-1.5">
-                        {audiences.includes('CORPORATE') && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary/90 text-primary-content text-xs font-bold">
-                            <Building2 className="w-3 h-3" />
-                            องค์กร
-                          </span>
-                        )}
-                        {audiences.includes('SMALL_GROUP') && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary/95 text-secondary-content text-xs font-bold">
-                            <Users className="w-3 h-3" />
-                            กลุ่มเล็ก &amp; ส่วนตัว
-                          </span>
-                        )}
-                      </div>
-                    </Link>
+                  <div className={isSingleFeatured ? 'lg:col-span-5' : ''}>
+                    {carouselNode}
+                  </div>
 
+                  <div
+                    className={`flex flex-col justify-between ${
+                      isSingleFeatured ? 'lg:col-span-7' : 'flex-1'
+                    }`}
+                  >
                     {/* Body */}
-                    <div className="p-6 sm:p-7 space-y-5">
+                    <div className="p-6 sm:p-8 space-y-5">
                       <div className="space-y-2">
                         <Link to={detailPath} className="hover:underline">
-                          <h3 className="text-xl sm:text-2xl font-black text-primary leading-snug">
+                          <h3 className="text-xl sm:text-2xl lg:text-3xl font-black text-primary leading-snug">
                             {ws.title}
                           </h3>
                         </Link>
@@ -355,34 +386,34 @@ export default function WorkshopsPage() {
                         </ul>
                       )}
                     </div>
-                  </div>
 
-                  {/* Card Actions */}
-                  <div className="px-6 sm:px-7 pb-6 sm:pb-7 pt-2 flex flex-wrap items-center gap-2.5 print:hidden">
-                    <Link
-                      to={detailPath}
-                      className="btn btn-primary btn-sm sm:btn-md rounded-2xl font-bold flex-1 gap-2"
-                    >
-                      <BookOpen className="w-4 h-4 shrink-0" />
-                      <span>ดูรายละเอียดหลักสูตร</span>
-                    </Link>
+                    {/* Card Actions */}
+                    <div className="px-6 sm:px-8 pb-6 sm:pb-8 pt-2 flex flex-wrap items-center gap-2.5 print:hidden">
+                      <Link
+                        to={detailPath}
+                        className="btn btn-primary btn-sm sm:btn-md rounded-2xl font-bold flex-1 gap-2"
+                      >
+                        <BookOpen className="w-4 h-4 shrink-0" />
+                        <span>ดูรายละเอียดหลักสูตร</span>
+                      </Link>
 
-                    <button
-                      type="button"
-                      onClick={() => handleOpenWorkshopDeck(ws)}
-                      className="btn btn-outline border-primary/30 text-primary btn-sm sm:btn-md rounded-2xl font-bold gap-1.5"
-                    >
-                      <Presentation className="w-4 h-4 shrink-0" />
-                      <span>พรีเซ้นต์</span>
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => handleOpenWorkshopDeck(ws)}
+                        className="btn btn-outline border-primary/30 text-primary btn-sm sm:btn-md rounded-2xl font-bold gap-1.5"
+                      >
+                        <Presentation className="w-4 h-4 shrink-0" />
+                        <span>พรีเซ้นต์</span>
+                      </button>
 
-                    <button
-                      type="button"
-                      onClick={() => handleSelectForContact(ws)}
-                      className="btn btn-ghost btn-sm sm:btn-md rounded-2xl font-bold text-secondary"
-                    >
-                      นัดคุย
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => handleSelectForContact(ws)}
+                        className="btn btn-ghost btn-sm sm:btn-md rounded-2xl font-bold text-secondary"
+                      >
+                        นัดคุย
+                      </button>
+                    </div>
                   </div>
                 </article>
               );
