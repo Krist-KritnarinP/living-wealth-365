@@ -432,16 +432,6 @@
   }
 }
 
-/* Deep Gold (#A65E00) for yellow text & icons in Day Mode (preserves solid buttons, badges & brand wordmark) */
-[data-theme="zen-light"] .text-secondary:not(.notranslate):not(.btn-primary):not(.btn-secondary):not(.btn-accent):not(.badge-primary):not(.badge-secondary):not(.bg-primary *):not(.bg-secondary *),
-[data-theme="zen-light"] .hover\:text-secondary:hover:not(.notranslate):not(.btn-primary):not(.btn-secondary):not(.badge-primary):not(.badge-secondary):not(.bg-primary *),
-[data-theme="zen-light"] .group:hover .group-hover\:text-secondary:not(.notranslate):not(.btn-primary):not(.btn-secondary):not(.badge-primary):not(.badge-secondary),
-[data-theme="zen-light"] .text-amber-500,
-[data-theme="zen-light"] .text-amber-500\/80,
-[data-theme="zen-light"] .text-warning:not(.btn-warning):not(.badge-warning) {
-  color: #A65E00;
-}
-
 @utility animate-draw-line {
   stroke-dasharray: 220;
   stroke-dashoffset: 220;

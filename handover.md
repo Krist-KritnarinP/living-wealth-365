@@ -1474,3 +1474,6 @@ npm start     # Runs on http://localhost:5001 (Health check: /api/health)
 
 ## 73. Unify Deep Gold (#A65E00) Across Text & Icons in Day Mode (December 2, 2026)
 - Applied deep gold `#A65E00` uniformly to both yellow text and accompanying SVG icons in `living wealth 365 front end/src/index.css` (`zen-light`), keeping solid buttons/badges and `.notranslate` brand wordmarks intact.
+
+## 74. Restore Original Brand CI Yellow (#FFB53B) in Day Mode (December 2, 2026)
+- Removed the `#A65E00` override from `living wealth 365 front end/src/index.css` so all yellow text and icons use the original brand CI `#FFB53B`, keeping `--color-base-100: #EEECE1` (Swiss Coffee) in Day Mode.
