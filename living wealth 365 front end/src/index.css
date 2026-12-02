@@ -432,18 +432,14 @@
   }
 }
 
-/* Deep Gold (#A65E00) for readable yellow TEXT only in Day Mode (preserves SVG icons, buttons, badges & branding) */
-[data-theme="zen-light"] .text-secondary:not(svg):not(.notranslate):not(.btn-primary):not(.btn-secondary):not(.btn-accent):not(.badge-primary):not(.badge-secondary):not(.bg-primary *):not(.bg-secondary *),
-[data-theme="zen-light"] .hover\:text-secondary:hover:not(svg):not(.notranslate):not(.btn-primary):not(.btn-secondary):not(.badge-primary):not(.badge-secondary):not(.bg-primary *),
-[data-theme="zen-light"] .group:hover .group-hover\:text-secondary:not(svg):not(.notranslate):not(.btn-primary):not(.btn-secondary):not(.badge-primary):not(.badge-secondary),
-[data-theme="zen-light"] .text-amber-500:not(svg),
-[data-theme="zen-light"] .text-amber-500\/80:not(svg),
-[data-theme="zen-light"] .text-warning:not(svg):not(.btn-warning):not(.badge-warning) {
+/* Deep Gold (#A65E00) for yellow text & icons in Day Mode (preserves solid buttons, badges & brand wordmark) */
+[data-theme="zen-light"] .text-secondary:not(.notranslate):not(.btn-primary):not(.btn-secondary):not(.btn-accent):not(.badge-primary):not(.badge-secondary):not(.bg-primary *):not(.bg-secondary *),
+[data-theme="zen-light"] .hover\:text-secondary:hover:not(.notranslate):not(.btn-primary):not(.btn-secondary):not(.badge-primary):not(.badge-secondary):not(.bg-primary *),
+[data-theme="zen-light"] .group:hover .group-hover\:text-secondary:not(.notranslate):not(.btn-primary):not(.btn-secondary):not(.badge-primary):not(.badge-secondary),
+[data-theme="zen-light"] .text-amber-500,
+[data-theme="zen-light"] .text-amber-500\/80,
+[data-theme="zen-light"] .text-warning:not(.btn-warning):not(.badge-warning) {
   color: #A65E00;
-}
-[data-theme="zen-light"] .text-secondary > svg,
-[data-theme="zen-light"] svg.text-secondary {
-  color: #FFB53B;
 }
 
 @utility animate-draw-line {

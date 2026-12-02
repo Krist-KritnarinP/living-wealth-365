@@ -1471,3 +1471,6 @@ npm start     # Runs on http://localhost:5001 (Health check: /api/health)
 
 ## 72. Deep Gold (#A65E00) for Yellow Text Only in Day Mode (December 2, 2026)
 - Added unlayered `[data-theme="zen-light"]` rule in `living wealth 365 front end/src/index.css` changing yellow text (`.text-secondary`, `.text-amber-500`, `.text-warning`) to deep gold `#A65E00` for crisp legibility on `#EEECE1` / `#FFFFFF`, while explicitly preserving `#FFB53B` on SVG icons, buttons, badges, and brand wordmarks (`.notranslate`).
+
+## 73. Unify Deep Gold (#A65E00) Across Text & Icons in Day Mode (December 2, 2026)
+- Applied deep gold `#A65E00` uniformly to both yellow text and accompanying SVG icons in `living wealth 365 front end/src/index.css` (`zen-light`), keeping solid buttons/badges and `.notranslate` brand wordmarks intact.
