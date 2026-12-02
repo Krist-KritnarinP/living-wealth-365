@@ -638,3 +638,7 @@ dialog::backdrop {
 ) {
   border-color: var(--color-error);
 }
+[data-theme="zen-light"] :is(.range-secondary, .range-warning) {
+  --range-shdw: var(--color-error);
+  color: var(--color-error);
+}
