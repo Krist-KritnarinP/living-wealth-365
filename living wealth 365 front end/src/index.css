@@ -604,7 +604,13 @@ dialog::backdrop {
   color: var(--color-error);
 }
 
-/* Day Mode (zen-light): map yellow button & background/border hover states to Accent / Error (#B62B1C) */
+/* Day Mode (zen-light): map yellow outline buttons to Base Content before hover, and Accent / Error (#B62B1C) on hover */
+[data-theme="zen-light"] :is(.btn-secondary, .btn-warning).btn-outline {
+  --btn-fg: var(--color-base-content);
+  --btn-border: var(--color-base-content);
+  color: var(--color-base-content);
+  border-color: var(--color-base-content);
+}
 [data-theme="zen-light"] :is(.btn-secondary, .btn-warning):hover {
   --btn-bg: var(--color-error);
   --btn-border: var(--color-error);
