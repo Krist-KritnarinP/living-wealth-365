@@ -8,6 +8,7 @@ export const workshopsRouter = Router();
 
 const TRACK_LABELS = {
   AROMA_WELLNESS: 'ปรุงน้ำหอม Essential Oil & พลังงาน',
+  CORPORATE_SQ: 'Corporate Wellbeing & ภาวะผู้นำ (SQ)',
   CRYSTAL: 'ทำหินมงคล & แร่ธาตุ',
   LIFE_WEALTH: 'ศาสตร์ชีวิต & การเงิน',
   WELLBEING_THERAPY: 'บำบัด สมาธิ & คำปรึกษา',

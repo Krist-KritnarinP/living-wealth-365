@@ -12,6 +12,7 @@ export const WORKSHOP_AUDIENCES = [
 export const WORKSHOP_TRACKS = [
   { id: 'ALL', label: 'ทุกหลักสูตร' },
   { id: 'AROMA_WELLNESS', label: 'ปรุงน้ำหอม Essential Oil & พลังงาน' },
+  { id: 'CORPORATE_SQ', label: 'Corporate Wellbeing & ภาวะผู้นำ (SQ)' },
   { id: 'CRYSTAL', label: 'ทำหินมงคล & แร่ธาตุ' },
   { id: 'LIFE_WEALTH', label: 'ศาสตร์ชีวิต & การเงิน' },
   { id: 'WELLBEING_THERAPY', label: 'บำบัด สมาธิ & คำปรึกษา' },
@@ -121,6 +122,67 @@ export const WORKSHOPS_CATALOG = [
     ],
     takeaways:
       'น้ำหอม Essential Oil สูตรเฉพาะบุคคล 1 ขวด พร้อมการ์ดบันทึกสูตร Top / Middle / Base Note และคู่มือการใช้งานประจำวัน',
+    credits: [],
+    feedbacks: [],
+  },
+  {
+    id: 'ws-miracle-harmony-corporate',
+    slug: 'miracle-harmony-corporate-sq-leadership',
+    track: 'CORPORATE_SQ',
+    trackLabel: 'Corporate Wellbeing & ภาวะผู้นำ (SQ)',
+    audiences: ['CORPORATE'],
+    title: 'Miracle Harmony — Corporate Workshop (Spiritual Quotient & พลังภาวะผู้นำ)',
+    subtitle:
+      'เวิร์กชอปสร้างภาวะผู้นำและการทำงานอย่างมีความสุข (Spiritual Quotient) ผสานประสบการณ์ครบทั้ง 5 ประสาทสัมผัสกับศาสตร์องค์รวม — Chakra Healing, Vibration จาก Essential Oils และ Light from Crystal เพื่อปรับสมดุล ปลดล็อกพลังผู้นำ และยกระดับศักยภาพทีมอย่างยั่งยืน',
+    duration: 'ครึ่งวัน (3 ชม.) หรือ เต็มวัน (6 ชม.)',
+    groupSize: '20–100+ ท่าน (สำหรับองค์กร / ผู้บริหาร / ทีมงาน)',
+    format: 'On-site / ออฟฟิศองค์กร / Outing & Retreat',
+    facilitator: 'Admin A & Admin B พร้อมทีมผู้เชี่ยวชาญศาสตร์องค์รวม',
+    imageUrl: '/images/workshops/miracle-harmony-corporate.jpg',
+    slides: ['/images/workshops/miracle-harmony-corporate.jpg'],
+    painPoints: [
+      'ผู้นำและทีมงานเผชิญความเครียดสะสมจากการทำงานและการเปลี่ยนแปลงอย่างรวดเร็ว ส่งผลต่อสมาธิ วิสัยทัศน์ และพลังใจในการขับเคลื่อนองค์กร',
+      'การสื่อสารภายในทีมขาดความเชื่อมโยงและความเข้าใจลึกซึ้ง ทำให้เกิดช่องว่างความสัมพันธ์และความเหนื่อยล้าทางอารมณ์',
+      'องค์กรต้องการเวิร์กชอปด้าน Corporate Wellbeing ที่ยกระดับทั้งภาวะผู้นำ (SQ) ความสุข และฐานรากการเติบโตอย่างยั่งยืน ไม่ใช่แค่กิจกรรมสันทนาการชั่วคราว',
+    ],
+    whatAndHow: [
+      {
+        step: '01',
+        title: 'ปรับสมดุลพลังงานและประสาทสัมผัสทั้ง 5 (5 Senses & Chakra Healing)',
+        detail:
+          'ฟื้นฟูความล้าของกาย ใจ และอารมณ์ผ่านประสบการณ์ครบทั้ง 5 ประสาทสัมผัส ผสาน Chakra Healing, Vibration จาก Essential Oils และ Light from Crystal เพื่อสร้างความสงบและสมาธิจากภายใน',
+      },
+      {
+        step: '02',
+        title: 'ปลดล็อกภาวะผู้นำ (SQ) — วิสัยทัศน์ & การสื่อสารที่ทรงพลัง',
+        detail:
+          'เชื่อมโยงปัญญาทางจิตวิญญาณ (Spiritual Quotient) สู่การมองเห็นวิสัยทัศน์ที่คมชัด การรับฟังอย่างลึกซึ้ง และการสื่อสารที่ทรงพลังซึ่งสร้างความไว้วางใจในทีม',
+      },
+      {
+        step: '03',
+        title: 'สานความสัมพันธ์กับทีม & วางฐานรากการเติบโตอย่างยั่งยืน',
+        detail:
+          'ออกแบบกิจกรรมกลุ่มที่สร้างความผูกพัน ความสุขในการทำงานร่วมกัน และสรุปแนวทางดูแลสมดุลพลังชีวิตที่นำไปใช้ได้จริงในวัฒนธรรมองค์กร',
+      },
+    ],
+    outcomes: [
+      'ลดความเครียด เพิ่มสมาธิ และสร้างสมดุลกาย ใจ อารมณ์ ให้พร้อมรับมือความท้าทายของงาน',
+      'ยกระดับภาวะผู้นำ (Spiritual Quotient) ทั้งด้านวิสัยทัศน์และการสื่อสารที่ทรงพลัง',
+      'เสริมความสัมพันธ์ ความสุข และความผูกพันในองค์กร เพื่อเป็นฐานรากการเติบโตอย่างยั่งยืน',
+    ],
+    highlights: [
+      'ผสาน 3 ศาสตร์องค์รวม: Chakra Healing • Vibration จาก Essential Oils • Light from Crystal ผ่าน 5 Senses',
+      'พัฒนา 4 แกนหลักผู้นำ SQ: วิสัยทัศน์ • การสื่อสารที่ทรงพลัง • ความสัมพันธ์กับทีม • ฐานรากการเติบโตอย่างยั่งยืน',
+      'ลดความเครียด เพิ่มสมาธิ ยกระดับพลังทีม และเสริมความสุขและความผูกพันในองค์กรอย่างเป็นรูปธรรม',
+    ],
+    agenda: [
+      { time: 'ช่วงที่ 1', topic: '5 Senses Immersion — ปรับสมดุลกาย ใจ อารมณ์ ด้วย Essential Oils & Light from Crystal' },
+      { time: 'ช่วงที่ 2', topic: 'Chakra Healing & Spiritual Quotient — ปลดล็อกวิสัยทัศน์และพลังภาวะผู้นำจากภายใน' },
+      { time: 'ช่วงที่ 3', topic: 'Powerful Communication & Team Harmony — กิจกรรมเชื่อมโยงการสื่อสารและความสัมพันธ์ในทีม' },
+      { time: 'ช่วงที่ 4', topic: 'Sustainable Growth Blueprint — สรุปฐานรากการทำงานอย่างมีความสุขและการเติบโตอย่างยั่งยืน' },
+    ],
+    takeaways:
+      'คู่มือฝึกสมดุลพลังชีวิตและภาวะผู้นำ SQ สำหรับองค์กร พร้อมชุดประสบการณ์ Essential Oil & Crystal Energy',
     credits: [],
     feedbacks: [],
   },

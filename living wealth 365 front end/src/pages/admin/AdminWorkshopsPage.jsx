@@ -26,6 +26,7 @@ import { logActivity } from '../../utils/activityLogger';
 
 const TRACK_OPTIONS = [
   { id: 'AROMA_WELLNESS', label: 'ปรุงน้ำหอม Essential Oil & พลังงาน' },
+  { id: 'CORPORATE_SQ', label: 'Corporate Wellbeing & ภาวะผู้นำ (SQ)' },
   { id: 'CRYSTAL', label: 'ทำหินมงคล & แร่ธาตุ' },
   { id: 'LIFE_WEALTH', label: 'ศาสตร์ชีวิต & การเงิน' },
   { id: 'WELLBEING_THERAPY', label: 'บำบัด สมาธิ & คำปรึกษา' },

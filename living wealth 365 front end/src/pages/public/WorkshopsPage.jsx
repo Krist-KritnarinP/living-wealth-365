@@ -36,6 +36,7 @@ import {
 
 const TRACK_ICONS = {
   AROMA_WELLNESS: Droplets,
+  CORPORATE_SQ: Building2,
   CRYSTAL: Gem,
   LIFE_WEALTH: Compass,
   WELLBEING_THERAPY: HeartHandshake,
@@ -152,13 +153,13 @@ export default function WorkshopsPage() {
             </div>
 
             <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-primary leading-[1.15] tracking-tight">
-              เวิร์กชอปปรุงน้ำหอม Essential Oil <br />
-              <span className="text-secondary">ตามบุคลิกและพลังงานเฉพาะคุณ</span>
+              เวิร์กชอปฟื้นสมดุลพลังชีวิต <br />
+              <span className="text-secondary">Essential Oil และภาวะผู้นำองค์กร</span>
             </h1>
 
             <p className="text-base sm:text-lg lg:text-xl text-base-content/80 leading-relaxed">
-              กิจกรรมเชิงปฏิบัติการสำหรับองค์กรและกลุ่มเล็ก ออกแบบกลิ่นน้ำหอมจากน้ำมันหอมระเหยแท้ (Top • Middle • Base Note)
-              ให้สอดคล้องกับบุคลิกภาพและศูนย์พลังงานจักระเฉพาะบุคคล พร้อมแนวทางดูแลสมดุลชีวิตโดย Admin A &amp; Admin B
+              กิจกรรมเชิงปฏิบัติการสำหรับองค์กรและกลุ่มเล็ก ทั้งการปรุงน้ำหอม Essential Oil เฉพาะบุคคลตามบุคลิกภาพ-จักระ
+              และ Corporate Workshop สร้างภาวะผู้นำ (Spiritual Quotient) ผสานศาสตร์องค์รวมผ่านทั้ง 5 ประสาทสัมผัส
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2 print:hidden">
