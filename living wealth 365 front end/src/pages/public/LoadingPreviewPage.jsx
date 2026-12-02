@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
 import {
   PageSkeleton,
   ArticleGridSkeleton,
@@ -16,17 +17,18 @@ const VARIANTS = [
 ];
 
 function SplashReplay() {
+  const { theme } = useAuth();
   const [key, setKey] = useState(0);
   return (
     <div className="space-y-4">
       <div
-        key={key}
+        key={`${key}-${theme}`}
         className="relative h-130 rounded-3xl overflow-hidden border border-base-300/60"
       >
         <iframe
           title="Splash preview"
           className="w-full h-full"
-          srcDoc={splashDoc(document.documentElement.getAttribute('data-theme'))}
+          srcDoc={splashDoc(theme)}
         />
       </div>
       <button className="btn btn-sm btn-outline rounded-full" onClick={() => setKey((k) => k + 1)}>
@@ -53,7 +55,6 @@ function splashDoc(theme) {
       <div class="lw-bar"><i></i></div>
     </div>`;
   return `<!doctype html><html data-theme="${theme || 'zen-light'}"><head>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;800&family=Plus+Jakarta+Sans:wght@400;800&display=swap" rel="stylesheet" />
     <style>${style ? style.textContent : ''}</style></head><body>${markup}</body></html>`;
 }
 

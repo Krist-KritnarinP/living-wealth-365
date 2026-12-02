@@ -106,24 +106,24 @@
   default: true;
   prefersdark: false;
   color-scheme: light;
-  --color-base-100: #F5F7FA;
-  --color-base-200: #EAF0F6;
-  --color-base-300: #CDD7E3;
-  --color-base-content: #18283B;
+  --color-base-100: #EEECE1;
+  --color-base-200: #E4E1D3;
+  --color-base-300: #CFCBB9;
+  --color-base-content: #132030;
   --color-primary: #023E8D;
   --color-primary-content: #FFFFFF;
   --color-secondary: #FFB53B;
-  --color-secondary-content: #332100;
+  --color-secondary-content: #2B1B00;
   --color-accent: #B62B1C;
   --color-accent-content: #FFFFFF;
   --color-neutral: #22354B;
   --color-neutral-content: #FFFFFF;
   --color-info: #023E8D;
   --color-info-content: #FFFFFF;
-  --color-success: #236449;
+  --color-success: #1E5A41;
   --color-success-content: #FFFFFF;
   --color-warning: #FFB53B;
-  --color-warning-content: #332100;
+  --color-warning-content: #2B1B00;
   --color-error: #B62B1C;
   --color-error-content: #FFFFFF;
   --radius-selector: 0.5rem;
@@ -134,20 +134,20 @@
   --border: 1px;
   --depth: 0;
   --noise: 0;
-  --zen-surface: #FFFFFF;
-  --zen-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0.22) 55%, rgba(255, 255, 255, 0.30) 100%);
-  --zen-dropdown-bg: rgba(255, 255, 255, 0.96);
-  --zen-glass-border: rgba(255, 255, 255, 0.78);
-  --zen-specular: rgba(255, 255, 255, 0.98);
-  --zen-caustic: rgba(2, 62, 141, 0.09);
-  --zen-shadow: 0 14px 40px -6px rgba(2, 62, 141, 0.12), 0 2px 10px rgba(24, 40, 59, 0.04);
-  --zen-elevate-shadow: 0 26px 56px -10px rgba(2, 62, 141, 0.20), 0 10px 26px -4px rgba(255, 181, 59, 0.22);
-  --zen-bokeh-blue: rgba(2, 62, 141, 0.36);
-  --zen-bokeh-sky: rgba(56, 189, 248, 0.32);
-  --zen-bokeh-gold: rgba(255, 181, 59, 0.36);
-  --zen-bokeh-emerald: rgba(16, 185, 129, 0.24);
-  --zen-muted: #1E293B;
-  --zen-field-border: #64748B;
+  --zen-surface: #EEECE1;
+  --zen-glass: linear-gradient(180deg, rgba(238, 236, 225, 0.90) 0%, rgba(238, 236, 225, 0.78) 55%, rgba(238, 236, 225, 0.86) 100%);
+  --zen-dropdown-bg: rgba(238, 236, 225, 0.98);
+  --zen-glass-border: rgba(154, 148, 130, 0.42);
+  --zen-specular: rgba(255, 253, 245, 0.65);
+  --zen-caustic: rgba(24, 40, 59, 0.06);
+  --zen-shadow: 0 12px 32px -8px rgba(24, 40, 59, 0.12), 0 2px 8px rgba(24, 40, 59, 0.05);
+  --zen-elevate-shadow: 0 24px 52px -12px rgba(2, 62, 141, 0.18), 0 8px 22px -4px rgba(180, 93, 0, 0.16);
+  --zen-bokeh-blue: rgba(2, 62, 141, 0.14);
+  --zen-bokeh-sky: rgba(56, 189, 248, 0.12);
+  --zen-bokeh-gold: rgba(217, 149, 32, 0.16);
+  --zen-bokeh-emerald: rgba(16, 185, 129, 0.10);
+  --zen-muted: #2B3B4E;
+  --zen-field-border: #767162;
 }
 
 @plugin "daisyui/theme" {
@@ -232,25 +232,6 @@
   header nav {
     --text-xs: 0.875rem;
     --text-sm: 0.9375rem;
-  }
-  /* High-Contrast QC for Thai legibility over Liquid Glass & Bokeh */
-  [data-theme="zen-light"] .text-secondary:not(.btn):not(.badge):not(.bg-primary *) {
-    color: #B45D00;
-  }
-  [data-theme="zen-light"] .text-amber-500,
-  [data-theme="zen-light"] .text-amber-500\/80 {
-    color: #B45D00;
-  }
-  [data-theme="zen-light"] .text-base-content\/50,
-  [data-theme="zen-light"] .text-base-content\/60,
-  [data-theme="zen-light"] .text-base-content\/65,
-  [data-theme="zen-light"] .text-base-content\/70 {
-    color: rgba(24, 40, 59, 0.84);
-  }
-  [data-theme="zen-dark"] .text-base-content\/50,
-  [data-theme="zen-dark"] .text-base-content\/60,
-  [data-theme="zen-dark"] .text-base-content\/65 {
-    color: rgba(232, 237, 244, 0.84);
   }
   /* Ultra-flexible responsive typography: prevents text clipping across all zooms & devices */
   p, h1, h2, h3, h4, h5, h6, span, a, label, li, td, th {
@@ -430,6 +411,36 @@
       min-block-size: var(--size, 2.75rem);
     }
   }
+}
+
+/* High-Contrast QC placed after @layer utilities so it cleanly beats Tailwind v4 utility classes */
+[data-theme="zen-light"] .text-secondary:not(.btn-primary):not(.btn-secondary):not(.btn-accent):not(.badge-primary):not(.badge-secondary):not(.bg-primary *):not(.bg-secondary *),
+[data-theme="zen-light"] .hover\:text-secondary:hover:not(.btn-primary):not(.btn-secondary):not(.badge-primary):not(.badge-secondary):not(.bg-primary *),
+[data-theme="zen-light"] .group:hover .group-hover\:text-secondary:not(.btn-primary):not(.btn-secondary):not(.badge-primary):not(.badge-secondary) {
+  color: #9A4A00;
+}
+[data-theme="zen-light"] .text-amber-500,
+[data-theme="zen-light"] .text-amber-500\/80,
+[data-theme="zen-light"] .text-warning:not(.btn-warning):not(.badge-warning) {
+  color: #9A4A00;
+}
+[data-theme="zen-light"] .text-base-content\/50,
+[data-theme="zen-light"] .text-base-content\/60,
+[data-theme="zen-light"] .text-base-content\/65 {
+  color: rgba(19, 32, 48, 0.78);
+}
+[data-theme="zen-light"] .text-base-content\/70,
+[data-theme="zen-light"] .text-base-content\/75 {
+  color: rgba(19, 32, 48, 0.86);
+}
+[data-theme="zen-light"] .text-base-content\/80,
+[data-theme="zen-light"] .text-base-content\/85 {
+  color: rgba(19, 32, 48, 0.92);
+}
+[data-theme="zen-dark"] .text-base-content\/50,
+[data-theme="zen-dark"] .text-base-content\/60,
+[data-theme="zen-dark"] .text-base-content\/65 {
+  color: rgba(232, 237, 244, 0.84);
 }
 
 @utility animate-draw-line {

@@ -1448,3 +1448,10 @@ npm start     # Runs on http://localhost:5001 (Health check: /api/health)
 - Made `PlanCard.jsx`, `InsurancePlanDetailPage.jsx`, `insuranceInfographic.js`, `InsuranceLivePreview.jsx`, and `LeadCaptureForm.jsx` cleanly type-aware (`LIFE` vs `NON_LIFE`).
 - Upgraded `AdminInsurancePage.jsx` with KPI filter cards, `LIFE`/`NON_LIFE` table badges, `+ แผนวินาศภัย` quick button, `?type=NON_LIFE` support, and dynamic category selector & placeholders that switch automatically between `LIFE` and `NON_LIFE`.
 - Added 2 unit tests in `tests/insuranceInfographic.test.js` (40/40 passing).
+
+## 67. Swiss Coffee (#EEECE1) Day Mode Palette & High-Contrast Typography Fix (December 2, 2026)
+- Updated `zen-light` theme tokens in `living wealth 365 front end/src/index.css`:
+  - Base background & surfaces changed from stark `#F5F7FA` / `#FFFFFF` to Benjamin Moore **Swiss Coffee (`#EEECE1`)** (`--color-base-100: #EEECE1`, `--zen-surface: #EEECE1`, `--zen-glass` & `--zen-dropdown-bg` using `rgb(238, 236, 225)`), with warm neutral steps (`--color-base-200: #E4E1D3`, `--color-base-300: #CFCBB9`) and softer bokeh opacity.
+  - Updated `#lw-splash` Day Mode background in `living wealth 365 front end/index.html` to `#EEECE1`.
+- Fixed Tailwind v4 CSS cascade bug where Day Mode contrast overrides inside `@layer base` were losing to `@layer utilities`: moved `[data-theme="zen-light"]` contrast rules outside `@layer` so `.text-secondary` (`#9A4A00`), `.text-amber-500`, and `.text-base-content/50..85` achieve crisp readability on `#EEECE1`.
+- Fixed render-blocking Google Fonts link inside `LoadingPreviewPage.jsx` splash preview iframe and keyed it to active `theme`.
