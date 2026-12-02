@@ -414,15 +414,29 @@
 }
 
 /* High-Contrast QC placed after @layer utilities so it cleanly beats Tailwind v4 utility classes */
+/* Keep brand golden-yellow (#FFB53B) with a crisp CI Navy (#023E8D) shadow backing in Day Mode */
 [data-theme="zen-light"] .text-secondary:not(.btn-primary):not(.btn-secondary):not(.btn-accent):not(.badge-primary):not(.badge-secondary):not(.bg-primary *):not(.bg-secondary *),
 [data-theme="zen-light"] .hover\:text-secondary:hover:not(.btn-primary):not(.btn-secondary):not(.badge-primary):not(.badge-secondary):not(.bg-primary *),
-[data-theme="zen-light"] .group:hover .group-hover\:text-secondary:not(.btn-primary):not(.btn-secondary):not(.badge-primary):not(.badge-secondary) {
-  color: #9A4A00;
-}
+[data-theme="zen-light"] .group:hover .group-hover\:text-secondary:not(.btn-primary):not(.btn-secondary):not(.badge-primary):not(.badge-secondary),
 [data-theme="zen-light"] .text-amber-500,
 [data-theme="zen-light"] .text-amber-500\/80,
 [data-theme="zen-light"] .text-warning:not(.btn-warning):not(.badge-warning) {
-  color: #9A4A00;
+  color: #FFB53B;
+  text-shadow:
+    1px 1px 0 rgba(2, 62, 141, 0.95),
+    0 2px 6px rgba(2, 62, 141, 0.24);
+}
+[data-theme="zen-light"] h1 .text-secondary,
+[data-theme="zen-light"] h2 .text-secondary,
+[data-theme="zen-light"] h3 .text-secondary,
+[data-theme="zen-light"] .editorial-display .text-secondary {
+  text-shadow:
+    1.5px 2px 0 rgba(2, 62, 141, 0.95),
+    0 4px 12px rgba(2, 62, 141, 0.30);
+}
+[data-theme="zen-light"] svg.text-secondary:not(.bg-primary *):not(.btn-primary *):not(.btn-secondary *),
+[data-theme="zen-light"] .text-secondary:not(.btn-primary):not(.btn-secondary):not(.bg-primary *) > svg {
+  filter: drop-shadow(1px 1px 0 rgba(2, 62, 141, 0.9));
 }
 [data-theme="zen-light"] .text-base-content\/50,
 [data-theme="zen-light"] .text-base-content\/60,

@@ -1455,3 +1455,6 @@ npm start     # Runs on http://localhost:5001 (Health check: /api/health)
   - Updated `#lw-splash` Day Mode background in `living wealth 365 front end/index.html` to `#EEECE1`.
 - Fixed Tailwind v4 CSS cascade bug where Day Mode contrast overrides inside `@layer base` were losing to `@layer utilities`: moved `[data-theme="zen-light"]` contrast rules outside `@layer` so `.text-secondary` (`#9A4A00`), `.text-amber-500`, and `.text-base-content/50..85` achieve crisp readability on `#EEECE1`.
 - Fixed render-blocking Google Fonts link inside `LoadingPreviewPage.jsx` splash preview iframe and keyed it to active `theme`.
+
+## 68. Crisp Navy Blue Shadow Behind Yellow Text in Day Mode (December 2, 2026)
+- Updated `[data-theme="zen-light"]` rules for `.text-secondary`, `.text-amber-500`, and `.text-warning` in `living wealth 365 front end/src/index.css` to keep brand golden-yellow (`#FFB53B`) with a crisp non-blurred CI Navy (`#023E8D`) drop-shadow (`1px 1px 0` for UI text/icons, `1.5px 2px 0` for display headings) so yellow accents stand out cleanly against Swiss Coffee (`#EEECE1`) without blurry edges.
