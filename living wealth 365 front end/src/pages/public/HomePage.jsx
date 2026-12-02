@@ -47,7 +47,7 @@ export default function HomePage() {
               fallback="วันนี้... อะไรคือสิ่งที่คุณ"
             />{' '}
             <br />
-            <HandDrawnUnderline color="var(--color-secondary)">
+            <HandDrawnUnderline color="var(--color-base-content)">
               <EditableText
                 fieldKey="hero.titleLine2"
                 label="Hero หัวข้อ บรรทัด 2 (เน้นสีทอง)"

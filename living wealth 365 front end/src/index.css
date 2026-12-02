@@ -435,7 +435,7 @@
 @utility animate-draw-line {
   stroke-dasharray: 220;
   stroke-dashoffset: 220;
-  animation: draw-svg-line 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s forwards;
+  animation: draw-svg-line 2.8s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -602,4 +602,33 @@ dialog::backdrop {
   .group:hover .group-hover\:text-yellow-500
 ) {
   color: var(--color-error);
+}
+
+/* Day Mode (zen-light): map yellow button & background/border hover states to Accent / Error (#B62B1C) */
+[data-theme="zen-light"] :is(.btn-secondary, .btn-warning):hover {
+  --btn-bg: var(--color-error);
+  --btn-border: var(--color-error);
+  --btn-fg: var(--color-error-content);
+  background-color: var(--color-error);
+  border-color: var(--color-error);
+  color: var(--color-error-content);
+}
+[data-theme="zen-light"] :is(
+  .hover\:bg-secondary:hover,
+  .hover\:bg-warning:hover,
+  .hover\:bg-amber-400:hover,
+  .hover\:bg-amber-500:hover,
+  .hover\:bg-yellow-400:hover,
+  .hover\:bg-yellow-500:hover
+) {
+  background-color: var(--color-error);
+  color: var(--color-error-content);
+}
+[data-theme="zen-light"] :is(
+  .hover\:border-secondary:hover,
+  .hover\:border-warning:hover,
+  .hover\:border-amber-400:hover,
+  .hover\:border-amber-500:hover
+) {
+  border-color: var(--color-error);
 }
