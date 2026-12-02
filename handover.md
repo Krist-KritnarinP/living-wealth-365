@@ -1458,3 +1458,6 @@ npm start     # Runs on http://localhost:5001 (Health check: /api/health)
 
 ## 68. Crisp Navy Blue Shadow Behind Yellow Text in Day Mode (December 2, 2026)
 - Updated `[data-theme="zen-light"]` rules for `.text-secondary`, `.text-amber-500`, and `.text-warning` in `living wealth 365 front end/src/index.css` to keep brand golden-yellow (`#FFB53B`) with a crisp non-blurred CI Navy (`#023E8D`) drop-shadow (`1px 1px 0` for UI text/icons, `1.5px 2px 0` for display headings) so yellow accents stand out cleanly against Swiss Coffee (`#EEECE1`) without blurry edges.
+
+## 69. Revert Day Mode to Original Palette (December 2, 2026)
+- Reverted `living wealth 365 front end/src/index.css` and `living wealth 365 front end/index.html` back to the pre-Swiss-Coffee Day Mode (`#F5F7FA` / `#FFFFFF` Zen Glass palette) without the Navy drop-shadow on yellow text.
