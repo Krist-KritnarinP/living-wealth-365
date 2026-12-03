@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Trash2, CheckCircle2, XCircle, Shield, Edit2, Move, Eye } from 'lucide-react';
+import { Plus, Trash2, CheckCircle2, XCircle, Shield, Edit2, Move, Eye, Save } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
@@ -10,6 +10,9 @@ import FramedImage from '../../components/common/FramedImage';
 import SecurityConfirmModal from '../../components/common/SecurityConfirmModal';
 import QuickFrameModal from '../../components/admin/QuickFrameModal';
 import ProductLivePreview from '../../components/admin/preview/ProductLivePreview';
+import { AutoSaveBanner, FieldError } from '../../components/admin/AutoSaveBanner';
+import { useAutoSaveDraft } from '../../hooks/useAutoSaveDraft';
+import { extractApiError } from '../../utils/draftStorage';
 import { logActivity } from '../../utils/activityLogger';
 import { resolveAssetUrl } from '../../api';
 
@@ -21,6 +24,8 @@ export default function AdminProductsPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [modalTab, setModalTab] = useState('form'); // 'form' | 'preview'
   const [editingProduct, setEditingProduct] = useState(null);
+  const [formErrors, setFormErrors] = useState({});
+  const [savingMode, setSavingMode] = useState(null); // 'draft' | 'publish' | null
 
   // 🖼️ Quick Frame Modal State
   const [quickFrameTarget, setQuickFrameTarget] = useState(null);
@@ -101,40 +106,93 @@ export default function AdminProductsPage() {
     setSecurityModalOpen(true);
   };
 
+  const draftKey = editingProduct ? `product_${editingProduct.id}` : 'product_new';
+  const { lastSavedAt, pendingDraft, clearDraft, dismissPendingDraft, formatSavedTime } =
+    useAutoSaveDraft({
+      draftKey,
+      formData,
+      isOpen: modalOpen,
+    });
+
+  const handleSave = async (isDraft) => {
+    const errors = {};
+    if (!formData.name || !formData.name.trim()) {
+      errors.name = 'กรุณาระบุชื่อแร่ธาตุ / ชิ้นงาน';
+    }
+    const cleanPrice = String(formData.price ?? '').replace(/,/g, '').trim();
+    if (cleanPrice !== '' && (Number.isNaN(Number(cleanPrice)) || Number(cleanPrice) < 0)) {
+      errors.price = 'กรุณาระบุราคาเป็นตัวเลขที่ถูกต้อง (เช่น 2590)';
+    }
+    if (!isDraft && (!formData.description || !formData.description.trim())) {
+      errors.description = 'กรุณาระบุรายละเอียดสินค้าก่อนเผยแพร่ (หรือกด "บันทึกร่าง" แทน)';
+    }
+    setFormErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      setModalTab('form');
+      showToast(Object.values(errors)[0], 'error');
+      return;
+    }
+
+    setSavingMode(isDraft ? 'draft' : 'publish');
+    const payload = {
+      ...formData,
+      price: cleanPrice === '' ? null : Number(cleanPrice),
+      isActive: !isDraft,
+    };
+
+    try {
+      if (editingProduct) {
+        await updateProduct(editingProduct.id, payload);
+        logActivity({
+          actionType: 'UPDATE',
+          entityType: 'PRODUCT',
+          targetTitle: formData.name,
+          details: `${isDraft ? 'บันทึกร่าง' : 'บันทึกและเผยแพร่'}สินค้า: ราคา ${formData.price} • หมวดหมู่ ${formData.category}`,
+          securityPin: 'VERIFIED',
+        });
+        showToast(
+          isDraft
+            ? `บันทึกร่างสินค้า "${formData.name}" เรียบร้อยแล้ว`
+            : `อัปเดตและเผยแพร่สินค้า "${formData.name}" เรียบร้อยแล้ว!`,
+          'success'
+        );
+      } else {
+        await addProduct(payload);
+        logActivity({
+          actionType: 'CREATE',
+          entityType: 'PRODUCT',
+          targetTitle: formData.name,
+          details: `${isDraft ? 'สร้างฉบับร่าง' : 'สร้างและเผยแพร่'}สินค้ามงคลใหม่: ราคา ${formData.price} • หมวดหมู่ ${formData.category}`,
+          securityPin: 'AUTO',
+        });
+        showToast(
+          isDraft ? 'บันทึกร่างสินค้าเรียบร้อยแล้ว (ยังไม่แสดงบนหน้าเว็บ)' : 'เพิ่มและเผยแพร่รายการแร่ธาตุใหม่แล้ว',
+          'success'
+        );
+      }
+      clearDraft();
+      setFormErrors({});
+      setFormData({
+        name: '',
+        category: 'ดึงดูดทรัพย์ & โชคลาภ',
+        price: '1,990',
+        description: '',
+        imageUrl: '',
+        dayMatch: 'ทุกวันเกิด',
+        element: 'ธาตุทอง',
+      });
+      setEditingProduct(null);
+      setModalOpen(false);
+    } catch (err) {
+      showToast(extractApiError(err, 'ไม่สามารถบันทึกสินค้าได้ กรุณาตรวจสอบข้อมูลอีกครั้ง'), 'error');
+    } finally {
+      setSavingMode(null);
+    }
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (editingProduct) {
-      updateProduct(editingProduct.id, formData);
-      logActivity({
-        actionType: 'UPDATE',
-        entityType: 'PRODUCT',
-        targetTitle: formData.name,
-        details: `บันทึกการแก้ไขสินค้า: ราคา ${formData.price} • หมวดหมู่ ${formData.category}`,
-        securityPin: 'VERIFIED',
-      });
-      showToast(`อัปเดตสินค้า "${formData.name}" เรียบร้อยแล้ว!`, 'success');
-    } else {
-      addProduct(formData);
-      logActivity({
-        actionType: 'CREATE',
-        entityType: 'PRODUCT',
-        targetTitle: formData.name,
-        details: `สร้างสินค้ามงคลใหม่: ราคา ${formData.price} • หมวดหมู่ ${formData.category}`,
-        securityPin: 'AUTO',
-      });
-      showToast('เพิ่มรายการแร่ธาตุใหม่แล้ว', 'success');
-    }
-    setFormData({
-      name: '',
-      category: 'ดึงดูดทรัพย์ & โชคลาภ',
-      price: '1,990',
-      description: '',
-      imageUrl: '',
-      dayMatch: 'ทุกวันเกิด',
-      element: 'ธาตุทอง',
-    });
-    setEditingProduct(null);
-    setModalOpen(false);
+    handleSave(false);
   };
 
   const handleConfirmSecurityAction = (pin) => {
@@ -383,32 +441,57 @@ export default function AdminProductsPage() {
                   </button>
                 </div>
               </div>
-              <form onSubmit={handleSubmit} className="space-y-4 text-xs sm:text-sm">
+              <form onSubmit={handleSubmit} noValidate className="space-y-4 text-xs sm:text-sm">
+                <AutoSaveBanner
+                  lastSavedAt={lastSavedAt}
+                  pendingDraft={pendingDraft}
+                  formatSavedTime={formatSavedTime}
+                  onRestore={() => {
+                    if (pendingDraft?.data) {
+                      setFormData((prev) => ({ ...prev, ...pendingDraft.data }));
+                      dismissPendingDraft();
+                      showToast('กู้คืนฉบับร่างสินค้าเรียบร้อยแล้ว', 'info');
+                    }
+                  }}
+                  onClear={clearDraft}
+                />
                 {modalTab === 'form' ? (
                   <>
                 <div className="grid grid-cols-2 gap-4 w-full">
                   <div className="flex flex-col gap-1.5 w-full">
-                    <label className="text-xs font-bold text-base-content/80">ชื่อแร่ธาตุ / ชิ้นงาน</label>
+                    <label className="text-xs font-bold text-base-content/80">
+                      ชื่อแร่ธาตุ / ชิ้นงาน <span className="text-error">*</span>
+                    </label>
                     <input
                       type="text"
-                      required
                       placeholder="เช่น หินไหมทองจักรพรรดิ"
                       value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="input input-bordered w-full rounded-xl bg-base-100"
+                      onChange={(e) => {
+                        setFormData({ ...formData, name: e.target.value });
+                        if (formErrors.name) setFormErrors((prev) => ({ ...prev, name: '' }));
+                      }}
+                      className={`input input-bordered w-full rounded-xl bg-base-100 ${
+                        formErrors.name ? 'input-error' : ''
+                      }`}
                     />
+                    <FieldError message={formErrors.name} />
                   </div>
 
                   <div className="flex flex-col gap-1.5 w-full">
                     <label className="text-xs font-bold text-base-content/80">ราคา (บาท)</label>
                     <input
                       type="text"
-                      required
                       placeholder="เช่น 2,590"
                       value={formData.price}
-                      onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                      className="input input-bordered w-full rounded-xl bg-base-100"
+                      onChange={(e) => {
+                        setFormData({ ...formData, price: e.target.value });
+                        if (formErrors.price) setFormErrors((prev) => ({ ...prev, price: '' }));
+                      }}
+                      className={`input input-bordered w-full rounded-xl bg-base-100 ${
+                        formErrors.price ? 'input-error' : ''
+                      }`}
                     />
+                    <FieldError message={formErrors.price} />
                   </div>
                 </div>
 
@@ -489,15 +572,22 @@ export default function AdminProductsPage() {
                 </div>
 
                 <div className="flex flex-col gap-1.5 w-full">
-                  <label className="text-xs font-bold text-base-content/80">คำอธิบายพลังและคุณสมบัติ</label>
+                  <label className="text-xs font-bold text-base-content/80">
+                    คำอธิบายพลังและคุณสมบัติ <span className="text-base-content/50 font-normal">(จำเป็นเมื่อเผยแพร่)</span>
+                  </label>
                   <textarea
                     rows={3}
-                    required
                     placeholder="เช่น หินแห่งการดึงดูดทรัพย์ เสริมโชคลาภ..."
                     value={formData.description}
-                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                    className="textarea textarea-bordered w-full rounded-xl bg-base-100 leading-relaxed"
+                    onChange={(e) => {
+                      setFormData({ ...formData, description: e.target.value });
+                      if (formErrors.description) setFormErrors((prev) => ({ ...prev, description: '' }));
+                    }}
+                    className={`textarea textarea-bordered w-full rounded-xl bg-base-100 leading-relaxed ${
+                      formErrors.description ? 'textarea-error' : ''
+                    }`}
                   ></textarea>
+                  <FieldError message={formErrors.description} />
                 </div>
 
                 {/* Product Image Upload Zone */}
@@ -525,16 +615,20 @@ export default function AdminProductsPage() {
                   </div>
                 )}
 
-                <div className="modal-action pt-4 border-t border-base-300 flex items-center justify-between">
+                <div className="modal-action pt-4 border-t border-base-300 flex flex-wrap items-center justify-between gap-2">
                   <button
                     type="button"
-                    onClick={() => setModalOpen(false)}
+                    onClick={() => {
+                      setFormErrors({});
+                      setModalOpen(false);
+                    }}
+                    disabled={Boolean(savingMode)}
                     className="btn btn-sm btn-ghost rounded-xl"
                   >
                     {t('cancel')}
                   </button>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     {modalTab === 'form' ? (
                       <button
                         type="button"
@@ -542,7 +636,7 @@ export default function AdminProductsPage() {
                         className="btn btn-sm btn-outline btn-secondary rounded-xl font-bold gap-1.5"
                       >
                         <Eye className="w-4 h-4" />
-                        <span>ดูตัวอย่างแบบผู้ชม (Preview)</span>
+                        <span>ตัวอย่าง (Preview)</span>
                       </button>
                     ) : (
                       <button
@@ -555,10 +649,25 @@ export default function AdminProductsPage() {
                     )}
 
                     <button
+                      type="button"
+                      onClick={() => handleSave(true)}
+                      disabled={Boolean(savingMode)}
+                      className="btn btn-sm btn-outline btn-primary rounded-xl font-bold gap-1.5"
+                    >
+                      <Save className="w-4 h-4" />
+                      <span>{savingMode === 'draft' ? 'กำลังบันทึกร่าง...' : 'บันทึกร่าง (Draft)'}</span>
+                    </button>
+
+                    <button
                       type="submit"
+                      disabled={Boolean(savingMode)}
                       className="btn btn-sm btn-primary rounded-xl font-bold shadow-sm"
                     >
-                      {editingProduct ? 'ยืนยัน & บันทึกการแก้ไข' : `${t('save')} สินค้า`}
+                      {savingMode === 'publish'
+                        ? 'กำลังบันทึก...'
+                        : editingProduct
+                        ? 'บันทึก & เผยแพร่'
+                        : `${t('save')} & เผยแพร่สินค้า`}
                     </button>
                   </div>
                 </div>

@@ -14,6 +14,7 @@ import {
   Move,
   Umbrella,
   ExternalLink,
+  Save,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -28,6 +29,9 @@ import CoverFramePicker from '../../components/common/CoverFramePicker';
 import FramedImage from '../../components/common/FramedImage';
 import SecurityConfirmModal from '../../components/common/SecurityConfirmModal';
 import QuickFrameModal from '../../components/admin/QuickFrameModal';
+import { AutoSaveBanner, FieldError } from '../../components/admin/AutoSaveBanner';
+import { useAutoSaveDraft } from '../../hooks/useAutoSaveDraft';
+import { extractApiError } from '../../utils/draftStorage';
 import InsuranceLivePreview from '../../components/admin/preview/InsuranceLivePreview';
 import { logActivity } from '../../utils/activityLogger';
 import { resolveAssetUrl } from '../../api';
@@ -146,15 +150,32 @@ export default function AdminInsurancePage() {
     setSecurityModalOpen(true);
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!formData.name.trim()) {
-      showToast('กรุณาระบุชื่อแผนประกัน', 'warning');
+  const [formErrors, setFormErrors] = useState({});
+  const [savingMode, setSavingMode] = useState(null); // 'draft' | 'publish' | null
+  const draftKey = editingPlan ? `insurance_${editingPlan.id}` : 'insurance_new';
+  const { lastSavedAt, pendingDraft, clearDraft, dismissPendingDraft, formatSavedTime } =
+    useAutoSaveDraft({
+      draftKey,
+      formData,
+      isOpen: modalOpen,
+    });
+
+  const handleSave = async (isDraft) => {
+    const errors = {};
+    if (!formData.name || formData.name.trim().length < 2) {
+      errors.name = 'กรุณาระบุชื่อแผนประกันอย่างน้อย 2 ตัวอักษร';
+    }
+    setFormErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      setModalTab('form');
+      showToast(errors.name, 'error');
       return;
     }
 
+    setSavingMode(isDraft ? 'draft' : 'publish');
     const payload = {
       ...formData,
+      isActive: !isDraft,
       features: formData.features
         ? JSON.stringify(formData.features.split('\n').map((s) => s.trim()).filter(Boolean))
         : JSON.stringify([]),
@@ -167,27 +188,46 @@ export default function AdminInsurancePage() {
           actionType: 'UPDATE',
           entityType: 'INSURANCE_PLAN',
           targetTitle: formData.name,
-          details: `บันทึกการแก้ไขข้อมูลแผนประกัน: วงเงิน ${formData.coverageAmount || '-'} • ราคา ${formData.startingPrice || '-'}`,
+          details: `${isDraft ? 'บันทึกร่าง' : 'บันทึกและเผยแพร่'}แผนประกัน: วงเงิน ${formData.coverageAmount || '-'} • ราคา ${formData.startingPrice || '-'}`,
           securityPin: 'VERIFIED',
         });
-        showToast(`อัปเดตแผน "${formData.name}" เรียบร้อยแล้ว`, 'success');
+        showToast(
+          isDraft
+            ? `บันทึกร่างแผน "${formData.name}" เรียบร้อยแล้ว`
+            : `อัปเดตและเผยแพร่แผน "${formData.name}" เรียบร้อยแล้ว`,
+          'success'
+        );
       } else {
         await addInsurancePlan(payload);
         logActivity({
           actionType: 'CREATE',
           entityType: 'INSURANCE_PLAN',
           targetTitle: formData.name,
-          details: `สร้างแผนประกันภัยใหม่: ${formData.categoryName || formData.category}`,
+          details: `${isDraft ? 'สร้างฉบับร่าง' : 'สร้างและเผยแพร่'}แผนประกันภัยใหม่: ${formData.categoryName || formData.category}`,
           securityPin: 'AUTO',
         });
-        showToast(`เพิ่มแผนใหม่ "${formData.name}" เรียบร้อยแล้ว`, 'success');
+        showToast(
+          isDraft
+            ? `บันทึกร่างแผน "${formData.name}" เรียบร้อยแล้ว (ยังไม่แสดงบนหน้าเว็บ)`
+            : `เพิ่มและเผยแพร่แผนใหม่ "${formData.name}" เรียบร้อยแล้ว`,
+          'success'
+        );
       }
+      clearDraft();
+      setFormErrors({});
       setModalOpen(false);
       setEditingPlan(null);
       setPendingTarget(null);
-    } catch {
-      showToast('บันทึกข้อมูลไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง', 'error');
+    } catch (err) {
+      showToast(extractApiError(err, 'บันทึกข้อมูลไม่สำเร็จ กรุณาตรวจสอบข้อมูลแล้วลองอีกครั้ง'), 'error');
+    } finally {
+      setSavingMode(null);
     }
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    handleSave(false);
   };
 
   // 🔐 Execute verified action upon matching 4-digit security code
@@ -616,7 +656,20 @@ export default function AdminInsurancePage() {
                 </div>
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handleSubmit} noValidate className="space-y-4">
+                <AutoSaveBanner
+                  lastSavedAt={lastSavedAt}
+                  pendingDraft={pendingDraft}
+                  formatSavedTime={formatSavedTime}
+                  onRestore={() => {
+                    if (pendingDraft?.data) {
+                      setFormData((prev) => ({ ...prev, ...pendingDraft.data }));
+                      dismissPendingDraft();
+                      showToast('กู้คืนฉบับร่างแผนประกันเรียบร้อยแล้ว', 'info');
+                    }
+                  }}
+                  onClear={clearDraft}
+                />
                 {modalTab === 'form' ? (
                   <>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full">
@@ -692,16 +745,21 @@ export default function AdminInsurancePage() {
                   </label>
                   <input
                     type="text"
-                    required
                     placeholder={
                       isNonLifeForm
                         ? 'เช่น ประกันภัยรถยนต์ชั้น 1 ซ่อมห้าง Premium Care'
                         : 'เช่น AIA Health Happy เหมาเบิ้ลคุ้ม'
                     }
                     value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="input input-bordered w-full rounded-xl text-sm bg-base-100"
+                    onChange={(e) => {
+                      setFormData({ ...formData, name: e.target.value });
+                      if (formErrors.name) setFormErrors((prev) => ({ ...prev, name: '' }));
+                    }}
+                    className={`input input-bordered w-full rounded-xl text-sm bg-base-100 ${
+                      formErrors.name ? 'input-error' : ''
+                    }`}
                   />
+                  <FieldError message={formErrors.name} />
                 </div>
 
                 {/* Tagline */}
@@ -855,31 +913,46 @@ export default function AdminInsurancePage() {
                 ยกเลิก
               </button>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 {modalTab === 'form' ? (
                   <button
                     type="button"
                     onClick={() => setModalTab('preview')}
-                    className="btn btn-outline btn-secondary rounded-xl font-bold gap-1.5"
+                    className="btn btn-sm btn-outline btn-secondary rounded-xl font-bold gap-1.5"
                   >
                     <Eye className="w-4 h-4" />
-                    <span>ดูตัวอย่างแบบผู้ชม (Preview)</span>
+                    <span>ตัวอย่าง (Preview)</span>
                   </button>
                 ) : (
                   <button
                     type="button"
                     onClick={() => setModalTab('form')}
-                    className="btn btn-outline rounded-xl font-bold gap-1.5"
+                    className="btn btn-sm btn-outline rounded-xl font-bold gap-1.5"
                   >
                     <span>← กลับไปฟอร์มแก้ไข</span>
                   </button>
                 )}
 
                 <button
-                  type="submit"
-                  className="btn btn-primary rounded-xl font-bold text-white shadow-md"
+                  type="button"
+                  onClick={() => handleSave(true)}
+                  disabled={Boolean(savingMode)}
+                  className="btn btn-sm btn-outline btn-primary rounded-xl font-bold gap-1.5"
                 >
-                  {editingPlan ? 'ยืนยัน & บันทึกการแก้ไข' : 'บันทึก & เผยแพร่แผนประกัน'}
+                  <Save className="w-4 h-4" />
+                  <span>{savingMode === 'draft' ? 'กำลังบันทึกร่าง...' : 'บันทึกร่าง (Draft)'}</span>
+                </button>
+
+                <button
+                  type="submit"
+                  disabled={Boolean(savingMode)}
+                  className="btn btn-sm btn-primary rounded-xl font-bold text-white shadow-md"
+                >
+                  {savingMode === 'publish'
+                    ? 'กำลังบันทึก...'
+                    : editingPlan
+                    ? 'บันทึก & เผยแพร่'
+                    : 'บันทึก & เผยแพร่แผนประกัน'}
                 </button>
               </div>
             </div>

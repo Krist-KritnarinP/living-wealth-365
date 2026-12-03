@@ -11,6 +11,7 @@ import {
   Star,
   ExternalLink,
   X,
+  Save,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { workshopsApi } from '../../api';
@@ -23,6 +24,9 @@ import FramedImage from '../../components/common/FramedImage';
 import QuickFrameModal from '../../components/admin/QuickFrameModal';
 import WorkshopLivePreview from '../../components/admin/preview/WorkshopLivePreview';
 import ConfirmModal from '../../components/common/ConfirmModal';
+import { AutoSaveBanner, FieldError } from '../../components/admin/AutoSaveBanner';
+import { useAutoSaveDraft } from '../../hooks/useAutoSaveDraft';
+import { extractApiError } from '../../utils/draftStorage';
 import { logActivity } from '../../utils/activityLogger';
 
 const TRACK_OPTIONS = [
@@ -210,34 +214,60 @@ export default function AdminWorkshopsPage() {
     };
   };
 
-  const handleSaveWorkshop = async (e) => {
-    e.preventDefault();
+  const [formErrors, setFormErrors] = useState({});
+  const draftKey = editingWorkshop ? `workshop_${editingWorkshop.id}` : 'workshop_new';
+  const { lastSavedAt, pendingDraft, clearDraft, dismissPendingDraft, formatSavedTime } =
+    useAutoSaveDraft({
+      draftKey,
+      formData,
+      isOpen: modalOpen,
+    });
+
+  const saveWorkshopWithStatus = async (isDraft) => {
+    const errors = {};
     if (!formData.title.trim()) {
-      showToast('กรุณาระบุชื่อหลักสูตรเวิร์กชอป', 'error');
+      errors.title = 'กรุณาระบุชื่อหลักสูตรเวิร์กชอป';
+    }
+    setFormErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      setModalTab('form');
+      showToast(errors.title, 'error');
       return;
     }
 
     setSaving(true);
     try {
-      const payload = buildPayloadFromForm();
+      const payload = { ...buildPayloadFromForm(), isActive: !isDraft };
       if (editingWorkshop) {
         const updated = await workshopsApi.update(editingWorkshop.id, payload);
         setWorkshops((prev) => prev.map((w) => (w.id === updated.id ? updated : w)));
-        logActivity('UPDATE_WORKSHOP', `แก้ไขหลักสูตรเวิร์กชอป: ${updated.title}`);
-        showToast('บันทึกการแก้ไขเวิร์กชอปเรียบร้อยแล้ว', 'success');
+        logActivity('UPDATE_WORKSHOP', `${isDraft ? 'บันทึกร่าง' : 'แก้ไขและเผยแพร่'}หลักสูตรเวิร์กชอป: ${updated.title}`);
+        showToast(
+          isDraft ? 'บันทึกร่างเวิร์กชอปเรียบร้อยแล้ว' : 'บันทึกและเผยแพร่เวิร์กชอปเรียบร้อยแล้ว',
+          'success'
+        );
       } else {
         const created = await workshopsApi.create(payload);
         setWorkshops((prev) => [created, ...prev]);
-        logActivity('CREATE_WORKSHOP', `สร้างหลักสูตรเวิร์กชอปใหม่: ${created.title}`);
-        showToast('สร้างหลักสูตรเวิร์กชอปใหม่เรียบร้อยแล้ว', 'success');
+        logActivity('CREATE_WORKSHOP', `${isDraft ? 'สร้างฉบับร่าง' : 'สร้างและเผยแพร่'}หลักสูตรเวิร์กชอปใหม่: ${created.title}`);
+        showToast(
+          isDraft ? 'บันทึกร่างเวิร์กชอปเรียบร้อยแล้ว (ยังไม่แสดงบนหน้าเว็บ)' : 'สร้างและเผยแพร่หลักสูตรเวิร์กชอปใหม่เรียบร้อยแล้ว',
+          'success'
+        );
       }
+      clearDraft();
+      setFormErrors({});
       setModalOpen(false);
     } catch (err) {
-      const msg = err.response?.data?.error || 'ไม่สามารถบันทึกเวิร์กชอปได้';
-      showToast(msg, 'error');
+      showToast(extractApiError(err, 'ไม่สามารถบันทึกเวิร์กชอปได้'), 'error');
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleSaveWorkshop = (e) => {
+    e.preventDefault();
+    saveWorkshopWithStatus(false);
   };
 
   const handleToggleActive = async (ws) => {
@@ -611,17 +641,37 @@ export default function AdminWorkshopsPage() {
             {modalTab === 'preview' ? (
               <WorkshopLivePreview data={buildPayloadFromForm()} />
             ) : (
-              <form onSubmit={handleSaveWorkshop} className="space-y-4">
+              <form onSubmit={handleSaveWorkshop} noValidate className="space-y-4">
+                <AutoSaveBanner
+                  lastSavedAt={lastSavedAt}
+                  pendingDraft={pendingDraft}
+                  formatSavedTime={formatSavedTime}
+                  onRestore={() => {
+                    if (pendingDraft?.data) {
+                      setFormData((prev) => ({ ...prev, ...pendingDraft.data }));
+                      dismissPendingDraft();
+                      showToast('กู้คืนฉบับร่างเวิร์กชอปเรียบร้อยแล้ว', 'info');
+                    }
+                  }}
+                  onClear={clearDraft}
+                />
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <label className="text-xs font-bold text-primary">ชื่อหลักสูตร *</label>
+                    <label className="text-xs font-bold text-primary">
+                      ชื่อหลักสูตร <span className="text-error">*</span>
+                    </label>
                     <input
                       type="text"
-                      required
                       value={formData.title}
-                      onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                      className="input input-bordered w-full rounded-xl text-sm"
+                      onChange={(e) => {
+                        setFormData({ ...formData, title: e.target.value });
+                        if (formErrors.title) setFormErrors((prev) => ({ ...prev, title: '' }));
+                      }}
+                      className={`input input-bordered w-full rounded-xl text-sm ${
+                        formErrors.title ? 'input-error' : ''
+                      }`}
                     />
+                    <FieldError message={formErrors.title} />
                   </div>
                   <div className="space-y-1">
                     <label className="text-xs font-bold text-primary">URL Slug (เว้นว่างเพื่อสร้างอัตโนมัติ)</label>
@@ -846,20 +896,33 @@ export default function AdminWorkshopsPage() {
                   />
                 </div>
 
-                <div className="flex justify-end gap-2 pt-3 border-t border-base-300/60">
+                <div className="flex flex-wrap justify-end gap-2 pt-3 border-t border-base-300/60">
                   <button
                     type="button"
-                    onClick={() => setModalOpen(false)}
-                    className="btn btn-ghost rounded-xl"
+                    onClick={() => {
+                      setFormErrors({});
+                      setModalOpen(false);
+                    }}
+                    disabled={saving}
+                    className="btn btn-sm btn-ghost rounded-xl"
                   >
                     ยกเลิก
                   </button>
                   <button
+                    type="button"
+                    onClick={() => saveWorkshopWithStatus(true)}
+                    disabled={saving}
+                    className="btn btn-sm btn-outline btn-primary rounded-xl font-bold gap-1.5"
+                  >
+                    <Save className="w-4 h-4" />
+                    <span>บันทึกร่าง (Draft)</span>
+                  </button>
+                  <button
                     type="submit"
                     disabled={saving}
-                    className="btn btn-primary rounded-xl font-bold px-6"
+                    className="btn btn-sm btn-primary rounded-xl font-bold px-5"
                   >
-                    {saving ? 'กำลังบันทึก...' : 'บันทึกเวิร์กชอป'}
+                    {saving ? 'กำลังบันทึก...' : 'บันทึก & เผยแพร่'}
                   </button>
                 </div>
               </form>

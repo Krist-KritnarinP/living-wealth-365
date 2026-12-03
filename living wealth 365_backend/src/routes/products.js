@@ -11,11 +11,11 @@ const isValidMediaUrl = (url) => {
   return /^(https?:\/\/|\/)/i.test(url.trim());
 };
 
-const createProductSchema = z.object({
+const baseProductSchema = z.object({
   name: z.string().trim().min(1, 'กรุณาระบุชื่อสินค้า').max(200),
   category: z.string().trim().max(100).optional().default('แร่ธาตุและคริสตัล'),
   price: z.coerce.number().min(0).max(100000000).nullable().optional(),
-  description: z.string().trim().min(1, 'กรุณาระบุรายละเอียดสินค้า').max(5000),
+  description: z.string().trim().max(5000).optional().default(''),
   imageUrl: z.string().trim().max(2048).refine(isValidMediaUrl, 'URL รูปภาพต้องขึ้นต้นด้วย http://, https:// หรือ /').nullable().optional(),
   stoneType: z.string().trim().max(100).nullable().optional(),
   dayOfWeek: z.string().trim().max(50).nullable().optional(),
@@ -26,7 +26,25 @@ const createProductSchema = z.object({
   isActive: z.boolean().optional().default(true),
 });
 
-const updateProductSchema = createProductSchema.partial();
+const createProductSchema = baseProductSchema.superRefine((data, ctx) => {
+  if (data.isActive && (!data.description || data.description.trim().length < 1)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['description'],
+      message: 'กรุณาระบุรายละเอียดสินค้าก่อนเผยแพร่ (หรือกด "บันทึกร่าง" แทน)',
+    });
+  }
+});
+
+const updateProductSchema = baseProductSchema.partial().superRefine((data, ctx) => {
+  if (data.isActive === true && data.description !== undefined && data.description.trim().length < 1) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['description'],
+      message: 'กรุณาระบุรายละเอียดสินค้าก่อนเผยแพร่ (หรือกด "บันทึกร่าง" แทน)',
+    });
+  }
+});
 
 /**
  * 1. GET /api/products

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Trash2, Eye, EyeOff, Shield, Edit2, Move } from 'lucide-react';
+import { Plus, Trash2, Eye, EyeOff, Shield, Edit2, Move, Save } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
@@ -10,6 +10,9 @@ import FramedImage from '../../components/common/FramedImage';
 import SecurityConfirmModal from '../../components/common/SecurityConfirmModal';
 import QuickFrameModal from '../../components/admin/QuickFrameModal';
 import BlogLivePreview from '../../components/admin/preview/BlogLivePreview';
+import { AutoSaveBanner, FieldError } from '../../components/admin/AutoSaveBanner';
+import { useAutoSaveDraft } from '../../hooks/useAutoSaveDraft';
+import { extractApiError } from '../../utils/draftStorage';
 import { logActivity } from '../../utils/activityLogger';
 
 export default function AdminBlogPage() {
@@ -20,6 +23,8 @@ export default function AdminBlogPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [modalTab, setModalTab] = useState('form'); // 'form' | 'preview'
   const [editingPost, setEditingPost] = useState(null);
+  const [formErrors, setFormErrors] = useState({});
+  const [savingMode, setSavingMode] = useState(null); // 'draft' | 'publish' | null
 
   // 🖼️ Quick Frame Modal State
   const [quickFrameTarget, setQuickFrameTarget] = useState(null);
@@ -100,39 +105,97 @@ export default function AdminBlogPage() {
     setSecurityModalOpen(true);
   };
 
+  const draftKey = editingPost ? `post_${editingPost.id}` : 'post_new';
+  const { lastSavedAt, pendingDraft, clearDraft, dismissPendingDraft, formatSavedTime } =
+    useAutoSaveDraft({
+      draftKey,
+      formData,
+      isOpen: modalOpen,
+    });
+
+  const validatePostForm = (data, isDraft) => {
+    const errors = {};
+    if (!data.title || data.title.trim().length < 2) {
+      errors.title = 'กรุณาระบุหัวข้อบทความอย่างน้อย 2 ตัวอักษร';
+    }
+    if (!isDraft && (!data.content || data.content.trim().length < 10)) {
+      errors.content = 'กรุณาระบุเนื้อหาบทความอย่างน้อย 10 ตัวอักษรก่อนเผยแพร่ (หรือกด "บันทึกร่าง" แทน)';
+    }
+    return errors;
+  };
+
+  const handleSave = async (isDraft) => {
+    const errors = validatePostForm(formData, isDraft);
+    setFormErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      setModalTab('form');
+      showToast(Object.values(errors)[0], 'error');
+      return;
+    }
+
+    setSavingMode(isDraft ? 'draft' : 'publish');
+    const payload = { ...formData, published: !isDraft };
+
+    try {
+      if (editingPost) {
+        await updatePost(editingPost.id, payload);
+        logActivity({
+          actionType: 'UPDATE',
+          entityType: 'ARTICLE',
+          targetTitle: formData.title,
+          details: isDraft
+            ? `บันทึกร่างบทความ: หมวดหมู่ ${formData.category}`
+            : `บันทึกการแก้ไขและเผยแพร่บทความ: หมวดหมู่ ${formData.category}`,
+          securityPin: 'VERIFIED',
+        });
+        showToast(
+          isDraft
+            ? `บันทึกร่างบทความ "${formData.title}" เรียบร้อยแล้ว`
+            : `อัปเดตและเผยแพร่บทความ "${formData.title}" เรียบร้อยแล้ว!`,
+          'success'
+        );
+      } else {
+        await addPost(payload);
+        logActivity({
+          actionType: 'CREATE',
+          entityType: 'ARTICLE',
+          targetTitle: formData.title,
+          details: isDraft
+            ? `สร้างฉบับร่างบทความ: ${formData.title}`
+            : `สร้างและเผยแพร่บทความใหม่: ${formData.title} • หมวดหมู่ ${formData.category}`,
+          securityPin: 'AUTO',
+        });
+        showToast(
+          isDraft ? 'บันทึกร่างบทความเรียบร้อยแล้ว (ยังไม่แสดงบนหน้าเว็บ)' : 'สร้างและเผยแพร่บทความใหม่เรียบร้อยแล้ว!',
+          'success'
+        );
+      }
+      clearDraft();
+      setFormErrors({});
+      setFormData({
+        title: '',
+        category: 'วางแผนภาษี',
+        pillar: 'JOURNAL',
+        postType: 'ARTICLE',
+        excerpt: '',
+        content: '',
+        imageUrl: '',
+        readTime: '5 นาที',
+        authorName: 'Admin A & Admin B',
+        tags: '',
+      });
+      setEditingPost(null);
+      setModalOpen(false);
+    } catch (err) {
+      showToast(extractApiError(err, 'ไม่สามารถบันทึกบทความได้ กรุณาตรวจสอบข้อมูลอีกครั้ง'), 'error');
+    } finally {
+      setSavingMode(null);
+    }
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (editingPost) {
-      updatePost(editingPost.id, formData);
-      logActivity({
-        actionType: 'UPDATE',
-        entityType: 'ARTICLE',
-        targetTitle: formData.title,
-        details: `บันทึกการแก้ไขบทความ: หมวดหมู่ ${formData.category}`,
-        securityPin: 'VERIFIED',
-      });
-      showToast(`อัปเดตบทความ "${formData.title}" เรียบร้อยแล้ว!`, 'success');
-    } else {
-      addPost(formData);
-      logActivity({
-        actionType: 'CREATE',
-        entityType: 'ARTICLE',
-        targetTitle: formData.title,
-        details: `สร้างบทความใหม่: ${formData.title} • หมวดหมู่ ${formData.category}`,
-        securityPin: 'AUTO',
-      });
-      showToast('สร้างบทความใหม่เรียบร้อยแล้ว!', 'success');
-    }
-    setFormData({
-      title: '',
-      category: 'วางแผนภาษี',
-      excerpt: '',
-      content: '',
-      imageUrl: '',
-      readTime: '5 นาที',
-    });
-    setEditingPost(null);
-    setModalOpen(false);
+    handleSave(false);
   };
 
   const handleConfirmSecurityAction = (pin) => {
@@ -389,19 +452,39 @@ export default function AdminBlogPage() {
                 </div>
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-4 mt-4 text-xs sm:text-sm">
+              <form onSubmit={handleSubmit} noValidate className="space-y-4 mt-4 text-xs sm:text-sm">
+                <AutoSaveBanner
+                  lastSavedAt={lastSavedAt}
+                  pendingDraft={pendingDraft}
+                  formatSavedTime={formatSavedTime}
+                  onRestore={() => {
+                    if (pendingDraft?.data) {
+                      setFormData((prev) => ({ ...prev, ...pendingDraft.data }));
+                      dismissPendingDraft();
+                      showToast('กู้คืนฉบับร่างเรียบร้อยแล้ว', 'info');
+                    }
+                  }}
+                  onClear={clearDraft}
+                />
                 {modalTab === 'form' ? (
                   <>
                     <div className="flex flex-col gap-1.5 w-full">
-                      <label className="text-xs font-bold text-base-content/80">ชื่อหัวข้อบทความ</label>
+                      <label className="text-xs font-bold text-base-content/80">
+                        ชื่อหัวข้อบทความ <span className="text-error">*</span>
+                      </label>
                       <input
                         type="text"
-                        required
-                        placeholder="เช่น สมดุล 6 มิติของชีวิต..."
+                        placeholder="เช่น สมดุล 6 มิติของชีวิต... (อย่างน้อย 2 ตัวอักษร)"
                         value={formData.title}
-                        onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                        className="input input-bordered w-full rounded-xl bg-base-100"
+                        onChange={(e) => {
+                          setFormData({ ...formData, title: e.target.value });
+                          if (formErrors.title) setFormErrors((prev) => ({ ...prev, title: '' }));
+                        }}
+                        className={`input input-bordered w-full rounded-xl bg-base-100 ${
+                          formErrors.title ? 'input-error' : ''
+                        }`}
                       />
+                      <FieldError message={formErrors.title} />
                     </div>
 
                     {/* Pillar & Post Type */}
@@ -515,15 +598,22 @@ export default function AdminBlogPage() {
                     </div>
 
                     <div className="flex flex-col gap-1.5 w-full">
-                      <label className="text-xs font-bold text-base-content/80">เนื้อหาบทความ</label>
+                      <label className="text-xs font-bold text-base-content/80">
+                        เนื้อหาบทความ <span className="text-base-content/50 font-normal">(อย่างน้อย 10 ตัวอักษรเมื่อเผยแพร่)</span>
+                      </label>
                       <textarea
                         rows={7}
-                        required
                         placeholder="พิมพ์เนื้อหาบทความ..."
                         value={formData.content}
-                        onChange={(e) => setFormData({ ...formData, content: e.target.value })}
-                        className="textarea textarea-bordered w-full rounded-xl bg-base-100 leading-relaxed"
+                        onChange={(e) => {
+                          setFormData({ ...formData, content: e.target.value });
+                          if (formErrors.content) setFormErrors((prev) => ({ ...prev, content: '' }));
+                        }}
+                        className={`textarea textarea-bordered w-full rounded-xl bg-base-100 leading-relaxed ${
+                          formErrors.content ? 'textarea-error' : ''
+                        }`}
                       ></textarea>
+                      <FieldError message={formErrors.content} />
                     </div>
                   </>
                 ) : (
@@ -533,16 +623,20 @@ export default function AdminBlogPage() {
                 )}
 
                 {/* Modal Actions */}
-                <div className="modal-action flex items-center justify-between border-t border-base-300/60 pt-4">
+                <div className="modal-action flex flex-wrap items-center justify-between gap-2 border-t border-base-300/60 pt-4">
                   <button
                     type="button"
-                    onClick={() => setModalOpen(false)}
+                    onClick={() => {
+                      setFormErrors({});
+                      setModalOpen(false);
+                    }}
+                    disabled={Boolean(savingMode)}
                     className="btn btn-sm btn-ghost rounded-xl"
                   >
                     {t('cancel')}
                   </button>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     {modalTab === 'form' ? (
                       <button
                         type="button"
@@ -550,7 +644,7 @@ export default function AdminBlogPage() {
                         className="btn btn-sm btn-outline btn-secondary rounded-xl font-bold gap-1.5"
                       >
                         <Eye className="w-4 h-4" />
-                        <span>ดูตัวอย่างแบบผู้ชม (Preview)</span>
+                        <span>ตัวอย่าง (Preview)</span>
                       </button>
                     ) : (
                       <button
@@ -563,10 +657,25 @@ export default function AdminBlogPage() {
                     )}
 
                     <button
+                      type="button"
+                      onClick={() => handleSave(true)}
+                      disabled={Boolean(savingMode)}
+                      className="btn btn-sm btn-outline btn-primary rounded-xl font-bold gap-1.5"
+                    >
+                      <Save className="w-4 h-4" />
+                      <span>{savingMode === 'draft' ? 'กำลังบันทึกร่าง...' : 'บันทึกร่าง (Draft)'}</span>
+                    </button>
+
+                    <button
                       type="submit"
+                      disabled={Boolean(savingMode)}
                       className="btn btn-sm btn-primary rounded-xl font-bold shadow-sm"
                     >
-                      {editingPost ? 'ยืนยัน & บันทึกการแก้ไข' : `${t('save')} & เผยแพร่บทความ`}
+                      {savingMode === 'publish'
+                        ? 'กำลังบันทึก...'
+                        : editingPost
+                        ? 'บันทึก & เผยแพร่'
+                        : `${t('save')} & เผยแพร่บทความ`}
                     </button>
                   </div>
                 </div>

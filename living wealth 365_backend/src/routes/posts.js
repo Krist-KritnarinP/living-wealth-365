@@ -11,10 +11,10 @@ const isValidMediaUrl = (url) => {
   return /^(https?:\/\/|\/)/i.test(url.trim());
 };
 
-const createPostSchema = z.object({
+const basePostSchema = z.object({
   title: z.string().trim().min(2, 'กรุณาระบุหัวข้อบทความอย่างน้อย 2 ตัวอักษร').max(300),
   slug: z.string().trim().max(300).optional(),
-  content: z.string().trim().min(10, 'กรุณาระบุเนื้อหาบทความอย่างน้อย 10 ตัวอักษร'),
+  content: z.string().trim().optional().default(''),
   excerpt: z.string().trim().max(1000).nullable().optional(),
   imageUrl: z.string().trim().max(2048).refine(isValidMediaUrl, 'URL รูปภาพต้องขึ้นต้นด้วย http://, https:// หรือ /').nullable().optional(),
   category: z.string().trim().max(100).optional().default('การวางแผนการเงิน'),
@@ -26,7 +26,25 @@ const createPostSchema = z.object({
   published: z.boolean().optional().default(true),
 });
 
-const updatePostSchema = createPostSchema.partial();
+const createPostSchema = basePostSchema.superRefine((data, ctx) => {
+  if (data.published && (!data.content || data.content.trim().length < 10)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['content'],
+      message: 'กรุณาระบุเนื้อหาบทความอย่างน้อย 10 ตัวอักษรก่อนเผยแพร่ (หรือกด "บันทึกร่าง" แทน)',
+    });
+  }
+});
+
+const updatePostSchema = basePostSchema.partial().superRefine((data, ctx) => {
+  if (data.published === true && data.content !== undefined && data.content.trim().length < 10) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['content'],
+      message: 'กรุณาระบุเนื้อหาบทความอย่างน้อย 10 ตัวอักษรก่อนเผยแพร่ (หรือกด "บันทึกร่าง" แทน)',
+    });
+  }
+});
 
 /**
  * 1. GET /api/posts
