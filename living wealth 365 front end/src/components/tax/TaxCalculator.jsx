@@ -474,7 +474,7 @@ export default function TaxCalculator({ hideHeader = false }) {
             <div className="p-6 rounded-2xl bg-primary text-white shadow-lg space-y-2 relative overflow-hidden">
               <div className="text-xs font-medium text-white/80">ภาษีเงินได้บุคคลธรรมดาสุทธิ:</div>
               <div className="text-3xl sm:text-4xl font-black text-secondary tracking-tight">
-                ฿{formatNumber(taxResult.netTaxPayable)}{' '}
+                ฿{formatNumber(taxResult.taxPayable)}{' '}
                 <span className="text-sm font-normal text-white/70">บาท/ปี</span>
               </div>
               <div className="pt-2 flex items-center justify-between text-xs text-white/80 border-t border-white/10">
@@ -501,7 +501,7 @@ export default function TaxCalculator({ hideHeader = false }) {
               <div className="flex items-center justify-between text-base-content/70">
                 <span>หักค่าใช้จ่ายตามกฎหมาย (50%):</span>
                 <span className="font-bold text-error">
-                  - ฿{formatNumber(taxResult.expensesDeduction)}
+                  - ฿{formatNumber(taxResult.expenses)}
                 </span>
               </div>
 

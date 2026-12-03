@@ -81,33 +81,6 @@ export default function LoginPage() {
           </p>
         </div>
 
-        {/* Quick Demo Switcher Presets */}
-        <div className="p-3.5 rounded-2xl bg-base-200/60 border border-base-300 space-y-2">
-          <span className="text-xs font-bold text-primary block text-center">
-            เข้าสู่ระบบทดลองใช้งาน
-          </span>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              disabled={loading}
-              onClick={handleQuickCustomer}
-              className="btn btn-outline btn-primary btn-sm rounded-xl font-bold gap-1 text-xs"
-            >
-              {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <User className="w-3.5 h-3.5" />}
-              เข้าแบบลูกค้า
-            </button>
-            <button
-              type="button"
-              disabled={loading}
-              onClick={handleQuickAdmin}
-              className="btn btn-secondary btn-sm text-white rounded-xl font-bold gap-1 text-xs"
-            >
-              {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Shield className="w-3.5 h-3.5" />}
-              เข้าสู่ระบบ Admin
-            </button>
-          </div>
-        </div>
-
         {errorMessage && (
           <div className="alert alert-error text-xs rounded-xl py-2 flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />

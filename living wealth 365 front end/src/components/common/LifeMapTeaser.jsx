@@ -258,9 +258,9 @@ export default function LifeMapTeaser({ standalone = false }) {
                   <Icon className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                  <span className="block truncate font-bold leading-tight">{preset.name}</span>
+                  <span className="block font-bold leading-tight whitespace-normal">{preset.name}</span>
                   <span
-                    className={`text-[10px] block truncate font-normal ${
+                    className={`text-[10px] block font-normal whitespace-normal ${
                       isSelected ? 'text-white/80' : 'zen-muted'
                     }`}
                   >
@@ -327,7 +327,7 @@ export default function LifeMapTeaser({ standalone = false }) {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                     {/* Status Grade Chip */}
                     <span
                       className={`text-[10px] font-bold px-2 py-0.5 rounded-md border ${grade.bg}`}
