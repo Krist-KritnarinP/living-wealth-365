@@ -198,25 +198,29 @@ export default function AdminBlogPage() {
     handleSave(false);
   };
 
-  const handleConfirmSecurityAction = (pin) => {
+  const handleConfirmSecurityAction = async (pin) => {
     if (!pendingTarget) return;
 
     if (securityAction === 'active') {
       const newStatus = !pendingTarget.published;
-      updatePost(pendingTarget.id, { published: newStatus });
-      logActivity({
-        actionType: 'STATUS_CHANGE',
-        entityType: 'ARTICLE',
-        targetTitle: pendingTarget.title,
-        details: `ยืนยัน PIN (${pin}) สลับสถานะบทความเป็น: ${newStatus ? 'เผยแพร่สู่สาธารณะ' : 'ฉบับร่าง (ซ่อน)'}`,
-        securityPin: pin,
-      });
-      showToast(
-        newStatus ? 'เผยแพร่บทความเรียบร้อยแล้ว!' : 'เปลี่ยนสถานะเป็นฉบับร่างแล้ว',
-        'info'
-      );
-      setSecurityModalOpen(false);
-      setPendingTarget(null);
+      try {
+        await updatePost(pendingTarget.id, { published: newStatus });
+        logActivity({
+          actionType: 'STATUS_CHANGE',
+          entityType: 'ARTICLE',
+          targetTitle: pendingTarget.title,
+          details: `ยืนยัน PIN (${pin}) สลับสถานะบทความเป็น: ${newStatus ? 'เผยแพร่สู่สาธารณะ' : 'ฉบับร่าง (ซ่อน)'}`,
+          securityPin: pin,
+        });
+        showToast(
+          newStatus ? 'เผยแพร่บทความเรียบร้อยแล้ว!' : 'เปลี่ยนสถานะเป็นฉบับร่างแล้ว',
+          'info'
+        );
+        setSecurityModalOpen(false);
+        setPendingTarget(null);
+      } catch (err) {
+        showToast(extractApiError(err, 'ไม่สามารถเปลี่ยนสถานะบทความได้'), 'error');
+      }
     } else if (securityAction === 'edit_auth') {
       setEditingPost(pendingTarget);
       setFormData({
@@ -243,17 +247,21 @@ export default function AdminBlogPage() {
       setModalOpen(true);
       showToast(`รหัสถูกต้อง! เปิดสิทธิ์แก้ไขบทความ "${pendingTarget.title}"`, 'success');
     } else if (securityAction === 'delete') {
-      deletePost(pendingTarget.id);
-      logActivity({
-        actionType: 'DELETE',
-        entityType: 'ARTICLE',
-        targetTitle: pendingTarget.title,
-        details: `ยืนยัน PIN (${pin}) ลบบทความ "${pendingTarget.title}" ออกจากระบบ`,
-        securityPin: pin,
-      });
-      showToast(t('deleteSuccess'), 'info');
-      setSecurityModalOpen(false);
-      setPendingTarget(null);
+      try {
+        await deletePost(pendingTarget.id);
+        logActivity({
+          actionType: 'DELETE',
+          entityType: 'ARTICLE',
+          targetTitle: pendingTarget.title,
+          details: `ยืนยัน PIN (${pin}) ลบบทความ "${pendingTarget.title}" ออกจากระบบ`,
+          securityPin: pin,
+        });
+        showToast(t('deleteSuccess'), 'info');
+        setSecurityModalOpen(false);
+        setPendingTarget(null);
+      } catch (err) {
+        showToast(extractApiError(err, 'ไม่สามารถลบบทความได้ กรุณาลองใหม่อีกครั้ง'), 'error');
+      }
     }
   };
 

@@ -379,14 +379,8 @@ export function AuthProvider({ children }) {
   };
 
   const deleteInsurancePlan = async (planId) => {
-    const previousPlans = [...insurancePlans];
+    await insurancePlansApi.delete(planId);
     setInsurancePlans((prev) => prev.filter((p) => p.id !== planId));
-    try {
-      await insurancePlansApi.delete(planId);
-    } catch (err) {
-      setInsurancePlans(previousPlans);
-      throw err;
-    }
   };
 
   // 📰 Blog Posts Actions
@@ -429,14 +423,8 @@ export function AuthProvider({ children }) {
   };
 
   const deletePost = async (postId) => {
-    const previousPosts = [...posts];
+    await postsApi.delete(postId);
     setPosts((prev) => prev.filter((p) => p.id !== postId));
-    try {
-      await postsApi.delete(postId);
-    } catch (err) {
-      setPosts(previousPosts);
-      throw err;
-    }
   };
 
   // 💎 Products Actions
@@ -475,14 +463,8 @@ export function AuthProvider({ children }) {
   };
 
   const deleteProduct = async (prodId) => {
-    const previousProducts = [...products];
+    await productsApi.delete(prodId);
     setProducts((prev) => prev.filter((p) => p.id !== prodId));
-    try {
-      await productsApi.delete(prodId);
-    } catch (err) {
-      setProducts(previousProducts);
-      throw err;
-    }
   };
 
   return (

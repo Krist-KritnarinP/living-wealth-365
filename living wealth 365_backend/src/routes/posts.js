@@ -208,7 +208,7 @@ postsRouter.delete('/:id', authenticateUser, requireAdmin, async (req, res) => {
   try {
     const { id } = req.params;
     const deleted = await prisma.post.delete({ where: { id } });
-    await deleteR2Urls([deleted.coverImageUrl]);
+    await deleteR2Urls([deleted.imageUrl]);
     res.json({ message: 'ลบบทความเรียบร้อยแล้ว' });
   } catch (error) {
     console.error('[Delete Post Error]:', error);

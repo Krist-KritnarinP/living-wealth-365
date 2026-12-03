@@ -195,25 +195,29 @@ export default function AdminProductsPage() {
     handleSave(false);
   };
 
-  const handleConfirmSecurityAction = (pin) => {
+  const handleConfirmSecurityAction = async (pin) => {
     if (!pendingTarget) return;
 
     if (securityAction === 'active') {
       const newStatus = !pendingTarget.isActive;
-      updateProduct(pendingTarget.id, { isActive: newStatus });
-      logActivity({
-        actionType: 'STATUS_CHANGE',
-        entityType: 'PRODUCT',
-        targetTitle: pendingTarget.name,
-        details: `ยืนยัน PIN (${pin}) สลับสถานะสินค้าเป็น: ${newStatus ? 'เปิดแสดงผล' : 'ปิดซ่อน'}`,
-        securityPin: pin,
-      });
-      showToast(
-        newStatus ? 'เปิดแสดงสินค้าบนหน้าเว็บแล้ว!' : 'ซ่อนสินค้าจากหน้าเว็บแล้ว',
-        'info'
-      );
-      setSecurityModalOpen(false);
-      setPendingTarget(null);
+      try {
+        await updateProduct(pendingTarget.id, { isActive: newStatus });
+        logActivity({
+          actionType: 'STATUS_CHANGE',
+          entityType: 'PRODUCT',
+          targetTitle: pendingTarget.name,
+          details: `ยืนยัน PIN (${pin}) สลับสถานะสินค้าเป็น: ${newStatus ? 'เปิดแสดงผล' : 'ปิดซ่อน'}`,
+          securityPin: pin,
+        });
+        showToast(
+          newStatus ? 'เปิดแสดงสินค้าบนหน้าเว็บแล้ว!' : 'ซ่อนสินค้าจากหน้าเว็บแล้ว',
+          'info'
+        );
+        setSecurityModalOpen(false);
+        setPendingTarget(null);
+      } catch (err) {
+        showToast(extractApiError(err, 'ไม่สามารถเปลี่ยนสถานะสินค้าได้'), 'error');
+      }
     } else if (securityAction === 'edit_auth') {
       setEditingProduct(pendingTarget);
       setFormData({
@@ -240,17 +244,21 @@ export default function AdminProductsPage() {
       setModalOpen(true);
       showToast(`รหัสถูกต้อง! เปิดสิทธิ์แก้ไขสินค้า "${pendingTarget.name}"`, 'success');
     } else if (securityAction === 'delete') {
-      deleteProduct(pendingTarget.id);
-      logActivity({
-        actionType: 'DELETE',
-        entityType: 'PRODUCT',
-        targetTitle: pendingTarget.name,
-        details: `ยืนยัน PIN (${pin}) ลบสินค้า "${pendingTarget.name}" ออกจากระบบ`,
-        securityPin: pin,
-      });
-      showToast(t('deleteSuccess'), 'info');
-      setSecurityModalOpen(false);
-      setPendingTarget(null);
+      try {
+        await deleteProduct(pendingTarget.id);
+        logActivity({
+          actionType: 'DELETE',
+          entityType: 'PRODUCT',
+          targetTitle: pendingTarget.name,
+          details: `ยืนยัน PIN (${pin}) ลบสินค้า "${pendingTarget.name}" ออกจากระบบ`,
+          securityPin: pin,
+        });
+        showToast(t('deleteSuccess'), 'info');
+        setSecurityModalOpen(false);
+        setPendingTarget(null);
+      } catch (err) {
+        showToast(extractApiError(err, 'ไม่สามารถลบสินค้าได้ กรุณาลองใหม่อีกครั้ง'), 'error');
+      }
     }
   };
 
