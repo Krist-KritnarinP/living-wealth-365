@@ -12,41 +12,8 @@
       rel="stylesheet"
     />
 
-    <!-- 🛡️ React Virtual DOM Safety Patch for Google Translate DOM mutations -->
-    <script>
-      (function() {
-        if (typeof Node === 'function' && Node.prototype) {
-          const originalRemoveChild = Node.prototype.removeChild;
-          Node.prototype.removeChild = function(child) {
-            if (child.parentNode !== this) {
-              return child;
-            }
-            return originalRemoveChild.apply(this, arguments);
-          };
-
-          const originalInsertBefore = Node.prototype.insertBefore;
-          Node.prototype.insertBefore = function(newNode, referenceNode) {
-            if (referenceNode && referenceNode.parentNode !== this) {
-              return newNode;
-            }
-            return originalInsertBefore.apply(this, arguments);
-          };
-        }
-      })();
-    </script>
-
-    <!-- 🌐 Google Translate Engine Initialization -->
-    <script type="text/javascript">
-      function googleTranslateElementInit() {
-        if (window.google && window.google.translate) {
-          new window.google.translate.TranslateElement({
-            pageLanguage: 'th',
-            includedLanguages: 'th,en',
-            autoDisplay: false
-          }, 'google_translate_element');
-        }
-      }
-    </script>
+    <!-- 🛡️ Early Bootstrap: Theme Sync, React DOM Safety Patch & Google Translate Init -->
+    <script src="/init.js"></script>
     <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async defer></script>
   </head>
   <body>
@@ -82,9 +49,6 @@
         #lw-splash svg, #lw-splash .lw-bar i { animation: none; }
       }
     </style>
-    <script>
-      try { var t = localStorage.getItem('lw365_theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
-    </script>
     <div id="lw-splash" role="status" aria-live="polite" aria-label="กำลังโหลด Living Wealth 365">
       <div class="lw-mark">
         <svg viewBox="0 0 132 132" aria-hidden="true">

@@ -12,11 +12,20 @@ export function errorHandler(err, _req, res, _next) {
     });
   }
 
+  const statusCode = Number.isInteger(err?.status) ? err.status : 500;
   const errorMessage = err instanceof Error ? err.message : 'Internal Server Error';
-  console.error('[Unhandled Error]', err);
 
-  return res.status(500).json({
+  if (statusCode >= 500) {
+    console.error('[Unhandled Error]', err);
+  } else {
+    console.warn(`[HTTP ${statusCode}] ${errorMessage}`);
+  }
+
+  return res.status(statusCode).json({
     success: false,
-    message: process.env.NODE_ENV === 'production' ? 'Internal server error' : errorMessage,
+    message:
+      statusCode >= 500 && process.env.NODE_ENV === 'production'
+        ? 'Internal server error'
+        : errorMessage,
   });
 }

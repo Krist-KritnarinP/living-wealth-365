@@ -3,7 +3,11 @@ import crypto from 'crypto';
 const PREFIX = 'enc:v1:';
 
 function getEncryptionKey() {
-  const envKey = process.env.ENCRYPTION_KEY || process.env.JWT_SECRET || 'lw365-default-secret-dev-key-32b!';
+  const configuredKey = process.env.ENCRYPTION_KEY || process.env.JWT_SECRET;
+  if (!configuredKey && process.env.NODE_ENV === 'production') {
+    throw new Error('[Security Error] ENCRYPTION_KEY or JWT_SECRET is required in production');
+  }
+  const envKey = configuredKey || 'lw365-default-secret-dev-key-32b!';
   if (typeof envKey === 'string' && envKey.length === 64 && /^[0-9a-fA-F]+$/.test(envKey)) {
     return Buffer.from(envKey, 'hex');
   }
