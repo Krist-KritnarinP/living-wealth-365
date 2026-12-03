@@ -15,10 +15,10 @@ export const SEED_WORKSHOPS = [
     groupSize: '6–15 คน (กลุ่มเล็ก & ส่วนตัว) / 20–50 คน (องค์กร)',
     format: 'On-site / Private Studio / ออฟฟิศองค์กร',
     facilitator: 'Admin B & ทีมผู้เชี่ยวชาญด้าน Essential Oil',
-    imageUrl: '/images/workshops/essential-oil-iam.jpg',
+    imageUrl: 'https://pub-10dc92b49894448a9fe11f81ccc1e577.r2.dev/essential-oil-iam-1796283468174-726416.jpg',
     slides: [
-      '/images/workshops/essential-oil-iam.jpg',
-      '/images/workshops/essential-oil-joy-beyond.jpg',
+      'https://pub-10dc92b49894448a9fe11f81ccc1e577.r2.dev/essential-oil-iam-1796283468174-726416.jpg',
+      'https://pub-10dc92b49894448a9fe11f81ccc1e577.r2.dev/essential-oil-joy-beyond-1796283469092-118094.jpg',
     ],
     painPoints: [
       'อยากมีกลิ่นประจำตัวที่เป็นเอกลักษณ์และสะท้อนบุคลิกจริง แต่ไม่รู้จะเลือกกลิ่นหรือจับคู่โน้ตน้ำหอมอย่างไรให้ลงตัว',
@@ -89,8 +89,8 @@ export const SEED_WORKSHOPS = [
     groupSize: '20–100+ ท่าน (สำหรับองค์กร / ผู้บริหาร / ทีมงาน)',
     format: 'On-site / ออฟฟิศองค์กร / Outing & Retreat',
     facilitator: 'Admin A & Admin B พร้อมทีมผู้เชี่ยวชาญศาสตร์องค์รวม',
-    imageUrl: '/images/workshops/miracle-harmony-corporate.jpg',
-    slides: ['/images/workshops/miracle-harmony-corporate.jpg'],
+    imageUrl: 'https://pub-10dc92b49894448a9fe11f81ccc1e577.r2.dev/miracle-harmony-corporate-1796283469527-272334.jpg',
+    slides: ['https://pub-10dc92b49894448a9fe11f81ccc1e577.r2.dev/miracle-harmony-corporate-1796283469527-272334.jpg'],
     painPoints: [
       'ผู้นำและทีมงานเผชิญความเครียดสะสมจากการทำงานและการเปลี่ยนแปลงอย่างรวดเร็ว ส่งผลต่อสมาธิ วิสัยทัศน์ และพลังใจในการขับเคลื่อนองค์กร',
       'การสื่อสารภายในทีมขาดความเชื่อมโยงและความเข้าใจลึกซึ้ง ทำให้เกิดช่องว่างความสัมพันธ์และความเหนื่อยล้าทางอารมณ์',
@@ -151,8 +151,8 @@ export const SEED_WORKSHOPS = [
     groupSize: '6–15 คน (กลุ่มเล็ก & ส่วนตัว) / 20–40 คน (องค์กร)',
     format: 'On-site / Private Studio / ออฟฟิศองค์กร',
     facilitator: 'นักส่งเสริมสุขภาพแบบองค์รวม และนักรัตนชาติบำบัด',
-    imageUrl: '/images/workshops/crystal-gridwork-workshop.jpg',
-    slides: ['/images/workshops/crystal-gridwork-workshop.jpg'],
+    imageUrl: 'https://pub-10dc92b49894448a9fe11f81ccc1e577.r2.dev/crystal-gridwork-workshop-1796283469916-12241.jpg',
+    slides: ['https://pub-10dc92b49894448a9fe11f81ccc1e577.r2.dev/crystal-gridwork-workshop-1796283469916-12241.jpg'],
     painPoints: [
       'ความคิดฟุ้งซ่าน เหนื่อยล้าสะสม และรู้สึกว่าพลังงานกระจัดกระจายจนโฟกัสเป้าหมายชีวิตได้ยาก',
       'สนใจคริสตัลและแผ่นไม้ Sacred Geometry แต่อยากเข้าใจหลักการจัดวางและการเชื่อมต่อพลังงานอย่างเป็นระบบ',
