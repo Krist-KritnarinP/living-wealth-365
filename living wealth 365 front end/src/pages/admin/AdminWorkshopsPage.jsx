@@ -22,6 +22,7 @@ import CoverFramePicker from '../../components/common/CoverFramePicker';
 import FramedImage from '../../components/common/FramedImage';
 import QuickFrameModal from '../../components/admin/QuickFrameModal';
 import WorkshopLivePreview from '../../components/admin/preview/WorkshopLivePreview';
+import ConfirmModal from '../../components/common/ConfirmModal';
 import { logActivity } from '../../utils/activityLogger';
 
 const TRACK_OPTIONS = [
@@ -252,19 +253,16 @@ export default function AdminWorkshopsPage() {
     }
   };
 
-  const handleDeleteWorkshop = async (ws) => {
-    if (!window.confirm(`ยืนยันการลบหลักสูตร "${ws.title}" และรีวิวที่ผูกอยู่ทั้งหมด?`)) {
-      return;
-    }
-    try {
-      await workshopsApi.delete(ws.id);
-      setWorkshops((prev) => prev.filter((w) => w.id !== ws.id));
-      setFeedbacks((prev) => prev.filter((f) => f.workshopId !== ws.id));
-      logActivity('DELETE_WORKSHOP', `ลบหลักสูตรเวิร์กชอป: ${ws.title}`);
-      showToast('ลบหลักสูตรเวิร์กชอปเรียบร้อยแล้ว', 'info');
-    } catch {
-      showToast('ไม่สามารถลบหลักสูตรได้', 'error');
-    }
+  const [confirmTarget, setConfirmTarget] = useState(null);
+
+  const handleDeleteWorkshop = (ws) => {
+    setConfirmTarget({
+      type: 'workshop',
+      item: ws,
+      title: 'ยืนยันการลบหลักสูตรเวิร์กชอป',
+      message: `ยืนยันการลบหลักสูตร "${ws.title}" และรีวิวที่ผูกอยู่ทั้งหมด?`,
+      confirmLabel: 'ลบหลักสูตร',
+    });
   };
 
   const handleSaveQuickFrame = async (newFramedUrl) => {
@@ -291,16 +289,38 @@ export default function AdminWorkshopsPage() {
     }
   };
 
-  const handleDeleteFeedback = async (fb) => {
-    if (!window.confirm(`ยืนยันการลบความคิดเห็นจาก "${fb.authorName}"?`)) {
-      return;
-    }
-    try {
-      await workshopsApi.deleteFeedback(fb.id);
-      setFeedbacks((prev) => prev.filter((item) => item.id !== fb.id));
-      showToast('ลบความคิดเห็นเรียบร้อยแล้ว', 'info');
-    } catch {
-      showToast('ไม่สามารถลบความคิดเห็นได้', 'error');
+  const handleDeleteFeedback = (fb) => {
+    setConfirmTarget({
+      type: 'feedback',
+      item: fb,
+      title: 'ยืนยันการลบความคิดเห็น',
+      message: `ยืนยันการลบความคิดเห็นจาก "${fb.authorName}"?`,
+      confirmLabel: 'ลบความคิดเห็น',
+    });
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!confirmTarget) return;
+    const { type, item } = confirmTarget;
+    setConfirmTarget(null);
+    if (type === 'workshop') {
+      try {
+        await workshopsApi.delete(item.id);
+        setWorkshops((prev) => prev.filter((w) => w.id !== item.id));
+        setFeedbacks((prev) => prev.filter((f) => f.workshopId !== item.id));
+        logActivity('DELETE_WORKSHOP', `ลบหลักสูตรเวิร์กชอป: ${item.title}`);
+        showToast('ลบหลักสูตรเวิร์กชอปเรียบร้อยแล้ว', 'info');
+      } catch {
+        showToast('ไม่สามารถลบหลักสูตรได้', 'error');
+      }
+    } else if (type === 'feedback') {
+      try {
+        await workshopsApi.deleteFeedback(item.id);
+        setFeedbacks((prev) => prev.filter((f) => f.id !== item.id));
+        showToast('ลบความคิดเห็นเรียบร้อยแล้ว', 'info');
+      } catch {
+        showToast('ไม่สามารถลบความคิดเห็นได้', 'error');
+      }
     }
   };
 
@@ -855,6 +875,15 @@ export default function AdminWorkshopsPage() {
         itemTitle={quickFrameTarget?.title}
         imageUrl={quickFrameTarget?.imageUrl}
         onSave={handleSaveQuickFrame}
+      />
+
+      <ConfirmModal
+        isOpen={Boolean(confirmTarget)}
+        title={confirmTarget?.title}
+        message={confirmTarget?.message}
+        confirmLabel={confirmTarget?.confirmLabel}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setConfirmTarget(null)}
       />
     </DashboardLayout>
   );

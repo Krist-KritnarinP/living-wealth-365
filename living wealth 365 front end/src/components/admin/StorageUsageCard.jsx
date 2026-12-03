@@ -16,14 +16,18 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useSiteCustomizer } from '../../context/SiteCustomizerContext';
+import { useToast } from '../../context/ToastContext';
 import { computeStorageStats, formatBytes, removeStoredMedia } from '../../utils/storageTracker';
 import { resolveAssetUrl, uploadApi } from '../../api';
+import ConfirmModal from '../common/ConfirmModal';
 
 export default function StorageUsageCard({ compact = false }) {
   const { posts, products, insurancePlans = [] } = useAuth();
   const { content } = useSiteCustomizer();
+  const { showToast } = useToast();
 
   const [modalOpen, setModalOpen] = useState(false);
+  const [confirmAsset, setConfirmAsset] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [sortBy, setSortBy] = useState('size-desc'); // 'size-desc' | 'size-asc' | 'name'
@@ -135,18 +139,23 @@ export default function StorageUsageCard({ compact = false }) {
     return stats;
   }, [r2Stats, stats]);
 
-  const handleDeleteR2Asset = async (asset) => {
-    if (!window.confirm(`คุณแน่ใจหรือไม่ว่าต้องการลบไฟล์ "${asset.title}" ออกจาก Cloudflare R2 อย่างถาวร?`)) {
-      return;
-    }
+  const handleDeleteR2Asset = (asset) => {
+    setConfirmAsset(asset);
+  };
+
+  const confirmDeleteR2Asset = async () => {
+    if (!confirmAsset) return;
+    const asset = confirmAsset;
+    setConfirmAsset(null);
     try {
       await uploadApi.deleteFile(asset.url);
       removeStoredMedia(asset.url);
       setUpdateTick((prev) => prev + 1);
       fetchLiveR2Storage();
+      showToast(`ลบไฟล์ "${asset.title}" ออกจาก Cloudflare R2 เรียบร้อยแล้ว`, 'info');
     } catch (err) {
       console.error('Failed to delete asset from R2', err);
-      alert('เกิดข้อผิดพลาดในการลบไฟล์จาก R2: ' + (err.message || ''));
+      showToast('เกิดข้อผิดพลาดในการลบไฟล์จาก R2: ' + (err.message || ''), 'error');
     }
   };
 
@@ -504,6 +513,18 @@ export default function StorageUsageCard({ compact = false }) {
           </div>
         </div>
       )}
+      <ConfirmModal
+        isOpen={Boolean(confirmAsset)}
+        title="ลบไฟล์ออกจาก Cloudflare R2"
+        message={
+          confirmAsset
+            ? `คุณแน่ใจหรือไม่ว่าต้องการลบไฟล์ "${confirmAsset.title}" ออกจาก Cloudflare R2 อย่างถาวร?`
+            : ''
+        }
+        confirmLabel="ลบไฟล์ถาวร"
+        onConfirm={confirmDeleteR2Asset}
+        onCancel={() => setConfirmAsset(null)}
+      />
     </>
   );
 }

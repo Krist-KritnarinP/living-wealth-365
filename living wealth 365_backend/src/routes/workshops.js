@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { authenticateUser, requireAdmin, optionalUser } from '../middleware/auth.js';
 import { leadLimiter } from '../middleware/rateLimiter.js';
+import { deleteR2Urls } from '../lib/r2.js';
 
 export const workshopsRouter = Router();
 
@@ -353,7 +354,9 @@ workshopsRouter.patch('/:id', authenticateUser, requireAdmin, async (req, res) =
 workshopsRouter.delete('/:id', authenticateUser, requireAdmin, async (req, res) => {
   try {
     const { id } = req.params;
-    await prisma.workshop.delete({ where: { id } });
+    const deleted = await prisma.workshop.delete({ where: { id } });
+    const slides = Array.isArray(deleted.slides) ? deleted.slides : [];
+    await deleteR2Urls([deleted.imageUrl, ...slides]);
     res.json({ message: 'ลบหลักสูตรเวิร์กชอปเรียบร้อยแล้ว' });
   } catch (error) {
     console.error('[Delete Workshop Error]:', error);

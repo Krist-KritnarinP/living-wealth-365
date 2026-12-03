@@ -12,12 +12,14 @@ import { retirementPlansApi } from '../../api';
 import { useToast } from '../../context/ToastContext';
 import { formatBaht, formatCompactBaht } from '../../utils/retirementBudgetCalculator';
 import StatusBadge from '../common/StatusBadge';
+import ConfirmModal from '../common/ConfirmModal';
 
 export default function AdminRetirementPlansSection() {
   const { showToast } = useToast();
   const [submissions, setSubmissions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState(null);
+  const [confirmTarget, setConfirmTarget] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
@@ -50,10 +52,14 @@ export default function AdminRetirementPlansSection() {
     }
   };
 
-  const handleDelete = async (id, name) => {
-    if (!window.confirm(`ยืนยันการลบข้อมูลแผนหลังเกษียณของ "${name}" (สิทธิการลบข้อมูลตาม PDPA)?`)) {
-      return;
-    }
+  const handleDelete = (id, name) => {
+    setConfirmTarget({ id, name });
+  };
+
+  const confirmDelete = async () => {
+    if (!confirmTarget) return;
+    const { id } = confirmTarget;
+    setConfirmTarget(null);
     setDeletingId(id);
     try {
       await retirementPlansApi.delete(id);
@@ -201,6 +207,14 @@ export default function AdminRetirementPlansSection() {
           </table>
         </div>
       )}
+      <ConfirmModal
+        isOpen={Boolean(confirmTarget)}
+        title="ยืนยันการลบข้อมูลแผนหลังเกษียณ"
+        message={confirmTarget ? `ยืนยันการลบข้อมูลแผนหลังเกษียณของ "${confirmTarget.name}" (สิทธิการลบข้อมูลตาม PDPA)?` : ''}
+        confirmLabel="ลบข้อมูล"
+        onConfirm={confirmDelete}
+        onCancel={() => setConfirmTarget(null)}
+      />
     </section>
   );
 }

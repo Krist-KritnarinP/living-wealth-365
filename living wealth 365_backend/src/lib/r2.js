@@ -87,6 +87,23 @@ export async function deleteFromR2(filename) {
 }
 
 /**
+ * Extract R2 object keys from one or more URLs and delete them safely.
+ * @param {Array<string|null|undefined>} urls
+ */
+export async function deleteR2Urls(urls = []) {
+  if (!isR2Configured || !r2Client) return;
+  const uniqueKeys = new Set();
+  for (const raw of urls) {
+    if (!raw || typeof raw !== 'string') continue;
+    if (!raw.includes('r2.dev') && !raw.includes(R2_PUBLIC_DOMAIN)) continue;
+    const cleanPath = raw.split('?')[0].split('#')[0];
+    const key = cleanPath.split('/').pop();
+    if (key) uniqueKeys.add(key);
+  }
+  await Promise.all([...uniqueKeys].map((key) => deleteFromR2(key)));
+}
+
+/**
  * List all objects and compute exact real storage size directly from Cloudflare R2
  */
 export async function getR2StorageUsage() {

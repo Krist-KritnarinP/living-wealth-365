@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, Trash2 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 
 export default function ConfirmModal({
@@ -74,10 +74,11 @@ export default function ConfirmModal({
           <button
             onClick={onConfirm}
             type="button"
-            className={`btn btn-sm rounded-xl font-bold shadow-xs ${
+            className={`btn btn-sm rounded-xl font-bold shadow-xs gap-1.5 ${
               isDanger ? 'btn-error text-white' : 'btn-primary text-white'
             }`}
           >
+            {isDanger && <Trash2 className="w-4 h-4" />}
             {confirmLabel || (isDanger ? t('delete') : t('save'))}
           </button>
         </div>

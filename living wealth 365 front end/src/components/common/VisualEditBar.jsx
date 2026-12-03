@@ -14,6 +14,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useSiteCustomizer } from '../../context/SiteCustomizerContext';
 import { useToast } from '../../context/ToastContext';
 import { ROUTES } from '../../constants/routes';
+import ConfirmModal from './ConfirmModal';
 
 export default function VisualEditBar() {
   const { currentUser } = useAuth();
@@ -22,6 +23,7 @@ export default function VisualEditBar() {
   const location = useLocation();
 
   const [minimized, setMinimized] = useState(false);
+  const [confirmResetOpen, setConfirmResetOpen] = useState(false);
 
   // Only display for Admin and only on public-facing pages (not inside CRM/admin layout)
   const isDashboard =
@@ -33,10 +35,13 @@ export default function VisualEditBar() {
   }
 
   const handleReset = () => {
-    if (window.confirm('คุณต้องการรีเซ็ตข้อความและการตั้งค่าหน้าเว็บทั้งหมดกลับเป็นค่าเริ่มต้นหรือไม่?')) {
-      resetDefaults();
-      showToast('คืนค่าเริ่มต้นหน้าเว็บทั้งหมดเรียบร้อยแล้ว', 'info');
-    }
+    setConfirmResetOpen(true);
+  };
+
+  const confirmReset = () => {
+    resetDefaults();
+    setConfirmResetOpen(false);
+    showToast('คืนค่าเริ่มต้นหน้าเว็บทั้งหมดเรียบร้อยแล้ว', 'info');
   };
 
   return (
@@ -128,6 +133,14 @@ export default function VisualEditBar() {
           )}
         </div>
       )}
+      <ConfirmModal
+        isOpen={confirmResetOpen}
+        title="รีเซ็ตการตั้งค่าหน้าเว็บ"
+        message="คุณต้องการรีเซ็ตข้อความและการตั้งค่าหน้าเว็บทั้งหมดกลับเป็นค่าเริ่มต้นหรือไม่?"
+        confirmLabel="รีเซ็ตทั้งหมด"
+        onConfirm={confirmReset}
+        onCancel={() => setConfirmResetOpen(false)}
+      />
     </aside>
   );
 }

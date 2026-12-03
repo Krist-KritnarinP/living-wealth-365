@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { authenticateUser, requireAdmin, optionalUser } from '../middleware/auth.js';
+import { deleteR2Urls } from '../lib/r2.js';
 
 export const productsRouter = Router();
 
@@ -153,7 +154,8 @@ productsRouter.patch('/:id', authenticateUser, requireAdmin, async (req, res) =>
 productsRouter.delete('/:id', authenticateUser, requireAdmin, async (req, res) => {
   try {
     const { id } = req.params;
-    await prisma.product.delete({ where: { id } });
+    const deleted = await prisma.product.delete({ where: { id } });
+    await deleteR2Urls([deleted.imageUrl]);
     res.json({ message: 'ลบสินค้าเรียบร้อยแล้ว' });
   } catch (error) {
     console.error('[Delete Product Error]:', error);

@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { authenticateUser, requireAdmin, optionalUser } from '../middleware/auth.js';
+import { deleteR2Urls } from '../lib/r2.js';
 
 export const postsRouter = Router();
 
@@ -188,7 +189,8 @@ postsRouter.patch('/:id', authenticateUser, requireAdmin, async (req, res) => {
 postsRouter.delete('/:id', authenticateUser, requireAdmin, async (req, res) => {
   try {
     const { id } = req.params;
-    await prisma.post.delete({ where: { id } });
+    const deleted = await prisma.post.delete({ where: { id } });
+    await deleteR2Urls([deleted.coverImageUrl]);
     res.json({ message: 'ลบบทความเรียบร้อยแล้ว' });
   } catch (error) {
     console.error('[Delete Post Error]:', error);
