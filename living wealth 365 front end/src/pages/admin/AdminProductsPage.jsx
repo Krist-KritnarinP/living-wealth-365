@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Trash2, CheckCircle2, XCircle, Shield, Edit2, Move, Eye, Save } from 'lucide-react';
+import { Plus, Trash2, CheckCircle2, XCircle, Edit2, Move, Eye, Save } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';

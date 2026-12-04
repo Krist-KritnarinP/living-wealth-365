@@ -216,6 +216,14 @@ export default function HeroLightMeshStage({ children, className = '' }) {
     );
     intersectionObserver.observe(stage);
 
+    const themeObserver = new MutationObserver(() => {
+      if (reducedMotion) drawFrame(0);
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+
     stage.addEventListener('pointermove', handlePointerMove, { passive: true });
     stage.addEventListener('pointerleave', handlePointerLeave, { passive: true });
     document.addEventListener('visibilitychange', handleVisibility);
@@ -224,6 +232,7 @@ export default function HeroLightMeshStage({ children, className = '' }) {
       if (rafId) cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
+      themeObserver.disconnect();
       stage.removeEventListener('pointermove', handlePointerMove);
       stage.removeEventListener('pointerleave', handlePointerLeave);
       document.removeEventListener('visibilitychange', handleVisibility);

@@ -60,6 +60,11 @@ export default function DashboardLayout({ children, type = 'customer' }) {
         setMobileDrawerOpen(false);
       }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') {
+        const target = e.target;
+        const isEditable =
+          target &&
+          (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable);
+        if (isEditable) return;
         e.preventDefault();
         setCollapsed((prev) => !prev);
       }

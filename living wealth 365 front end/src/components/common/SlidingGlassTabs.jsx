@@ -31,10 +31,24 @@ export default function SlidingGlassTabs({ tabs, activeId, onChange, ariaLabel =
 
   useEffect(() => {
     const container = containerRef.current;
+    const activeBtn = buttonRefs.current[activeId];
     if (!container) return undefined;
+
+    let cancelled = false;
     const ro = new ResizeObserver(() => updateIndicator());
     ro.observe(container);
-    return () => ro.disconnect();
+    if (activeBtn) ro.observe(activeBtn);
+
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (!cancelled) updateIndicator();
+      });
+    }
+
+    return () => {
+      cancelled = true;
+      ro.disconnect();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeId]);
 
