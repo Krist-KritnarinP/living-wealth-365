@@ -135,19 +135,20 @@
   --depth: 0;
   --noise: 0;
   --zen-surface: #FFFFFF;
-  --zen-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0.22) 55%, rgba(255, 255, 255, 0.30) 100%);
+  --zen-glass: linear-gradient(165deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.46) 55%, rgba(255, 255, 255, 0.58) 100%);
   --zen-dropdown-bg: rgba(255, 255, 255, 0.96);
-  --zen-glass-border: rgba(255, 255, 255, 0.78);
+  --zen-glass-border: rgba(255, 255, 255, 0.86);
+  --zen-glass-hairline: rgba(24, 40, 59, 0.08);
   --zen-specular: rgba(255, 255, 255, 0.98);
-  --zen-caustic: rgba(2, 62, 141, 0.09);
-  --zen-shadow: 0 14px 40px -6px rgba(2, 62, 141, 0.12), 0 2px 10px rgba(24, 40, 59, 0.04);
-  --zen-elevate-shadow: 0 26px 56px -10px rgba(2, 62, 141, 0.20), 0 10px 26px -4px rgba(255, 181, 59, 0.22);
-  --zen-bokeh-blue: rgba(2, 62, 141, 0.36);
-  --zen-bokeh-sky: rgba(56, 189, 248, 0.32);
-  --zen-bokeh-gold: rgba(255, 181, 59, 0.36);
-  --zen-bokeh-emerald: rgba(16, 185, 129, 0.24);
-  --zen-muted: #1E293B;
-  --zen-field-border: #64748B;
+  --zen-caustic: rgba(2, 62, 141, 0.06);
+  --zen-shadow: 0 12px 34px -8px rgba(2, 62, 141, 0.10), 0 2px 8px rgba(24, 40, 59, 0.04);
+  --zen-elevate-shadow: 0 22px 48px -12px rgba(2, 62, 141, 0.16), 0 6px 20px -4px rgba(255, 181, 59, 0.16);
+  --zen-bokeh-blue: rgba(2, 62, 141, 0.24);
+  --zen-bokeh-sky: rgba(56, 189, 248, 0.22);
+  --zen-bokeh-gold: rgba(255, 181, 59, 0.26);
+  --zen-bokeh-emerald: rgba(35, 100, 73, 0.16);
+  --zen-muted: #334155;
+  --zen-field-border: #94A3B8;
 }
 
 @plugin "daisyui/theme" {
@@ -184,23 +185,24 @@
   --depth: 0;
   --noise: 0;
   --zen-surface: #19232F;
-  --zen-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(20, 30, 44, 0.32) 55%, rgba(20, 30, 44, 0.42) 100%);
-  --zen-dropdown-bg: rgba(16, 24, 34, 0.97);
-  --zen-glass-border: rgba(255, 255, 255, 0.22);
-  --zen-specular: rgba(255, 255, 255, 0.36);
-  --zen-caustic: rgba(0, 0, 0, 0.30);
-  --zen-shadow: 0 14px 40px 0 rgba(0, 0, 0, 0.42), inset 0 0 0 0.5px rgba(255, 255, 255, 0.20);
-  --zen-elevate-shadow: 0 26px 56px -10px rgba(0, 0, 0, 0.65), 0 10px 26px -2px rgba(255, 181, 59, 0.24);
-  --zen-bokeh-blue: rgba(96, 165, 250, 0.38);
-  --zen-bokeh-sky: rgba(56, 189, 248, 0.32);
-  --zen-bokeh-gold: rgba(255, 181, 59, 0.36);
-  --zen-bokeh-emerald: rgba(52, 211, 153, 0.26);
+  --zen-glass: linear-gradient(165deg, rgba(255, 255, 255, 0.12) 0%, rgba(22, 33, 48, 0.56) 55%, rgba(16, 24, 34, 0.68) 100%);
+  --zen-dropdown-bg: rgba(18, 27, 38, 0.97);
+  --zen-glass-border: rgba(255, 255, 255, 0.18);
+  --zen-glass-hairline: rgba(255, 255, 255, 0.10);
+  --zen-specular: rgba(255, 255, 255, 0.28);
+  --zen-caustic: rgba(0, 0, 0, 0.28);
+  --zen-shadow: 0 14px 36px 0 rgba(0, 0, 0, 0.40), inset 0 0 0 0.5px rgba(255, 255, 255, 0.14);
+  --zen-elevate-shadow: 0 24px 52px -10px rgba(0, 0, 0, 0.62), 0 8px 24px -4px rgba(255, 181, 59, 0.20);
+  --zen-bokeh-blue: rgba(96, 165, 250, 0.28);
+  --zen-bokeh-sky: rgba(56, 189, 248, 0.22);
+  --zen-bokeh-gold: rgba(255, 181, 59, 0.24);
+  --zen-bokeh-emerald: rgba(52, 211, 153, 0.18);
   --zen-muted: #CBD5E1;
-  --zen-field-border: #788DA5;
+  --zen-field-border: #64748B;
 }
 
 :root {
-  --fluid-ease: cubic-bezier(0.25, 1, 0.5, 1);
+  --fluid-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --spring-bounce: cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
@@ -257,6 +259,15 @@
     overflow-wrap: break-word;
     word-break: normal;
   }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  table td, table th {
+    font-variant-numeric: tabular-nums;
+  }
   :where(a, button, input, select, textarea, [tabindex]):focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
@@ -266,33 +277,46 @@
 @layer components {
   .zen-surface {
     background: var(--zen-surface);
-    border: 0;
+    border: 1px solid var(--zen-glass-hairline, rgba(24, 40, 59, 0.08));
     border-radius: var(--radius-box);
     box-shadow: var(--zen-shadow);
   }
   .zen-muted { color: var(--zen-muted); }
-  .btn:active:not(:disabled) { transform: scale(0.98); }
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+    transition: transform 100ms ease-out;
+  }
+  /* Apple Liquid Glass Segmented Pill / Interactive Control */
+  .lw-glass-pill {
+    background: color-mix(in oklab, var(--zen-surface) 72%, transparent);
+    border: 1px solid var(--zen-glass-border);
+    box-shadow: inset 0 1px 0 var(--zen-specular), 0 2px 8px rgba(2, 62, 141, 0.05);
+    transition: background-color 180ms var(--fluid-ease), border-color 180ms var(--fluid-ease), transform 100ms ease-out;
+  }
+  .lw-glass-pill:active:not(:disabled) {
+    transform: scale(0.97);
+  }
   @supports (backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px)) {
     .zen-surface {
       position: relative;
       background: var(--zen-glass);
-      -webkit-backdrop-filter: blur(12px) saturate(165%);
-      backdrop-filter: blur(12px) saturate(165%);
+      -webkit-backdrop-filter: blur(14px) saturate(175%);
+      backdrop-filter: blur(14px) saturate(175%);
       border: 1px solid var(--zen-glass-border);
       box-shadow:
         var(--zen-shadow),
-        inset 0 1.5px 1px 0 var(--zen-specular),
-        inset 0 -2px 6px 0 var(--zen-caustic);
+        inset 0 1px 0 0 var(--zen-specular),
+        inset 0 -1px 0 0 var(--zen-caustic);
     }
     .liquid-glass-solid {
       position: relative;
       background: var(--zen-dropdown-bg);
-      -webkit-backdrop-filter: blur(18px) saturate(175%);
-      backdrop-filter: blur(18px) saturate(175%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      backdrop-filter: blur(18px) saturate(180%);
       border: 1px solid var(--zen-glass-border);
       box-shadow:
         var(--zen-elevate-shadow),
-        inset 0 1.5px 1px 0 var(--zen-specular);
+        inset 0 1px 0 0 var(--zen-specular);
     }
   }
 

@@ -269,25 +269,21 @@ export default function AdminBlogPage() {
     <DashboardLayout type="admin">
       <div className="space-y-8 w-full">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-base-300/60 pb-4">
-          <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-secondary flex items-center gap-1.5">
-              <Shield className="w-3.5 h-3.5" />
-              {t('cmsBlog')}
-            </span>
-            <h1 className="text-2xl sm:text-3xl font-black text-primary">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-base-300/50 pb-5">
+          <div className="space-y-1">
+            <h1 className="editorial-display text-2xl sm:text-3xl font-extrabold text-primary tabular-nums">
               {t('cmsBlog')} ({posts.length})
             </h1>
-            <p className="text-sm text-base-content/70">
+            <p className="text-sm sm:text-base text-base-content/75">
               สร้าง แก้ไข และควบคุมการเผยแพร่บทความความรู้การเงิน
             </p>
           </div>
 
           <button
             onClick={handleOpenAdd}
-            className="btn btn-primary btn-sm rounded-xl font-bold gap-2 shadow-xs"
+            className="btn btn-primary btn-md rounded-full font-bold gap-2 px-5 shadow-xs self-start sm:self-auto"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-4 h-4 shrink-0" />
             <span>เขียนบทความใหม่</span>
           </button>
         </div>

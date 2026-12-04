@@ -323,16 +323,13 @@ export default function AdminInsurancePage() {
     <DashboardLayout type="admin">
       <div className="space-y-6 w-full">
         {/* Header Title & Actions */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-base-300 pb-4">
-          <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-secondary">
-              Insurance Plans CMS (Life &amp; Non-Life)
-            </span>
-            <h1 className="text-2xl sm:text-3xl font-black text-primary">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-base-300/50 pb-5">
+          <div className="space-y-1">
+            <h1 className="editorial-display text-2xl sm:text-3xl font-extrabold text-primary">
               จัดการแผนประกันชีวิต &amp; ประกันวินาศภัย
             </h1>
-            <p className="text-sm text-base-content/70">
-              ควบคุม เพิ่ม ลบ และปรับปรุงเงื่อนไขความคุ้มครองทั้งกลุ่ม AIA และกลุ่มประกันวินาศภัยในฐานข้อมูล PostgreSQL
+            <p className="text-sm sm:text-base text-base-content/75">
+              ควบคุม เพิ่ม ลบ และปรับปรุงเงื่อนไขความคุ้มครองทั้งกลุ่ม AIA และกลุ่มประกันวินาศภัย
             </p>
           </div>
 
@@ -340,25 +337,25 @@ export default function AdminInsurancePage() {
             <Link
               to={filterType === 'NON_LIFE' ? ROUTES.NON_LIFE : ROUTES.WEALTH}
               target="_blank"
-              className="btn btn-outline btn-sm sm:btn-md rounded-xl font-bold gap-1.5"
+              className="btn lw-glass-pill btn-sm sm:btn-md rounded-full font-semibold gap-1.5 text-primary border"
             >
-              <ExternalLink className="w-4 h-4" />
+              <ExternalLink className="w-4 h-4 shrink-0" />
               <span>{filterType === 'NON_LIFE' ? 'ดูหน้าเว็บวินาศภัย' : 'ดูหน้าเว็บประกัน'}</span>
             </Link>
             <button
               type="button"
               onClick={() => handleOpenAdd('NON_LIFE')}
-              className="btn btn-secondary btn-sm sm:btn-md rounded-xl font-bold gap-1.5 text-secondary-content shadow-xs"
+              className="btn btn-secondary btn-sm sm:btn-md rounded-full font-bold gap-1.5 text-secondary-content shadow-xs"
             >
-              <Umbrella className="w-4 h-4" />
-              <span>+ แผนวินาศภัย</span>
+              <Umbrella className="w-4 h-4 shrink-0" />
+              <span>เพิ่มแผนวินาศภัย</span>
             </button>
             <button
               type="button"
               onClick={() => handleOpenAdd()}
-              className="btn btn-primary btn-sm sm:btn-md rounded-xl font-bold gap-1.5 shadow-md"
+              className="btn btn-primary btn-sm sm:btn-md rounded-full font-bold gap-1.5 shadow-xs"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-4 h-4 shrink-0" />
               <span>เพิ่มแผนใหม่</span>
             </button>
           </div>

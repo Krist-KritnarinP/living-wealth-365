@@ -61,7 +61,7 @@ export default function HomeSoftConnect({
       aria-labelledby="home-connect-heading"
       className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 pb-8 scroll-mt-24"
     >
-      <div className="w-full border-t border-base-300/60 pt-12 space-y-8">
+      <div className="w-full zen-surface rounded-3xl p-6 sm:p-8 lg:p-10 space-y-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Left: Warm Human Intro (Admin A & Admin B) */}
           <div className="lg:col-span-6 flex flex-col sm:flex-row items-start sm:items-center gap-5">
@@ -137,10 +137,10 @@ export default function HomeSoftConnect({
                   key={topic.id}
                   type="button"
                   onClick={() => setSelectedTopic(topic.id)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                  className={`px-4 py-2 min-h-[42px] rounded-full text-sm font-semibold transition-[background-color,color,transform] duration-150 cursor-pointer active:scale-[0.97] ${
                     selectedTopic === topic.id
-                      ? 'bg-primary text-primary-content border-primary'
-                      : 'border-base-300 text-base-content/80 hover:border-primary/40'
+                      ? 'bg-primary text-primary-content shadow-xs'
+                      : 'lw-glass-pill text-base-content/85 hover:text-primary'
                   }`}
                 >
                   {topic.label}

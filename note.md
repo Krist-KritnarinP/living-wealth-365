@@ -62,3 +62,21 @@
 - **AIA Insurance Catalog**: 12 active official plans across 6 categories (`HEALTH`, `CRITICAL_ILLNESS`, `ACCIDENT`, `WHOLE_LIFE`, `RETIREMENT`, `INVESTMENT_LINKED`) in Supabase PostgreSQL + `prisma/seed.js`, paired with `InsurancePlanFinder.jsx` (`/wealth?tab=finder`) and `src/utils/insuranceEstimator.js`.
 - **Frontend LocalStorage Cache Keys**: Plans cache `lw365_plans_v3`, Site Customizer cache `lw365_site_customizer_v5`. Bump version keys whenever default catalog or site copy changes significantly.
 - **Brand Voice & Copy Standard**: Strictly use `Admin A` and `Admin B` (never real names or `"แอดมิน B"`). Follow `copy-editing` + `humanizer` (no *"ไม่ใช่แค่... แต่คือ..."* reveals, no negation lists, no inflated puffery) and `better-writing` + `ux-writing` (verb-first buttons, actionable non-blaming errors, non-dead-end empty states, no `!` in routine toasts).
+
+## QA, Race-Condition Testing & Quota-Saving Strategy (Added Dec 4, 2026)
+- **Default Verification (No Browser Subagent)**: ใช้ `npm test` + `npm run build` + `node --check` เป็นหลัก ห้ามเปิด Browser subagent ไปไล่คลิกเองโดยอัตโนมัติ (ประหยัด token/quota) ยกเว้นผู้ใช้สั่งทำ UAT บนเบราว์เซอร์โดยตรง
+- **Workflow Before Push**: หลังแก้โค้ดให้รายงานจุดที่ต้องทดสอบ + `git commit` ไว้บน local ก่อน (**ไม่ `git push`** จนกว่าผู้ใช้จะทดสอบเองใน `npm run dev` แล้วสั่ง push)
+- **วิธีตรวจจับบั๊ก Race Condition / Timing โดยไม่เปลืองโควตา**:
+  1. **Automated Unit/Integration Test (`npm test`)**: เขียนเทสต์จำลองเน็ตช้า + กดซ้ำติดกัน (เช่น ยิง `delete(1)` แบบหน่วงเวลาพร้อม `delete(2)`) เพื่อยืนยันว่าข้อมูลที่ลบไปแล้วไม่เด้งกลับมา (รันฟรี ~0.2 วิ)
+  2. **Code Pattern Guardrail**: ห้ามเรียกฟังก์ชัน `async` (เช่น `addPost`, `updatePost`, `deletePost`) โดยไม่ใส่ `await` + `try/catch` และห้ามใช้ `setState(previousArraySnapshot)` ทับทั้งก้อนตอน Rollback
+  3. **Playwright Script via Terminal (เมื่อต้องการ E2E จริง)**: รันสคริปต์ Playwright จำลองคนคลิกลบติดกัน + Slow 3G ผ่าน Terminal แทนการใช้ Browser Subagent เพื่อไม่ต้องส่ง Screenshot เข้า AI ทุกรอบ
+
+## Apple Liquid Glass UX/UI Redesign (Added Dec 5, 2026 — Local Commit, Pending User Review)
+- **Installed & Synthesized 4 Design Skills**: `apple-design` (emilkowalski), `landing-page-design` (elayadesign), `frontend-design` (anthropics), `build-awwwards-quality-sites` (MengTo — performance-filtered, no heavy Three.js/scroll-jacking) + existing `anti-slop-craft`, `uxui-pro-2027`, `interface-design`.
+- **Core Visual Principles (Ages 30–70)**:
+  - Preserved exact Brand CI hex palette (`#EFEDE9`, `#023E8D`, `#FFB53B`, `#B62B1C`, `#18283B` in Light Mode; `#101820`, `#8AB8FF`, `#FFB53B`, `#FF9184` in Dark Mode).
+  - Upgraded `.zen-surface`, `.liquid-glass-solid`, `.lw-glass-pill` and GPU-composited `AmbientBokeh.jsx` for crisp 60fps Apple Liquid Glass depth without lag.
+  - Added `text-wrap: balance` (headings), `text-wrap: pretty` (paragraphs), `tabular-nums` (metrics/tables), and instant tactile `:active` press response (`100ms ease-out`).
+- **Sidebar & Chrome Fixes**:
+  - `DashboardLayout.jsx`: Fixed truncated Admin sidebar labels (removed parenthetical suffixes and decorative `New`/`Live`/`Audit` pill tags), added full collapse/expand toggle in both sidebar header & topbar (`⌘B` / `Ctrl+B`), widened expanded rail (`272px–288px`) with zero `truncate` clipping, and replaced noisy `CRM ADVISOR` topbar badge with clean page breadcrumb.
+  - `Navbar.jsx`, `Footer.jsx`, `StatusBadge.jsx`, `HomePage.jsx`, `HomeToolsStrip.jsx`, `HomeEditorialOfferings.jsx`, `HomeSoftConnect.jsx`, `PlanCard.jsx`, `ProductCard.jsx`, and Admin CMS / Member Portal headers polished for high contrast, generous touch targets (`min-h-[44px]`), and zero visual clutter.

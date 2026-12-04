@@ -73,24 +73,20 @@ export default function ProductCard({ product, onSelectForLead }) {
           fallback="https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?w=800&auto=format&fit=crop&q=80"
         />
 
-        {/* Top Badges */}
-        <div className="absolute top-3 left-3 flex flex-wrap gap-1.5 max-w-[80%]">
-          <span className={`badge ${aspectBadge.color} text-[11px] font-bold shadow-xs py-0.5`}>
-            {aspectBadge.label}
+        {/* Single Clean Frosted Category Pill */}
+        <div className="absolute top-3 left-3 max-w-[75%]">
+          <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-base-100/88 text-primary backdrop-blur-md border border-white/60 shadow-xs">
+            {product.category || aspectBadge.label}
           </span>
-          {product.category && (
-            <span className="badge badge-primary text-[11px] font-bold shadow-xs py-0.5">
-              {product.category}
-            </span>
-          )}
         </div>
 
         {/* Favorite Wishlist Button */}
         <button
           type="button"
           onClick={handleWishlistClick}
-          className="btn btn-circle btn-sm absolute top-3 right-3 bg-base-100/80 backdrop-blur-md border border-base-300 hover:scale-110 transition-transform shadow-xs z-10"
+          className="btn btn-circle btn-sm w-10 h-10 absolute top-3 right-3 bg-base-100/88 backdrop-blur-md border border-white/60 hover:scale-105 transition-transform shadow-xs z-10"
           title={isWishlisted ? 'ลบออกจากรายการที่สนใจ' : 'บันทึกรายการที่สนใจ'}
+          aria-label={isWishlisted ? 'ลบออกจากรายการที่สนใจ' : 'บันทึกรายการที่สนใจ'}
         >
           <Heart
             className={`w-4 h-4 transition-colors ${
@@ -111,7 +107,7 @@ export default function ProductCard({ product, onSelectForLead }) {
             </Link>
             {product.price && (
               <div className="text-right shrink-0">
-                <span className="text-base font-extrabold text-secondary">
+                <span className="text-base font-extrabold text-secondary tabular-nums">
                   ฿{typeof product.price === 'number' ? product.price.toLocaleString() : product.price}
                 </span>
               </div>

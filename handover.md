@@ -1477,3 +1477,16 @@ npm start     # Runs on http://localhost:5001 (Health check: /api/health)
 
 ## 74. Restore Original Brand CI Yellow (#FFB53B) in Day Mode (December 2, 2026)
 - Removed the `#A65E00` override from `living wealth 365 front end/src/index.css` so all yellow text and icons use the original brand CI `#FFB53B`, keeping `--color-base-100: #EEECE1` (Swiss Coffee) in Day Mode.
+
+
+---
+
+## Apple Liquid Glass UX/UI Redesign (Dec 5, 2026 — Local Commit Only, Do Not Push Until Approved)
+- **Design Direction**: Retained exact Living Wealth 365 CI palette (`#EFEDE9` Cloud Dancer, `#023E8D` Deep Blue, `#FFB53B` Warm Gold, `#B62B1C` Crimson) with refined **Apple Liquid Glass & GPU-friendly Optical Bokeh**, calibrated for **ages 30–70** (high contrast, zero text truncation/overflow, `min-h-[44px]` touch targets, `tabular-nums`, `text-wrap: balance/pretty`, 60fps performance).
+- **Key Files Updated**:
+  - `src/index.css` & `src/components/common/AmbientBokeh.jsx`: Refined 3-tier Liquid Glass materials (`.zen-surface`, `.liquid-glass-solid`, `.lw-glass-pill`), tactile `100ms` active states, and softer GPU-composited bokeh.
+  - `src/components/common/DashboardLayout.jsx`: Eliminated all sidebar label truncation (`...`) and decorative pill tags (`New`, `Live`, `Audit`); added smooth desktop collapse/expand toggle in both sidebar header & topbar (with `⌘B`/`Ctrl+B` shortcut) and clean breadcrumb topbar.
+  - `src/components/common/Navbar.jsx`, `Footer.jsx`, `StatusBadge.jsx`: Removed dropdown micro-badge clutter, fixed Footer CTA contrast, upgraded StatusBadge contrast for Day/Night modes.
+  - `src/pages/public/HomePage.jsx`, `src/components/home/*`, `PlanCard.jsx`, `ProductCard.jsx`: Unified Liquid Glass cards, segmented pills, frosted single-pill product overlays, and zero-clipping responsive wrapping.
+  - `src/pages/admin/*` & `src/pages/account/AccountDashboardPage.jsx`: Removed redundant ALL-CAPS eyebrows and noisy badges, aligned CTA buttons and KPI `tabular-nums`.
+- **Verification**: `npm test` (44/44 passed) & `npm run build` (1.63s, 0 errors). All existing features, API contracts, and business logic preserved 100%.

@@ -114,7 +114,6 @@ export default function Navbar() {
           desc: language === 'th' ? 'สำรวจค่าใช้จ่ายหลังเกษียณ เงินเฟ้อ และกราฟเงินสะสม' : 'Plan retirement expenses, inflation & projection',
           path: ROUTES.TOOL_RETIREMENT_BUDGET,
           icon: Wallet,
-          badge: 'EP12',
         },
         {
           label: language === 'th' ? 'คำนวณภาษี 2568' : 'Tax Calculator 2025',
@@ -140,21 +139,18 @@ export default function Navbar() {
           desc: language === 'th' ? 'เปรียบเทียบแผนสุขภาพ โรคร้ายแรง บำนาญ พร้อมระบบคัดกรองและคำนวณเบี้ย' : 'Protection, health & annuity plans with instant premium estimator',
           path: ROUTES.WEALTH,
           icon: Coins,
-          badge: 'AIA',
         },
         {
           label: language === 'th' ? 'ประกันวินาศภัย & ทรัพย์สิน' : 'Non-Life & Asset Protection',
           desc: language === 'th' ? 'ประกันรถยนต์ บ้าน อัคคีภัย เดินทาง อุบัติเหตุ และทรัพย์สินธุรกิจ' : 'Motor, home, fire, travel, PA & business asset coverage',
           path: ROUTES.NON_LIFE,
           icon: Umbrella,
-          badge: 'Non-Life',
         },
         {
           label: language === 'th' ? 'แร่ธาตุ & หินธรรมชาติคัดสรร' : 'Curated Minerals & Crystals',
           desc: language === 'th' ? 'แคตตาล็อกแร่ธาตุ SiO₂ และหินธรรมชาติคัดสรรประจำวันเกิด' : 'Curated mineralogy & natural crystals',
           path: ROUTES.EARTH_ENERGY,
           icon: Gem,
-          badge: '3D Orb',
         },
       ],
     },
@@ -215,7 +211,7 @@ export default function Navbar() {
 
                 {/* Dropdown Menu — High-contrast solid liquid glass */}
                 {isOpen && (
-                  <div className="absolute top-full left-0 mt-2 w-96 p-2.5 rounded-2xl liquid-glass-solid flex flex-col gap-1 z-50 animate-pop-in">
+                  <div className="absolute top-full left-0 mt-2.5 w-[23rem] max-w-[90vw] p-2.5 rounded-3xl liquid-glass-solid flex flex-col gap-1 z-50 animate-pop-in">
                     {gw.items.map((item) => {
                       const ItemIcon = item.icon;
                       return (
@@ -223,27 +219,20 @@ export default function Navbar() {
                           key={item.path}
                           to={item.path}
                           onClick={() => setOpenDropdown(null)}
-                          className={`p-2.5 rounded-xl transition-all flex items-start gap-3 group ${
+                          className={`p-3 rounded-2xl transition-colors flex items-start gap-3 group ${
                             isActive(item.path.split('?')[0])
                               ? 'bg-primary/10 text-primary font-medium'
-                              : 'hover:bg-base-200/60 text-base-content'
+                              : 'hover:bg-primary/6 text-base-content'
                           }`}
                         >
-                          <div className="p-2 rounded-lg bg-base-200/80 group-hover:bg-primary group-hover:text-white transition-colors shrink-0 mt-0.5">
+                          <div className="p-2.5 rounded-xl bg-primary/8 text-primary group-hover:bg-primary group-hover:text-primary-content transition-colors shrink-0 mt-0.5">
                             <ItemIcon className="w-4 h-4" />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-1.5">
-                              <span className="text-sm font-bold group-hover:text-primary transition-colors">
-                                {item.label}
-                              </span>
-                              {item.badge && (
-                                <span className="badge badge-xs badge-secondary text-[9px] font-bold px-1.5 py-0.5 shrink-0">
-                                  {item.badge}
-                                </span>
-                              )}
-                            </div>
-                            <p className="text-xs zen-muted leading-snug mt-0.5 font-normal">
+                            <span className="text-[15px] font-bold group-hover:text-primary transition-colors block leading-snug">
+                              {item.label}
+                            </span>
+                            <p className="text-xs zen-muted leading-relaxed mt-0.5 font-normal">
                               {item.desc}
                             </p>
                           </div>

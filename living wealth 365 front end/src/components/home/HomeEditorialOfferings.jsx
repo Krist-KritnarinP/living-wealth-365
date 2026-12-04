@@ -161,26 +161,26 @@ export default function HomeEditorialOfferings({
               </div>
             </div>
 
-            <div className="lg:col-span-5 lg:order-1 rounded-3xl bg-base-200/55 p-6 sm:p-8 space-y-3">
-              <p className="text-xs font-bold uppercase tracking-wider text-secondary">
+            <div className="lg:col-span-5 lg:order-1 rounded-3xl zen-surface p-6 sm:p-8 space-y-4">
+              <p className="text-xs font-bold tracking-wide text-secondary">
                 ความคุ้มครองหลักที่ดูแล
               </p>
-              <ul className="space-y-2.5 text-sm font-semibold text-primary">
-                <li className="flex items-center justify-between border-b border-base-300/50 pb-2">
+              <ul className="space-y-3 text-sm sm:text-base font-semibold text-primary">
+                <li className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-base-300/50 pb-2.5">
                   <span>สุขภาพเหมาจ่าย &amp; โรคร้ายแรง</span>
-                  <span className="text-xs text-base-content/65 font-normal">โอนย้ายความเสี่ยงค่ารักษา</span>
+                  <span className="text-xs sm:text-sm text-base-content/75 font-normal">โอนย้ายความเสี่ยงค่ารักษา</span>
                 </li>
-                <li className="flex items-center justify-between border-b border-base-300/50 pb-2">
+                <li className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-base-300/50 pb-2.5">
                   <span>ประกันบำนาญ &amp; เตรียมเกษียณ</span>
-                  <span className="text-xs text-base-content/65 font-normal">สร้างกระแสเงินสดระยะยาว</span>
+                  <span className="text-xs sm:text-sm text-base-content/75 font-normal">สร้างกระแสเงินสดระยะยาว</span>
                 </li>
-                <li className="flex items-center justify-between border-b border-base-300/50 pb-2">
+                <li className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-base-300/50 pb-2.5">
                   <span>ประกันวินาศภัย รถยนต์ &amp; ทรัพย์สิน</span>
-                  <span className="text-xs text-base-content/65 font-normal">รถ บ้าน เดินทาง &amp; ธุรกิจ</span>
+                  <span className="text-xs sm:text-sm text-base-content/75 font-normal">รถ บ้าน เดินทาง &amp; ธุรกิจ</span>
                 </li>
-                <li className="flex items-center justify-between">
+                <li className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                   <span>วางแผนลดหย่อนภาษี 2568</span>
-                  <span className="text-xs text-base-content/65 font-normal">จัดสรรสิทธิอย่างคุ้มค่า</span>
+                  <span className="text-xs sm:text-sm text-base-content/75 font-normal">จัดสรรสิทธิอย่างคุ้มค่า</span>
                 </li>
               </ul>
             </div>

@@ -368,54 +368,53 @@ export default function AdminWorkshopsPage() {
     <DashboardLayout type="admin">
       <div className="space-y-6">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-black text-primary flex items-center gap-2.5">
-              <Presentation className="w-7 h-7 text-secondary" />
-              <span>จัดการ Workshops &amp; Feedback (CMS)</span>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-base-300/50 pb-5">
+          <div className="space-y-1">
+            <h1 className="editorial-display text-2xl sm:text-3xl font-extrabold text-primary">
+              จัดการเวิร์กชอป &amp; รีวิวผู้เข้าร่วม
             </h1>
-            <p className="text-sm text-base-content/70 mt-1">
+            <p className="text-sm sm:text-base text-base-content/75">
               แก้ไขรายละเอียด Pain Point, กระบวนการ, เครดิตองค์กร, สไลด์พรีเซ้นต์ และดูแลรีวิวผู้เข้าร่วม
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
             <Link
               to={ROUTES.WORKSHOPS}
               target="_blank"
-              className="btn btn-outline btn-sm rounded-xl gap-1.5"
+              className="btn lw-glass-pill btn-sm sm:btn-md rounded-full gap-1.5 font-semibold text-primary border"
             >
-              <ExternalLink className="w-4 h-4" />
+              <ExternalLink className="w-4 h-4 shrink-0" />
               <span>ดูหน้า Workshops</span>
             </Link>
             <button
               type="button"
               onClick={handleOpenAdd}
-              className="btn btn-primary btn-sm rounded-xl gap-1.5 font-bold"
+              className="btn btn-primary btn-sm sm:btn-md rounded-full gap-1.5 font-bold px-5"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-4 h-4 shrink-0" />
               <span>เพิ่มเวิร์กชอปใหม่</span>
             </button>
           </div>
         </div>
 
         {/* Section Tabs */}
-        <div className="flex flex-wrap gap-2 border-b border-base-300/60 pb-3">
+        <div className="flex flex-wrap gap-2 pb-1">
           <button
             type="button"
             onClick={() => setActiveTab('workshops')}
-            className={`btn btn-sm rounded-xl gap-2 ${
-              activeTab === 'workshops' ? 'btn-primary' : 'btn-ghost'
+            className={`btn btn-sm sm:btn-md rounded-full gap-2 tabular-nums ${
+              activeTab === 'workshops' ? 'btn-primary' : 'lw-glass-pill text-base-content/85 border'
             }`}
           >
-            <Presentation className="w-4 h-4" />
+            <Presentation className="w-4 h-4 shrink-0" />
             <span>หลักสูตร Workshops ({workshops.length})</span>
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('feedbacks')}
-            className={`btn btn-sm rounded-xl gap-2 ${
-              activeTab === 'feedbacks' ? 'btn-primary' : 'btn-ghost'
+            className={`btn btn-sm sm:btn-md rounded-full gap-2 tabular-nums ${
+              activeTab === 'feedbacks' ? 'btn-primary' : 'lw-glass-pill text-base-content/85 border'
             }`}
           >
             <MessageSquareQuote className="w-4 h-4" />

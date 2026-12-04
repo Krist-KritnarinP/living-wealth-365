@@ -103,60 +103,52 @@ export default function AdminDashboardPage() {
     <DashboardLayout type="admin">
       <div className="space-y-8 w-full">
         {/* Header Title & Overview */}
-        <div className="border-b border-base-300/60 pb-5">
-          <div className="flex items-center gap-2 mb-1">
-            <span className="badge badge-secondary text-white text-[10px] font-black uppercase tracking-wider px-2.5 py-1">
-              ADVISOR CRM
-            </span>
-            <span className="text-xs font-bold text-base-content/60">
-              Living Wealth 365 Executive Suite
-            </span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-primary">
+        <div className="border-b border-base-300/50 pb-5 space-y-1">
+          <h1 className="editorial-display text-2xl sm:text-3xl font-extrabold text-primary">
             {t('crmPipeline')}
           </h1>
-          <p className="text-sm text-base-content/70 mt-1">
+          <p className="text-sm sm:text-base text-base-content/75">
             ศูนย์จัดการติดตามลูกค้าเป้าหมาย นัดหมายส่งมอบแผนประกัน และบันทึกผลการปรึกษา
           </p>
         </div>
 
         {/* Modern KPI Stat Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
           {/* Card 1: Total Leads */}
-          <div className="zen-surface rounded-3xl p-6 border border-base-300/60 shadow-xs flex items-center justify-between hover:border-primary/40 transition-all group">
-            <div className="space-y-1">
-              <span className="text-xs font-bold uppercase tracking-wider text-base-content/60">
+          <div className="zen-surface rounded-3xl p-6 flex items-center justify-between hover:border-primary/40 transition-colors group">
+            <div className="space-y-1 min-w-0">
+              <span className="text-xs font-semibold text-base-content/70 block">
                 {t('total')} Leads
               </span>
-              <div className="text-3xl font-black text-primary tracking-tight">
+              <div className="text-3xl font-extrabold text-primary tracking-tight tabular-nums">
                 {totalLeads}
               </div>
-              <span className="text-xs font-semibold text-base-content/60 flex items-center gap-1">
-                <TrendingUp className="w-3.5 h-3.5 text-secondary" />
+              <span className="text-xs font-medium text-base-content/70 flex items-center gap-1">
+                <TrendingUp className="w-3.5 h-3.5 text-primary shrink-0" />
                 <span>สะสมในระบบ</span>
               </span>
             </div>
-            <div className="w-13 h-13 rounded-2xl bg-primary/10 text-primary flex items-center justify-center inset-shadow-sm group-hover:scale-105 transition-transform">
-              <FileText className="w-6 h-6" />
+            <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+              <FileText className="w-5 h-5" />
             </div>
           </div>
 
           {/* Card 2: New Leads */}
-          <div className="zen-surface rounded-3xl p-6 border border-amber-500/30 shadow-xs flex items-center justify-between hover:border-amber-500/60 transition-all group">
-            <div className="space-y-1">
-              <span className="text-xs font-bold uppercase tracking-wider text-amber-500">
-                {t('statusNew')} (NEW)
+          <div className="zen-surface rounded-3xl p-6 flex items-center justify-between hover:border-secondary/60 transition-colors group">
+            <div className="space-y-1 min-w-0">
+              <span className="text-xs font-semibold text-base-content/70 block">
+                {t('statusNew')}
               </span>
-              <div className="text-3xl font-black text-amber-500 tracking-tight">
+              <div className="text-3xl font-extrabold text-secondary tracking-tight tabular-nums">
                 {newLeads}
               </div>
-              <span className="text-xs font-semibold text-amber-500/80 flex items-center gap-1">
-                <AlertCircle className="w-3.5 h-3.5" />
+              <span className="text-xs font-medium text-base-content/70 flex items-center gap-1">
+                <AlertCircle className="w-3.5 h-3.5 text-secondary shrink-0" />
                 <span>รอติดต่อกลับ</span>
               </span>
             </div>
-            <div className="w-13 h-13 rounded-2xl bg-amber-500/15 text-amber-500 flex items-center justify-center inset-shadow-sm group-hover:scale-105 transition-transform">
-              <Clock className="w-6 h-6" />
+            <div className="w-12 h-12 rounded-2xl bg-secondary/20 text-base-content flex items-center justify-center shrink-0">
+              <Clock className="w-5 h-5" />
             </div>
           </div>
 

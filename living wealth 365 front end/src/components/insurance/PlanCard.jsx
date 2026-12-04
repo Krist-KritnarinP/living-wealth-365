@@ -54,13 +54,13 @@ export default function PlanCard({ plan, onSelectPlan }) {
       )}
 
       <div className="space-y-4">
-        {/* Header Badges */}
+        {/* Header Meta */}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="badge badge-primary badge-outline text-xs font-bold py-1 px-3">
+          <span className="text-xs font-bold text-primary bg-primary/10 px-3 py-1 rounded-full">
             {plan.categoryName || (isNonLife ? 'ประกันวินาศภัย' : 'แผนประกัน AIA')}
           </span>
           {plan.startingPrice && (
-            <span className="text-xs font-black text-secondary bg-secondary/10 px-2.5 py-1 rounded-full">
+            <span className="text-xs sm:text-sm font-bold text-base-content bg-secondary/20 px-3 py-1 rounded-full tabular-nums">
               {plan.startingPrice}
             </span>
           )}
@@ -82,11 +82,11 @@ export default function PlanCard({ plan, onSelectPlan }) {
 
         {/* Coverage Amount Box */}
         {plan.coverageAmount && (
-          <div className="p-3.5 rounded-2xl bg-base-200/60 border border-base-300/60 min-w-0">
-            <span className="text-[11px] font-semibold text-base-content/65 block">
-              วงเงินความคุ้มครอง:
+          <div className="p-3.5 rounded-2xl bg-base-200/50 border border-base-300/50 min-w-0">
+            <span className="text-xs font-semibold text-base-content/70 block">
+              วงเงินความคุ้มครอง
             </span>
-            <span className="text-base sm:text-lg font-black text-primary wrap-anywhere">
+            <span className="text-base sm:text-lg font-extrabold text-primary wrap-anywhere tabular-nums">
               {plan.coverageAmount}
             </span>
           </div>

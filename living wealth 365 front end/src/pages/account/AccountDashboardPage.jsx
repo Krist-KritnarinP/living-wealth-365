@@ -56,15 +56,12 @@ export default function AccountDashboardPage() {
     <DashboardLayout type="customer">
       <div className="space-y-8 w-full">
         {/* Header Title */}
-        <div className="border-b border-base-300/60 pb-4">
-          <span className="text-xs font-bold uppercase tracking-wider text-secondary">
-            {t('customerRole')}
-          </span>
-          <h1 className="text-2xl sm:text-3xl font-black text-primary">
+        <div className="border-b border-base-300/50 pb-5 space-y-1">
+          <h1 className="editorial-display text-2xl sm:text-3xl font-extrabold text-primary">
             {profile.name}
           </h1>
-          <p className="text-sm text-base-content/70">
-            {t('profileOverview')} • Living Wealth 365 Personal Space
+          <p className="text-sm sm:text-base text-base-content/75">
+            {t('profileOverview')} — Living Wealth 365
           </p>
         </div>
 

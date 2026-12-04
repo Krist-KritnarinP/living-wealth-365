@@ -81,7 +81,7 @@ export default function HomePage() {
 
             <Link
               to={ROUTES.WORKSHOPS}
-              className="btn btn-ghost text-primary hover:bg-base-200/70 btn-lg rounded-full font-bold px-7 gap-2 text-base sm:text-lg"
+              className="btn lw-glass-pill text-primary hover:bg-white/75 dark:hover:bg-white/10 btn-lg rounded-full font-bold px-7 gap-2 text-base sm:text-lg border"
             >
               <Presentation className="w-5 h-5 shrink-0" aria-hidden="true" />
               <span>สำรวจเวิร์กชอป</span>

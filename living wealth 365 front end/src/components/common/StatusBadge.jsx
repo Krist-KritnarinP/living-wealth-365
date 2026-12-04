@@ -7,45 +7,42 @@ export default function StatusBadge({ status, className = '' }) {
     case 'NEW':
       return (
         <span
-          className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap bg-amber-500/15 text-amber-500 border border-amber-500/30 shadow-xs backdrop-blur-xs ${className}`}
+          className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap bg-secondary/20 text-base-content border border-secondary/45 ${className}`}
         >
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
-          </span>
+          <span className="w-2 h-2 rounded-full bg-secondary shrink-0" aria-hidden="true" />
           <span>{t('statusNew')}</span>
         </span>
       );
     case 'CONTACTED':
       return (
         <span
-          className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap bg-sky-500/15 text-sky-500 border border-sky-500/30 shadow-xs backdrop-blur-xs ${className}`}
+          className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap bg-primary/12 text-primary border border-primary/30 ${className}`}
         >
-          <span className="h-2 w-2 rounded-full bg-sky-500"></span>
+          <span className="w-2 h-2 rounded-full bg-primary shrink-0" aria-hidden="true" />
           <span>{t('statusContacted')}</span>
         </span>
       );
     case 'CLOSED':
       return (
         <span
-          className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 shadow-xs backdrop-blur-xs ${className}`}
+          className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap bg-success/14 text-success border border-success/30 ${className}`}
         >
-          <span className="h-2 w-2 rounded-full bg-emerald-500"></span>
+          <span className="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true" />
           <span>{t('statusClosed')}</span>
         </span>
       );
     case 'CANCELLED':
       return (
         <span
-          className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap bg-slate-500/15 text-slate-400 border border-slate-500/30 backdrop-blur-xs ${className}`}
+          className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap bg-base-300/40 text-base-content/75 border border-base-300 ${className}`}
         >
-          <span className="h-2 w-2 rounded-full bg-slate-400"></span>
+          <span className="w-2 h-2 rounded-full bg-base-content/45 shrink-0" aria-hidden="true" />
           <span>{t('statusCancelled')}</span>
         </span>
       );
     default:
       return (
-        <span className="badge badge-ghost text-xs font-semibold px-2.5 py-1 whitespace-nowrap">
+        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap bg-base-200 text-base-content/80">
           {status}
         </span>
       );

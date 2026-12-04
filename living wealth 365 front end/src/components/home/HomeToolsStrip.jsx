@@ -58,14 +58,14 @@ export default function HomeToolsStrip({ plans = [] }) {
       aria-labelledby="quick-tools-heading"
       className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 scroll-mt-24"
     >
-      <div className="w-full rounded-3xl bg-base-100/60 backdrop-blur-md border border-base-300/60 p-6 sm:p-8 lg:p-10 space-y-6">
-        {/* Header + Light Pill Selector */}
+      <div className="w-full rounded-3xl zen-surface p-6 sm:p-8 lg:p-10 space-y-6">
+        {/* Header + Apple Liquid Glass Segmented Control */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-base-300/50 pb-5">
           <div className="space-y-1">
             <h2 id="quick-tools-heading" className="editorial-display text-xl sm:text-2xl font-bold text-primary">
               ทดลองประเมินตัวเลขของคุณเบื้องต้น
             </h2>
-            <p className="text-sm text-base-content/70">
+            <p className="text-sm text-base-content/75">
               ลองปรับตัวเลขคร่าวๆ เพื่อเห็นภาพก่อนเข้าใช้งานเครื่องมือฉบับเต็ม
             </p>
           </div>
@@ -73,7 +73,7 @@ export default function HomeToolsStrip({ plans = [] }) {
           <div
             role="tablist"
             aria-label="เลือกเครื่องมือทดลองคำนวณสั้นๆ"
-            className="flex flex-wrap gap-1.5"
+            className="flex flex-wrap gap-2"
           >
             {TABS.map((tab) => {
               const Icon = tab.icon;
@@ -85,10 +85,10 @@ export default function HomeToolsStrip({ plans = [] }) {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-full text-sm font-semibold transition-[background-color,color,transform] duration-150 cursor-pointer active:scale-[0.97] ${
                     isActive
-                      ? 'bg-primary text-primary-content'
-                      : 'bg-base-200/70 text-base-content/80 hover:text-primary hover:bg-base-200'
+                      ? 'bg-primary text-primary-content shadow-xs'
+                      : 'lw-glass-pill text-base-content/85 hover:text-primary'
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -285,8 +285,8 @@ export default function HomeToolsStrip({ plans = [] }) {
 
             <div className="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col xl:flex-row sm:items-center lg:items-start xl:items-center justify-between gap-4 lg:border-l border-base-300/50 lg:pl-6">
               <div className="space-y-1 min-w-0">
-                <span className="text-xs text-base-content/65 block">แผนตัวอย่างที่ตรงงบ</span>
-                <div className="text-sm font-bold text-primary truncate">
+                <span className="text-xs text-base-content/70 block">แผนตัวอย่างที่ตรงงบ</span>
+                <div className="text-sm font-bold text-primary leading-snug">
                   {matchedPlans.length > 0
                     ? matchedPlans.map((p) => p.name).join(' • ')
                     : 'มีแผนความคุ้มครองปรับตามงบได้'}

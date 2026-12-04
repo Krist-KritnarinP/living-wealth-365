@@ -17,10 +17,10 @@ export default function Footer() {
             <div className="flex items-center gap-3">
               <BrandLogo size="md" />
               <div className="flex flex-col">
-                <span className="text-xl font-black text-primary notranslate" translate="no">
+                <span className="text-xl font-extrabold text-primary notranslate" translate="no">
                   Living Wealth <span className="text-secondary notranslate" translate="no">365</span>
                 </span>
-                <span className="text-[10px] font-semibold text-secondary tracking-wider uppercase">
+                <span className="text-xs font-semibold text-base-content/70 tracking-wide">
                   A Life Well Planned. A Life Well Lived.
                 </span>
               </div>
@@ -187,10 +187,10 @@ export default function Footer() {
               <div className="pt-2">
                 <Link
                   to="/about#talk"
-                  className="btn btn-secondary btn-sm text-white w-full rounded-xl font-bold gap-2 shadow-xs"
+                  className="btn btn-primary btn-md w-full rounded-full font-bold gap-2 shadow-xs"
                 >
-                  <HeartHandshake className="w-4 h-4" />
-                  นัดหมายปรึกษา {content?.brand?.adminAName || 'Admin A'} &amp; {content?.brand?.adminBName || 'Admin B'}
+                  <HeartHandshake className="w-4 h-4 shrink-0" />
+                  <span>นัดหมายปรึกษา {content?.brand?.adminAName || 'Admin A'} &amp; {content?.brand?.adminBName || 'Admin B'}</span>
                 </Link>
               </div>
             </div>
