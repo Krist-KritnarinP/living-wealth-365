@@ -5,6 +5,7 @@ import { ROUTES } from '../../constants/routes';
 import { calculateBasicRetirementBudget, formatBaht } from '../../utils/retirementBudgetCalculator';
 import { calculatePersonalTax } from '../../utils/taxCalculator';
 import { parseBaseMonthlyPremium } from '../../utils/insuranceEstimator';
+import SlidingGlassTabs from '../common/SlidingGlassTabs';
 
 const TABS = [
   { id: 'retirement', label: 'งบหลังเกษียณ', icon: Wallet },
@@ -70,33 +71,12 @@ export default function HomeToolsStrip({ plans = [] }) {
             </p>
           </div>
 
-          <div
-            role="tablist"
-            aria-label="เลือกเครื่องมือทดลองคำนวณสั้นๆ"
-            className="flex flex-wrap gap-2"
-          >
-            {TABS.map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-full text-sm font-semibold transition-[background-color,color,transform] duration-150 cursor-pointer active:scale-[0.97] ${
-                    isActive
-                      ? 'bg-primary text-primary-content shadow-xs'
-                      : 'lw-glass-pill text-base-content/85 hover:text-primary'
-                  }`}
-                >
-                  <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
+          <SlidingGlassTabs
+            tabs={TABS}
+            activeId={activeTab}
+            onChange={setActiveTab}
+            ariaLabel="เลือกเครื่องมือทดลองคำนวณสั้นๆ"
+          />
         </div>
 
         {/* Compact Interactive Preview Panel */}

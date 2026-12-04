@@ -1490,3 +1490,8 @@ npm start     # Runs on http://localhost:5001 (Health check: /api/health)
   - `src/pages/public/HomePage.jsx`, `src/components/home/*`, `PlanCard.jsx`, `ProductCard.jsx`: Unified Liquid Glass cards, segmented pills, frosted single-pill product overlays, and zero-clipping responsive wrapping.
   - `src/pages/admin/*` & `src/pages/account/AccountDashboardPage.jsx`: Removed redundant ALL-CAPS eyebrows and noisy badges, aligned CTA buttons and KPI `tabular-nums`.
 - **Verification**: `npm test` (44/44 passed) & `npm run build` (1.63s, 0 errors). All existing features, API contracts, and business logic preserved 100%.
+
+- **Option B — Interactive Refractive Light Mesh Hero & `beautifului.dev` Components (Dec 5, 2026 — Local Commit Only, built cleanly on `b5e440f`)**:
+  - `src/components/home/HeroLightMeshStage.jsx`: Full-bleed edge-to-edge HTML5 2D canvas behind the open Cloud Dancer (`#EFEDE9`) Hero rendering slow breathing sunlit bokeh light fields + refractive hairline light waves that gently bend & glow near the cursor (DPR capped at 1.5, pauses offscreen/hidden, respects `prefers-reduced-motion`).
+  - `src/components/home/AdvisoryStepRows.jsx`: Adapted from `beautifului.dev` Interactive Task Status Rows — 3-step expandable Liquid Glass advisory journey card with calm live pulse indicator and desktop-only subtle 3D light-catch tilt (disabled automatically on touch/mobile & reduced-motion).
+  - `src/components/common/SlidingGlassTabs.jsx`: Adapted from `beautifului.dev` + `apple-design` Sliding Liquid Glass Segmented Switcher using `ResizeObserver` + critically-damped spring curve (`cubic-bezier(0.22, 1, 0.36, 1)`), integrated into `HomeToolsStrip.jsx`.

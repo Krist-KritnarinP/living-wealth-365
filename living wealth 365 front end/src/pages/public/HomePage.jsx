@@ -6,6 +6,8 @@ import { useSiteCustomizer } from '../../context/SiteCustomizerContext';
 import { ROUTES } from '../../constants/routes';
 import EditableText from '../../components/common/EditableText';
 import HandDrawnUnderline from '../../components/common/HandDrawnUnderline';
+import HeroLightMeshStage from '../../components/home/HeroLightMeshStage';
+import AdvisoryStepRows from '../../components/home/AdvisoryStepRows';
 import HomeToolsStrip from '../../components/home/HomeToolsStrip';
 import HomeEditorialOfferings from '../../components/home/HomeEditorialOfferings';
 import HomeSoftConnect from '../../components/home/HomeSoftConnect';
@@ -21,6 +23,11 @@ export default function HomePage() {
     [insurancePlans]
   );
 
+  const publishedPostsCount = useMemo(
+    () => posts.filter((p) => p.published).length,
+    [posts]
+  );
+
   const handleSelectProduct = (prod) => {
     setSelectedItem(prod);
     setLeadNotes(`สนใจสอบถามข้อมูลแร่ธาตุ: ${prod.name}`);
@@ -28,88 +35,102 @@ export default function HomePage() {
   };
 
   return (
-    <div className="w-full space-y-16 sm:space-y-20 lg:space-y-24 py-6 sm:py-10">
-      {/* 1. AIRY EDITORIAL HERO */}
-      <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 pt-4 sm:pt-8">
-        <div className="w-full text-center space-y-6">
-          <p className="text-xs sm:text-sm font-bold tracking-wider uppercase text-secondary">
-            <EditableText
-              fieldKey="hero.badge"
-              label="Hero คำโปรยสั้น"
-              fallback="A LIFE WELL PLANNED. A LIFE WELL LIVED."
-            />
-          </p>
+    <div className="w-full space-y-16 sm:space-y-20 lg:space-y-24 pb-8">
+      {/* 1. OPEN FULL-BLEED INTERACTIVE REFRACTIVE LIGHT MESH HERO */}
+      <HeroLightMeshStage className="pt-8 sm:pt-12 lg:pt-16 pb-10 sm:pb-14">
+        <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 xl:gap-12 items-center">
+            {/* Left 7 Columns: Airy High-Contrast Editorial Headline & Single Clear Primary CTA */}
+            <div className="lg:col-span-7 space-y-6 text-left min-w-0">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full lw-glass-pill text-xs sm:text-sm font-bold text-primary">
+                <span className="w-2 h-2 rounded-full bg-secondary shrink-0" aria-hidden="true" />
+                <EditableText
+                  fieldKey="hero.badge"
+                  label="Hero คำโปรยสั้น"
+                  fallback="A Life Well Planned. A Life Well Lived."
+                />
+              </div>
 
-          <h1 className="editorial-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-primary leading-[1.15] min-w-0">
-            <EditableText
-              fieldKey="hero.titleLine1"
-              label="Hero หัวข้อ บรรทัด 1"
-              fallback="วันนี้... อะไรคือสิ่งที่คุณ"
-            />{' '}
-            <br />
-            <HandDrawnUnderline color="var(--color-base-content)">
-              <EditableText
-                fieldKey="hero.titleLine2"
-                label="Hero หัวข้อ บรรทัด 2 (เน้นสีทอง)"
-                fallback="อยากรักษาไว้มากที่สุด?"
-                className="text-secondary"
+              <h1 className="editorial-display text-4xl sm:text-5xl xl:text-6xl font-extrabold text-primary leading-[1.16] tracking-tight min-w-0">
+                <EditableText
+                  fieldKey="hero.titleLine1"
+                  label="Hero หัวข้อ บรรทัด 1"
+                  fallback="วันนี้... อะไรคือสิ่งที่คุณ"
+                />{' '}
+                <br className="hidden sm:inline" />
+                <HandDrawnUnderline color="var(--color-base-content)">
+                  <EditableText
+                    fieldKey="hero.titleLine2"
+                    label="Hero หัวข้อ บรรทัด 2 (เน้นสีทอง)"
+                    fallback="อยากรักษาไว้มากที่สุด?"
+                    className="text-secondary"
+                  />
+                </HandDrawnUnderline>
+              </h1>
+
+              <p className="text-base sm:text-xl text-base-content/85 leading-relaxed max-w-2xl font-normal">
+                <EditableText
+                  fieldKey="hero.description"
+                  label="Hero คำบรรยายหลัก"
+                  multiline
+                  fallback="ดูแลสุขภาพ เวลาที่อยู่กับคนที่รัก และความสบายใจทางการเงินไปพร้อมกัน โดย Admin A & Admin B"
+                />
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3.5 pt-1">
+                <a
+                  href="#lifemap"
+                  className="btn btn-primary btn-lg rounded-full font-bold px-8 gap-2 text-base sm:text-lg shadow-sm"
+                >
+                  <Compass className="w-5 h-5 shrink-0" aria-hidden="true" />
+                  <EditableText
+                    fieldKey="hero.primaryBtnText"
+                    label="ข้อความปุ่มหลัก Hero"
+                    fallback="อ่านเรื่องราว & ทดลองวางแผน"
+                  />
+                </a>
+
+                <Link
+                  to={ROUTES.WORKSHOPS}
+                  className="btn lw-glass-pill text-primary hover:bg-white/80 dark:hover:bg-white/10 btn-lg rounded-full font-bold px-7 gap-2 text-base sm:text-lg border"
+                >
+                  <Presentation className="w-5 h-5 shrink-0" aria-hidden="true" />
+                  <span>สำรวจเวิร์กชอป</span>
+                </Link>
+              </div>
+
+              <div className="pt-2 flex flex-col sm:flex-row sm:flex-wrap gap-3 sm:gap-6 text-sm font-medium text-base-content/80">
+                <span className="inline-flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-success shrink-0" aria-hidden="true" />
+                  <EditableText
+                    fieldKey="hero.trust1"
+                    label="ข้อความความน่าเชื่อถือ 1"
+                    fallback="วางแผนการเงิน & ประกัน AIA โดยที่ปรึกษาที่ได้รับอนุญาต"
+                  />
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-success shrink-0" aria-hidden="true" />
+                  <EditableText
+                    fieldKey="hero.trust2"
+                    label="ข้อความความน่าเชื่อถือ 2"
+                    fallback="เวิร์กชอปองค์กร & กลุ่มเล็ก • วิทยาศาสตร์แร่ธาตุ SiO₂"
+                  />
+                </span>
+              </div>
+            </div>
+
+            {/* Right 5 Columns: Floating Liquid Glass Interactive Advisory Step Rows (beautifului.dev inspired) */}
+            <div className="lg:col-span-5 min-w-0">
+              <AdvisoryStepRows
+                plansCount={activePlans.length}
+                postsCount={publishedPostsCount}
               />
-            </HandDrawnUnderline>
-          </h1>
-
-          <p className="text-base sm:text-xl text-base-content/80 leading-relaxed max-w-2xl mx-auto font-normal">
-            <EditableText
-              fieldKey="hero.description"
-              label="Hero คำบรรยายหลัก"
-              multiline
-              fallback="ดูแลสุขภาพ เวลาที่อยู่กับคนที่รัก และความสบายใจทางการเงินไปพร้อมกัน โดย Admin A & Admin B"
-            />
-          </p>
-
-          <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
-            <a
-              href="#explore"
-              className="btn btn-primary btn-lg rounded-full font-bold px-8 gap-2 text-base sm:text-lg"
-            >
-              <Compass className="w-5 h-5 shrink-0" aria-hidden="true" />
-              <EditableText
-                fieldKey="hero.primaryBtnText"
-                label="ข้อความปุ่มหลัก Hero"
-                fallback="อ่านเรื่องราว & ทดลองวางแผน"
-              />
-            </a>
-
-            <Link
-              to={ROUTES.WORKSHOPS}
-              className="btn lw-glass-pill text-primary hover:bg-white/75 dark:hover:bg-white/10 btn-lg rounded-full font-bold px-7 gap-2 text-base sm:text-lg border"
-            >
-              <Presentation className="w-5 h-5 shrink-0" aria-hidden="true" />
-              <span>สำรวจเวิร์กชอป</span>
-            </Link>
+            </div>
           </div>
+        </section>
+      </HeroLightMeshStage>
 
-          <div className="pt-2 flex flex-wrap items-center justify-center gap-4 sm:gap-8 text-xs sm:text-sm font-medium text-base-content/75">
-            <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-success shrink-0" aria-hidden="true" />
-              <EditableText
-                fieldKey="hero.trust1"
-                label="ข้อความความน่าเชื่อถือ 1"
-                fallback="วางแผนการเงิน & ประกัน AIA โดยที่ปรึกษาที่ได้รับอนุญาต"
-              />
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-success shrink-0" aria-hidden="true" />
-              <EditableText
-                fieldKey="hero.trust2"
-                label="ข้อความความน่าเชื่อถือ 2"
-                fallback="เวิร์กชอปองค์กร & กลุ่มเล็ก • วิทยาศาสตร์แร่ธาตุ SiO₂"
-              />
-            </span>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. COMPACT QUICK TOOLS STRIP (Option B) */}
+      {/* 2. COMPACT QUICK TOOLS STRIP WITH SLIDING LIQUID GLASS SWITCHER */}
       <HomeToolsStrip plans={activePlans} />
 
       {/* 3. SOFT EDITORIAL FLOW: Stories First -> Organic Discovery of Workshops, Wealth & Minerals */}
