@@ -1,13 +1,38 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 
+const SUPPORTED_THEMES = new Set(['CHRISTMAS', 'CHINESE_NEW_YEAR', 'HALLOWEEN', 'SONGKRAN']);
+
+const THEME_ASSETS = {
+  CHRISTMAS: {
+    flyby: '/seasonal/santa-sleigh.png',
+    perch: '/seasonal/perch-santa.png',
+    durationSec: 11,
+  },
+  CHINESE_NEW_YEAR: {
+    flyby: '/seasonal/lucky-dragon.png',
+    perch: '/seasonal/perch-dragon.png',
+    durationSec: 10,
+  },
+  HALLOWEEN: {
+    flyby: '/seasonal/halloween-witch.png',
+    perch: '/seasonal/perch-pumpkin.png',
+    durationSec: 10,
+  },
+  SONGKRAN: {
+    flyby: '/seasonal/songkran-elephant.png',
+    perch: '/seasonal/perch-songkran.png',
+    durationSec: 11,
+  },
+};
+
 /**
- * Tiny parachute gift box (Christmas) or lucky red envelope (CNY) dropped during flyby
+ * Tiny falling festive item dropped during flyby (parachute gift / red envelope / golden star / water drop)
  */
-function FallingGiftSvg({ theme, color = '#B62B1C' }) {
+function FallingDropSvg({ theme, color = '#B62B1C' }) {
   if (theme === 'CHRISTMAS') {
     return (
-      <svg aria-hidden="true" viewBox="0 0 22 28" className="w-5 h-6 drop-shadow-xs">
+      <svg aria-hidden="true" viewBox="0 0 22 28" className="w-4 h-5 drop-shadow-xs">
         <path d="M3 10 C3 3, 19 3, 19 10 Z" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="0.8" />
         <line x1="5" y1="10" x2="9" y2="16" stroke="#FFB53B" strokeWidth="0.8" />
         <line x1="17" y1="10" x2="13" y2="16" stroke="#FFB53B" strokeWidth="0.8" />
@@ -18,21 +43,165 @@ function FallingGiftSvg({ theme, color = '#B62B1C' }) {
     );
   }
 
+  if (theme === 'CHINESE_NEW_YEAR') {
+    return (
+      <svg aria-hidden="true" viewBox="0 0 18 22" className="w-3.5 h-4 drop-shadow-xs">
+        <rect x="2" y="2" width="14" height="18" rx="2.5" fill="#B62B1C" stroke="#FFB53B" strokeWidth="1.2" />
+        <path d="M2 7 Q9 12 16 7" stroke="#FFB53B" strokeWidth="1.2" fill="none" />
+        <circle cx="9" cy="10" r="2.2" fill="#FFB53B" />
+      </svg>
+    );
+  }
+
+  if (theme === 'HALLOWEEN') {
+    return (
+      <svg aria-hidden="true" viewBox="0 0 20 20" className="w-3.5 h-3.5 drop-shadow-xs">
+        <path
+          d="M10 1.5 L12.4 7 L18.5 7.5 L13.8 11.4 L15.2 17.5 L10 14.2 L4.8 17.5 L6.2 11.4 L1.5 7.5 L7.6 7 Z"
+          fill={color === '#B62B1C' ? '#FFB53B' : '#EA580C'}
+        />
+      </svg>
+    );
+  }
+
+  // SONGKRAN: sparkling water droplet & jasmine
   return (
-    <svg aria-hidden="true" viewBox="0 0 18 22" className="w-4 h-5 drop-shadow-xs">
-      <rect x="2" y="2" width="14" height="18" rx="2.5" fill="#B62B1C" stroke="#FFB53B" strokeWidth="1.2" />
-      <path d="M2 7 Q9 12 16 7" stroke="#FFB53B" strokeWidth="1.2" fill="none" />
-      <circle cx="9" cy="10" r="2.2" fill="#FFB53B" />
+    <svg aria-hidden="true" viewBox="0 0 20 24" className="w-3.5 h-4 drop-shadow-xs">
+      <path
+        d="M10 2 Q17 11 10 20 Q3 11 10 2 Z"
+        fill={color === '#B62B1C' ? '#38BDF8' : '#FFFFFF'}
+        stroke="#023E8D"
+        strokeWidth="0.6"
+        strokeOpacity="0.35"
+      />
     </svg>
   );
 }
 
 /**
+ * Animated Multi-Slice GPU Puppet Rig for each seasonal flyby artwork
+ * (zero extra network bytes — slices reuse the exact same cached PNG).
+ */
+function AnimatedFlybyPuppet({ theme, src }) {
+  if (theme === 'CHRISTMAS') {
+    return (
+      <div className="relative w-20 sm:w-24 aspect-2/1 select-none">
+        <img
+          src={src}
+          alt=""
+          decoding="async"
+          className="lw-seasonal-submotion absolute inset-0 w-full h-full object-contain drop-shadow-xs"
+          style={{
+            clipPath: 'inset(0 43% 0 0)',
+            transformOrigin: '30% 60%',
+            animation: 'lw-sleigh-glide 0.9s ease-in-out infinite',
+          }}
+        />
+        <img
+          src={src}
+          alt=""
+          decoding="async"
+          className="lw-seasonal-submotion absolute inset-0 w-full h-full object-contain drop-shadow-xs"
+          style={{
+            clipPath: 'inset(0 0 0 54%)',
+            transformOrigin: '75% 60%',
+            animation: 'lw-reindeer-stride 0.56s ease-in-out infinite',
+          }}
+        />
+      </div>
+    );
+  }
+
+  if (theme === 'CHINESE_NEW_YEAR') {
+    return (
+      <div className="relative w-24 sm:w-28 aspect-[2.36/1] select-none">
+        {[
+          { clip: 'inset(0 73% 0 0)', delay: '0s', origin: '15% 50%' },
+          { clip: 'inset(0 48% 0 24%)', delay: '-0.18s', origin: '40% 50%' },
+          { clip: 'inset(0 24% 0 49%)', delay: '-0.36s', origin: '65% 50%' },
+          { clip: 'inset(0 0 0 73%)', delay: '-0.54s', origin: '85% 50%' },
+        ].map((slice) => (
+          <img
+            key={slice.delay}
+            src={src}
+            alt=""
+            decoding="async"
+            className="lw-seasonal-submotion absolute inset-0 w-full h-full object-contain drop-shadow-xs"
+            style={{
+              clipPath: slice.clip,
+              transformOrigin: slice.origin,
+              animation: `lw-dragon-swim 0.85s ease-in-out ${slice.delay} infinite`,
+            }}
+          />
+        ))}
+      </div>
+    );
+  }
+
+  if (theme === 'HALLOWEEN') {
+    return (
+      <div className="relative w-20 sm:w-24 aspect-[1.6/1] select-none">
+        {/* Broom tail & cape fluttering */}
+        <img
+          src={src}
+          alt=""
+          decoding="async"
+          className="lw-seasonal-submotion absolute inset-0 w-full h-full object-contain drop-shadow-xs"
+          style={{
+            clipPath: 'inset(0 54% 0 0)',
+            transformOrigin: '40% 55%',
+            animation: 'lw-dragon-swim 0.72s ease-in-out infinite',
+          }}
+        />
+        {/* Witch & cat leaning into flight */}
+        <img
+          src={src}
+          alt=""
+          decoding="async"
+          className="lw-seasonal-submotion absolute inset-0 w-full h-full object-contain drop-shadow-xs"
+          style={{
+            clipPath: 'inset(0 0 0 42%)',
+            transformOrigin: '60% 55%',
+            animation: 'lw-sleigh-glide 0.9s ease-in-out infinite',
+          }}
+        />
+      </div>
+    );
+  }
+
+  // SONGKRAN: Playful leaping baby elephant with bouncy stride + trunk spray
+  return (
+    <div className="relative w-20 sm:w-24 aspect-[1.6/1] select-none">
+      <img
+        src={src}
+        alt=""
+        decoding="async"
+        className="lw-seasonal-submotion absolute inset-0 w-full h-full object-contain drop-shadow-xs"
+        style={{
+          clipPath: 'inset(0 40% 0 0)',
+          transformOrigin: '40% 60%',
+          animation: 'lw-reindeer-stride 0.65s ease-in-out infinite',
+        }}
+      />
+      <img
+        src={src}
+        alt=""
+        decoding="async"
+        className="lw-seasonal-submotion absolute inset-0 w-full h-full object-contain drop-shadow-xs"
+        style={{
+          clipPath: 'inset(0 0 0 56%)',
+          transformOrigin: '62% 50%',
+          animation: 'lw-dragon-swim 0.65s ease-in-out -0.15s infinite',
+        }}
+      />
+    </div>
+  );
+}
+
+/**
  * SeasonalCameos — Renders:
- * 1) Rare random single-sweep continuous sky flyby (linear horizontal glide + smooth sine-wave vertical float,
- *    zero mid-flight stepping/pausing) using studio-illustrated transparent PNGs
- * 2) Random tiny perched Santa/Dragon sitting on 1-2 visible primary buttons per page
- *    (anchored in document-relative absolute space for 0ms scroll lag)
+ * 1) Rare random single-sweep continuous sky flyby with GPU puppet body animation
+ * 2) Random tiny studio characters glued to 1-2 visible primary buttons per page (0ms scroll lag)
  */
 export default function SeasonalCameos({ theme, showFlyby = true, showPerch = true }) {
   const location = useLocation();
@@ -41,9 +210,12 @@ export default function SeasonalCameos({ theme, showFlyby = true, showPerch = tr
   const targetsRef = useRef([]);
   const perchLayerRef = useRef(null);
 
+  const isSupported = SUPPORTED_THEMES.has(theme);
+  const asset = THEME_ASSETS[theme];
+
   // 1. Rare Random Flyby Scheduler (first after 5-8s, then every 28-44s)
   useEffect(() => {
-    if (!showFlyby || (theme !== 'CHRISTMAS' && theme !== 'CHINESE_NEW_YEAR')) {
+    if (!showFlyby || !isSupported || !asset) {
       return undefined;
     }
 
@@ -60,7 +232,7 @@ export default function SeasonalCameos({ theme, showFlyby = true, showPerch = tr
         }
         const ltr = Math.random() > 0.45;
         const topPct = Math.round(12 + Math.random() * 22);
-        const durationSec = theme === 'CHRISTMAS' ? 11 : 10;
+        const durationSec = asset.durationSec;
         const id = Date.now();
         setFlyby({ id, ltr, topPct, durationSec });
 
@@ -80,12 +252,11 @@ export default function SeasonalCameos({ theme, showFlyby = true, showPerch = tr
       if (spawnTimer) window.clearTimeout(spawnTimer);
       if (clearTimer) window.clearTimeout(clearTimer);
     };
-  }, [theme, showFlyby]);
+  }, [theme, showFlyby, isSupported, asset]);
 
-  // 2. Random Button Perch Picker — positioned in document-relative absolute space
-  // so characters stay 100% glued to buttons during 60/120Hz scrolling with ZERO scroll lag.
+  // 2. Random Button Perch Picker (document-relative absolute space = 0ms scroll lag)
   useEffect(() => {
-    if (!showPerch || (theme !== 'CHRISTMAS' && theme !== 'CHINESE_NEW_YEAR')) {
+    if (!showPerch || !isSupported) {
       targetsRef.current = [];
       return undefined;
     }
@@ -161,12 +332,9 @@ export default function SeasonalCameos({ theme, showFlyby = true, showPerch = tr
       window.removeEventListener('resize', onResize);
       if (ro) ro.disconnect();
     };
-  }, [theme, showPerch, location.pathname]);
+  }, [theme, showPerch, isSupported, location.pathname]);
 
-  const flybySrc =
-    theme === 'CHRISTMAS' ? '/seasonal/santa-sleigh.png' : '/seasonal/lucky-dragon.png';
-  const perchSrc =
-    theme === 'CHRISTMAS' ? '/seasonal/perch-santa.png' : '/seasonal/perch-dragon.png';
+  if (!isSupported || !asset) return null;
 
   return (
     <>
@@ -182,74 +350,23 @@ export default function SeasonalCameos({ theme, showFlyby = true, showPerch = tr
               willChange: 'transform, opacity',
             }}
           >
-            {/* Inner continuous sine-wave soar + live GPU puppet body motion */}
             <div
               className="lw-seasonal-submotion relative"
               style={{ animation: 'lw-soar-y 2.8s ease-in-out infinite' }}
             >
-              {theme === 'CHRISTMAS' ? (
-                /* Half-size Santa Sleigh: Sleigh rocks smoothly + Reindeer actively gallops */
-                <div className="relative w-20 sm:w-24 aspect-2/1 select-none">
-                  <img
-                    src={flybySrc}
-                    alt=""
-                    decoding="async"
-                    className="lw-seasonal-submotion absolute inset-0 w-full h-full object-contain drop-shadow-xs"
-                    style={{
-                      clipPath: 'inset(0 43% 0 0)',
-                      transformOrigin: '30% 60%',
-                      animation: 'lw-sleigh-glide 0.9s ease-in-out infinite',
-                    }}
-                  />
-                  <img
-                    src={flybySrc}
-                    alt=""
-                    decoding="async"
-                    className="lw-seasonal-submotion absolute inset-0 w-full h-full object-contain drop-shadow-xs"
-                    style={{
-                      clipPath: 'inset(0 0 0 54%)',
-                      transformOrigin: '75% 60%',
-                      animation: 'lw-reindeer-stride 0.56s ease-in-out infinite',
-                    }}
-                  />
-                </div>
-              ) : (
-                /* Half-size Imperial Dragon: 4-slice traveling sine-wave swimming spine */
-                <div className="relative w-24 sm:w-28 aspect-[2.36/1] select-none">
-                  {[
-                    { clip: 'inset(0 73% 0 0)', delay: '0s', origin: '15% 50%' },
-                    { clip: 'inset(0 48% 0 24%)', delay: '-0.18s', origin: '40% 50%' },
-                    { clip: 'inset(0 24% 0 49%)', delay: '-0.36s', origin: '65% 50%' },
-                    { clip: 'inset(0 0 0 73%)', delay: '-0.54s', origin: '85% 50%' },
-                  ].map((slice) => (
-                    <img
-                      key={slice.delay}
-                      src={flybySrc}
-                      alt=""
-                      decoding="async"
-                      className="lw-seasonal-submotion absolute inset-0 w-full h-full object-contain drop-shadow-xs"
-                      style={{
-                        clipPath: slice.clip,
-                        transformOrigin: slice.origin,
-                        animation: `lw-dragon-swim 0.85s ease-in-out ${slice.delay} infinite`,
-                      }}
-                    />
-                  ))}
-                </div>
-              )}
+              <AnimatedFlybyPuppet theme={theme} src={asset.flyby} />
 
-              {/* Swaying Parachute Gift Drops (Christmas) or Lucky Red Envelopes (CNY) */}
               <div
                 className="lw-seasonal-gift absolute left-4 top-6"
                 style={{ animation: 'lw-gift-drop 3.2s ease-in-out 2.0s forwards', opacity: 0 }}
               >
-                <FallingGiftSvg theme={theme} color="#B62B1C" />
+                <FallingDropSvg theme={theme} color="#B62B1C" />
               </div>
               <div
                 className="lw-seasonal-gift absolute left-3 top-6"
                 style={{ animation: 'lw-gift-drop 3.4s ease-in-out 5.2s forwards', opacity: 0 }}
               >
-                <FallingGiftSvg theme={theme} color="#236449" />
+                <FallingDropSvg theme={theme} color="#236449" />
               </div>
             </div>
           </div>
@@ -274,7 +391,7 @@ export default function SeasonalCameos({ theme, showFlyby = true, showPerch = tr
               }}
             >
               <img
-                src={perchSrc}
+                src={asset.perch}
                 alt=""
                 decoding="async"
                 className="w-7 sm:w-8 h-auto drop-shadow-xs select-none"

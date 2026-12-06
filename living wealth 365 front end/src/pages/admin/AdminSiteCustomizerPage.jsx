@@ -180,24 +180,34 @@ export default function AdminSiteCustomizerPage() {
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {[
-                  {
-                    id: 'NONE',
-                    title: 'ปกติ (ปิดเทศกาล)',
-                    desc: 'แสดงหน้าเว็บสไตล์ Apple Liquid Glass ปกติ ไม่มีของตกแต่งเทศกาล',
-                  },
-                  {
-                    id: 'CHRISTMAS',
-                    title: 'คริสต์มาส (Christmas)',
-                    desc: 'หิมะตกนุ่มๆ 60fps + หมวกซานต้าเกาะโลโก้ + หิมะเกาะปุ่ม + ซานต้าจิ๋วท้ายเว็บ',
-                  },
-                  {
-                    id: 'CHINESE_NEW_YEAR',
-                    title: 'ตรุษจีน (Chinese New Year)',
-                    desc: 'กลีบดอกเหมย & ประกายทองลอย + โคมแดงเกาะโลโก้ + เหรียญนำโชค + คำอวยพรท้ายเว็บ',
-                  },
-                ].map((opt) => {
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                    {[
+                      {
+                        id: 'NONE',
+                        title: 'ปกติ (ปิดเทศกาล)',
+                        desc: 'หน้าเว็บ Apple Liquid Glass ปกติ ไม่มีของตกแต่งเทศกาล',
+                      },
+                      {
+                        id: 'CHRISTMAS',
+                        title: 'คริสต์มาส (Christmas)',
+                        desc: 'หิมะตก + ซานต้าเลื่อนกวางบินทิ้งของขวัญ + ซานต้าจิ๋วเกาะปุ่ม',
+                      },
+                      {
+                        id: 'CHINESE_NEW_YEAR',
+                        title: 'ตรุษจีน (Chinese New Year)',
+                        desc: 'กลีบเหมย & ทองลอย + มังกรจักรพรรดิบิน + มังกรน้อยเกาะปุ่ม',
+                      },
+                      {
+                        id: 'HALLOWEEN',
+                        title: 'ฮาโลวีน (Halloween)',
+                        desc: 'ใบไม้ร่วงอบอุ่น + แม่มดน้อยขี่ไม้กวาด + ฟักทองยิ้มเกาะปุ่ม',
+                      },
+                      {
+                        id: 'SONGKRAN',
+                        title: 'สงกรานต์ (Songkran)',
+                        desc: 'หยดน้ำ & ดอกมะลิ + ช้างน้อยพ่นน้ำ + ช้างจิ๋วพวงมาลัยเกาะปุ่ม',
+                      },
+                    ].map((opt) => {
                   const active = (content?.seasonal?.theme || 'NONE') === opt.id;
                   return (
                     <button
