@@ -199,6 +199,7 @@ export default function SeasonalCameos({ theme, showFlyby = true, showPerch = tr
   const [flyby, setFlyby] = useState(null);
   const [perches, setPerches] = useState([]);
   const targetsRef = useRef([]);
+  const perchLayerRef = useRef(null);
 
   // 1. Rare Random Flyby Scheduler (first after 5-8s, then every 28-44s)
   useEffect(() => {
@@ -241,7 +242,8 @@ export default function SeasonalCameos({ theme, showFlyby = true, showPerch = tr
     };
   }, [theme, showFlyby]);
 
-  // 2. Random Button Perch Picker (picks 1-2 visible buttons inside <main> per route)
+  // 2. Random Button Perch Picker — positioned in document-relative absolute space
+  // so characters stay 100% glued to buttons during 60/120Hz scrolling with ZERO scroll lag.
   useEffect(() => {
     if (!showPerch || (theme !== 'CHRISTMAS' && theme !== 'CHINESE_NEW_YEAR')) {
       targetsRef.current = [];
@@ -251,28 +253,22 @@ export default function SeasonalCameos({ theme, showFlyby = true, showPerch = tr
     let rafId = null;
 
     const syncPositions = () => {
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
+      const layer = perchLayerRef.current;
+      if (!layer) return;
+      const layerRect = layer.getBoundingClientRect();
       const next = [];
 
       for (let i = 0; i < targetsRef.current.length; i += 1) {
         const entry = targetsRef.current[i];
         if (!entry.el || !document.body.contains(entry.el)) continue;
         const rect = entry.el.getBoundingClientRect();
-        const visible =
-          rect.width >= 90 &&
-          rect.height >= 32 &&
-          rect.bottom > 64 &&
-          rect.top < vh - 20 &&
-          rect.right > 0 &&
-          rect.left < vw;
-        if (!visible) continue;
+        if (rect.width < 90 || rect.height < 32) continue;
 
         const left =
           entry.side === 'right'
-            ? Math.min(vw - 40, rect.right - 34)
-            : Math.max(8, rect.left + 10);
-        const top = rect.top - 24;
+            ? rect.right - layerRect.left - 34
+            : rect.left - layerRect.left + 10;
+        const top = rect.top - layerRect.top - 24;
         next.push({ key: entry.key, left, top });
       }
       setPerches(next);
@@ -302,9 +298,9 @@ export default function SeasonalCameos({ theme, showFlyby = true, showPerch = tr
       syncPositions();
     };
 
-    const pickTimer = window.setTimeout(pickRandomButtons, 500);
+    const pickTimer = window.setTimeout(pickRandomButtons, 450);
 
-    const onScrollOrResize = () => {
+    const onResize = () => {
       if (rafId) return;
       rafId = requestAnimationFrame(() => {
         rafId = null;
@@ -312,65 +308,77 @@ export default function SeasonalCameos({ theme, showFlyby = true, showPerch = tr
       });
     };
 
-    window.addEventListener('scroll', onScrollOrResize, { passive: true });
-    window.addEventListener('resize', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
+    let ro = null;
+    if (typeof ResizeObserver !== 'undefined' && perchLayerRef.current) {
+      ro = new ResizeObserver(onResize);
+      ro.observe(perchLayerRef.current);
+    }
 
     return () => {
       window.clearTimeout(pickTimer);
       if (rafId) cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', onScrollOrResize);
-      window.removeEventListener('resize', onScrollOrResize);
+      window.removeEventListener('resize', onResize);
+      if (ro) ro.disconnect();
     };
   }, [theme, showPerch, location.pathname]);
 
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-30 overflow-hidden print:hidden">
-      {/* 1. Rare Dynamic Sky Flyby Cameo */}
-      {showFlyby && flyby && (
-        <div
-          key={flyby.id}
-          className="lw-seasonal-flyby absolute left-0"
-          style={{
-            top: `${flyby.topPct}%`,
-            animation: `${flyby.ltr ? 'lw-fly-ltr' : 'lw-fly-rtl'} ${flyby.durationSec}s cubic-bezier(0.37, 0, 0.63, 1) forwards`,
-            willChange: 'transform, opacity',
-          }}
-        >
-          <div className="relative">
-            {theme === 'CHRISTMAS' ? <MiniSantaSleighSvg /> : <MiniLuckyDragonSvg />}
-
-            {/* Swaying Parachute Gift Drops (Christmas) or Lucky Red Envelopes (CNY) */}
-            <div
-              className="lw-seasonal-gift absolute left-7 top-7"
-              style={{ animation: 'lw-gift-drop 3.4s ease-in-out 2.1s forwards', opacity: 0 }}
-            >
-              <FallingGiftSvg theme={theme} color="#B62B1C" />
-            </div>
-            <div
-              className="lw-seasonal-gift absolute left-5 top-7"
-              style={{ animation: 'lw-gift-drop 3.6s ease-in-out 5.6s forwards', opacity: 0 }}
-            >
-              <FallingGiftSvg theme={theme} color="#236449" />
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 2. Random Tiny Characters Perched on Buttons (Spring-in + Gentle Bob) */}
-      {showPerch &&
-        perches.map((p) => (
+    <>
+      {/* 1. Rare Dynamic Sky Flyby Cameo (viewport-fixed) */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-30 overflow-hidden print:hidden">
+        {showFlyby && flyby && (
           <div
-            key={p.key}
-            className="lw-seasonal-perch fixed"
+            key={flyby.id}
+            className="lw-seasonal-flyby absolute left-0"
             style={{
-              left: `${p.left}px`,
-              top: `${p.top}px`,
-              animation: 'lw-perch-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards, lw-perch-bob 3.2s ease-in-out 0.45s infinite',
+              top: `${flyby.topPct}%`,
+              animation: `${flyby.ltr ? 'lw-fly-ltr' : 'lw-fly-rtl'} ${flyby.durationSec}s cubic-bezier(0.37, 0, 0.63, 1) forwards`,
+              willChange: 'transform, opacity',
             }}
           >
-            <MiniPerchedCharacter theme={theme} />
+            <div className="relative">
+              {theme === 'CHRISTMAS' ? <MiniSantaSleighSvg /> : <MiniLuckyDragonSvg />}
+
+              {/* Swaying Parachute Gift Drops (Christmas) or Lucky Red Envelopes (CNY) */}
+              <div
+                className="lw-seasonal-gift absolute left-7 top-7"
+                style={{ animation: 'lw-gift-drop 3.4s ease-in-out 2.1s forwards', opacity: 0 }}
+              >
+                <FallingGiftSvg theme={theme} color="#B62B1C" />
+              </div>
+              <div
+                className="lw-seasonal-gift absolute left-5 top-7"
+                style={{ animation: 'lw-gift-drop 3.6s ease-in-out 5.6s forwards', opacity: 0 }}
+              >
+                <FallingGiftSvg theme={theme} color="#236449" />
+              </div>
+            </div>
           </div>
-        ))}
-    </div>
+        )}
+      </div>
+
+      {/* 2. Random Tiny Characters Glued to Buttons (document-absolute — 0ms scroll lag) */}
+      <div
+        ref={perchLayerRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-30 overflow-hidden print:hidden"
+      >
+        {showPerch &&
+          perches.map((p) => (
+            <div
+              key={p.key}
+              className="lw-seasonal-perch absolute"
+              style={{
+                left: `${p.left}px`,
+                top: `${p.top}px`,
+                animation: 'lw-perch-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards, lw-perch-bob 3.2s ease-in-out 0.45s infinite',
+              }}
+            >
+              <MiniPerchedCharacter theme={theme} />
+            </div>
+          ))}
+      </div>
+    </>
   );
 }
