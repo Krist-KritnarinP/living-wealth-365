@@ -605,36 +605,64 @@ dialog::backdrop {
   @keyframes lw-shimmer {
     100% { transform: translateX(100%); }
   }
-  /* Seasonal Cameo Flyby & Gift Drop (GPU transform/opacity only) */
+  /* Seasonal Cameo Dynamic Motion (100% GPU compositor-only: transform + opacity) */
   @keyframes lw-fly-ltr {
-    0% { transform: translate3d(-160px, 0, 0); opacity: 0; }
-    6% { opacity: 1; }
-    50% { transform: translate3d(50vw, -14px, 0); }
-    94% { opacity: 1; }
-    100% { transform: translate3d(calc(100vw + 160px), 6px, 0); opacity: 0; }
+    0%   { transform: translate3d(-180px, 14px, 0) rotate(-3deg); opacity: 0; }
+    6%   { opacity: 1; }
+    25%  { transform: translate3d(24vw, -24px, 0) rotate(-4deg); }
+    50%  { transform: translate3d(52vw, 10px, 0) rotate(3deg); }
+    75%  { transform: translate3d(78vw, -20px, 0) rotate(-3deg); }
+    94%  { opacity: 1; }
+    100% { transform: translate3d(calc(100vw + 180px), 8px, 0) rotate(2deg); opacity: 0; }
   }
   @keyframes lw-fly-rtl {
-    0% { transform: translate3d(calc(100vw + 160px), 0, 0) scaleX(-1); opacity: 0; }
-    6% { opacity: 1; }
-    50% { transform: translate3d(50vw, -14px, 0) scaleX(-1); }
-    94% { opacity: 1; }
-    100% { transform: translate3d(-160px, 6px, 0) scaleX(-1); opacity: 0; }
+    0%   { transform: translate3d(calc(100vw + 180px), 14px, 0) scaleX(-1) rotate(-3deg); opacity: 0; }
+    6%   { opacity: 1; }
+    25%  { transform: translate3d(76vw, -24px, 0) scaleX(-1) rotate(-4deg); }
+    50%  { transform: translate3d(48vw, 10px, 0) scaleX(-1) rotate(3deg); }
+    75%  { transform: translate3d(22vw, -20px, 0) scaleX(-1) rotate(-3deg); }
+    94%  { opacity: 1; }
+    100% { transform: translate3d(-180px, 8px, 0) scaleX(-1) rotate(2deg); opacity: 0; }
   }
   @keyframes lw-gift-drop {
-    0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.8); opacity: 0; }
-    15% { opacity: 1; }
-    85% { opacity: 0.9; }
-    100% { transform: translate3d(10px, 95px, 0) rotate(18deg) scale(1); opacity: 0; }
+    0%   { transform: translate3d(0, 0, 0) rotate(-8deg) scale(0.65); opacity: 0; }
+    12%  { opacity: 1; }
+    35%  { transform: translate3d(-14px, 38px, 0) rotate(10deg) scale(0.95); }
+    68%  { transform: translate3d(14px, 82px, 0) rotate(-9deg) scale(1); opacity: 0.95; }
+    100% { transform: translate3d(-6px, 130px, 0) rotate(8deg) scale(0.92); opacity: 0; }
+  }
+  @keyframes lw-reindeer-gallop {
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(-3deg); }
+    50%      { transform: translate3d(0, -4px, 0) rotate(4deg); }
+  }
+  @keyframes lw-dragon-wave-a {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50%      { transform: translate3d(0, -5px, 0); }
+  }
+  @keyframes lw-dragon-wave-b {
+    0%, 100% { transform: translate3d(0, -4px, 0); }
+    50%      { transform: translate3d(0, 4px, 0); }
+  }
+  @keyframes lw-stardust {
+    0%   { transform: translate3d(0, 0, 0) scale(0.4); opacity: 0; }
+    30%  { opacity: 0.95; }
+    100% { transform: translate3d(-28px, 8px, 0) scale(1.1); opacity: 0; }
+  }
+  @keyframes lw-perch-enter {
+    0%   { transform: translate3d(0, 10px, 0) scale(0.6); opacity: 0; }
+    65%  { transform: translate3d(0, -2px, 0) scale(1.06); opacity: 1; }
+    100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
   }
   @keyframes lw-perch-bob {
-    0%, 100% { transform: translate3d(0, 0, 0); }
-    50% { transform: translate3d(0, -3px, 0); }
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+    50%      { transform: translate3d(0, -3px, 0) rotate(2deg); }
   }
   @media (prefers-reduced-motion: reduce) {
     .lw-skel::after,
     .lw-seasonal-flyby,
     .lw-seasonal-gift,
-    .lw-seasonal-perch {
+    .lw-seasonal-perch,
+    .lw-seasonal-submotion {
       animation: none !important;
     }
   }
