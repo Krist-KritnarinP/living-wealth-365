@@ -203,7 +203,7 @@ export default function WorkshopsPage() {
 
       {/* 3. FILTER & WORKSHOP CATALOG */}
       <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 space-y-8" id="workshop-catalog">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div className="flex flex-col gap-5">
           <div className="space-y-2">
             <p className="text-xs sm:text-sm font-black uppercase tracking-widest text-secondary">
               หลักสูตรเวิร์กชอป
@@ -216,40 +216,42 @@ export default function WorkshopsPage() {
             </p>
           </div>
 
-          {/* Filters */}
-          <div className="flex flex-col sm:flex-row flex-wrap gap-3 print:hidden">
-            <div className="flex flex-wrap gap-1.5 p-1 rounded-2xl bg-base-200/70 border border-base-300/60">
-              {WORKSHOP_AUDIENCES.map((aud) => (
-                <button
-                  key={aud.id}
-                  type="button"
-                  onClick={() => setSelectedAudience(aud.id)}
-                  className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
-                    selectedAudience === aud.id
-                      ? 'bg-primary text-primary-content shadow-xs'
-                      : 'text-base-content/75 hover:text-primary'
-                  }`}
-                >
-                  {aud.label}
-                </button>
-              ))}
-            </div>
+          {/* Single-Row Scrollable Filter Rails */}
+          <div className="w-full overflow-x-auto no-scrollbar pb-1 -mx-1 px-1 print:hidden">
+            <div className="inline-flex flex-nowrap items-center gap-3">
+              <div className="inline-flex flex-nowrap items-center gap-1 p-1.5 rounded-full bg-base-200/70 border border-white/75 dark:border-white/15 shrink-0">
+                {WORKSHOP_AUDIENCES.map((aud) => (
+                  <button
+                    key={aud.id}
+                    type="button"
+                    onClick={() => setSelectedAudience(aud.id)}
+                    className={`px-3.5 py-2 min-h-[40px] rounded-full text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer active:scale-[0.97] ${
+                      selectedAudience === aud.id
+                        ? 'bg-primary text-primary-content shadow-xs'
+                        : 'text-base-content/80 hover:text-primary'
+                    }`}
+                  >
+                    {aud.label}
+                  </button>
+                ))}
+              </div>
 
-            <div className="flex flex-wrap gap-1.5 p-1 rounded-2xl bg-base-200/70 border border-base-300/60">
-              {WORKSHOP_TRACKS.map((tr) => (
-                <button
-                  key={tr.id}
-                  type="button"
-                  onClick={() => setSelectedTrack(tr.id)}
-                  className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
-                    selectedTrack === tr.id
-                      ? 'bg-secondary text-secondary-content shadow-xs'
-                      : 'text-base-content/75 hover:text-primary'
-                  }`}
-                >
-                  {tr.label}
-                </button>
-              ))}
+              <div className="inline-flex flex-nowrap items-center gap-1 p-1.5 rounded-full bg-base-200/70 border border-white/75 dark:border-white/15 shrink-0">
+                {WORKSHOP_TRACKS.map((tr) => (
+                  <button
+                    key={tr.id}
+                    type="button"
+                    onClick={() => setSelectedTrack(tr.id)}
+                    className={`px-3.5 py-2 min-h-[40px] rounded-full text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer active:scale-[0.97] ${
+                      selectedTrack === tr.id
+                        ? 'bg-secondary text-secondary-content shadow-xs'
+                        : 'text-base-content/80 hover:text-primary'
+                    }`}
+                  >
+                    {tr.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>

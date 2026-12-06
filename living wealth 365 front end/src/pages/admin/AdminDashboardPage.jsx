@@ -213,35 +213,38 @@ export default function AdminDashboardPage() {
               <Search className="w-4 h-4 text-base-content/50 absolute left-4 top-1/2 -translate-y-1/2" />
             </div>
 
-            {/* Status Filter Glass Pills */}
-            <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-base-200/50 border border-base-300/60">
-              {[
-                { id: 'ALL', label: t('total'), count: totalLeads },
-                { id: 'NEW', label: t('statusNew'), count: newLeads },
-                { id: 'CONTACTED', label: t('statusContacted'), count: contactedLeads },
-                { id: 'CLOSED', label: t('statusClosed'), count: closedLeads },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => setFilterStatus(tab.id)}
-                  className={`btn btn-xs sm:btn-sm rounded-xl font-bold transition-all gap-1.5 ${
-                    filterStatus === tab.id
-                      ? 'bg-primary text-white shadow-xs'
-                      : 'btn-ghost text-base-content/70 hover:bg-base-200'
-                  }`}
-                >
-                  <span>{tab.label}</span>
-                  <span
-                    className={`badge badge-xs text-[10px] font-bold ${
+            {/* Status Filter Single-Row Scrollable Glass Rail */}
+            <div className="max-w-full overflow-x-auto no-scrollbar pb-0.5">
+              <div className="inline-flex flex-nowrap items-center gap-1 p-1 rounded-full bg-base-200/60 border border-white/70 dark:border-white/15">
+                {[
+                  { id: 'ALL', label: t('total'), count: totalLeads },
+                  { id: 'NEW', label: t('statusNew'), count: newLeads },
+                  { id: 'CONTACTED', label: t('statusContacted'), count: contactedLeads },
+                  { id: 'CLOSED', label: t('statusClosed'), count: closedLeads },
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setFilterStatus(tab.id)}
+                    className={`px-3.5 py-2 min-h-[38px] rounded-full text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 transition-colors inline-flex items-center gap-1.5 cursor-pointer active:scale-[0.97] ${
                       filterStatus === tab.id
-                        ? 'bg-white/20 text-white'
-                        : 'bg-base-300 text-base-content/70'
+                        ? 'bg-primary text-primary-content shadow-xs'
+                        : 'text-base-content/80 hover:bg-base-100/70 hover:text-primary'
                     }`}
                   >
-                    {tab.count}
-                  </span>
-                </button>
-              ))}
+                    <span>{tab.label}</span>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums ${
+                        filterStatus === tab.id
+                          ? 'bg-white/20 text-primary-content'
+                          : 'bg-base-300/80 text-base-content/80'
+                      }`}
+                    >
+                      {tab.count}
+                    </span>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 

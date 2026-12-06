@@ -207,7 +207,7 @@ export default function NonLifeInsurancePage() {
 
       {/* 3. PLANS CATALOG & CATEGORY FILTER */}
       <section id="non-life-plans-section" className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 space-y-8 scroll-mt-24">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-base-300/60 pb-4">
+        <div className="flex flex-col gap-4 border-b border-base-300/60 pb-5">
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-secondary">
               COMPARE NON-LIFE PLANS
@@ -220,31 +220,33 @@ export default function NonLifeInsurancePage() {
             </p>
           </div>
 
-          {/* Category Filter Pills */}
-          <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-base-200/80 border border-base-300/40">
-            {filterTabs.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setSelectedCategory(tab.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer ${
-                  selectedCategory === tab.id
-                    ? 'bg-primary text-primary-content shadow-xs'
-                    : 'text-base-content/75 hover:bg-base-100 hover:text-primary'
-                }`}
-              >
-                <span>{tab.label}</span>
-                <span
-                  className={`px-1.5 py-0.5 rounded-full text-[10px] ${
+          {/* Single-Row Scrollable Category Filter Rail */}
+          <div className="w-full overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
+            <div className="inline-flex flex-nowrap items-center gap-1.5 p-1.5 rounded-full bg-base-200/70 border border-white/75 dark:border-white/15 shadow-xs">
+              {filterTabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setSelectedCategory(tab.id)}
+                  className={`px-3.5 py-2 min-h-[40px] rounded-full text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 transition-colors flex items-center gap-1.5 cursor-pointer active:scale-[0.97] ${
                     selectedCategory === tab.id
-                      ? 'bg-primary-content/20 text-primary-content'
-                      : 'bg-base-300/70 text-primary'
+                      ? 'bg-primary text-primary-content shadow-xs'
+                      : 'text-base-content/80 hover:bg-base-100/80 hover:text-primary'
                   }`}
                 >
-                  {tab.count}
-                </span>
-              </button>
-            ))}
+                  <span>{tab.label}</span>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[11px] tabular-nums ${
+                      selectedCategory === tab.id
+                        ? 'bg-primary-content/20 text-primary-content'
+                        : 'bg-base-300/70 text-primary'
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 

@@ -462,6 +462,14 @@
   animation: draw-svg-line 2.8s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards;
 }
 
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .btn,
   .hover-card-elevate,

@@ -80,3 +80,11 @@
 - **Sidebar & Chrome Fixes**:
   - `DashboardLayout.jsx`: Fixed truncated Admin sidebar labels (removed parenthetical suffixes and decorative `New`/`Live`/`Audit` pill tags), added full collapse/expand toggle in both sidebar header & topbar (`⌘B` / `Ctrl+B`), widened expanded rail (`272px–288px`) with zero `truncate` clipping, and replaced noisy `CRM ADVISOR` topbar badge with clean page breadcrumb.
   - `Navbar.jsx`, `Footer.jsx`, `StatusBadge.jsx`, `HomePage.jsx`, `HomeToolsStrip.jsx`, `HomeEditorialOfferings.jsx`, `HomeSoftConnect.jsx`, `PlanCard.jsx`, `ProductCard.jsx`, and Admin CMS / Member Portal headers polished for high contrast, generous touch targets (`min-h-[44px]`), and zero visual clutter.
+
+## Planned Backlog: Authentication & Identity Upgrades (Added Dec 5, 2026 — Pending Research & Design)
+รายการที่ต้องศึกษาข้อจำกัด วิธีทำ และวางแผนก่อนลงมือพัฒนา:
+1. **Reset Password via Email**: ระบบลืมรหัสผ่านและส่งลิงก์/โทเค็นรีเซ็ตผ่านอีเมล (ต้องศึกษาผู้ให้บริการส่งอีเมลที่รองรับโดเมน `livingwealth365.com` เช่น Resend / SMTP `Merp@livingwealth365.com`, การตั้งค่า SPF/DKIM/DMARC, Token expiry & rate-limit)
+2. **Social Login (Google / Gmail & Facebook OAuth)**:
+   - **Google OAuth 2.0**: การตั้งค่า Google Cloud Console, OAuth Consent Screen, Authorized Redirect URIs (`livingwealth365.com`), และ Account Linking กับบัญชีที่สมัครด้วยอีเมลเดิม
+   - **Facebook Login**: ข้อจำกัดของ Meta App Review / Business Verification, Privacy Policy URL & Data Deletion Callback URL (บังคับโดย Meta), และกรณีผู้ใช้ Facebook ไม่มีอีเมลผูกไว้
+3. **Account Verification (การยืนยันตัวตน)**: ยืนยันอีเมลตอนสมัครสมาชิก (Email Verification) หรือ OTP/2FA ตามระดับความจำเป็นและประสบการณ์ใช้งานของกลุ่มเป้าหมายวัย 30–70 ปี

@@ -88,46 +88,56 @@ export default function JournalPage() {
         </div>
       </section>
 
-      {/* 2. DUAL FILTER BARS (PILLARS & TYPES) */}
-      <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 space-y-4">
-        {/* Pillar Pills */}
-        <div className="flex flex-wrap items-center gap-2 pb-1">
-          <span className="text-xs font-bold zen-muted uppercase tracking-wider shrink-0 mr-1">
-            เสาหลัก:
-          </span>
-          {pillars.map((p) => (
-            <button
-              key={p.id}
-              onClick={() => setSelectedPillar(p.id)}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold shrink-0 transition-all ${
-                selectedPillar === p.id
-                  ? 'bg-primary text-white shadow-xs'
-                  : 'bg-base-200/60 text-base-content/75 hover:bg-base-200 hover:text-primary'
-              }`}
-            >
-              {p.label}
-            </button>
-          ))}
+      {/* 2. DUAL SINGLE-ROW SCROLLABLE FILTER RAILS (PILLARS & TYPES) */}
+      <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 space-y-3">
+        {/* Pillar Rail */}
+        <div className="w-full overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
+          <div className="inline-flex flex-nowrap items-center gap-1.5">
+            <span className="text-xs sm:text-sm font-bold text-base-content/75 whitespace-nowrap shrink-0 mr-1">
+              เสาหลัก:
+            </span>
+            <div className="inline-flex flex-nowrap items-center gap-1 p-1 rounded-full bg-base-200/70 border border-white/75 dark:border-white/15">
+              {pillars.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => setSelectedPillar(p.id)}
+                  className={`px-3.5 py-2 min-h-[40px] rounded-full text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer active:scale-[0.97] ${
+                    selectedPillar === p.id
+                      ? 'bg-primary text-primary-content shadow-xs'
+                      : 'text-base-content/80 hover:bg-base-100/80 hover:text-primary'
+                  }`}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
 
-        {/* Type Pills */}
-        <div className="flex flex-wrap items-center gap-2 pb-1">
-          <span className="text-xs font-bold zen-muted uppercase tracking-wider shrink-0 mr-1">
-            รูปแบบ:
-          </span>
-          {types.map((t) => (
-            <button
-              key={t.id}
-              onClick={() => setSelectedType(t.id)}
-              className={`px-3 py-1 rounded-xl text-xs font-semibold shrink-0 transition-all ${
-                selectedType === t.id
-                  ? 'bg-secondary text-white font-bold shadow-xs'
-                  : 'bg-base-100 border border-base-300 text-base-content/70 hover:border-secondary'
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
+        {/* Type Rail */}
+        <div className="w-full overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
+          <div className="inline-flex flex-nowrap items-center gap-1.5">
+            <span className="text-xs sm:text-sm font-bold text-base-content/75 whitespace-nowrap shrink-0 mr-1">
+              รูปแบบ:
+            </span>
+            <div className="inline-flex flex-nowrap items-center gap-1 p-1 rounded-full bg-base-200/70 border border-white/75 dark:border-white/15">
+              {types.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setSelectedType(t.id)}
+                  className={`px-3.5 py-1.5 min-h-[38px] rounded-full text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer active:scale-[0.97] ${
+                    selectedType === t.id
+                      ? 'bg-secondary text-secondary-content shadow-xs'
+                      : 'text-base-content/80 hover:bg-base-100/80 hover:text-primary'
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
