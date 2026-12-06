@@ -15,6 +15,7 @@ import ProtectedRoute from './components/common/ProtectedRoute';
 import VisualEditBar from './components/common/VisualEditBar';
 import VisualEditModal from './components/common/VisualEditModal';
 import AmbientBokeh from './components/common/AmbientBokeh';
+import SeasonalOverlay from './components/common/SeasonalOverlay';
 import CartDrawer from './components/common/CartDrawer';
 import { PageSkeleton, ArticleDetailSkeleton, DashboardSkeleton } from './components/common/Skeletons';
 
@@ -86,6 +87,7 @@ function AppShell() {
     <div className="min-h-screen w-full flex flex-col bg-base-100 text-base-content antialiased selection:bg-secondary/30 selection:text-secondary relative">
       {/* Unified Apple Liquid Glass Ambient Bokeh across Public, Customer Account & Admin */}
       <AmbientBokeh />
+      {!isDashboard && <SeasonalOverlay />}
 
       {/* Show marketing navbar only on public pages */}
       {!isDashboard && <Navbar />}

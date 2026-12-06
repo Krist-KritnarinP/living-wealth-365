@@ -164,10 +164,100 @@ export default function AdminSiteCustomizerPage() {
         </div>
 
         {/* ======================================================== */}
-        {/* TAB 1: ANNOUNCEMENT & BRAND */}
+        {/* TAB 1: SEASONAL THEME, ANNOUNCEMENT & BRAND */}
         {/* ======================================================== */}
         {activeTab === 'announcement' && (
           <div className="space-y-6">
+            {/* 0. Seasonal Festive Theme Switcher */}
+            <div className="zen-surface rounded-3xl p-6 sm:p-8 border border-base-300/60 shadow-xs space-y-5">
+              <div className="border-b border-base-300/60 pb-4">
+                <h3 className="text-lg font-bold text-primary flex items-center gap-2">
+                  <Sparkles className="w-5 h-5 text-secondary shrink-0" />
+                  <span>ธีมเทศกาลประจำฤดูกาล (Seasonal Theme)</span>
+                </h3>
+                <p className="text-xs sm:text-sm zen-muted mt-0.5">
+                  สลับการตกแต่งหน้าเว็บสาธารณะได้ทันทีใน 1 คลิก (ซ่อนอัตโนมัติในหน้า Admin และรองรับโหมดลดการเคลื่อนไหว)
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {[
+                  {
+                    id: 'NONE',
+                    title: 'ปกติ (ปิดเทศกาล)',
+                    desc: 'แสดงหน้าเว็บสไตล์ Apple Liquid Glass ปกติ ไม่มีของตกแต่งเทศกาล',
+                  },
+                  {
+                    id: 'CHRISTMAS',
+                    title: 'คริสต์มาส (Christmas)',
+                    desc: 'หิมะตกนุ่มๆ 60fps + หมวกซานต้าเกาะโลโก้ + หิมะเกาะปุ่ม + ซานต้าจิ๋วท้ายเว็บ',
+                  },
+                  {
+                    id: 'CHINESE_NEW_YEAR',
+                    title: 'ตรุษจีน (Chinese New Year)',
+                    desc: 'กลีบดอกเหมย & ประกายทองลอย + โคมแดงเกาะโลโก้ + เหรียญนำโชค + คำอวยพรท้ายเว็บ',
+                  },
+                ].map((opt) => {
+                  const active = (content?.seasonal?.theme || 'NONE') === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => {
+                        handleFieldChange('seasonal.theme', opt.id);
+                        handleSaveNotification();
+                      }}
+                      className={`text-left p-4 rounded-2xl border transition-all cursor-pointer space-y-1 ${
+                        active
+                          ? 'bg-primary/10 border-primary ring-1 ring-primary/30'
+                          : 'bg-base-100/60 border-base-300/70 hover:border-primary/40'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-bold text-primary">{opt.title}</span>
+                        {active && <Check className="w-4 h-4 text-primary shrink-0" />}
+                      </div>
+                      <p className="text-xs text-base-content/75 leading-relaxed">{opt.desc}</p>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {(content?.seasonal?.theme || 'NONE') !== 'NONE' && (
+                <div className="flex flex-wrap items-center gap-6 pt-3 border-t border-base-300/40">
+                  <label className="cursor-pointer inline-flex items-center gap-2.5">
+                    <input
+                      type="checkbox"
+                      checked={content?.seasonal?.showParticles !== false}
+                      onChange={(e) => {
+                        handleFieldChange('seasonal.showParticles', e.target.checked);
+                        handleSaveNotification();
+                      }}
+                      className="toggle toggle-primary toggle-sm"
+                    />
+                    <span className="text-xs sm:text-sm font-semibold">
+                      เปิดเอฟเฟกต์เคลื่อนไหว (หิมะ / ประกายทอง)
+                    </span>
+                  </label>
+
+                  <label className="cursor-pointer inline-flex items-center gap-2.5">
+                    <input
+                      type="checkbox"
+                      checked={content?.seasonal?.showAccents !== false}
+                      onChange={(e) => {
+                        handleFieldChange('seasonal.showAccents', e.target.checked);
+                        handleSaveNotification();
+                      }}
+                      className="toggle toggle-primary toggle-sm"
+                    />
+                    <span className="text-xs sm:text-sm font-semibold">
+                      เปิดของตกแต่งเกาะโลโก้ / ปุ่ม / ท้ายเว็บ
+                    </span>
+                  </label>
+                </div>
+              )}
+            </div>
+
             <div className="zen-surface rounded-3xl p-6 sm:p-8 border border-base-300/60 shadow-xs space-y-6">
               <div className="flex items-center justify-between border-b border-base-300/60 pb-4">
                 <div>

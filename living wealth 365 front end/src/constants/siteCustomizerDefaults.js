@@ -1,5 +1,12 @@
 // Default Curated Content for Living Wealth 365
 export const DEFAULT_SITE_CONTENT = {
+  // 0. Seasonal Festive Theme ('NONE' | 'CHRISTMAS' | 'CHINESE_NEW_YEAR')
+  seasonal: {
+    theme: 'CHRISTMAS',
+    showParticles: true,
+    showAccents: true,
+  },
+
   // 1. Top Announcement Bar (Disabled by default for clean floating Liquid Glass header)
   announcement: {
     enabled: false,

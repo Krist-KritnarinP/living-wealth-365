@@ -4,12 +4,14 @@ import { ROUTES } from '../../constants/routes';
 import BrandLogo from './BrandLogo';
 import { useSiteCustomizer } from '../../context/SiteCustomizerContext';
 import EditableText from './EditableText';
+import { SeasonalFooterBanner } from './SeasonalAccents';
 
 export default function Footer() {
   const { content } = useSiteCustomizer();
 
   return (
     <footer className="w-full mt-20 border-t border-base-300/40 zen-surface">
+      <SeasonalFooterBanner />
       <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 py-12 lg:py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
           {/* Col 1: Brand Info & Philosophy */}

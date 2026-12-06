@@ -31,6 +31,7 @@ import { useCart } from '../../context/CartContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { ROUTES } from '../../constants/routes';
 import BrandLogo from './BrandLogo';
+import { SeasonalLogoBadge } from './SeasonalAccents';
 
 export default function Navbar() {
   const { theme, toggleTheme, currentUser, wishlist } = useAuth();
@@ -165,9 +166,10 @@ export default function Navbar() {
         {/* Brand Logo & Identity */}
         <Link
           to={ROUTES.HOME}
-          className="flex items-center gap-1.5 sm:gap-2 group shrink-0"
+          className="relative flex items-center gap-1.5 sm:gap-2 group shrink-0"
           aria-label="Living Wealth 365 หน้าแรก"
         >
+          <SeasonalLogoBadge />
           <BrandLogo collapsed={true} size="sm" className="sm:hidden shrink-0" />
           <BrandLogo size="sm" className="hidden sm:block sm:h-8 2xl:h-9 w-auto group-hover:scale-105 transition-transform duration-300 shrink-0" />
           <span className="hidden min-[360px]:inline text-sm sm:text-base xl:text-sm 2xl:text-xl font-black tracking-tight text-primary leading-tight whitespace-nowrap notranslate" translate="no">

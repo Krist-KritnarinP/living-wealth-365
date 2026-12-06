@@ -6,6 +6,7 @@ import { useSiteCustomizer } from '../../context/SiteCustomizerContext';
 import { ROUTES } from '../../constants/routes';
 import EditableText from '../../components/common/EditableText';
 import HandDrawnUnderline from '../../components/common/HandDrawnUnderline';
+import { SeasonalButtonCap } from '../../components/common/SeasonalAccents';
 import HeroLightMeshStage from '../../components/home/HeroLightMeshStage';
 import AdvisoryStepRows from '../../components/home/AdvisoryStepRows';
 import HomeToolsStrip from '../../components/home/HomeToolsStrip';
@@ -80,8 +81,9 @@ export default function HomePage() {
               <div className="flex flex-wrap items-center gap-3.5 pt-1">
                 <a
                   href="#lifemap"
-                  className="btn btn-primary btn-lg rounded-full font-bold px-8 gap-2 text-base sm:text-lg shadow-sm"
+                  className="relative btn btn-primary btn-lg rounded-full font-bold px-8 gap-2 text-base sm:text-lg shadow-sm overflow-visible"
                 >
+                  <SeasonalButtonCap />
                   <Compass className="w-5 h-5 shrink-0" aria-hidden="true" />
                   <EditableText
                     fieldKey="hero.primaryBtnText"
