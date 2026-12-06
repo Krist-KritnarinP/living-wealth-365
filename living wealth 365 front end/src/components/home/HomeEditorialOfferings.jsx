@@ -143,20 +143,20 @@ export default function HomeEditorialOfferings({
               <p className="text-sm sm:text-base text-base-content/80 leading-relaxed max-w-2xl">
                 เปรียบเทียบแผนประกันสุขภาพเหมาจ่าย โรคร้ายแรง อุบัติเหตุ และบำนาญหลังเกษียณอย่างเป็นระบบ ช่วยโอนย้ายความเสี่ยงและใช้สิทธิลดหย่อนภาษีให้เหมาะกับจังหวะชีวิต
               </p>
-              <div className="flex flex-wrap items-center gap-5 pt-1">
+              <div className="flex flex-wrap items-center gap-2 pt-1 -ml-3.5">
                 <Link
                   to={ROUTES.WEALTH}
-                  className="inline-flex items-center gap-2 text-sm sm:text-base font-bold text-primary hover:text-secondary transition-colors"
+                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-sm sm:text-base font-bold text-primary hover:bg-[#FFB53B] hover:text-[#332100] transition-colors"
                 >
                   <span>สำรวจแผนประกัน AIA &amp; คัดกรองประมาณการเบี้ย</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                 </Link>
                 <Link
                   to={ROUTES.NON_LIFE}
-                  className="inline-flex items-center gap-2 text-sm sm:text-base font-bold text-secondary hover:text-primary transition-colors"
+                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-sm sm:text-base font-bold text-primary hover:bg-[#FFB53B] hover:text-[#332100] transition-colors"
                 >
                   <span>ประกันวินาศภัย (รถยนต์ บ้าน &amp; เดินทาง)</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                 </Link>
               </div>
             </div>
