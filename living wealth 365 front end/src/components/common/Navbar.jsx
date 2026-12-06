@@ -111,6 +111,12 @@ export default function Navbar() {
       icon: Calculator,
       items: [
         {
+          label: language === 'th' ? 'ศูนย์รวมเครื่องมือทั้งหมด' : 'All Financial Tools Hub',
+          desc: language === 'th' ? 'เครื่องคำนวณและชุดวางแผนชีวิตการเงินของ LW365 ทั้งหมด' : 'Explore the complete LW365 financial tools suite',
+          path: ROUTES.TOOLS,
+          icon: Brain,
+        },
+        {
           label: language === 'th' ? 'คำนวณงบและแผนเกษียณ' : 'Retirement Budget & Planner',
           desc: language === 'th' ? 'สำรวจค่าใช้จ่ายหลังเกษียณ เงินเฟ้อ และกราฟเงินสะสม' : 'Plan retirement expenses, inflation & projection',
           path: ROUTES.TOOL_RETIREMENT_BUDGET,
@@ -121,12 +127,6 @@ export default function Navbar() {
           desc: language === 'th' ? 'ประเมินฐานภาษีบุคคลธรรมดาและสิทธิลดหย่อนประจำปี' : 'Personal income tax & deduction estimator',
           path: ROUTES.TAX,
           icon: Calculator,
-        },
-        {
-          label: language === 'th' ? 'ศูนย์รวมเครื่องมือทั้งหมด' : 'All Financial Tools Hub',
-          desc: language === 'th' ? 'เครื่องคำนวณและชุดวางแผนชีวิตการเงินของ LW365 ทั้งหมด' : 'Explore the complete LW365 financial tools suite',
-          path: ROUTES.TOOLS,
-          icon: Brain,
         },
       ],
     },

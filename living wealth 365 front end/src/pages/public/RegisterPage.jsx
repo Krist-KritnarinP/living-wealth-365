@@ -307,12 +307,12 @@ export default function RegisterPage() {
               </span>
             )}
 
-            {/* เกจวัดความยากของรหัสผ่าน (Password Strength Meter) */}
+            {/* ระดับความปลอดภัยของรหัสผ่าน (Password Strength Meter) */}
             <div className="p-3 rounded-2xl bg-base-200/60 border border-base-300 space-y-2.5">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-base-content/80 flex items-center gap-1">
                   <ShieldCheck className="w-3.5 h-3.5 text-primary" />
-                  เกจวัดความยากของรหัสผ่าน
+                  ระดับความปลอดภัยของรหัสผ่าน
                 </span>
                 <span className="text-[11px] text-base-content/60">
                   {passwordStrength.percent}%

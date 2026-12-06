@@ -50,7 +50,7 @@ const ADVISORY_STEPS = [
  * with Apple Liquid Glass surface + subtle desktop-only 3D light-catch tilt
  * (tilt automatically disabled on touch/mobile & prefers-reduced-motion).
  */
-export default function AdvisoryStepRows({ plansCount = 0, postsCount = 0 }) {
+export default function AdvisoryStepRows() {
   const [activeId, setActiveId] = useState('explore');
   const cardRef = useRef(null);
 
@@ -96,12 +96,6 @@ export default function AdvisoryStepRows({ plansCount = 0, postsCount = 0 }) {
             เส้นทางวางแผนชีวิต 3 ขั้นตอน
           </span>
         </div>
-
-        {(plansCount > 0 || postsCount > 0) && (
-          <span className="text-xs font-semibold text-base-content/70 tabular-nums shrink-0">
-            {plansCount} แผน • {postsCount} บทความ
-          </span>
-        )}
       </div>
 
       {/* Expandable Interactive Step Rows */}
