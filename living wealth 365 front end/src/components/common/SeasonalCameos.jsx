@@ -106,9 +106,9 @@ export default function SeasonalCameos({ theme, showFlyby = true, showPerch = tr
 
         const left =
           entry.side === 'right'
-            ? rect.right - layerRect.left - 44
+            ? rect.right - layerRect.left - 34
             : rect.left - layerRect.left + 8;
-        const top = rect.top - layerRect.top - 30;
+        const top = rect.top - layerRect.top - 22;
         next.push({ key: entry.key, left, top });
       }
       setPerches(next);
@@ -182,32 +182,72 @@ export default function SeasonalCameos({ theme, showFlyby = true, showPerch = tr
               willChange: 'transform, opacity',
             }}
           >
-            {/* Inner continuous sine-wave soar (separate from linear X glide = 0 stuttering) */}
+            {/* Inner continuous sine-wave soar + live GPU puppet body motion */}
             <div
               className="lw-seasonal-submotion relative"
               style={{ animation: 'lw-soar-y 2.8s ease-in-out infinite' }}
             >
-              <img
-                src={flybySrc}
-                alt=""
-                decoding="async"
-                className={
-                  theme === 'CHRISTMAS'
-                    ? 'w-32 sm:w-44 h-auto drop-shadow-sm select-none'
-                    : 'w-36 sm:w-48 h-auto drop-shadow-sm select-none'
-                }
-              />
+              {theme === 'CHRISTMAS' ? (
+                /* Half-size Santa Sleigh: Sleigh rocks smoothly + Reindeer actively gallops */
+                <div className="relative w-20 sm:w-24 aspect-2/1 select-none">
+                  <img
+                    src={flybySrc}
+                    alt=""
+                    decoding="async"
+                    className="lw-seasonal-submotion absolute inset-0 w-full h-full object-contain drop-shadow-xs"
+                    style={{
+                      clipPath: 'inset(0 43% 0 0)',
+                      transformOrigin: '30% 60%',
+                      animation: 'lw-sleigh-glide 0.9s ease-in-out infinite',
+                    }}
+                  />
+                  <img
+                    src={flybySrc}
+                    alt=""
+                    decoding="async"
+                    className="lw-seasonal-submotion absolute inset-0 w-full h-full object-contain drop-shadow-xs"
+                    style={{
+                      clipPath: 'inset(0 0 0 54%)',
+                      transformOrigin: '75% 60%',
+                      animation: 'lw-reindeer-stride 0.56s ease-in-out infinite',
+                    }}
+                  />
+                </div>
+              ) : (
+                /* Half-size Imperial Dragon: 4-slice traveling sine-wave swimming spine */
+                <div className="relative w-24 sm:w-28 aspect-[2.36/1] select-none">
+                  {[
+                    { clip: 'inset(0 73% 0 0)', delay: '0s', origin: '15% 50%' },
+                    { clip: 'inset(0 48% 0 24%)', delay: '-0.18s', origin: '40% 50%' },
+                    { clip: 'inset(0 24% 0 49%)', delay: '-0.36s', origin: '65% 50%' },
+                    { clip: 'inset(0 0 0 73%)', delay: '-0.54s', origin: '85% 50%' },
+                  ].map((slice) => (
+                    <img
+                      key={slice.delay}
+                      src={flybySrc}
+                      alt=""
+                      decoding="async"
+                      className="lw-seasonal-submotion absolute inset-0 w-full h-full object-contain drop-shadow-xs"
+                      style={{
+                        clipPath: slice.clip,
+                        transformOrigin: slice.origin,
+                        animation: `lw-dragon-swim 0.85s ease-in-out ${slice.delay} infinite`,
+                      }}
+                    />
+                  ))}
+                </div>
+              )}
 
               {/* Swaying Parachute Gift Drops (Christmas) or Lucky Red Envelopes (CNY) */}
               <div
-                className="lw-seasonal-gift absolute left-8 top-10"
-                style={{ animation: 'lw-gift-drop 3.4s ease-in-out 2.0s forwards', opacity: 0 }}
+                className="lw-seasonal-gift absolute left-4 top-6"
+                style={{ animation: 'lw-gift-drop 3.2s ease-in-out 2.0s forwards', opacity: 0 }}
               >
                 <FallingGiftSvg theme={theme} color="#B62B1C" />
               </div>
               <div
-                className="lw-seasonal-gift absolute left-6 top-10"
-                style={{ animation: 'lw-gift-drop 3.6s ease-in-out 5.4s forwards', opacity: 0 }}
+                className="lw-seasonal-gift absolute left-3 top-6"
+                style={{ animation: 'lw-gift-drop 3.4s ease-in-out 5.2s forwards', opacity: 0 }}
               >
                 <FallingGiftSvg theme={theme} color="#236449" />
               </div>
@@ -237,7 +277,7 @@ export default function SeasonalCameos({ theme, showFlyby = true, showPerch = tr
                 src={perchSrc}
                 alt=""
                 decoding="async"
-                className="w-10 h-auto drop-shadow-xs select-none"
+                className="w-7 sm:w-8 h-auto drop-shadow-xs select-none"
               />
             </div>
           ))}
