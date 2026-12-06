@@ -602,12 +602,42 @@ dialog::backdrop {
   );
   animation: lw-shimmer 1.4s ease-in-out infinite;
 }
-@keyframes lw-shimmer {
-  100% { transform: translateX(100%); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .lw-skel::after { animation: none; }
-}
+  @keyframes lw-shimmer {
+    100% { transform: translateX(100%); }
+  }
+  /* Seasonal Cameo Flyby & Gift Drop (GPU transform/opacity only) */
+  @keyframes lw-fly-ltr {
+    0% { transform: translate3d(-160px, 0, 0); opacity: 0; }
+    6% { opacity: 1; }
+    50% { transform: translate3d(50vw, -14px, 0); }
+    94% { opacity: 1; }
+    100% { transform: translate3d(calc(100vw + 160px), 6px, 0); opacity: 0; }
+  }
+  @keyframes lw-fly-rtl {
+    0% { transform: translate3d(calc(100vw + 160px), 0, 0) scaleX(-1); opacity: 0; }
+    6% { opacity: 1; }
+    50% { transform: translate3d(50vw, -14px, 0) scaleX(-1); }
+    94% { opacity: 1; }
+    100% { transform: translate3d(-160px, 6px, 0) scaleX(-1); opacity: 0; }
+  }
+  @keyframes lw-gift-drop {
+    0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.8); opacity: 0; }
+    15% { opacity: 1; }
+    85% { opacity: 0.9; }
+    100% { transform: translate3d(10px, 95px, 0) rotate(18deg) scale(1); opacity: 0; }
+  }
+  @keyframes lw-perch-bob {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(0, -3px, 0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lw-skel::after,
+    .lw-seasonal-flyby,
+    .lw-seasonal-gift,
+    .lw-seasonal-perch {
+      animation: none !important;
+    }
+  }
 
 /* Day Mode (zen-light): map yellow text & hover text utilities to Accent / Error (#B62B1C) for legibility on Cloud Dancer */
 [data-theme="zen-light"] :is(

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Snowflake, Sparkles, Pause, Play } from 'lucide-react';
 import { useSiteCustomizer } from '../../context/SiteCustomizerContext';
+import SeasonalCameos from './SeasonalCameos';
 
 const MUTE_KEY = 'lw365_seasonal_muted';
 
@@ -15,6 +16,7 @@ export default function SeasonalOverlay() {
   const { content } = useSiteCustomizer();
   const seasonalTheme = content?.seasonal?.theme || 'NONE';
   const showParticles = content?.seasonal?.showParticles !== false;
+  const showAccents = content?.seasonal?.showAccents !== false;
 
   const [muted, setMuted] = useState(() => {
     try {
@@ -162,13 +164,14 @@ export default function SeasonalOverlay() {
     };
   }, [isActive, muted, seasonalTheme]);
 
-  if (!isActive) return null;
+  const isThemeOn = seasonalTheme === 'CHRISTMAS' || seasonalTheme === 'CHINESE_NEW_YEAR';
+  if (!isThemeOn) return null;
 
   const isChristmas = seasonalTheme === 'CHRISTMAS';
 
   return (
     <>
-      {!muted && (
+      {isActive && !muted && (
         <canvas
           ref={canvasRef}
           aria-hidden="true"
@@ -176,28 +179,37 @@ export default function SeasonalOverlay() {
         />
       )}
 
+      {/* Rare random sky flyby (Santa sleigh / Lucky Dragon) & random tiny button perches */}
+      <SeasonalCameos
+        theme={seasonalTheme}
+        showFlyby={isActive && !muted}
+        showPerch={showAccents}
+      />
+
       {/* Quiet visitor toggle in bottom-left to pause/resume seasonal motion */}
-      <button
-        type="button"
-        onClick={handleToggleMute}
-        className="fixed bottom-4 left-4 z-40 lw-glass-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-primary cursor-pointer print:hidden"
-        title={muted ? 'เปิดเอฟเฟกต์เทศกาล' : 'พักเอฟเฟกต์เทศกาล'}
-        aria-label={muted ? 'เปิดเอฟเฟกต์เทศกาล' : 'พักเอฟเฟกต์เทศกาล'}
-      >
-        {isChristmas ? (
-          <Snowflake className="w-3.5 h-3.5 text-primary shrink-0" aria-hidden="true" />
-        ) : (
-          <Sparkles className="w-3.5 h-3.5 text-secondary shrink-0" aria-hidden="true" />
-        )}
-        <span className="hidden sm:inline">
-          {muted ? (isChristmas ? 'เปิดหิมะ' : 'เปิดประกายทอง') : isChristmas ? 'พักหิมะ' : 'พักเอฟเฟกต์'}
-        </span>
-        {muted ? (
-          <Play className="w-3 h-3 shrink-0" aria-hidden="true" />
-        ) : (
-          <Pause className="w-3 h-3 shrink-0" aria-hidden="true" />
-        )}
-      </button>
+      {isActive && (
+        <button
+          type="button"
+          onClick={handleToggleMute}
+          className="fixed bottom-4 left-4 z-40 lw-glass-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-primary cursor-pointer print:hidden"
+          title={muted ? 'เปิดเอฟเฟกต์เทศกาล' : 'พักเอฟเฟกต์เทศกาล'}
+          aria-label={muted ? 'เปิดเอฟเฟกต์เทศกาล' : 'พักเอฟเฟกต์เทศกาล'}
+        >
+          {isChristmas ? (
+            <Snowflake className="w-3.5 h-3.5 text-primary shrink-0" aria-hidden="true" />
+          ) : (
+            <Sparkles className="w-3.5 h-3.5 text-secondary shrink-0" aria-hidden="true" />
+          )}
+          <span className="hidden sm:inline">
+            {muted ? (isChristmas ? 'เปิดหิมะ' : 'เปิดประกายทอง') : isChristmas ? 'พักหิมะ' : 'พักเอฟเฟกต์'}
+          </span>
+          {muted ? (
+            <Play className="w-3 h-3 shrink-0" aria-hidden="true" />
+          ) : (
+            <Pause className="w-3 h-3 shrink-0" aria-hidden="true" />
+          )}
+        </button>
+      )}
     </>
   );
 }
