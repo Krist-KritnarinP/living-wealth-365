@@ -108,22 +108,14 @@ export function SeasonalFooterBanner() {
       <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 pt-6">
         <div className="rounded-2xl bg-[#B62B1C]/8 border border-[#B62B1C]/20 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            {/* Cute Mini Santa Character SVG */}
-            <svg aria-hidden="true" viewBox="0 0 44 44" className="w-10 h-10 shrink-0">
-              {/* Hat */}
-              <path d="M10 17 C13 6, 27 4, 34 12 C28 13, 27 16, 28 18 Z" fill="#B62B1C" />
-              <circle cx="35" cy="12" r="3.2" fill="#FFFFFF" />
-              <rect x="9" y="15.5" width="22" height="4.5" rx="2.2" fill="#FFFFFF" />
-              {/* Face */}
-              <circle cx="20" cy="24" r="8.5" fill="#FDE2C8" />
-              {/* Eyes */}
-              <circle cx="17" cy="22.5" r="1.2" fill="#18283B" />
-              <circle cx="23" cy="22.5" r="1.2" fill="#18283B" />
-              {/* Rosy nose */}
-              <circle cx="20" cy="24.8" r="1.8" fill="#B62B1C" />
-              {/* Fluffy Beard */}
-              <path d="M11 26 C11 35, 16 39, 20 39 C24 39, 29 35, 29 26 C26 28, 23 27, 20 27.5 C17 27, 14 28, 11 26 Z" fill="#FFFFFF" />
-            </svg>
+            {/* Studio Mini Santa Illustration */}
+            <img
+              src="/seasonal/perch-santa.png"
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="w-12 h-auto shrink-0 drop-shadow-xs select-none"
+            />
             <div className="min-w-0">
               <div className="text-sm font-bold text-primary leading-snug">
                 Merry Christmas &amp; Happy Holidays
@@ -143,16 +135,14 @@ export function SeasonalFooterBanner() {
       <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 pt-6">
         <div className="rounded-2xl bg-[#B62B1C]/8 border border-[#FFB53B]/45 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            {/* Auspicious Red Lantern & Gold Ingot SVG */}
-            <svg aria-hidden="true" viewBox="0 0 44 44" className="w-10 h-10 shrink-0">
-              <line x1="22" y1="3" x2="22" y2="9" stroke="#FFB53B" strokeWidth="2" />
-              <rect x="16" y="9" width="12" height="3" rx="1.5" fill="#FFB53B" />
-              <ellipse cx="22" cy="21" rx="12" ry="10" fill="#B62B1C" />
-              <ellipse cx="22" cy="21" rx="6" ry="9.8" fill="none" stroke="#FFB53B" strokeWidth="1.2" opacity="0.85" />
-              <text x="22" y="25" textAnchor="middle" fill="#FFB53B" fontSize="11" fontWeight="bold">福</text>
-              <rect x="16" y="30.5" width="12" height="3" rx="1.5" fill="#FFB53B" />
-              <line x1="22" y1="33.5" x2="22" y2="41" stroke="#FFB53B" strokeWidth="2" strokeLinecap="round" />
-            </svg>
+            {/* Studio Baby Dragon Illustration */}
+            <img
+              src="/seasonal/perch-dragon.png"
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="w-12 h-auto shrink-0 drop-shadow-xs select-none"
+            />
             <div className="min-w-0">
               <div className="text-sm font-bold text-primary leading-snug">
                 ซินเจียยู่อี่ ซินนี้ฮวดไช้ • Happy Chinese New Year
