@@ -634,6 +634,10 @@ dialog::backdrop {
     0%, 100% { transform: translate3d(0, -3.5px, 0) rotate(-2.5deg); }
     50%      { transform: translate3d(0, 3.5px, 0) rotate(2.5deg); }
   }
+  @keyframes lw-bat-flap {
+    0%, 100% { transform: translate3d(0, -2.5px, 0) scaleY(1.12); }
+    50%      { transform: translate3d(0, 2.5px, 0) scaleY(0.55); }
+  }
   @keyframes lw-gift-drop {
     0%   { transform: translate3d(0, 0, 0) rotate(-6deg) scale(0.6); opacity: 0; }
     12%  { opacity: 1; }

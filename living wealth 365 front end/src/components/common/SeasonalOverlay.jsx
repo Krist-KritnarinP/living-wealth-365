@@ -10,7 +10,7 @@ const SUPPORTED_THEMES = new Set(['CHRISTMAS', 'CHINESE_NEW_YEAR', 'HALLOWEEN', 
  * SeasonalOverlay — Lightweight 60fps HTML5 2D Canvas overlay for public pages.
  * - CHRISTMAS: Gentle falling snowflakes
  * - CHINESE_NEW_YEAR: Drifting gold & crimson prosperity petals
- * - HALLOWEEN: Warm autumn amber/gold leaves & gentle twilight sparks
+ * - HALLOWEEN: Flapping mini bat flock & falling cute mini pumpkins
  * - SONGKRAN: Refreshing sky-blue water droplets & jasmine petals
  * Respects prefers-reduced-motion, pauses when tab is hidden, caps DPR at 1.5,
  * and offers a calm bottom-left toggle for visitors who prefer a still screen.
@@ -77,19 +77,39 @@ export default function SeasonalOverlay() {
     resize();
 
     const count = width < 640 ? 22 : 34;
-    const particles = Array.from({ length: count }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      r: seasonalTheme === 'CHRISTMAS' ? 2.2 + Math.random() * 3.4 : 3 + Math.random() * 4.2,
-      vy: seasonalTheme === 'SONGKRAN' ? 0.7 + Math.random() * 1.1 : 0.45 + Math.random() * 0.85,
-      vx: (Math.random() - 0.5) * 0.35,
-      phase: Math.random() * Math.PI * 2,
-      phaseSpeed: 0.012 + Math.random() * 0.015,
-      rot: Math.random() * Math.PI * 2,
-      rotSpeed: (Math.random() - 0.5) * 0.025,
-      variant: Math.random(),
-      alpha: 0.45 + Math.random() * 0.45,
-    }));
+    const particles = Array.from({ length: count }, () => {
+      const variant = Math.random();
+      const isHalloweenBat = seasonalTheme === 'HALLOWEEN' && variant < 0.48;
+      return {
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r:
+          seasonalTheme === 'CHRISTMAS'
+            ? 2.2 + Math.random() * 3.4
+            : seasonalTheme === 'HALLOWEEN'
+            ? isHalloweenBat
+              ? 4.8 + Math.random() * 3.4
+              : 5.2 + Math.random() * 3.6
+            : 3 + Math.random() * 4.2,
+        vy:
+          seasonalTheme === 'SONGKRAN'
+            ? 0.7 + Math.random() * 1.1
+            : isHalloweenBat
+            ? 0.14 + Math.random() * 0.28
+            : 0.45 + Math.random() * 0.85,
+        vx: isHalloweenBat
+          ? (Math.random() > 0.35 ? 1 : -1) * (0.75 + Math.random() * 0.95)
+          : (Math.random() - 0.5) * 0.35,
+        phase: Math.random() * Math.PI * 2,
+        phaseSpeed: isHalloweenBat
+          ? 0.045 + Math.random() * 0.035
+          : 0.012 + Math.random() * 0.015,
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.025,
+        variant,
+        alpha: 0.48 + Math.random() * 0.42,
+      };
+    });
 
     const draw = () => {
       if (!isDocVisible) {
@@ -103,16 +123,26 @@ export default function SeasonalOverlay() {
       for (let i = 0; i < particles.length; i += 1) {
         const p = particles[i];
         p.phase += p.phaseSpeed;
-        p.y += p.vy;
-        p.x += p.vx + Math.sin(p.phase) * 0.45;
-        p.rot += p.rotSpeed;
 
-        if (p.y > height + 16) {
-          p.y = -12;
+        const isHalloweenBat = seasonalTheme === 'HALLOWEEN' && p.variant < 0.48;
+        if (isHalloweenBat) {
+          p.x += p.vx;
+          p.y += p.vy + Math.sin(p.phase * 0.7) * 0.65;
+        } else {
+          p.y += p.vy;
+          p.x += p.vx + Math.sin(p.phase) * 0.45;
+          p.rot += p.rotSpeed;
+        }
+
+        if (p.y > height + 20) {
+          p.y = -16;
           p.x = Math.random() * width;
         }
-        if (p.x > width + 16) p.x = -12;
-        if (p.x < -16) p.x = width + 12;
+        if (p.y < -24) {
+          p.y = height + 16;
+        }
+        if (p.x > width + 24) p.x = -20;
+        if (p.x < -24) p.x = width + 20;
 
         if (seasonalTheme === 'CHRISTMAS') {
           ctx.beginPath();
@@ -139,19 +169,86 @@ export default function SeasonalOverlay() {
           ctx.fill();
           ctx.restore();
         } else if (seasonalTheme === 'HALLOWEEN') {
-          // Warm autumn leaves (amber/pumpkin) & golden twilight sparks
           ctx.save();
           ctx.translate(p.x, p.y);
-          ctx.rotate(p.rot);
-          ctx.beginPath();
-          ctx.ellipse(0, 0, p.r * 1.3, p.r * 0.58, 0, 0, Math.PI * 2);
-          ctx.fillStyle =
-            p.variant > 0.5
-              ? `rgba(234, 88, 12, ${(p.alpha * 0.72).toFixed(2)})`
-              : p.variant > 0.2
-              ? `rgba(255, 181, 59, ${(p.alpha * 0.82).toFixed(2)})`
-              : `rgba(109, 40, 217, ${(p.alpha * 0.52).toFixed(2)})`;
-          ctx.fill();
+          if (isHalloweenBat) {
+            // Cute flapping mini bat silhouette gliding across screen
+            const dir = p.vx >= 0 ? 1 : -1;
+            const flap = Math.sin(p.phase * 4.2);
+            const wingY = -p.r * 0.55 * flap;
+            const tipY = -p.r * 0.95 * flap;
+            ctx.scale(dir, 1);
+            ctx.rotate(flap * 0.08);
+            ctx.fillStyle = isDark
+              ? `rgba(196, 181, 253, ${(p.alpha * 0.72).toFixed(2)})`
+              : `rgba(46, 31, 68, ${(p.alpha * 0.68).toFixed(2)})`;
+
+            // Wings (left & right scalloped bat wings)
+            ctx.beginPath();
+            ctx.moveTo(0, -p.r * 0.12);
+            ctx.quadraticCurveTo(p.r * 0.65, wingY - p.r * 0.45, p.r * 1.45, tipY);
+            ctx.quadraticCurveTo(p.r * 0.95, p.r * 0.25, p.r * 0.45, p.r * 0.22);
+            ctx.lineTo(0, p.r * 0.32);
+            ctx.lineTo(-p.r * 0.45, p.r * 0.22);
+            ctx.quadraticCurveTo(-p.r * 0.95, p.r * 0.25, -p.r * 1.45, tipY);
+            ctx.quadraticCurveTo(-p.r * 0.65, wingY - p.r * 0.45, 0, -p.r * 0.12);
+            ctx.closePath();
+            ctx.fill();
+
+            // Tiny round head + pointed ears
+            ctx.beginPath();
+            ctx.arc(0, -p.r * 0.12, p.r * 0.34, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(-p.r * 0.24, -p.r * 0.32);
+            ctx.lineTo(-p.r * 0.14, -p.r * 0.68);
+            ctx.lineTo(-p.r * 0.02, -p.r * 0.36);
+            ctx.moveTo(p.r * 0.02, -p.r * 0.36);
+            ctx.lineTo(p.r * 0.14, -p.r * 0.68);
+            ctx.lineTo(p.r * 0.24, -p.r * 0.32);
+            ctx.fill();
+          } else {
+            // Cute falling mini pumpkin with stem & warm smile
+            const s = p.r;
+            ctx.rotate(Math.sin(p.phase) * 0.28);
+
+            // Tiny curved green stem
+            ctx.strokeStyle = `rgba(34, 139, 68, ${(p.alpha * 0.9).toFixed(2)})`;
+            ctx.lineWidth = Math.max(1.2, s * 0.22);
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(0, -s * 0.68);
+            ctx.quadraticCurveTo(s * 0.18, -s * 1.08, s * 0.36, -s * 1.0);
+            ctx.stroke();
+
+            // Plump pumpkin body (3 soft lobes)
+            const bodyAlpha = (p.alpha * 0.88).toFixed(2);
+            ctx.fillStyle = `rgba(234, 88, 12, ${bodyAlpha})`;
+            ctx.beginPath();
+            ctx.ellipse(-s * 0.42, 0, s * 0.52, s * 0.72, 0, 0, Math.PI * 2);
+            ctx.ellipse(s * 0.42, 0, s * 0.52, s * 0.72, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = `rgba(249, 115, 22, ${bodyAlpha})`;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, s * 0.56, s * 0.78, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Cozy smiling face (warm glowing cream-gold)
+            if (s >= 5.6) {
+              ctx.fillStyle = `rgba(254, 240, 138, ${(p.alpha * 0.92).toFixed(2)})`;
+              ctx.beginPath();
+              ctx.arc(-s * 0.26, -s * 0.12, s * 0.12, 0, Math.PI * 2);
+              ctx.arc(s * 0.26, -s * 0.12, s * 0.12, 0, Math.PI * 2);
+              ctx.fill();
+
+              ctx.strokeStyle = `rgba(254, 240, 138, ${(p.alpha * 0.92).toFixed(2)})`;
+              ctx.lineWidth = Math.max(0.9, s * 0.13);
+              ctx.beginPath();
+              ctx.arc(0, s * 0.06, s * 0.3, 0.2 * Math.PI, 0.8 * Math.PI);
+              ctx.stroke();
+            }
+          }
           ctx.restore();
         } else {
           // SONGKRAN: Refreshing sky-blue water droplets & jasmine petals
@@ -208,7 +305,7 @@ export default function SeasonalOverlay() {
   const pauseLabel = {
     CHRISTMAS: muted ? 'เปิดหิมะ' : 'พักหิมะ',
     CHINESE_NEW_YEAR: muted ? 'เปิดประกายทอง' : 'พักเอฟเฟกต์',
-    HALLOWEEN: muted ? 'เปิดใบไม้ร่วง' : 'พักเอฟเฟกต์',
+    HALLOWEEN: muted ? 'เปิดค้างคาว/ฟักทอง' : 'พักเอฟเฟกต์',
     SONGKRAN: muted ? 'เปิดสายน้ำ' : 'พักเอฟเฟกต์',
   }[seasonalTheme];
 

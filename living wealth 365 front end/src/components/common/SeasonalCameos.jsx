@@ -27,7 +27,7 @@ const THEME_ASSETS = {
 };
 
 /**
- * Tiny falling festive item dropped during flyby (parachute gift / red envelope / golden star / water drop)
+ * Tiny falling festive item dropped during flyby (parachute gift / red envelope / mini pumpkin / water drop)
  */
 function FallingDropSvg({ theme, color = '#B62B1C' }) {
   if (theme === 'CHRISTMAS') {
@@ -54,12 +54,19 @@ function FallingDropSvg({ theme, color = '#B62B1C' }) {
   }
 
   if (theme === 'HALLOWEEN') {
+    const shade = color === '#B62B1C' ? '#F97316' : '#EA580C';
     return (
-      <svg aria-hidden="true" viewBox="0 0 20 20" className="w-3.5 h-3.5 drop-shadow-xs">
-        <path
-          d="M10 1.5 L12.4 7 L18.5 7.5 L13.8 11.4 L15.2 17.5 L10 14.2 L4.8 17.5 L6.2 11.4 L1.5 7.5 L7.6 7 Z"
-          fill={color === '#B62B1C' ? '#FFB53B' : '#EA580C'}
-        />
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="w-4 h-4 drop-shadow-xs">
+        {/* Green stem */}
+        <path d="M12 6 C12 3.5, 14 2.5, 15.5 3" stroke="#16A34A" strokeWidth="1.8" strokeLinecap="round" fill="none" />
+        {/* Plump pumpkin lobes */}
+        <ellipse cx="8" cy="13.5" rx="4.5" ry="6.2" fill="#EA580C" />
+        <ellipse cx="16" cy="13.5" rx="4.5" ry="6.2" fill="#EA580C" />
+        <ellipse cx="12" cy="13.5" rx="4.8" ry="6.8" fill={shade} />
+        {/* Friendly warm smiling eyes & smile */}
+        <circle cx="9.6" cy="12.2" r="1.15" fill="#FEF08A" />
+        <circle cx="14.4" cy="12.2" r="1.15" fill="#FEF08A" />
+        <path d="M9.4 15.4 Q12 17.4 14.6 15.4" stroke="#FEF08A" strokeWidth="1.2" strokeLinecap="round" fill="none" />
       </svg>
     );
   }
@@ -141,6 +148,27 @@ function AnimatedFlybyPuppet({ theme, src }) {
   if (theme === 'HALLOWEEN') {
     return (
       <div className="relative w-20 sm:w-24 aspect-[1.6/1] select-none">
+        {/* Mini bat flock trailing behind the witch */}
+        {[
+          { cls: '-left-7 -top-2 w-4', delay: '0s' },
+          { cls: '-left-4 top-5 w-3.5', delay: '-0.18s' },
+          { cls: '-left-10 top-2.5 w-3', delay: '-0.34s' },
+        ].map((bat) => (
+          <svg
+            key={bat.delay}
+            aria-hidden="true"
+            viewBox="0 0 28 14"
+            className={`lw-seasonal-submotion absolute ${bat.cls} h-auto text-[#3B2358] [[data-theme=zen-dark]_&]:text-[#C4B5FD] opacity-85`}
+            style={{ animation: `lw-bat-flap 0.42s ease-in-out ${bat.delay} infinite` }}
+          >
+            <path
+              d="M14 5 C11 1.5, 5 1, 1 5 C4.5 6.5, 7 8.5, 9.5 8.5 L12 10 L14 11 L16 10 L18.5 8.5 C21 8.5, 23.5 6.5, 27 5 C23 1, 17 1.5, 14 5 Z"
+              fill="currentColor"
+            />
+            <circle cx="14" cy="6.2" r="2.2" fill="currentColor" />
+            <path d="M12.5 4.8 L13 2.6 L13.8 4.4 M14.2 4.4 L15 2.6 L15.5 4.8" fill="currentColor" />
+          </svg>
+        ))}
         {/* Broom tail & cape fluttering */}
         <img
           src={src}

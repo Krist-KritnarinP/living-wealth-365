@@ -200,7 +200,7 @@ export default function AdminSiteCustomizerPage() {
                       {
                         id: 'HALLOWEEN',
                         title: 'ฮาโลวีน (Halloween)',
-                        desc: 'ใบไม้ร่วงอบอุ่น + แม่มดน้อยขี่ไม้กวาด + ฟักทองยิ้มเกาะปุ่ม',
+                        desc: 'ฝูงค้างคาว & หัวฟักทองร่วง + แม่มดน้อยขี่ไม้กวาด + ฟักทองยิ้มเกาะปุ่ม',
                       },
                       {
                         id: 'SONGKRAN',
