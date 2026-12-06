@@ -15,6 +15,7 @@ import { ROUTES } from '../../constants/routes';
 import { NON_LIFE_CATEGORIES } from '../../constants/insuranceCategories';
 import PlanCard from '../../components/insurance/PlanCard';
 import LeadCaptureForm from '../../components/forms/LeadCaptureForm';
+import SlidingGlassTabs from '../../components/common/SlidingGlassTabs';
 
 const COVERAGE_PILLARS = [
   {
@@ -221,33 +222,12 @@ export default function NonLifeInsurancePage() {
           </div>
 
           {/* Single-Row Scrollable Category Filter Rail */}
-          <div className="w-full overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
-            <div className="inline-flex flex-nowrap items-center gap-1.5 p-1.5 rounded-full bg-base-200/70 border border-white/75 dark:border-white/15 shadow-xs">
-              {filterTabs.map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setSelectedCategory(tab.id)}
-                  className={`px-3.5 py-2 min-h-[40px] rounded-full text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 transition-colors flex items-center gap-1.5 cursor-pointer active:scale-[0.97] ${
-                    selectedCategory === tab.id
-                      ? 'bg-primary text-primary-content shadow-xs'
-                      : 'text-base-content/80 hover:bg-base-100/80 hover:text-primary'
-                  }`}
-                >
-                  <span>{tab.label}</span>
-                  <span
-                    className={`px-2 py-0.5 rounded-full text-[11px] tabular-nums ${
-                      selectedCategory === tab.id
-                        ? 'bg-primary-content/20 text-primary-content'
-                        : 'bg-base-300/70 text-primary'
-                    }`}
-                  >
-                    {tab.count}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
+          <SlidingGlassTabs
+            tabs={filterTabs}
+            activeId={selectedCategory}
+            onChange={setSelectedCategory}
+            ariaLabel="กรองแผนประกันวินาศภัยตามหมวดหมู่"
+          />
         </div>
 
         {/* Plans Grid OR Helpful Empty State */}

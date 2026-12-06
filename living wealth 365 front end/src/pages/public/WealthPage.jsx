@@ -23,6 +23,7 @@ import InsurancePlanFinder from '../../components/insurance/InsurancePlanFinder'
 import LeadCaptureForm from '../../components/forms/LeadCaptureForm';
 import { CATEGORY_GROUPS } from '../../utils/insuranceInfographic';
 import FramedImage from '../../components/common/FramedImage';
+import SlidingGlassTabs from '../../components/common/SlidingGlassTabs';
 
 export default function WealthPage() {
   const location = useLocation();
@@ -209,31 +210,12 @@ export default function WealthPage() {
               </p>
             </div>
 
-            <div className="w-full overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
-              <div className="inline-flex flex-nowrap items-center gap-1.5 p-1.5 rounded-full bg-base-200/70 border border-white/75 dark:border-white/15 shadow-xs">
-                {filterTabs.map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setCategoryFilter(tab.id)}
-                    className={`px-3.5 py-2 min-h-[40px] rounded-full text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 transition-colors flex items-center gap-1.5 cursor-pointer active:scale-[0.97] ${
-                      categoryFilter === tab.id
-                        ? 'bg-primary text-primary-content shadow-xs'
-                        : 'text-base-content/80 hover:bg-base-100/80 hover:text-primary'
-                    }`}
-                  >
-                    <span>{tab.label}</span>
-                    <span
-                      className={`px-2 py-0.5 rounded-full text-[11px] tabular-nums ${
-                        categoryFilter === tab.id ? 'bg-white/20 text-primary-content' : 'bg-base-300/70 text-primary'
-                      }`}
-                    >
-                      {tab.count}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
+            <SlidingGlassTabs
+              tabs={filterTabs}
+              activeId={categoryFilter}
+              onChange={setCategoryFilter}
+              ariaLabel="กรองแผนประกัน AIA ตามหมวดหมู่"
+            />
           </div>
 
           {/* Categorized Plan Groups when ALL, or filtered flat grid */}

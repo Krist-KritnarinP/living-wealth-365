@@ -27,6 +27,7 @@ import WorkshopPresentationModal from '../../components/workshops/WorkshopPresen
 import WorkshopJourneySection from '../../components/workshops/WorkshopJourneySection';
 import WorkshopCreditsSection from '../../components/workshops/WorkshopCreditsSection';
 import WorkshopFeedbackSection from '../../components/workshops/WorkshopFeedbackSection';
+import SlidingGlassTabs from '../../components/common/SlidingGlassTabs';
 import {
   WORKSHOP_AUDIENCES,
   WORKSHOP_TRACKS,
@@ -216,43 +217,21 @@ export default function WorkshopsPage() {
             </p>
           </div>
 
-          {/* Single-Row Scrollable Filter Rails */}
-          <div className="w-full overflow-x-auto no-scrollbar pb-1 -mx-1 px-1 print:hidden">
-            <div className="inline-flex flex-nowrap items-center gap-3">
-              <div className="inline-flex flex-nowrap items-center gap-1 p-1.5 rounded-full bg-base-200/70 border border-white/75 dark:border-white/15 shrink-0">
-                {WORKSHOP_AUDIENCES.map((aud) => (
-                  <button
-                    key={aud.id}
-                    type="button"
-                    onClick={() => setSelectedAudience(aud.id)}
-                    className={`px-3.5 py-2 min-h-[40px] rounded-full text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer active:scale-[0.97] ${
-                      selectedAudience === aud.id
-                        ? 'bg-primary text-primary-content shadow-xs'
-                        : 'text-base-content/80 hover:text-primary'
-                    }`}
-                  >
-                    {aud.label}
-                  </button>
-                ))}
-              </div>
-
-              <div className="inline-flex flex-nowrap items-center gap-1 p-1.5 rounded-full bg-base-200/70 border border-white/75 dark:border-white/15 shrink-0">
-                {WORKSHOP_TRACKS.map((tr) => (
-                  <button
-                    key={tr.id}
-                    type="button"
-                    onClick={() => setSelectedTrack(tr.id)}
-                    className={`px-3.5 py-2 min-h-[40px] rounded-full text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer active:scale-[0.97] ${
-                      selectedTrack === tr.id
-                        ? 'bg-secondary text-secondary-content shadow-xs'
-                        : 'text-base-content/80 hover:text-primary'
-                    }`}
-                  >
-                    {tr.label}
-                  </button>
-                ))}
-              </div>
-            </div>
+          {/* Single-Row Gliding Filter Rails */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 print:hidden">
+            <SlidingGlassTabs
+              tabs={WORKSHOP_AUDIENCES}
+              activeId={selectedAudience}
+              onChange={setSelectedAudience}
+              ariaLabel="กรองกลุ่มเป้าหมายเวิร์กชอป"
+            />
+            <SlidingGlassTabs
+              tabs={WORKSHOP_TRACKS}
+              activeId={selectedTrack}
+              onChange={setSelectedTrack}
+              variant="secondary"
+              ariaLabel="กรองสายเวิร์กชอป"
+            />
           </div>
         </div>
 

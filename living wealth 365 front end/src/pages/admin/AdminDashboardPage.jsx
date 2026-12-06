@@ -26,6 +26,7 @@ import DashboardLayout from '../../components/common/DashboardLayout';
 import StorageUsageCard from '../../components/admin/StorageUsageCard';
 import AdminRetirementPlansSection from '../../components/admin/AdminRetirementPlansSection';
 import SecurityConfirmModal from '../../components/common/SecurityConfirmModal';
+import SlidingGlassTabs from '../../components/common/SlidingGlassTabs';
 
 export default function AdminDashboardPage() {
   const { leads, updateLeadStatus, deleteLead } = useAuth();
@@ -213,39 +214,19 @@ export default function AdminDashboardPage() {
               <Search className="w-4 h-4 text-base-content/50 absolute left-4 top-1/2 -translate-y-1/2" />
             </div>
 
-            {/* Status Filter Single-Row Scrollable Glass Rail */}
-            <div className="max-w-full overflow-x-auto no-scrollbar pb-0.5">
-              <div className="inline-flex flex-nowrap items-center gap-1 p-1 rounded-full bg-base-200/60 border border-white/70 dark:border-white/15">
-                {[
-                  { id: 'ALL', label: t('total'), count: totalLeads },
-                  { id: 'NEW', label: t('statusNew'), count: newLeads },
-                  { id: 'CONTACTED', label: t('statusContacted'), count: contactedLeads },
-                  { id: 'CLOSED', label: t('statusClosed'), count: closedLeads },
-                ].map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setFilterStatus(tab.id)}
-                    className={`px-3.5 py-2 min-h-[38px] rounded-full text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 transition-colors inline-flex items-center gap-1.5 cursor-pointer active:scale-[0.97] ${
-                      filterStatus === tab.id
-                        ? 'bg-primary text-primary-content shadow-xs'
-                        : 'text-base-content/80 hover:bg-base-100/70 hover:text-primary'
-                    }`}
-                  >
-                    <span>{tab.label}</span>
-                    <span
-                      className={`px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums ${
-                        filterStatus === tab.id
-                          ? 'bg-white/20 text-primary-content'
-                          : 'bg-base-300/80 text-base-content/80'
-                      }`}
-                    >
-                      {tab.count}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
+            {/* Status Filter Single-Row Gliding Glass Rail */}
+            <SlidingGlassTabs
+              tabs={[
+                { id: 'ALL', label: t('total'), count: totalLeads },
+                { id: 'NEW', label: t('statusNew'), count: newLeads },
+                { id: 'CONTACTED', label: t('statusContacted'), count: contactedLeads },
+                { id: 'CLOSED', label: t('statusClosed'), count: closedLeads },
+              ]}
+              activeId={filterStatus}
+              onChange={setFilterStatus}
+              size="sm"
+              ariaLabel="กรองสถานะ Leads"
+            />
           </div>
 
           {/* Spacious Modern Table */}

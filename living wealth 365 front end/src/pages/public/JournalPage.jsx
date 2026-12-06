@@ -15,6 +15,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import FramedImage from '../../components/common/FramedImage';
 import { ArticleGridSkeleton } from '../../components/common/Skeletons';
+import SlidingGlassTabs from '../../components/common/SlidingGlassTabs';
 
 export default function JournalPage() {
   const { posts, loading } = useAuth();
@@ -88,55 +89,37 @@ export default function JournalPage() {
         </div>
       </section>
 
-      {/* 2. DUAL SINGLE-ROW SCROLLABLE FILTER RAILS (PILLARS & TYPES) */}
+      {/* 2. DUAL SINGLE-ROW GLIDING FILTER RAILS (PILLARS & TYPES) */}
       <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 space-y-3">
         {/* Pillar Rail */}
-        <div className="w-full overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
-          <div className="inline-flex flex-nowrap items-center gap-1.5">
-            <span className="text-xs sm:text-sm font-bold text-base-content/75 whitespace-nowrap shrink-0 mr-1">
-              เสาหลัก:
-            </span>
-            <div className="inline-flex flex-nowrap items-center gap-1 p-1 rounded-full bg-base-200/70 border border-white/75 dark:border-white/15">
-              {pillars.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => setSelectedPillar(p.id)}
-                  className={`px-3.5 py-2 min-h-[40px] rounded-full text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer active:scale-[0.97] ${
-                    selectedPillar === p.id
-                      ? 'bg-primary text-primary-content shadow-xs'
-                      : 'text-base-content/80 hover:bg-base-100/80 hover:text-primary'
-                  }`}
-                >
-                  {p.label}
-                </button>
-              ))}
-            </div>
+        <div className="flex items-center gap-2.5">
+          <span className="text-xs sm:text-sm font-bold text-base-content/75 whitespace-nowrap shrink-0">
+            เสาหลัก:
+          </span>
+          <div className="min-w-0 flex-1">
+            <SlidingGlassTabs
+              tabs={pillars}
+              activeId={selectedPillar}
+              onChange={setSelectedPillar}
+              ariaLabel="กรองบทความตามเสาหลัก"
+            />
           </div>
         </div>
 
         {/* Type Rail */}
-        <div className="w-full overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
-          <div className="inline-flex flex-nowrap items-center gap-1.5">
-            <span className="text-xs sm:text-sm font-bold text-base-content/75 whitespace-nowrap shrink-0 mr-1">
-              รูปแบบ:
-            </span>
-            <div className="inline-flex flex-nowrap items-center gap-1 p-1 rounded-full bg-base-200/70 border border-white/75 dark:border-white/15">
-              {types.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setSelectedType(t.id)}
-                  className={`px-3.5 py-1.5 min-h-[38px] rounded-full text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer active:scale-[0.97] ${
-                    selectedType === t.id
-                      ? 'bg-secondary text-secondary-content shadow-xs'
-                      : 'text-base-content/80 hover:bg-base-100/80 hover:text-primary'
-                  }`}
-                >
-                  {t.label}
-                </button>
-              ))}
-            </div>
+        <div className="flex items-center gap-2.5">
+          <span className="text-xs sm:text-sm font-bold text-base-content/75 whitespace-nowrap shrink-0">
+            รูปแบบ:
+          </span>
+          <div className="min-w-0 flex-1">
+            <SlidingGlassTabs
+              tabs={types}
+              activeId={selectedType}
+              onChange={setSelectedType}
+              variant="secondary"
+              size="sm"
+              ariaLabel="กรองบทความตามรูปแบบ"
+            />
           </div>
         </div>
       </section>
