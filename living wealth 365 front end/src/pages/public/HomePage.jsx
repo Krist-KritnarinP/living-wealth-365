@@ -5,7 +5,6 @@ import { useAuth } from '../../context/AuthContext';
 import { useSiteCustomizer } from '../../context/SiteCustomizerContext';
 import { ROUTES } from '../../constants/routes';
 import EditableText from '../../components/common/EditableText';
-import HandDrawnUnderline from '../../components/common/HandDrawnUnderline';
 import { SeasonalButtonCap } from '../../components/common/SeasonalAccents';
 import HeroLightMeshStage from '../../components/home/HeroLightMeshStage';
 import AdvisoryStepRows from '../../components/home/AdvisoryStepRows';
@@ -59,14 +58,12 @@ export default function HomePage() {
                   fallback="วันนี้... อะไรคือสิ่งที่คุณ"
                 />{' '}
                 <br className="hidden sm:inline" />
-                <HandDrawnUnderline color="var(--color-base-content)">
-                  <EditableText
-                    fieldKey="hero.titleLine2"
-                    label="Hero หัวข้อ บรรทัด 2 (เน้นสีทอง)"
-                    fallback="อยากรักษาไว้มากที่สุด?"
-                    className="text-secondary"
-                  />
-                </HandDrawnUnderline>
+                <EditableText
+                  fieldKey="hero.titleLine2"
+                  label="Hero หัวข้อ บรรทัด 2 (เน้นสีทอง)"
+                  fallback="อยากรักษาไว้มากที่สุด?"
+                  className="text-secondary"
+                />
               </h1>
 
               <p className="text-base sm:text-xl text-base-content/85 leading-relaxed max-w-2xl font-normal">
