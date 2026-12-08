@@ -16,6 +16,7 @@ import { useAuth } from '../../context/AuthContext';
 import { ROUTES } from '../../constants/routes';
 import LifeMapTeaser from '../../components/common/LifeMapTeaser';
 import FramedImage from '../../components/common/FramedImage';
+import EditableText from '../../components/common/EditableText';
 
 export default function LifePage() {
   const { posts } = useAuth();
@@ -29,18 +30,35 @@ export default function LifePage() {
           <div className="max-w-3xl space-y-6">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/25 text-primary text-xs sm:text-sm font-black tracking-wide shadow-xs">
               <Compass className="w-4 h-4 text-secondary shrink-0" />
-              <span>PILLAR 1: LIFE & LIVING • การออกแบบชีวิต</span>
+              <EditableText
+                fieldKey="pages.life.badge"
+                label="ป้ายหัวข้อหน้า Life"
+                fallback="PILLAR 1: LIFE & LIVING • การออกแบบชีวิต"
+              />
             </div>
 
             <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-primary leading-[1.15] tracking-tight">
-              A Life Well Planned. <br />
-              <span className="text-secondary">A Life Well Lived.</span>
+              <EditableText
+                fieldKey="pages.life.titleLine1"
+                label="หัวข้อหน้า Life บรรทัด 1"
+                fallback="A Life Well Planned."
+              />{' '}
+              <br />
+              <EditableText
+                fieldKey="pages.life.titleLine2"
+                label="หัวข้อหน้า Life บรรทัด 2"
+                fallback="A Life Well Lived."
+                className="text-secondary"
+              />
             </h1>
 
             <p className="text-base sm:text-lg lg:text-xl text-base-content/80 leading-relaxed">
-              การวางแผนชีวิตเริ่มจากคำถามง่าย ๆ ว่า
-              <em> "อะไรคือสิ่งที่คุณอยากรักษาไว้มากที่สุด?" </em>
-              เราช่วยคุณสำรวจสมดุลชีวิตทั้ง 6 มิติ เพื่อให้การจัดสรรเวลา สุขภาพ และการเงินสอดคล้องกับสิ่งที่สำคัญกับคุณจริง ๆ
+              <EditableText
+                fieldKey="pages.life.desc"
+                label="คำอธิบายหน้า Life"
+                multiline
+                fallback='การวางแผนชีวิตเริ่มจากคำถามง่าย ๆ ว่า "อะไรคือสิ่งที่คุณอยากรักษาไว้มากที่สุด?" เราช่วยคุณสำรวจสมดุลชีวิตทั้ง 6 มิติ เพื่อให้การจัดสรรเวลา สุขภาพ และการเงินสอดคล้องกับสิ่งที่สำคัญกับคุณจริง ๆ'
+              />
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -48,14 +66,24 @@ export default function LifePage() {
                 href="#lifemap"
                 className="btn btn-primary btn-md rounded-2xl font-bold px-6 shadow-xs gap-2"
               >
-                <span>ประเมิน Life Map 6 มิติ</span>
+                <EditableText
+                  fieldKey="pages.life.cta1"
+                  label="ปุ่มหลักหน้า Life"
+                  fallback="ประเมิน Life Map 6 มิติ"
+                  maxLengthHint={28}
+                />
                 <ArrowRight className="w-4 h-4" />
               </a>
               <Link
                 to="/about#talk"
                 className="btn btn-secondary btn-outline btn-md rounded-2xl font-bold px-6 gap-2"
               >
-                <span>ปรึกษาการออกแบบชีวิตกับ ทีมงาน Living Wealth 365</span>
+                <EditableText
+                  fieldKey="pages.life.cta2"
+                  label="ปุ่มรองหน้า Life"
+                  fallback="ปรึกษาการออกแบบชีวิตกับ ทีมงาน Living Wealth 365"
+                  maxLengthHint={44}
+                />
               </Link>
             </div>
           </div>

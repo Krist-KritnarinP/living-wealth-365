@@ -10,6 +10,7 @@ export default function EditableText({
   className = '',
   multiline = false,
   type = 'text', // 'text' | 'textarea' | 'image' | 'link'
+  maxLengthHint = null,
   children,
   onClick,
   ...props
@@ -33,7 +34,8 @@ export default function EditableText({
         value: typeof value === 'string' ? value : String(value || ''),
         multiline: multiline || type === 'textarea',
         type,
-        fallback,
+        fallback: children !== undefined ? String(children) : fallback,
+        maxLengthHint,
       });
       return;
     }

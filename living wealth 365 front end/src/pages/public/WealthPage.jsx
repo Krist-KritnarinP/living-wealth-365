@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { ROUTES } from '../../constants/routes';
+import EditableText from '../../components/common/EditableText';
 import PlanCard from '../../components/insurance/PlanCard';
 import InsurancePlanFinder from '../../components/insurance/InsurancePlanFinder';
 import LeadCaptureForm from '../../components/forms/LeadCaptureForm';
@@ -93,17 +94,35 @@ export default function WealthPage() {
           <div className="max-w-3xl space-y-6">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/25 text-primary text-xs sm:text-sm font-black tracking-wide shadow-xs">
               <Coins className="w-4 h-4 text-secondary shrink-0" />
-              <span>PILLAR 2: WEALTH ARCHITECTURE • สถาปัตยกรรมการเงิน</span>
+              <EditableText
+                fieldKey="pages.wealth.badge"
+                label="ป้ายหัวข้อหน้า Wealth"
+                fallback="PILLAR 2: WEALTH ARCHITECTURE • สถาปัตยกรรมการเงิน"
+              />
             </div>
 
             <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-primary leading-[1.15] tracking-tight">
-              สร้างรากฐานความมั่งคั่ง <br />
-              <span className="text-secondary">ปกป้อง เติบโต และส่งต่อ</span>
+              <EditableText
+                fieldKey="pages.wealth.titleLine1"
+                label="หัวข้อหน้า Wealth บรรทัด 1"
+                fallback="สร้างรากฐานความมั่งคั่ง"
+              />{' '}
+              <br />
+              <EditableText
+                fieldKey="pages.wealth.titleLine2"
+                label="หัวข้อหน้า Wealth บรรทัด 2"
+                fallback="ปกป้อง เติบโต และส่งต่อ"
+                className="text-secondary"
+              />
             </h1>
 
             <p className="text-base sm:text-lg lg:text-xl text-base-content/80 leading-relaxed">
-              วางโครงสร้างการเงินให้มั่นคงด้วยการโอนย้ายความเสี่ยงค่ารักษาพยาบาลผ่านประกันสุขภาพเหมาจ่าย
-              วางแผนลดหย่อนภาษีประจำปี และเตรียมเงินบำนาญไว้ใช้หลังเกษียณอย่างมั่นใจ
+              <EditableText
+                fieldKey="pages.wealth.desc"
+                label="คำอธิบายหน้า Wealth"
+                multiline
+                fallback="วางโครงสร้างการเงินให้มั่นคงด้วยการโอนย้ายความเสี่ยงค่ารักษาพยาบาลผ่านประกันสุขภาพเหมาจ่าย วางแผนลดหย่อนภาษีประจำปี และเตรียมเงินบำนาญไว้ใช้หลังเกษียณอย่างมั่นใจ"
+              />
             </p>
 
             {/* Navigation Tabs */}

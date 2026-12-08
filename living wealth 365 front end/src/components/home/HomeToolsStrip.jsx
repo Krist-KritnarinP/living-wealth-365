@@ -6,6 +6,7 @@ import { calculateBasicRetirementBudget, formatBaht } from '../../utils/retireme
 import { calculatePersonalTax } from '../../utils/taxCalculator';
 import { parseBaseMonthlyPremium } from '../../utils/insuranceEstimator';
 import SlidingGlassTabs from '../common/SlidingGlassTabs';
+import EditableText from '../common/EditableText';
 
 const TABS = [
   { id: 'retirement', label: 'งบหลังเกษียณ', icon: Wallet },
@@ -64,10 +65,18 @@ export default function HomeToolsStrip({ plans = [] }) {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-base-300/50 pb-5">
           <div className="space-y-1">
             <h2 id="quick-tools-heading" className="editorial-display text-xl sm:text-2xl font-bold text-primary">
-              ทดลองประเมินตัวเลขของคุณเบื้องต้น
+              <EditableText
+                fieldKey="home.tools.title"
+                label="หัวข้อแถบเครื่องมือหน้าแรก"
+                fallback="ทดลองประเมินตัวเลขของคุณเบื้องต้น"
+              />
             </h2>
             <p className="text-sm text-base-content/75">
-              ลองปรับตัวเลขคร่าวๆ เพื่อเห็นภาพก่อนเข้าใช้งานเครื่องมือฉบับเต็ม
+              <EditableText
+                fieldKey="home.tools.subtitle"
+                label="คำอธิบายแถบเครื่องมือหน้าแรก"
+                fallback="ลองปรับตัวเลขคร่าวๆ เพื่อเห็นภาพก่อนเข้าใช้งานเครื่องมือฉบับเต็ม"
+              />
             </p>
           </div>
 

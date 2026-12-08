@@ -8,6 +8,7 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { ROUTES } from '../../constants/routes';
+import EditableText from '../common/EditableText';
 
 const ADVISORY_STEPS = [
   {
@@ -93,7 +94,11 @@ export default function AdvisoryStepRows() {
             <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-success" />
           </span>
           <span className="text-sm font-bold text-primary leading-snug">
-            เส้นทางวางแผนชีวิต 3 ขั้นตอน
+            <EditableText
+              fieldKey="home.steps.heading"
+              label="หัวข้อกล่อง 3 ขั้นตอน"
+              fallback="เส้นทางวางแผนชีวิต 3 ขั้นตอน"
+            />
           </span>
         </div>
       </div>
@@ -136,10 +141,18 @@ export default function AdvisoryStepRows() {
                     </span>
                   </div>
                   <div className="text-sm sm:text-base font-bold text-primary leading-snug">
-                    {step.title}
+                    <EditableText
+                      fieldKey={`home.steps.${step.id}.title`}
+                      label={`หัวข้อ ${step.stepLabel}`}
+                      fallback={step.title}
+                    />
                   </div>
                   <div className="text-xs sm:text-sm text-base-content/75 mt-0.5 leading-snug">
-                    {step.subtitle}
+                    <EditableText
+                      fieldKey={`home.steps.${step.id}.subtitle`}
+                      label={`คำโปรย ${step.stepLabel}`}
+                      fallback={step.subtitle}
+                    />
                   </div>
                 </div>
 
@@ -154,7 +167,12 @@ export default function AdvisoryStepRows() {
               {isOpen && (
                 <div className="px-4 pb-4 pt-0 sm:pl-[68px] space-y-3 animate-fade-in">
                   <p className="text-xs sm:text-sm text-base-content/80 leading-relaxed">
-                    {step.detail}
+                    <EditableText
+                      fieldKey={`home.steps.${step.id}.detail`}
+                      label={`รายละเอียด ${step.stepLabel}`}
+                      fallback={step.detail}
+                      multiline
+                    />
                   </p>
                   {step.to ? (
                     <Link

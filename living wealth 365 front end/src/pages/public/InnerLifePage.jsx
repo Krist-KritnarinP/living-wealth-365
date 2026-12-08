@@ -15,6 +15,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { ROUTES } from '../../constants/routes';
 import FramedImage from '../../components/common/FramedImage';
+import EditableText from '../../components/common/EditableText';
 
 export default function InnerLifePage() {
   const { posts } = useAuth();
@@ -66,17 +67,35 @@ export default function InnerLifePage() {
           <div className="max-w-3xl space-y-6">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/25 text-primary text-xs sm:text-sm font-black tracking-wide shadow-xs">
               <Brain className="w-4 h-4 text-secondary shrink-0" />
-              <span>PILLAR 4: INNER LIFE • ศิลปะแห่งความเงียบสงบ</span>
+              <EditableText
+                fieldKey="pages.innerLife.badge"
+                label="ป้ายหัวข้อหน้า Inner Life"
+                fallback="PILLAR 4: INNER LIFE • ศิลปะแห่งความเงียบสงบ"
+              />
             </div>
 
             <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-primary leading-[1.15] tracking-tight">
-              The Art of Stillness <br />
-              <span className="text-secondary">คืนความสงบให้จิตใจ</span>
+              <EditableText
+                fieldKey="pages.innerLife.titleLine1"
+                label="หัวข้อหน้า Inner Life บรรทัด 1"
+                fallback="The Art of Stillness"
+              />{' '}
+              <br />
+              <EditableText
+                fieldKey="pages.innerLife.titleLine2"
+                label="หัวข้อหน้า Inner Life บรรทัด 2"
+                fallback="คืนความสงบให้จิตใจ"
+                className="text-secondary"
+              />
             </h1>
 
             <p className="text-base sm:text-lg lg:text-xl text-base-content/80 leading-relaxed">
-              การหยุดพักเพียงไม่กี่นาทีในแต่ละวันช่วยให้ใจกลับมานิ่ง สังเกตความคิดของตัวเองได้ชัดขึ้น
-              และตัดสินใจเรื่องสำคัญได้อย่างมีสติ
+              <EditableText
+                fieldKey="pages.innerLife.desc"
+                label="คำอธิบายหน้า Inner Life"
+                multiline
+                fallback="การหยุดพักเพียงไม่กี่นาทีในแต่ละวันช่วยให้ใจกลับมานิ่ง สังเกตความคิดของตัวเองได้ชัดขึ้น และตัดสินใจเรื่องสำคัญได้อย่างมีสติ"
+              />
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -84,7 +103,12 @@ export default function InnerLifePage() {
                 href="#mindfulness"
                 className="btn btn-primary btn-md rounded-2xl font-bold px-6 shadow-xs gap-2"
               >
-                <span>เริ่มช่วงเวลาพักสติ (Mindfulness Pause)</span>
+                <EditableText
+                  fieldKey="pages.innerLife.cta1"
+                  label="ปุ่มหลักหน้า Inner Life"
+                  fallback="เริ่มช่วงเวลาพักสติ (Mindfulness Pause)"
+                  maxLengthHint={36}
+                />
                 <ArrowRight className="w-4 h-4" />
               </a>
               <Link

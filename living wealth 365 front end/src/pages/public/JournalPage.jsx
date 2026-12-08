@@ -16,6 +16,7 @@ import { useAuth } from '../../context/AuthContext';
 import FramedImage from '../../components/common/FramedImage';
 import { ArticleGridSkeleton } from '../../components/common/Skeletons';
 import SlidingGlassTabs from '../../components/common/SlidingGlassTabs';
+import EditableText from '../../components/common/EditableText';
 
 export default function JournalPage() {
   const { posts, loading } = useAuth();
@@ -63,16 +64,28 @@ export default function JournalPage() {
         <div className="w-full rounded-3xl zen-surface p-6 sm:p-10 lg:p-14 text-center space-y-4">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/25 text-primary text-xs sm:text-sm font-black tracking-wide shadow-xs">
             <Feather className="w-4 h-4 text-secondary shrink-0" />
-            <span>PILLAR 6: JOURNAL & REFLECTIONS • วารสารความคิด</span>
+            <EditableText
+              fieldKey="pages.journal.badge"
+              label="ป้ายหัวข้อหน้าวารสาร"
+              fallback="PILLAR 6: JOURNAL & REFLECTIONS • วารสารความคิด"
+            />
           </div>
 
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-primary leading-tight">
-            วารสาร คลังความคิด และ บันทึกความคิดทีมงาน Living Wealth 365
+            <EditableText
+              fieldKey="pages.journal.title"
+              label="หัวข้อหน้าวารสาร"
+              fallback="วารสาร คลังความคิด และ บันทึกความคิดทีมงาน Living Wealth 365"
+            />
           </h1>
 
           <p className="text-sm sm:text-base text-base-content/80 max-w-2xl mx-auto leading-relaxed">
-            พื้นที่บันทึกการเรียนรู้ เรื่องราวการเดินทางสู่แหล่งกำเนิดหินธรรมชาติ
-            บทสนทนาเรื่องชีวิตและการเงิน และการสำรวจความหมายของการใช้ชีวิตที่ดี
+            <EditableText
+              fieldKey="pages.journal.desc"
+              label="คำอธิบายหน้าวารสาร"
+              multiline
+              fallback="พื้นที่บันทึกการเรียนรู้ เรื่องราวการเดินทางสู่แหล่งกำเนิดหินธรรมชาติ บทสนทนาเรื่องชีวิตและการเงิน และการสำรวจความหมายของการใช้ชีวิตที่ดี"
+            />
           </p>
 
           {/* Quick Search */}

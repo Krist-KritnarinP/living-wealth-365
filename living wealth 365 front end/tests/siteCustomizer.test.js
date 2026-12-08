@@ -4,6 +4,8 @@ import {
   DEFAULT_SITE_CONTENT,
   getByPath,
   setByPath,
+  deleteByPath,
+  extractOverrides,
 } from '../src/constants/siteCustomizerDefaults.js';
 
 describe('Site Customizer Configuration & Path Helpers', () => {
@@ -77,5 +79,22 @@ describe('Site Customizer Configuration & Path Helpers', () => {
     assert.equal(getByPath(parsed, 'announcement.badge'), 'SPECIAL');
     assert.equal(getByPath(parsed, 'gateways.living.title'), 'หมวดการใช้ชีวิต');
     assert.equal(getByPath(parsed, 'brand.adminAName'), 'ทีมงาน Living Wealth 365');
+  });
+
+  test('extractOverrides returns only changed keys and deleteByPath removes overrides cleanly', () => {
+    let config = setByPath(DEFAULT_SITE_CONTENT, 'pages.about.titleLine1', 'หัวข้อใหม่');
+    config = setByPath(config, 'hero.badge', 'CUSTOM BADGE');
+
+    const sparse = extractOverrides(config, DEFAULT_SITE_CONTENT);
+    assert.deepEqual(sparse, {
+      hero: { badge: 'CUSTOM BADGE' },
+      pages: { about: { titleLine1: 'หัวข้อใหม่' } },
+    });
+
+    const afterDelete = deleteByPath(config, 'pages.about.titleLine1');
+    const sparseAfter = extractOverrides(afterDelete, DEFAULT_SITE_CONTENT);
+    assert.deepEqual(sparseAfter, {
+      hero: { badge: 'CUSTOM BADGE' },
+    });
   });
 });

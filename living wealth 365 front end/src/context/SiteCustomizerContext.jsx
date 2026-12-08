@@ -4,6 +4,8 @@ import {
   deepMerge,
   getByPath,
   setByPath,
+  deleteByPath,
+  extractOverrides,
 } from '../constants/siteCustomizerDefaults.js';
 import { siteConfigApi } from '../api';
 import { extractApiError } from '../utils/draftStorage';
@@ -108,14 +110,15 @@ export function SiteCustomizerProvider({ children }) {
     localStorage.setItem('lw365_visual_edit_mode', isVisualEditMode ? 'true' : 'false');
   }, [isVisualEditMode]);
 
-  // Persist a full content snapshot to Supabase via PUT /api/site-config
+  // Persist only sparse overrides (keys that differ from defaults) to Supabase via PUT /api/site-config
   const persistContentToServer = useCallback(async (snapshot) => {
     const seq = ++saveSeqRef.current;
     setSaveStatus('saving');
     setSaveError(null);
 
     try {
-      const res = await siteConfigApi.update(snapshot);
+      const sparsePayload = extractOverrides(snapshot, DEFAULT_SITE_CONTENT);
+      const res = await siteConfigApi.update(sparsePayload);
       if (seq === saveSeqRef.current) {
         setSaveStatus('saved');
         setLastSavedAt(res?.updatedAt || new Date().toISOString());
@@ -253,19 +256,21 @@ export function SiteCustomizerProvider({ children }) {
     setActiveEditField(null);
   }, []);
 
-  // Save from quick visual edit modal (immediately persists to DB)
+  // Save from quick visual edit modal (commits to DB first before updating live state)
   const saveActiveField = useCallback(
-    async (key, newValue) => {
-      hasLocalMutationRef.current = true;
-      const nextContent = setByPath(contentRef.current, key, newValue);
-      applyLocalContent(nextContent);
-      const result = await scheduleServerSync(nextContent, true);
+    async (key, newValue, fallback) => {
+      const defaultVal = getByPath(DEFAULT_SITE_CONTENT, key, undefined);
+      const isBackToFallback = defaultVal === undefined && fallback !== undefined && newValue === fallback;
+      const nextContent = isBackToFallback
+        ? deleteByPath(contentRef.current, key)
+        : setByPath(contentRef.current, key, newValue);
+      const result = await saveContent(nextContent);
       if (result.success) {
         setActiveEditField(null);
       }
       return result;
     },
-    [applyLocalContent, scheduleServerSync]
+    [saveContent]
   );
 
   // Export JSON string

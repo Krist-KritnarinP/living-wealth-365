@@ -14,6 +14,7 @@ import { useAuth } from '../../context/AuthContext';
 import ProductCard from '../../components/mutelu/ProductCard';
 import StoneCalculator from '../../components/mutelu/StoneCalculator';
 import LeadCaptureForm from '../../components/forms/LeadCaptureForm';
+import EditableText from '../../components/common/EditableText';
 
 export default function EarthEnergyPage() {
   const { products } = useAuth();
@@ -54,20 +55,35 @@ export default function EarthEnergyPage() {
           <div className="max-w-3xl space-y-6">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/25 text-primary text-xs sm:text-sm font-black tracking-wide shadow-xs">
               <Gem className="w-4 h-4 text-secondary shrink-0" />
-              <span>PILLAR 5: EARTH & ENERGY CURATION • แร่ธาตุ & พลังธรรมชาติ</span>
+              <EditableText
+                fieldKey="pages.earthEnergy.badge"
+                label="ป้ายหัวข้อหน้า Earth & Energy"
+                fallback="PILLAR 5: EARTH & ENERGY CURATION • แร่ธาตุ & พลังธรรมชาติ"
+              />
             </div>
 
             <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-primary leading-[1.15] tracking-tight">
-              เมื่อวิทยาศาสตร์แร่ธาตุ <br />
-              <span className="text-secondary">บรรจบกับพลังงานแห่งการตระหนักรู้</span>
+              <EditableText
+                fieldKey="pages.earthEnergy.titleLine1"
+                label="หัวข้อหน้า Earth & Energy บรรทัด 1"
+                fallback="เมื่อวิทยาศาสตร์แร่ธาตุ"
+              />{' '}
+              <br />
+              <EditableText
+                fieldKey="pages.earthEnergy.titleLine2"
+                label="หัวข้อหน้า Earth & Energy บรรทัด 2"
+                fallback="บรรจบกับพลังงานแห่งการตระหนักรู้"
+                className="text-secondary"
+              />
             </h1>
 
             <p className="text-base sm:text-lg lg:text-xl text-base-content/80 leading-relaxed">
-              เราคัดสรรแร่ธรรมชาติและคริสตัลแท้ผ่าน 4 มุมมองที่ตรวจสอบได้ ได้แก่
-              <strong> โครงสร้างแร่และคุณสมบัติเพียโซอิเล็กทริก (SiO₂)</strong>,
-              <strong> ประวัติศาสตร์แหล่งกำเนิด</strong>,
-              <strong> การใช้ประกอบการเจริญสติ</strong>,
-              และ <strong>ความงดงามตามธรรมชาติ</strong> คัดสรรโดย ทีมงาน Living Wealth 365
+              <EditableText
+                fieldKey="pages.earthEnergy.desc"
+                label="คำอธิบายหน้า Earth & Energy"
+                multiline
+                fallback="เราคัดสรรแร่ธรรมชาติและคริสตัลแท้ผ่าน 4 มุมมองที่ตรวจสอบได้ ได้แก่ โครงสร้างแร่และคุณสมบัติเพียโซอิเล็กทริก (SiO₂), ประวัติศาสตร์แหล่งกำเนิด, การใช้ประกอบการเจริญสติ, และความงดงามตามธรรมชาติ คัดสรรโดย ทีมงาน Living Wealth 365"
+              />
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -75,7 +91,12 @@ export default function EarthEnergyPage() {
                 href="#calculator"
                 className="btn btn-primary btn-md rounded-2xl font-bold px-6 shadow-xs gap-2"
               >
-                <span>วิเคราะห์แร่ธาตุประจำวันเกิด</span>
+                <EditableText
+                  fieldKey="pages.earthEnergy.cta1"
+                  label="ปุ่มหลักหน้า Earth & Energy"
+                  fallback="วิเคราะห์แร่ธาตุประจำวันเกิด"
+                  maxLengthHint={30}
+                />
                 <ArrowRight className="w-4 h-4" />
               </a>
               <a

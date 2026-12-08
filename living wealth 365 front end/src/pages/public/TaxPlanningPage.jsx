@@ -11,6 +11,7 @@ import {
   Award,
 } from 'lucide-react';
 import TaxCalculator from '../../components/tax/TaxCalculator';
+import EditableText from '../../components/common/EditableText';
 import { ROUTES } from '../../constants/routes';
 
 export default function TaxPlanningPage() {
@@ -43,17 +44,35 @@ export default function TaxPlanningPage() {
           <div className="max-w-3xl space-y-5">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/25 text-primary text-xs sm:text-sm font-black tracking-wide shadow-xs">
               <Calculator className="w-4 h-4 text-secondary shrink-0" />
-              <span>PILLAR 2: WEALTH & TAX STRATEGY • การวางแผนภาษี 2568</span>
+              <EditableText
+                fieldKey="pages.tax.badge"
+                label="ป้ายหัวข้อหน้าวางแผนภาษี"
+                fallback="PILLAR 2: WEALTH & TAX STRATEGY • การวางแผนภาษี 2568"
+              />
             </div>
 
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-primary leading-[1.18] tracking-tight">
-              AIA Tax Strategy & Planning <br />
-              <span className="text-secondary">เปลี่ยนภาษีเป็นเงินออมและความคุ้มครอง</span>
+              <EditableText
+                fieldKey="pages.tax.titleLine1"
+                label="หัวข้อหน้าวางแผนภาษี บรรทัด 1"
+                fallback="AIA Tax Strategy & Planning"
+              />{' '}
+              <br />
+              <EditableText
+                fieldKey="pages.tax.titleLine2"
+                label="หัวข้อหน้าวางแผนภาษี บรรทัด 2"
+                fallback="เปลี่ยนภาษีเป็นเงินออมและความคุ้มครอง"
+                className="text-secondary"
+              />
             </h1>
 
             <p className="text-base sm:text-lg text-base-content/80 leading-relaxed">
-              เครื่องคำนวณนี้ช่วยให้คุณเห็นฐานภาษีที่แท้จริง (Marginal Tax Rate)
-              และวางแผนใช้สิทธิลดหย่อนจากประกันชีวิต สุขภาพ และบำนาญให้คุ้มค่าตามเกณฑ์กรมสรรพากร
+              <EditableText
+                fieldKey="pages.tax.desc"
+                label="คำอธิบายหน้าวางแผนภาษี"
+                multiline
+                fallback="เครื่องคำนวณนี้ช่วยให้คุณเห็นฐานภาษีที่แท้จริง (Marginal Tax Rate) และวางแผนใช้สิทธิลดหย่อนจากประกันชีวิต สุขภาพ และบำนาญให้คุ้มค่าตามเกณฑ์กรมสรรพากร"
+              />
             </p>
 
             {/* Feature Highlights Grid */}

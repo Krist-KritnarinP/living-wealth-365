@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { ROUTES } from '../../constants/routes';
+import EditableText from '../../components/common/EditableText';
 import { NON_LIFE_CATEGORIES } from '../../constants/insuranceCategories';
 import PlanCard from '../../components/insurance/PlanCard';
 import LeadCaptureForm from '../../components/forms/LeadCaptureForm';
@@ -114,17 +115,35 @@ export default function NonLifeInsurancePage() {
           <div className="max-w-3xl space-y-6">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/25 text-primary text-xs sm:text-sm font-black tracking-wide shadow-xs">
               <Umbrella className="w-4 h-4 text-secondary shrink-0" />
-              <span>NON-LIFE INSURANCE &amp; ASSET PROTECTION</span>
+              <EditableText
+                fieldKey="pages.nonLife.badge"
+                label="ป้ายหัวข้อหน้าประกันวินาศภัย"
+                fallback="NON-LIFE INSURANCE & ASSET PROTECTION"
+              />
             </div>
 
             <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-primary leading-[1.15] tracking-tight">
-              ประกันวินาศภัย <br />
-              <span className="text-secondary">ปกป้องรถยนต์ บ้าน และทรัพย์สินสำคัญ</span>
+              <EditableText
+                fieldKey="pages.nonLife.titleLine1"
+                label="หัวข้อหน้าประกันวินาศภัย บรรทัด 1"
+                fallback="ประกันวินาศภัย"
+              />{' '}
+              <br />
+              <EditableText
+                fieldKey="pages.nonLife.titleLine2"
+                label="หัวข้อหน้าประกันวินาศภัย บรรทัด 2"
+                fallback="ปกป้องรถยนต์ บ้าน และทรัพย์สินสำคัญ"
+                className="text-secondary"
+              />
             </h1>
 
             <p className="text-base sm:text-lg lg:text-xl text-base-content/80 leading-relaxed">
-              เทียบเบี้ยและเงื่อนไขความคุ้มครองจากบริษัทประกันวินาศภัยชั้นนำ ทั้งประกันรถยนต์ บ้าน อัคคีภัย
-              การเดินทาง อุบัติเหตุ และทรัพย์สินธุรกิจ พร้อมทีมช่วยดูแลประสานงานเคลม
+              <EditableText
+                fieldKey="pages.nonLife.desc"
+                label="คำอธิบายหน้าประกันวินาศภัย"
+                multiline
+                fallback="เทียบเบี้ยและเงื่อนไขความคุ้มครองจากบริษัทประกันวินาศภัยชั้นนำ ทั้งประกันรถยนต์ บ้าน อัคคีภัย การเดินทาง อุบัติเหตุ และทรัพย์สินธุรกิจ พร้อมทีมช่วยดูแลประสานงานเคลม"
+              />
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -133,7 +152,12 @@ export default function NonLifeInsurancePage() {
                 className="btn btn-primary btn-md rounded-2xl font-bold px-6 gap-2 shadow-xs"
               >
                 <Shield className="w-4 h-4 shrink-0" />
-                <span>ขอเช็กเบี้ย &amp; เทียบข้อเสนอฟรี</span>
+                <EditableText
+                  fieldKey="pages.nonLife.cta1"
+                  label="ปุ่มหลักหน้าประกันวินาศภัย"
+                  fallback="ขอเช็กเบี้ย & เทียบข้อเสนอฟรี"
+                  maxLengthHint={30}
+                />
               </a>
 
               <Link

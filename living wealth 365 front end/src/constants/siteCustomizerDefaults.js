@@ -197,3 +197,37 @@ export function setByPath(obj, path, value) {
   curr[parts[parts.length - 1]] = value;
   return clone;
 }
+
+// Deep delete helper returning a cloned object without the specified dot-path
+export function deleteByPath(obj, path) {
+  if (!obj || !path) return obj || {};
+  const parts = path.split('.');
+  const clone = JSON.parse(JSON.stringify(obj));
+  let curr = clone;
+  for (let i = 0; i < parts.length - 1; i++) {
+    const part = parts[i];
+    if (!curr[part] || typeof curr[part] !== 'object') return clone;
+    curr = curr[part];
+  }
+  delete curr[parts[parts.length - 1]];
+  return clone;
+}
+
+// Extract only keys that differ from DEFAULT_SITE_CONTENT (sparse override JSON for DB)
+export function extractOverrides(current, defaults = DEFAULT_SITE_CONTENT) {
+  if (!isObject(current)) return {};
+  const diff = {};
+  for (const key of Object.keys(current)) {
+    const curVal = current[key];
+    const defVal = isObject(defaults) ? defaults[key] : undefined;
+    if (isObject(curVal)) {
+      const nested = extractOverrides(curVal, isObject(defVal) ? defVal : {});
+      if (Object.keys(nested).length > 0) {
+        diff[key] = nested;
+      }
+    } else if (curVal !== defVal && curVal !== undefined) {
+      diff[key] = curVal;
+    }
+  }
+  return diff;
+}

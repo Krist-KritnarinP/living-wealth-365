@@ -15,6 +15,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { FINANCIAL_TOOLS } from '../../constants/financialTools';
+import EditableText from '../../components/common/EditableText';
 
 const ICON_MAP = {
   Wallet,
@@ -40,16 +41,34 @@ export default function ToolsHubPage() {
         <div className="zen-surface rounded-3xl border border-base-300/70 p-6 sm:p-10 lg:p-14 space-y-5">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold tracking-wide">
             <Wallet className="w-3.5 h-3.5 text-secondary" aria-hidden="true" />
-            <span>LW365 FINANCIAL PLANNING TOOLS</span>
+            <EditableText
+              fieldKey="pages.tools.badge"
+              label="ป้ายหัวข้อหน้าศูนย์รวมเครื่องมือ"
+              fallback="LW365 FINANCIAL PLANNING TOOLS"
+            />
           </div>
 
           <h1 className="editorial-display text-3xl sm:text-4xl lg:text-5xl font-black text-primary leading-[1.15] max-w-4xl">
-            ชุดเครื่องมือวางแผนชีวิตและการเงิน{' '}
-            <span className="text-secondary">Living Wealth 365</span>
+            <EditableText
+              fieldKey="pages.tools.titleLine1"
+              label="หัวข้อหน้าศูนย์รวมเครื่องมือ บรรทัด 1"
+              fallback="ชุดเครื่องมือวางแผนชีวิตและการเงิน"
+            />{' '}
+            <EditableText
+              fieldKey="pages.tools.titleLine2"
+              label="หัวข้อหน้าศูนย์รวมเครื่องมือ บรรทัด 2"
+              fallback="Living Wealth 365"
+              className="text-secondary"
+            />
           </h1>
 
           <p className="text-base sm:text-lg text-base-content/80 max-w-3xl leading-relaxed">
-            ต่อยอดจากการอ่านบทความสู่การลงมือวางแผนด้วยตัวเลขของคุณเอง ใช้งานได้ทันทีบนทุกอุปกรณ์ พร้อมตัวเลือกความเป็นส่วนตัวตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล (PDPA)
+            <EditableText
+              fieldKey="pages.tools.desc"
+              label="คำอธิบายหน้าศูนย์รวมเครื่องมือ"
+              multiline
+              fallback="ต่อยอดจากการอ่านบทความสู่การลงมือวางแผนด้วยตัวเลขของคุณเอง ใช้งานได้ทันทีบนทุกอุปกรณ์ พร้อมตัวเลือกความเป็นส่วนตัวตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล (PDPA)"
+            />
           </p>
 
           {/* Flow Strip */}

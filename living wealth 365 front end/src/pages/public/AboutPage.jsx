@@ -15,6 +15,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import LeadCaptureForm from '../../components/forms/LeadCaptureForm';
+import EditableText from '../../components/common/EditableText';
 
 export default function AboutPage() {
   const location = useLocation();
@@ -34,17 +35,35 @@ export default function AboutPage() {
           <div className="max-w-3xl space-y-6">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/25 text-primary text-xs sm:text-sm font-black tracking-wide shadow-xs">
               <Info className="w-4 h-4 text-secondary shrink-0" />
-              <span>PILLAR 7: ABOUT US & PHILOSOPHY • ปรัชญาและเพื่อนร่วมทาง</span>
+              <EditableText
+                fieldKey="pages.about.badge"
+                label="ป้ายหัวข้อหน้า About"
+                fallback="PILLAR 7: ABOUT US & PHILOSOPHY • ปรัชญาและเพื่อนร่วมทาง"
+              />
             </div>
 
             <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-primary leading-[1.15] tracking-tight">
-              เพื่อนร่วมทางที่พร้อมรับฟัง <br />
-              <span className="text-secondary">และวางแผนชีวิตไปพร้อมคุณ</span>
+              <EditableText
+                fieldKey="pages.about.titleLine1"
+                label="หัวข้อหน้า About บรรทัด 1"
+                fallback="เพื่อนร่วมทางที่พร้อมรับฟัง"
+              />{' '}
+              <br />
+              <EditableText
+                fieldKey="pages.about.titleLine2"
+                label="หัวข้อหน้า About บรรทัด 2"
+                fallback="และวางแผนชีวิตไปพร้อมคุณ"
+                className="text-secondary"
+              />
             </h1>
 
             <p className="text-base sm:text-lg lg:text-xl text-base-content/80 leading-relaxed">
-              Living Wealth 365 เริ่มจากความตั้งใจของ <strong>ทีมงาน Living Wealth 365</strong> ที่อยากให้การวางแผนการเงิน
-              และการดูแลสุขภาพกายใจเดินไปด้วยกันได้จริง เราจึงรวมความรู้ประกัน ภาษี สุขภาพ และแร่ธาตุธรรมชาติไว้ในที่เดียว
+              <EditableText
+                fieldKey="pages.about.desc"
+                label="คำอธิบายหน้า About"
+                multiline
+                fallback="Living Wealth 365 เริ่มจากความตั้งใจของ ทีมงาน Living Wealth 365 ที่อยากให้การวางแผนการเงิน และการดูแลสุขภาพกายใจเดินไปด้วยกันได้จริง เราจึงรวมความรู้ประกัน ภาษี สุขภาพ และแร่ธาตุธรรมชาติไว้ในที่เดียว"
+              />
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -52,14 +71,24 @@ export default function AboutPage() {
                 href="#talk"
                 className="btn btn-secondary btn-md rounded-2xl text-white font-bold px-6 shadow-xs gap-2"
               >
-                <span>นัดหมายพูดคุยกับเรา (Let's Talk)</span>
+                <EditableText
+                  fieldKey="pages.about.cta1"
+                  label="ปุ่มนัดหมายหน้า About"
+                  fallback="นัดหมายพูดคุยกับเรา (Let's Talk)"
+                  maxLengthHint={34}
+                />
                 <ArrowRight className="w-4 h-4" />
               </a>
               <a
                 href="#founders"
                 className="btn btn-outline btn-md rounded-2xl font-bold px-6 gap-2"
               >
-                <span>รู้จัก ทีมงาน Living Wealth 365</span>
+                <EditableText
+                  fieldKey="pages.about.cta2"
+                  label="ปุ่มรู้จักทีมงานหน้า About"
+                  fallback="รู้จัก ทีมงาน Living Wealth 365"
+                  maxLengthHint={32}
+                />
               </a>
             </div>
           </div>
@@ -101,12 +130,19 @@ export default function AboutPage() {
                 Life, Wealth &amp; Wellbeing Advisory Team
               </span>
               <h3 className="text-2xl sm:text-3xl font-black text-primary">
-                ทีมงาน Living Wealth 365
+                <EditableText
+                  fieldKey="pages.about.teamTitle"
+                  label="ชื่อทีมงานหน้า About"
+                  fallback="ทีมงาน Living Wealth 365"
+                />
               </h3>
               <p className="text-sm sm:text-base text-base-content/80 leading-relaxed max-w-2xl">
-                เราเชื่อว่าการวางแผนการเงินที่มั่นคงและการดูแลสุขภาพกายใจต้องเดินไปด้วยกันได้จริง
-                ทีมงานจึงร่วมกันออกแบบองค์ความรู้ เครื่องมือวางแผนการเงิน ประกันภัย เวิร์กชอป
-                และแร่ธาตุธรรมชาติ เพื่อให้คุณใช้ชีวิตได้อย่างสบายใจในทุกช่วงวัย
+                <EditableText
+                  fieldKey="pages.about.teamDesc"
+                  label="รายละเอียดทีมงานหน้า About"
+                  multiline
+                  fallback="เราเชื่อว่าการวางแผนการเงินที่มั่นคงและการดูแลสุขภาพกายใจต้องเดินไปด้วยกันได้จริง ทีมงานจึงร่วมกันออกแบบองค์ความรู้ เครื่องมือวางแผนการเงิน ประกันภัย เวิร์กชอป และแร่ธาตุธรรมชาติ เพื่อให้คุณใช้ชีวิตได้อย่างสบายใจในทุกช่วงวัย"
+                />
               </p>
             </div>
           </div>

@@ -86,7 +86,11 @@ export default function HomeSoftConnect({
 
             <div className="space-y-2">
               <span className="text-xs font-bold text-secondary block">
-                ทีมงาน Living Wealth 365
+                <EditableText
+                  fieldKey="home.connect.badge"
+                  label="ชื่อทีมงานส่วนชวนคุย"
+                  fallback="ทีมงาน Living Wealth 365"
+                />
               </span>
               <h2 id="home-connect-heading" className="editorial-display text-xl sm:text-2xl font-bold text-primary leading-snug">
                 <EditableText
@@ -113,7 +117,12 @@ export default function HomeSoftConnect({
                 to={ROUTES.ABOUT}
                 className="inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:text-secondary transition-colors"
               >
-                <span>ทำความรู้จัก ทีมงาน Living Wealth 365</span>
+                <EditableText
+                  fieldKey="home.connect.aboutLink"
+                  label="ลิงก์ทำความรู้จักทีมงาน"
+                  fallback="ทำความรู้จัก ทีมงาน Living Wealth 365"
+                  maxLengthHint={36}
+                />
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
             </div>
@@ -124,7 +133,11 @@ export default function HomeSoftConnect({
             <div className="space-y-1">
               <div className="inline-flex items-center gap-1.5 text-xs font-bold text-success">
                 <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                <span>ชวนคุยสบายๆ ทาง LINE หรือฝากข้อมูลไว้</span>
+                <EditableText
+                  fieldKey="home.connect.lineHeading"
+                  label="หัวข้อชวนคุยทาง LINE"
+                  fallback="ชวนคุยสบายๆ ทาง LINE หรือฝากข้อมูลไว้"
+                />
               </div>
               <p className="text-sm text-base-content/80">
                 เลือกหัวข้อที่สนใจเพื่อคัดลอกข้อความเริ่มต้นคุยกับ <strong>{currentTopic.advisor}</strong>

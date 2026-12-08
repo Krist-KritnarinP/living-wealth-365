@@ -27,12 +27,13 @@ export default function VisualEditModal() {
 
   if (!activeEditField) return null;
 
-  const { key, label, multiline, type, fallback } = activeEditField;
+  const { key, label, multiline, type, fallback, maxLengthHint } = activeEditField;
+  const isOverHint = Boolean(maxLengthHint && draftValue.length > maxLengthHint);
 
   const handleSave = async () => {
     if (isSaving) return;
     setIsSaving(true);
-    const result = await saveActiveField(key, draftValue);
+    const result = await saveActiveField(key, draftValue, fallback);
     setIsSaving(false);
     if (result?.success) {
       showToast(`บันทึก "${label}" ลงฐานข้อมูลสำเร็จแล้ว`, 'success');
@@ -121,7 +122,10 @@ export default function VisualEditModal() {
               <HelpCircle className="w-3.5 h-3.5" />
               <span>{multiline ? 'กด ⌘ + Enter เพื่อบันทึก' : 'กด Enter เพื่อบันทึกทันที'}</span>
             </span>
-            <span>{draftValue.length} ตัวอักษร</span>
+            <span className={isOverHint ? 'text-amber-600 font-bold' : ''}>
+              {draftValue.length} ตัวอักษร
+              {maxLengthHint ? ` (แนะนำไม่เกิน ${maxLengthHint})` : ''}
+            </span>
           </div>
         </div>
 

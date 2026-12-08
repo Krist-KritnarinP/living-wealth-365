@@ -2,6 +2,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Wallet } from 'lucide-react';
 import { ROUTES } from '../../constants/routes';
 import RetirementBudgetCalculator from '../../components/tools/RetirementBudgetCalculator';
+import EditableText from '../../components/common/EditableText';
 
 export default function RetirementBudgetPage() {
   const [searchParams] = useSearchParams();
@@ -29,13 +30,26 @@ export default function RetirementBudgetPage() {
         <header className="space-y-2 max-w-3xl">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold">
             <Wallet className="w-3.5 h-3.5 text-secondary" aria-hidden="true" />
-            <span>LW365 RETIREMENT BUDGET & PLANNER</span>
+            <EditableText
+              fieldKey="pages.retirement.badge"
+              label="ป้ายหัวข้อหน้างบหลังเกษียณ"
+              fallback="LW365 RETIREMENT BUDGET & PLANNER"
+            />
           </div>
           <h1 className="editorial-display text-2xl sm:text-4xl lg:text-5xl font-black text-primary leading-[1.15]">
-            งบประมาณหลังเกษียณของคุณ
+            <EditableText
+              fieldKey="pages.retirement.title"
+              label="หัวข้อหน้างบหลังเกษียณ"
+              fallback="งบประมาณหลังเกษียณของคุณ"
+            />
           </h1>
           <p className="text-sm sm:text-base lg:text-lg text-base-content/80 leading-relaxed">
-            ชีวิตหลังเกษียณที่คุณต้องการ มีค่าใช้จ่ายเท่าไร? ทดลองสำรวจรายรับ-รายจ่าย และจำลองแนวโน้มเงินสะสมตลอดอายุขัยได้ด้วยตัวเอง
+            <EditableText
+              fieldKey="pages.retirement.desc"
+              label="คำอธิบายหน้างบหลังเกษียณ"
+              multiline
+              fallback="ชีวิตหลังเกษียณที่คุณต้องการ มีค่าใช้จ่ายเท่าไร? ทดลองสำรวจรายรับ-รายจ่าย และจำลองแนวโน้มเงินสะสมตลอดอายุขัยได้ด้วยตัวเอง"
+            />
           </p>
         </header>
 

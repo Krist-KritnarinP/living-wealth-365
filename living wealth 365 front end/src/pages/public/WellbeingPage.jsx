@@ -16,6 +16,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { ROUTES } from '../../constants/routes';
 import FramedImage from '../../components/common/FramedImage';
+import EditableText from '../../components/common/EditableText';
 
 export default function WellbeingPage() {
   const { posts } = useAuth();
@@ -46,18 +47,35 @@ export default function WellbeingPage() {
           <div className="max-w-3xl space-y-6">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/25 text-primary text-xs sm:text-sm font-black tracking-wide shadow-xs">
               <Activity className="w-4 h-4 text-secondary shrink-0" />
-              <span>PILLAR 3: WELLBEING & LONGEVITY • สุขภาพระดับเซลล์</span>
+              <EditableText
+                fieldKey="pages.wellbeing.badge"
+                label="ป้ายหัวข้อหน้า Wellbeing"
+                fallback="PILLAR 3: WELLBEING & LONGEVITY • สุขภาพระดับเซลล์"
+              />
             </div>
 
             <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-primary leading-[1.15] tracking-tight">
-              ศาสตร์แห่งอายุวัฒนะ <br />
-              <span className="text-secondary">Healthspan เหนือ Lifespan</span>
+              <EditableText
+                fieldKey="pages.wellbeing.titleLine1"
+                label="หัวข้อหน้า Wellbeing บรรทัด 1"
+                fallback="ศาสตร์แห่งอายุวัฒนะ"
+              />{' '}
+              <br />
+              <EditableText
+                fieldKey="pages.wellbeing.titleLine2"
+                label="หัวข้อหน้า Wellbeing บรรทัด 2"
+                fallback="Healthspan เหนือ Lifespan"
+                className="text-secondary"
+              />
             </h1>
 
             <p className="text-base sm:text-lg lg:text-xl text-base-content/80 leading-relaxed">
-              เป้าหมายของการดูแลสุขภาพคือการมีแรงและปลอดจากโรคเรื้อรังไปพร้อมกับอายุที่เพิ่มขึ้น
-              เราจึงรวมหลักวิทยาศาสตร์การชะลอวัย การฟื้นฟูเซลล์ และแนวทางจัดบ้านเป็น
-              <em> Health Sanctuary </em> ที่ทำตามได้จริงทุกวัน
+              <EditableText
+                fieldKey="pages.wellbeing.desc"
+                label="คำอธิบายหน้า Wellbeing"
+                multiline
+                fallback="เป้าหมายของการดูแลสุขภาพคือการมีแรงและปลอดจากโรคเรื้อรังไปพร้อมกับอายุที่เพิ่มขึ้น เราจึงรวมหลักวิทยาศาสตร์การชะลอวัย การฟื้นฟูเซลล์ และแนวทางจัดบ้านเป็น Health Sanctuary ที่ทำตามได้จริงทุกวัน"
+              />
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -65,14 +83,24 @@ export default function WellbeingPage() {
                 href="#sanctuary"
                 className="btn btn-primary btn-md rounded-2xl font-bold px-6 shadow-xs gap-2"
               >
-                <span>เช็กลิสต์ Health Sanctuary</span>
+                <EditableText
+                  fieldKey="pages.wellbeing.cta1"
+                  label="ปุ่มหลักหน้า Wellbeing"
+                  fallback="เช็กลิสต์ Health Sanctuary"
+                  maxLengthHint={28}
+                />
                 <ArrowRight className="w-4 h-4" />
               </a>
               <Link
                 to="/about#talk"
                 className="btn btn-secondary btn-outline btn-md rounded-2xl font-bold px-6 gap-2"
               >
-                <span>ปรึกษาแนวทาง Longevity กับ ทีมงาน Living Wealth 365</span>
+                <EditableText
+                  fieldKey="pages.wellbeing.cta2"
+                  label="ปุ่มรองหน้า Wellbeing"
+                  fallback="ปรึกษาแนวทาง Longevity กับ ทีมงาน Living Wealth 365"
+                  maxLengthHint={46}
+                />
               </Link>
             </div>
           </div>

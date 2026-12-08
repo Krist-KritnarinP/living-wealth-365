@@ -100,7 +100,12 @@ export default function HomePage() {
                   className="btn lw-glass-pill text-primary hover:bg-white/80 dark:hover:bg-white/10 btn-lg rounded-full font-bold px-7 gap-2 text-base sm:text-lg border"
                 >
                   <Presentation className="w-5 h-5 shrink-0" aria-hidden="true" />
-                  <span>สำรวจเวิร์กชอป</span>
+                  <EditableText
+                    fieldKey="hero.secondaryBtnText"
+                    label="ข้อความปุ่มรอง Hero"
+                    fallback="สำรวจเวิร์กชอป"
+                    maxLengthHint={24}
+                  />
                 </Link>
               </div>
 

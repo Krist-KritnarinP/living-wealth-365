@@ -22,7 +22,11 @@ export default function HomeEditorialOfferings({
           <div className="space-y-1.5">
             <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-secondary">
               <Feather className="w-4 h-4" aria-hidden="true" />
-              <span>บทความ &amp; แนวคิดเพื่อการวางแผนชีวิต</span>
+              <EditableText
+                fieldKey="home.journal.badge"
+                label="ป้ายหมวดบทความหน้าแรก"
+                fallback="บทความ & แนวคิดเพื่อการวางแผนชีวิต"
+              />
             </div>
             <h2 id="home-journal-heading" className="editorial-display text-2xl sm:text-3xl lg:text-4xl font-bold text-primary">
               <EditableText
@@ -37,7 +41,12 @@ export default function HomeEditorialOfferings({
             to={content?.journal?.btnLink || ROUTES.JOURNAL}
             className="inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:text-secondary transition-colors shrink-0"
           >
-            <span>อ่านบทความทั้งหมด</span>
+            <EditableText
+              fieldKey="home.journal.btnText"
+              label="ปุ่มอ่านบทความทั้งหมด"
+              fallback="อ่านบทความทั้งหมด"
+              maxLengthHint={24}
+            />
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </Link>
         </div>
@@ -89,10 +98,18 @@ export default function HomeEditorialOfferings({
       <section aria-labelledby="home-offerings-heading" className="w-full space-y-12">
         <div className="border-b border-base-300/60 pb-5 space-y-1">
           <span className="text-xs sm:text-sm font-bold text-secondary block">
-            เมื่อคุณพร้อมลงมือวางแผนและดูแลตัวเองอย่างต่อเนื่อง
+            <EditableText
+              fieldKey="home.offerings.badge"
+              label="คำโปรยหมวดบริการหน้าแรก"
+              fallback="เมื่อคุณพร้อมลงมือวางแผนและดูแลตัวเองอย่างต่อเนื่อง"
+            />
           </span>
           <h2 id="home-offerings-heading" className="editorial-display text-2xl sm:text-3xl lg:text-4xl font-bold text-primary">
-            บริการ กิจกรรม และสิ่งที่เราคัดสรรไว้ให้คุณ
+            <EditableText
+              fieldKey="home.offerings.title"
+              label="หัวข้อหมวดบริการหน้าแรก"
+              fallback="บริการ กิจกรรม และสิ่งที่เราคัดสรรไว้ให้คุณ"
+            />
           </h2>
         </div>
 
@@ -103,19 +120,37 @@ export default function HomeEditorialOfferings({
             <div className="lg:col-span-7 space-y-3">
               <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-secondary">
                 <Presentation className="w-4 h-4" aria-hidden="true" />
-                <span>เวิร์กชอปองค์กร &amp; กลุ่มเล็ก</span>
+                <EditableText
+                  fieldKey="home.offerings.workshops.badge"
+                  label="ป้ายหมวดเวิร์กชอป"
+                  fallback="เวิร์กชอปองค์กร & กลุ่มเล็ก"
+                />
               </div>
               <h3 className="editorial-display text-2xl sm:text-3xl font-bold text-primary">
-                Workshops &amp; ประสบการณ์ลงมือทำจริง
+                <EditableText
+                  fieldKey="home.offerings.workshops.title"
+                  label="หัวข้อหมวดเวิร์กชอป"
+                  fallback="Workshops & ประสบการณ์ลงมือทำจริง"
+                />
               </h3>
               <p className="text-sm sm:text-base text-base-content/80 leading-relaxed max-w-2xl">
-                กิจกรรมเชิงปฏิบัติการที่ผสานการออกแบบหินมงคล การดูแลสุขภาพใจ และการวางแผนชีวิต-การเงิน มีทั้งรูปแบบองค์กรและกลุ่มเล็ก พร้อมดูรายละเอียดกระบวนการและเสียงตอบรับจากผู้เข้าร่วมจริง
+                <EditableText
+                  fieldKey="home.offerings.workshops.desc"
+                  label="คำอธิบายหมวดเวิร์กชอป"
+                  multiline
+                  fallback="กิจกรรมเชิงปฏิบัติการที่ผสานการออกแบบหินมงคล การดูแลสุขภาพใจ และการวางแผนชีวิต-การเงิน มีทั้งรูปแบบองค์กรและกลุ่มเล็ก พร้อมดูรายละเอียดกระบวนการและเสียงตอบรับจากผู้เข้าร่วมจริง"
+                />
               </p>
               <Link
                 to={ROUTES.WORKSHOPS}
                 className="inline-flex items-center gap-2 text-sm sm:text-base font-bold text-primary hover:text-secondary transition-colors pt-1"
               >
-                <span>ดูหลักสูตรเวิร์กชอปและรีวิว</span>
+                <EditableText
+                  fieldKey="home.offerings.workshops.cta"
+                  label="ปุ่มดูเวิร์กชอป"
+                  fallback="ดูหลักสูตรเวิร์กชอปและรีวิว"
+                  maxLengthHint={30}
+                />
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
             </div>
@@ -135,27 +170,50 @@ export default function HomeEditorialOfferings({
             <div className="lg:col-span-7 space-y-3 lg:order-2">
               <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-secondary">
                 <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-                <span>วางแผนการเงิน ภาษี &amp; ประกัน AIA</span>
+                <EditableText
+                  fieldKey="home.offerings.wealth.badge"
+                  label="ป้ายหมวดการเงินและประกัน"
+                  fallback="วางแผนการเงิน ภาษี & ประกัน AIA"
+                />
               </div>
               <h3 className="editorial-display text-2xl sm:text-3xl font-bold text-primary">
-                โครงสร้างการเงินและความคุ้มครองที่เข้าใจง่าย
+                <EditableText
+                  fieldKey="home.offerings.wealth.title"
+                  label="หัวข้อหมวดการเงินและประกัน"
+                  fallback="โครงสร้างการเงินและความคุ้มครองที่เข้าใจง่าย"
+                />
               </h3>
               <p className="text-sm sm:text-base text-base-content/80 leading-relaxed max-w-2xl">
-                เปรียบเทียบแผนประกันสุขภาพเหมาจ่าย โรคร้ายแรง อุบัติเหตุ และบำนาญหลังเกษียณอย่างเป็นระบบ ช่วยโอนย้ายความเสี่ยงและใช้สิทธิลดหย่อนภาษีให้เหมาะกับจังหวะชีวิต
+                <EditableText
+                  fieldKey="home.offerings.wealth.desc"
+                  label="คำอธิบายหมวดการเงินและประกัน"
+                  multiline
+                  fallback="เปรียบเทียบแผนประกันสุขภาพเหมาจ่าย โรคร้ายแรง อุบัติเหตุ และบำนาญหลังเกษียณอย่างเป็นระบบ ช่วยโอนย้ายความเสี่ยงและใช้สิทธิลดหย่อนภาษีให้เหมาะกับจังหวะชีวิต"
+                />
               </p>
               <div className="flex flex-wrap items-center gap-2 pt-1 -ml-3.5">
                 <Link
                   to={ROUTES.WEALTH}
                   className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-sm sm:text-base font-bold text-primary hover:bg-[#FFB53B] hover:text-[#332100] transition-colors"
                 >
-                  <span>สำรวจแผนประกัน AIA &amp; คัดกรองประมาณการเบี้ย</span>
+                  <EditableText
+                    fieldKey="home.offerings.wealth.cta1"
+                    label="ปุ่มสำรวจแผนประกัน AIA"
+                    fallback="สำรวจแผนประกัน AIA & คัดกรองประมาณการเบี้ย"
+                    maxLengthHint={42}
+                  />
                   <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                 </Link>
                 <Link
                   to={ROUTES.NON_LIFE}
                   className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-sm sm:text-base font-bold text-primary hover:bg-[#FFB53B] hover:text-[#332100] transition-colors"
                 >
-                  <span>ประกันวินาศภัย (รถยนต์ บ้าน &amp; เดินทาง)</span>
+                  <EditableText
+                    fieldKey="home.offerings.wealth.cta2"
+                    label="ปุ่มประกันวินาศภัย"
+                    fallback="ประกันวินาศภัย (รถยนต์ บ้าน & เดินทาง)"
+                    maxLengthHint={38}
+                  />
                   <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                 </Link>
               </div>
@@ -192,7 +250,11 @@ export default function HomeEditorialOfferings({
               <div className="space-y-1.5 max-w-2xl">
                 <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-secondary">
                   <Gem className="w-4 h-4" aria-hidden="true" />
-                  <span>แร่ธาตุธรรมชาติ &amp; งานคัดสรร</span>
+                  <EditableText
+                    fieldKey="home.minerals.badge"
+                    label="ป้ายหมวดแร่ธาตุหน้าแรก"
+                    fallback="แร่ธาตุธรรมชาติ & งานคัดสรร"
+                  />
                 </div>
                 <h3 className="editorial-display text-2xl sm:text-3xl font-bold text-primary">
                   <EditableText
@@ -207,7 +269,12 @@ export default function HomeEditorialOfferings({
                 to={content?.minerals?.btnLink || ROUTES.EARTH_ENERGY}
                 className="inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:text-secondary transition-colors shrink-0"
               >
-                <span>ชมคลังแร่ธาตุทั้งหมด</span>
+                <EditableText
+                  fieldKey="minerals.btnText"
+                  label="ปุ่มชมคลังแร่ธาตุทั้งหมด"
+                  fallback="ชมคลังแร่ธาตุทั้งหมด"
+                  maxLengthHint={26}
+                />
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
             </div>

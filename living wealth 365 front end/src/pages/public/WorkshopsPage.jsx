@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { workshopsApi } from '../../api';
 import { ROUTES } from '../../constants/routes';
+import EditableText from '../../components/common/EditableText';
 import WorkshopImageCarousel, {
   getWorkshopImages,
 } from '../../components/workshops/WorkshopImageCarousel';
@@ -150,16 +151,35 @@ export default function WorkshopsPage() {
           <div className="max-w-3xl space-y-6">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/25 text-primary text-xs sm:text-sm font-black tracking-wide shadow-xs">
               <Presentation className="w-4 h-4 text-secondary shrink-0" />
-              <span>WORKSHOPS &amp; EXPERIENCES</span>
+              <EditableText
+                fieldKey="pages.workshops.badge"
+                label="ป้ายหัวข้อหน้า Workshops"
+                fallback="WORKSHOPS & EXPERIENCES"
+              />
             </div>
 
             <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-primary leading-[1.15] tracking-tight">
-              เวิร์กชอปออกแบบสมดุลชีวิต <br />
-              <span className="text-secondary">เพื่อตัวคุณและองค์กร</span>
+              <EditableText
+                fieldKey="pages.workshops.titleLine1"
+                label="หัวข้อหน้า Workshops บรรทัด 1"
+                fallback="เวิร์กชอปออกแบบสมดุลชีวิต"
+              />{' '}
+              <br />
+              <EditableText
+                fieldKey="pages.workshops.titleLine2"
+                label="หัวข้อหน้า Workshops บรรทัด 2"
+                fallback="เพื่อตัวคุณและองค์กร"
+                className="text-secondary"
+              />
             </h1>
 
             <p className="text-base sm:text-lg lg:text-xl text-base-content/80 leading-relaxed">
-              พื้นที่เรียนรู้และลงมือทำจริง เพื่อฟื้นฟูพลังใจ พัฒนาศักยภาพ และสร้างความสมดุลให้ชีวิตการทำงาน — ออกแบบยืดหยุ่นได้ทั้งสำหรับกลุ่มเล็กและองค์กร
+              <EditableText
+                fieldKey="pages.workshops.desc"
+                label="คำอธิบายหน้า Workshops"
+                multiline
+                fallback="พื้นที่เรียนรู้และลงมือทำจริง เพื่อฟื้นฟูพลังใจ พัฒนาศักยภาพ และสร้างความสมดุลให้ชีวิตการทำงาน — ออกแบบยืดหยุ่นได้ทั้งสำหรับกลุ่มเล็กและองค์กร"
+              />
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2 print:hidden">
@@ -169,14 +189,24 @@ export default function WorkshopsPage() {
                 className="btn btn-primary btn-md rounded-2xl font-bold px-6 shadow-xs gap-2"
               >
                 <Presentation className="w-4 h-4 shrink-0" />
-                <span>เปิดโหมดพรีเซ้นต์</span>
+                <EditableText
+                  fieldKey="pages.workshops.cta1"
+                  label="ปุ่มเปิดพรีเซ้นต์หน้า Workshops"
+                  fallback="เปิดโหมดพรีเซ้นต์"
+                  maxLengthHint={24}
+                />
               </button>
 
               <a
                 href="#workshop-contact"
                 className="btn btn-secondary text-secondary-content btn-md rounded-2xl font-bold px-6 shadow-xs gap-2"
               >
-                <span>นัดคุยออกแบบหลักสูตร</span>
+                <EditableText
+                  fieldKey="pages.workshops.cta2"
+                  label="ปุ่มนัดคุยหน้า Workshops"
+                  fallback="นัดคุยออกแบบหลักสูตร"
+                  maxLengthHint={26}
+                />
                 <ArrowRight className="w-4 h-4 shrink-0" />
               </a>
 
