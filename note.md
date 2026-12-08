@@ -88,3 +88,5 @@
    - **Google OAuth 2.0**: การตั้งค่า Google Cloud Console, OAuth Consent Screen, Authorized Redirect URIs (`livingwealth365.com`), และ Account Linking กับบัญชีที่สมัครด้วยอีเมลเดิม
    - **Facebook Login**: ข้อจำกัดของ Meta App Review / Business Verification, Privacy Policy URL & Data Deletion Callback URL (บังคับโดย Meta), และกรณีผู้ใช้ Facebook ไม่มีอีเมลผูกไว้
 3. **Account Verification (การยืนยันตัวตน)**: ยืนยันอีเมลตอนสมัครสมาชิก (Email Verification) หรือ OTP/2FA ตามระดับความจำเป็นและประสบการณ์ใช้งานของกลุ่มเป้าหมายวัย 30–70 ปี
+4. **HttpOnly Secure Cookie Auth**: ยกระดับการเก็บ JWT จาก `localStorage` เป็น `HttpOnly Secure Cookie` + Refresh Token เพื่อลดความเสี่ยง XSS ในระดับ Production
+5. **Automated Order & Lead Notifications**: แจ้งเตือนอัตโนมัติเข้าอีเมล Admin (Resend ฟรี 3,000 ฉบับ/เดือน หรือ SMTP `Merp@livingwealth365.com`) และ/หรือ LINE Official Account ทันทีเมื่อมีลูกค้ากดจองสินค้า (`POST /api/orders`) หรือส่ง Lead (`POST /api/leads`)
