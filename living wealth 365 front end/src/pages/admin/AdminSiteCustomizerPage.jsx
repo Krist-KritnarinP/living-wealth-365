@@ -19,18 +19,19 @@ import {
   CloudCheck,
   Loader2,
   AlertCircle,
+  Save,
+  Undo2,
 } from 'lucide-react';
 import DashboardLayout from '../../components/common/DashboardLayout';
-import { useSiteCustomizer } from '../../context/SiteCustomizerContext';
+import { useSiteCustomizer, setByPath } from '../../context/SiteCustomizerContext';
 import { useToast } from '../../context/ToastContext';
 import { ROUTES } from '../../constants/routes';
 
 export default function AdminSiteCustomizerPage() {
   const {
-    content,
-    updateField,
+    content: liveContent,
+    saveContent,
     resetDefaults,
-    retrySave,
     saveStatus,
     saveError,
     setIsVisualEditMode,
@@ -39,6 +40,12 @@ export default function AdminSiteCustomizerPage() {
   } = useSiteCustomizer();
 
   const { showToast } = useToast();
+
+  // Draft state: edits stay local to this page until Admin explicitly clicks Save
+  const [draftOverride, setDraftOverride] = useState(null);
+  const [isSavingDraft, setIsSavingDraft] = useState(false);
+  const content = draftOverride ?? liveContent;
+  const hasUnsavedChanges = draftOverride !== null;
 
   const [activeTab, setActiveTab] = useState('announcement');
   const [importJsonText, setImportJsonText] = useState('');
@@ -56,13 +63,22 @@ export default function AdminSiteCustomizerPage() {
   ];
 
   const handleFieldChange = (path, value) => {
-    updateField(path, value);
+    setDraftOverride((prev) => setByPath(prev ?? liveContent, path, value));
   };
 
-  const handleSaveNotification = async () => {
-    const result = await retrySave();
+  const handleDiscardChanges = () => {
+    setDraftOverride(null);
+    showToast('ยกเลิกการแก้ไขที่ยังไม่บันทึกแล้ว', 'info');
+  };
+
+  const handleSaveAll = async () => {
+    if (!draftOverride || isSavingDraft) return;
+    setIsSavingDraft(true);
+    const result = await saveContent(draftOverride);
+    setIsSavingDraft(false);
     if (result?.success) {
-      showToast('บันทึกการตั้งค่าลงฐานข้อมูลเรียบร้อยแล้ว (เห็นเหมือนกันทุกเครื่อง)', 'success');
+      setDraftOverride(null);
+      showToast('บันทึกการเปลี่ยนแปลงลงฐานข้อมูลเรียบร้อยแล้ว หน้าเว็บอัปเดตแล้ว', 'success');
     } else {
       showToast(result?.error || 'ไม่สามารถบันทึกลงฐานข้อมูลได้ กรุณาลองใหม่', 'error');
     }
@@ -72,6 +88,7 @@ export default function AdminSiteCustomizerPage() {
     setShowResetConfirm(false);
     const result = await resetDefaults();
     if (result?.success) {
+      setDraftOverride(null);
       showToast('คืนค่าเริ่มต้นหน้าเว็บทั้งหมดในฐานข้อมูลสำเร็จแล้ว', 'info');
     } else {
       showToast(result?.error || 'ไม่สามารถคืนค่าเริ่มต้นในฐานข้อมูลได้', 'error');
@@ -79,7 +96,7 @@ export default function AdminSiteCustomizerPage() {
   };
 
   const handleExport = () => {
-    const json = exportConfig();
+    const json = draftOverride ? JSON.stringify(draftOverride, null, 2) : exportConfig();
     const blob = new Blob([json], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -99,6 +116,7 @@ export default function AdminSiteCustomizerPage() {
     }
     const result = await importConfig(importJsonText);
     if (result.success) {
+      setDraftOverride(null);
       setImportJsonText('');
       showToast('นำเข้าข้อมูลและบันทึกลงฐานข้อมูลสำเร็จแล้ว', 'success');
     } else {
@@ -126,29 +144,49 @@ export default function AdminSiteCustomizerPage() {
 
           {/* Quick Header Actions */}
           <div className="flex flex-wrap items-center gap-2.5">
-            {saveStatus === 'saving' && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary/10 text-primary text-xs font-semibold">
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                กำลังบันทึกลงฐานข้อมูล...
-              </span>
-            )}
-            {saveStatus === 'saved' && (
+            {hasUnsavedChanges ? (
+              <>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 text-xs font-semibold">
+                  <AlertCircle className="w-3.5 h-3.5" />
+                  ยังไม่บันทึก (หน้าเว็บยังไม่เปลี่ยน)
+                </span>
+                <button
+                  type="button"
+                  onClick={handleDiscardChanges}
+                  disabled={isSavingDraft}
+                  className="btn btn-ghost btn-sm rounded-xl gap-1.5"
+                >
+                  <Undo2 className="w-4 h-4" />
+                  <span>ยกเลิก</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSaveAll}
+                  disabled={isSavingDraft}
+                  className="btn btn-primary btn-sm rounded-xl font-bold shadow-xs gap-1.5"
+                >
+                  {isSavingDraft ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Save className="w-4 h-4" />
+                  )}
+                  <span>{isSavingDraft ? 'กำลังบันทึก...' : 'บันทึกการเปลี่ยนแปลง'}</span>
+                </button>
+              </>
+            ) : saveStatus === 'saved' ? (
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-success/15 text-success text-xs font-semibold">
                 <CloudCheck className="w-3.5 h-3.5" />
                 บันทึกลงฐานข้อมูลแล้ว
               </span>
-            )}
-            {saveStatus === 'error' && (
-              <button
-                type="button"
-                onClick={handleSaveNotification}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-error/15 text-error text-xs font-semibold hover:bg-error/20"
-                title={saveError || 'บันทึกไม่สำเร็จ คลิกเพื่อลองใหม่'}
+            ) : saveStatus === 'error' ? (
+              <span
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-error/15 text-error text-xs font-semibold"
+                title={saveError || 'บันทึกไม่สำเร็จ'}
               >
                 <AlertCircle className="w-3.5 h-3.5" />
-                บันทึกไม่สำเร็จ — ลองใหม่
-              </button>
-            )}
+                บันทึกไม่สำเร็จ
+              </span>
+            ) : null}
 
             <Link
               to={ROUTES.HOME}
@@ -254,7 +292,6 @@ export default function AdminSiteCustomizerPage() {
                       type="button"
                       onClick={() => {
                         handleFieldChange('seasonal.theme', opt.id);
-                        handleSaveNotification();
                       }}
                       className={`text-left p-4 rounded-2xl border transition-all cursor-pointer space-y-1 ${
                         active
@@ -280,7 +317,6 @@ export default function AdminSiteCustomizerPage() {
                       checked={content?.seasonal?.showParticles !== false}
                       onChange={(e) => {
                         handleFieldChange('seasonal.showParticles', e.target.checked);
-                        handleSaveNotification();
                       }}
                       className="toggle toggle-primary toggle-sm"
                     />
@@ -295,7 +331,6 @@ export default function AdminSiteCustomizerPage() {
                       checked={content?.seasonal?.showAccents !== false}
                       onChange={(e) => {
                         handleFieldChange('seasonal.showAccents', e.target.checked);
-                        handleSaveNotification();
                       }}
                       className="toggle toggle-primary toggle-sm"
                     />
@@ -325,7 +360,6 @@ export default function AdminSiteCustomizerPage() {
                     checked={content?.announcement?.enabled ?? true}
                     onChange={(e) => {
                       handleFieldChange('announcement.enabled', e.target.checked);
-                      handleSaveNotification();
                     }}
                     className="toggle toggle-secondary"
                   />
@@ -1222,6 +1256,40 @@ export default function AdminSiteCustomizerPage() {
                   <span>นำเข้าและปรับใช้ทันที</span>
                 </button>
               </form>
+            </div>
+          </div>
+        )}
+
+        {/* Sticky Unsaved Changes Save Bar */}
+        {hasUnsavedChanges && (
+          <div className="sticky bottom-4 z-30 flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 rounded-2xl liquid-glass-solid border border-primary/30 shadow-xl">
+            <div className="flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-base-content">
+              <AlertCircle className="w-4 h-4 text-amber-500 shrink-0" />
+              <span>มีการแก้ไขที่ยังไม่บันทึก — กดบันทึกเพื่ออัปเดตหน้าเว็บจริงทุกเครื่อง</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleDiscardChanges}
+                disabled={isSavingDraft}
+                className="btn btn-ghost btn-sm rounded-xl gap-1.5"
+              >
+                <Undo2 className="w-4 h-4" />
+                <span>ยกเลิกการแก้ไข</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleSaveAll}
+                disabled={isSavingDraft}
+                className="btn btn-primary btn-sm rounded-xl font-bold shadow-xs gap-1.5 px-5"
+              >
+                {isSavingDraft ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Save className="w-4 h-4" />
+                )}
+                <span>{isSavingDraft ? 'กำลังบันทึก...' : 'บันทึกการเปลี่ยนแปลง'}</span>
+              </button>
             </div>
           </div>
         )}

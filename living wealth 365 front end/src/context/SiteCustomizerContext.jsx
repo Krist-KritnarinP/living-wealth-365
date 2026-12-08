@@ -182,6 +182,23 @@ export function SiteCustomizerProvider({ children }) {
     [applyLocalContent, scheduleServerSync]
   );
 
+  // Explicitly commit a full content snapshot to Supabase DB first, then update live site state
+  const saveContent = useCallback(
+    async (nextContent) => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+        debounceTimerRef.current = null;
+      }
+      const result = await persistContentToServer(nextContent);
+      if (result.success) {
+        hasLocalMutationRef.current = true;
+        applyLocalContent(nextContent);
+      }
+      return result;
+    },
+    [applyLocalContent, persistContentToServer]
+  );
+
   // Retry saving current content snapshot to DB
   const retrySave = useCallback(() => {
     return scheduleServerSync(contentRef.current, true);
@@ -280,6 +297,7 @@ export function SiteCustomizerProvider({ children }) {
       content,
       updateField,
       updateContent,
+      saveContent,
       resetDefaults,
       retrySave,
       saveStatus,
@@ -300,6 +318,7 @@ export function SiteCustomizerProvider({ children }) {
       content,
       updateField,
       updateContent,
+      saveContent,
       resetDefaults,
       retrySave,
       saveStatus,
