@@ -21,6 +21,7 @@ import { uploadRouter } from './routes/upload.js';
 import { siteConfigRouter } from './routes/siteConfig.js';
 import { cartRouter } from './routes/cart.js';
 import { ordersRouter } from './routes/orders.js';
+import { activityLogsRouter } from './routes/activityLogs.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
 dotenv.config();
@@ -87,6 +88,7 @@ app.use('/api/upload', uploadRouter);
 app.use('/api/site-config', siteConfigRouter);
 app.use('/api/cart', cartRouter);
 app.use('/api/orders', ordersRouter);
+app.use('/api/activity-logs', activityLogsRouter);
 
 // Global Error Handler
 app.use(errorHandler);

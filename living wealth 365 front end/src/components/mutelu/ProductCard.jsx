@@ -14,6 +14,7 @@ export default function ProductCard({ product, onSelectForLead }) {
   const { showToast } = useToast();
   const navigate = useNavigate();
   const isWishlisted = wishlist.includes(product.id);
+  const isOutOfStock = typeof product.stock === 'number' && product.stock <= 0;
   const detailUrl = `/earth-energy/product/${product.id}`;
 
   const handleWishlistClick = (e) => {
@@ -26,11 +27,15 @@ export default function ProductCard({ product, onSelectForLead }) {
     toggleWishlist(product.id);
   };
 
-  const handleAddToCart = (e) => {
+  const handleAddToCart = async (e) => {
     e.preventDefault();
     e.stopPropagation();
+    if (isOutOfStock) return;
     const btn = e.currentTarget;
     const cardImg = btn.closest('.card')?.querySelector('img');
+
+    const res = await addToCart(product, 1, { openDrawer: false });
+    if (res?.success === false) return;
 
     // Trigger fly-to-cart warp animation to #nav-cart-btn
     flyToCart({
@@ -39,8 +44,6 @@ export default function ProductCard({ product, onSelectForLead }) {
       targetSelector: '#nav-cart-btn',
     });
 
-    // Add to cart with openDrawer: false
-    addToCart(product, 1, { openDrawer: false });
     showToast(`เพิ่ม "${product.name}" ลงในตะกร้าแล้ว`, 'success');
   };
 
@@ -74,10 +77,15 @@ export default function ProductCard({ product, onSelectForLead }) {
         />
 
         {/* Single Clean Frosted Category Pill */}
-        <div className="absolute top-3 left-3 max-w-[75%]">
+        <div className="absolute top-3 left-3 max-w-[75%] flex flex-wrap gap-1.5">
           <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-base-100/88 text-primary backdrop-blur-md border border-white/60 shadow-xs">
             {product.category || aspectBadge.label}
           </span>
+          {isOutOfStock && (
+            <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-extrabold bg-error text-white shadow-xs">
+              หมดชั่วคราว
+            </span>
+          )}
         </div>
 
         {/* Favorite Wishlist Button */}
@@ -158,11 +166,14 @@ export default function ProductCard({ product, onSelectForLead }) {
           <button
             type="button"
             onClick={handleAddToCart}
-            className="btn btn-primary btn-sm flex-1 rounded-xl font-bold gap-1.5 min-w-[110px]"
-            title="เพิ่มลงในตะกร้า (ไม่เปิดหน้าต่าง)"
+            disabled={isOutOfStock}
+            className={`btn btn-sm flex-1 rounded-xl font-bold gap-1.5 min-w-[110px] ${
+              isOutOfStock ? 'btn-disabled opacity-60' : 'btn-primary'
+            }`}
+            title={isOutOfStock ? 'สินค้าหมดชั่วคราว' : 'เพิ่มลงในตะกร้า (ไม่เปิดหน้าต่าง)'}
           >
             <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
-            <span>ใส่ตะกร้า</span>
+            <span>{isOutOfStock ? 'สินค้าหมด' : 'ใส่ตะกร้า'}</span>
           </button>
           <button
             type="button"

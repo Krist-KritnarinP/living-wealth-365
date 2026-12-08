@@ -348,3 +348,20 @@ model OrderItem {
 
   @@map("order_items")
 }
+
+// 14. ประวัติการทำงานของผู้ดูแลระบบ (Admin Audit Trail)
+model ActivityLog {
+  id          String   @id @default(uuid())
+  adminId     String?
+  adminName   String   @default("ทีมงาน Living Wealth 365")
+  adminEmail  String   @default("admin@livingwealth365.com")
+  actionType  String   @default("UPDATE")
+  entityType  String   @default("SYSTEM")
+  targetTitle String   @default("")
+  details     String   @default("") @db.Text
+  securityPin String   @default("N/A")
+
+  createdAt   DateTime @default(now())
+
+  @@map("activity_logs")
+}

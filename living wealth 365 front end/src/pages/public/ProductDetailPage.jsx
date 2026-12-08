@@ -227,9 +227,16 @@ export default function ProductDetailPage() {
                       ฿{typeof product.price === 'number' ? product.price.toLocaleString() : product.price}
                     </span>
                   </div>
-                  <span className="text-xs font-bold text-success bg-success/10 border border-success/20 px-3 py-1 rounded-full">
-                    พร้อมส่งมอบ • มีใบรับรองแหล่งกำเนิด
-                  </span>
+                  {typeof product.stock === 'number' && product.stock <= 0 ? (
+                    <span className="text-xs font-bold text-error bg-error/10 border border-error/25 px-3 py-1 rounded-full">
+                      สินค้าหมดชั่วคราว
+                    </span>
+                  ) : (
+                    <span className="text-xs font-bold text-success bg-success/10 border border-success/20 px-3 py-1 rounded-full">
+                      พร้อมส่งมอบ
+                      {typeof product.stock === 'number' ? ` • คงเหลือ ${product.stock} ชิ้น` : ' • มีใบรับรองแหล่งกำเนิด'}
+                    </span>
+                  )}
                 </div>
 
                 {/* Description */}
@@ -309,7 +316,12 @@ export default function ProductDetailPage() {
                     </span>
                     <button
                       type="button"
-                      onClick={() => setQuantity((q) => q + 1)}
+                      disabled={typeof product.stock === 'number' && quantity >= product.stock}
+                      onClick={() =>
+                        setQuantity((q) =>
+                          typeof product.stock === 'number' ? Math.min(product.stock, q + 1) : q + 1
+                        )
+                      }
                       className="btn btn-ghost btn-xs btn-circle"
                       aria-label="เพิ่มจำนวน"
                     >
@@ -322,10 +334,19 @@ export default function ProductDetailPage() {
                   <button
                     type="button"
                     onClick={handleAddToCart}
-                    className="btn btn-primary btn-md rounded-2xl font-bold shadow-md gap-2"
+                    disabled={typeof product.stock === 'number' && product.stock <= 0}
+                    className={`btn btn-md rounded-2xl font-bold shadow-md gap-2 ${
+                      typeof product.stock === 'number' && product.stock <= 0
+                        ? 'btn-disabled opacity-60'
+                        : 'btn-primary'
+                    }`}
                   >
                     <ShoppingBag className="w-4 h-4" />
-                    <span>เพิ่มลงในตะกร้า</span>
+                    <span>
+                      {typeof product.stock === 'number' && product.stock <= 0
+                        ? 'สินค้าหมดชั่วคราว'
+                        : 'เพิ่มลงในตะกร้า'}
+                    </span>
                   </button>
 
                   <button

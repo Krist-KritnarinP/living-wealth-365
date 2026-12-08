@@ -16,7 +16,7 @@ import {
   Download,
 } from 'lucide-react';
 import DashboardLayout from '../../components/common/DashboardLayout';
-import { getActivityLogs, clearActivityLogs } from '../../utils/activityLogger';
+import { getActivityLogs, fetchActivityLogs, clearActivityLogs } from '../../utils/activityLogger';
 import { useToast } from '../../context/ToastContext';
 
 export default function AdminActivityLogPage() {
@@ -26,13 +26,23 @@ export default function AdminActivityLogPage() {
   const [actionFilter, setActionFilter] = useState('ALL');
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
 
-  // Sync when custom event fires
+  // Hydrate latest logs from Supabase DB on mount & sync when custom event fires
   useEffect(() => {
+    let active = true;
+    fetchActivityLogs().then((remoteLogs) => {
+      if (active && Array.isArray(remoteLogs)) {
+        setLogs(remoteLogs);
+      }
+    });
+
     const handleLogUpdate = () => {
       setLogs(getActivityLogs());
     };
     window.addEventListener('lw365_activity_logged', handleLogUpdate);
-    return () => window.removeEventListener('lw365_activity_logged', handleLogUpdate);
+    return () => {
+      active = false;
+      window.removeEventListener('lw365_activity_logged', handleLogUpdate);
+    };
   }, []);
 
   const filteredLogs = useMemo(() => {
@@ -49,11 +59,11 @@ export default function AdminActivityLogPage() {
     });
   }, [logs, searchTerm, actionFilter]);
 
-  const handleClear = () => {
-    clearActivityLogs();
+  const handleClear = async () => {
+    await clearActivityLogs();
     setLogs([]);
     setConfirmClearOpen(false);
-    showToast('ล้างประวัติการทำงานทั้งหมดเรียบร้อยแล้ว', 'info');
+    showToast('ล้างประวัติการทำงานทั้งหมดจากฐานข้อมูลเรียบร้อยแล้ว', 'info');
   };
 
   const handleExportJSON = () => {

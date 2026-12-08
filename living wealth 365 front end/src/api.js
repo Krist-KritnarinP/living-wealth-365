@@ -171,6 +171,13 @@ export const ordersApi = {
       .then((res) => res.data),
 };
 
+// 📜 Admin Activity Audit Trail APIs (Cross-Device DB Persistence)
+export const activityLogsApi = {
+  getAll: () => api.get('/activity-logs').then((res) => res.data.logs),
+  create: (data) => api.post('/activity-logs', data).then((res) => res.data.log),
+  clear: () => api.delete('/activity-logs').then((res) => res.data),
+};
+
 // 🔗 Helper for resolving relative asset URLs
 export const resolveAssetUrl = (url, fallback = '') => {
   if (!url) return fallback;

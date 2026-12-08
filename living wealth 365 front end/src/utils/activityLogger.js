@@ -1,85 +1,54 @@
 /**
  * 📜 Activity Logger & Audit Trail Utility
- * Tracks and logs all critical admin actions across Living Wealth 365.
+ * Tracks and persists all critical admin actions to Supabase DB (with localStorage cache).
  */
+import { activityLogsApi } from '../api';
 
 const STORAGE_KEY = 'lw365_activity_logs_v1';
 
-// Initial sample logs for realistic audit trail preview
-const INITIAL_LOGS = [
-  {
-    id: 'log-1',
-    timestamp: new Date(Date.now() - 1000 * 60 * 25).toISOString(),
-    adminName: 'ทีมงาน Living Wealth 365',
-    adminEmail: 'admin-a@livingwealth365.com',
-    actionType: 'UPDATE',
-    entityType: 'INSURANCE_PLAN',
-    targetTitle: 'AIA Health Happy เหมาเบิ้ลคุ้ม',
-    details: 'ปรับปรุงเงื่อนไขความคุ้มครองสูงสุดเป็น 25 ล้านบาท',
-    securityPin: '7392',
-  },
-  {
-    id: 'log-2',
-    timestamp: new Date(Date.now() - 1000 * 60 * 90).toISOString(),
-    adminName: 'ทีมงาน Living Wealth 365',
-    adminEmail: 'admin-b@livingwealth365.com',
-    actionType: 'STATUS_CHANGE',
-    entityType: 'INSURANCE_PLAN',
-    targetTitle: 'ประกันอัคคีภัยและภัยพิบัติบ้านอุ่นใจ 365',
-    details: 'สลับสถานะแผนประกันเป็น: เปิดใช้งาน (Active)',
-    securityPin: 'AUTO',
-  },
-  {
-    id: 'log-3',
-    timestamp: new Date(Date.now() - 1000 * 60 * 180).toISOString(),
-    adminName: 'ทีมงาน Living Wealth 365',
-    adminEmail: 'admin-a@livingwealth365.com',
-    actionType: 'CREATE',
-    entityType: 'POST',
-    targetTitle: 'Digital Detox Weekend: คืนความเงียบสงบให้สมอง',
-    details: 'เผยแพร่บทความใหม่ในเสาหลัก INNER_LIFE',
-    securityPin: '5814',
-  },
-  {
-    id: 'log-4',
-    timestamp: new Date(Date.now() - 1000 * 60 * 360).toISOString(),
-    adminName: 'Super Admin',
-    adminEmail: 'admin@livingwealth365.com',
-    actionType: 'DELETE',
-    entityType: 'INSURANCE_PLAN',
-    targetTitle: 'ประกันอุบัติเหตุชั่วคราว PA Sample (เก่า)',
-    details: 'ลบแผนประกันที่ยกเลิกออกจากระบบถาวร',
-    securityPin: '9420',
-  },
-];
-
 /**
- * Get all activity logs from storage
+ * Get cached activity logs synchronously for immediate first paint
  */
 export function getActivityLogs() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) {
+      if (Array.isArray(parsed)) {
         return parsed;
       }
     }
   } catch (e) {
     console.warn('Failed to parse activity logs', e);
   }
-  return INITIAL_LOGS;
+  return [];
 }
 
 /**
- * Log a new admin activity
+ * Fetch latest activity logs from Supabase DB (cross-device) and update local cache
+ */
+export async function fetchActivityLogs() {
+  try {
+    const logs = await activityLogsApi.getAll();
+    if (Array.isArray(logs)) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+      return logs;
+    }
+  } catch (err) {
+    console.warn('[ActivityLogger] Using cached logs:', err?.message || err);
+  }
+  return getActivityLogs();
+}
+
+/**
+ * Log a new admin activity (optimistic local cache + async Supabase DB persistence)
  */
 export function logActivity({
-  actionType = 'UPDATE', // 'CREATE' | 'UPDATE' | 'DELETE' | 'STATUS_CHANGE'
-  entityType = 'SYSTEM', // 'INSURANCE_PLAN' | 'POST' | 'PRODUCT' | 'SITE_CUSTOMIZER' | 'LEAD'
+  actionType = 'UPDATE',
+  entityType = 'SYSTEM',
   targetTitle = '',
   details = '',
-  adminName = 'Admin',
+  adminName = 'ทีมงาน Living Wealth 365',
   adminEmail = 'admin@livingwealth365.com',
   securityPin = '',
 }) {
@@ -88,7 +57,7 @@ export function logActivity({
     const newLog = {
       id: `log-${Date.now()}-${Math.round(Math.random() * 1e4)}`,
       timestamp: new Date().toISOString(),
-      adminName: adminName || 'Admin',
+      adminName: adminName || 'ทีมงาน Living Wealth 365',
       adminEmail: adminEmail || 'admin@livingwealth365.com',
       actionType,
       entityType,
@@ -97,11 +66,24 @@ export function logActivity({
       securityPin: securityPin || 'N/A',
     };
 
-    const updated = [newLog, ...currentLogs].slice(0, 500); // keep max 500 recent logs
+    const updated = [newLog, ...currentLogs].slice(0, 300);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-
-    // Dispatch window custom event for reactive dashboard updates
     window.dispatchEvent(new CustomEvent('lw365_activity_logged', { detail: newLog }));
+
+    // Persist to Supabase DB in background (requires Admin JWT)
+    if (localStorage.getItem('lw365_token')) {
+      activityLogsApi
+        .create({
+          actionType,
+          entityType,
+          targetTitle: targetTitle || 'รายการในระบบ',
+          details: details || '',
+          securityPin: securityPin || 'N/A',
+        })
+        .catch((err) => {
+          console.warn('[ActivityLogger] Remote save skipped:', err?.message || err);
+        });
+    }
 
     return newLog;
   } catch (e) {
@@ -111,9 +93,14 @@ export function logActivity({
 }
 
 /**
- * Clear all activity logs
+ * Clear all activity logs from both Supabase DB and local cache
  */
-export function clearActivityLogs() {
+export async function clearActivityLogs() {
+  try {
+    await activityLogsApi.clear();
+  } catch (err) {
+    console.warn('[ActivityLogger] Remote clear failed:', err?.message || err);
+  }
   try {
     localStorage.removeItem(STORAGE_KEY);
     window.dispatchEvent(new CustomEvent('lw365_activity_logged'));
