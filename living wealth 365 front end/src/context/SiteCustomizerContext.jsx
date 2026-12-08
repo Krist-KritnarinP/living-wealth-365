@@ -1,37 +1,51 @@
-import { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
+import { createContext, useContext, useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import {
   DEFAULT_SITE_CONTENT,
   deepMerge,
   getByPath,
   setByPath,
 } from '../constants/siteCustomizerDefaults.js';
+import { siteConfigApi } from '../api';
+import { extractApiError } from '../utils/draftStorage';
 
 export { DEFAULT_SITE_CONTENT, deepMerge, getByPath, setByPath };
 
 const STORAGE_KEY = 'lw365_site_customizer_v6';
+const SAVE_DEBOUNCE_MS = 650;
 
 const SiteCustomizerContext = createContext(null);
 
-export function SiteCustomizerProvider({ children }) {
-  // Load custom content from localStorage with fallback to default
-  const [content, setContent] = useState(() => {
-    try {
-      localStorage.removeItem('lw365_site_customizer_v2');
-      localStorage.removeItem('lw365_site_customizer_v3');
-      localStorage.removeItem('lw365_site_customizer_v4');
-      localStorage.removeItem('lw365_site_customizer_v5');
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        return deepMerge(DEFAULT_SITE_CONTENT, parsed);
-      }
-    } catch (e) {
-      console.warn('Failed to parse saved site customizer data', e);
+function readCachedContent() {
+  try {
+    localStorage.removeItem('lw365_site_customizer_v2');
+    localStorage.removeItem('lw365_site_customizer_v3');
+    localStorage.removeItem('lw365_site_customizer_v4');
+    localStorage.removeItem('lw365_site_customizer_v5');
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      return deepMerge(DEFAULT_SITE_CONTENT, parsed);
     }
-    return DEFAULT_SITE_CONTENT;
-  });
+  } catch (e) {
+    console.warn('Failed to parse saved site customizer data', e);
+  }
+  return DEFAULT_SITE_CONTENT;
+}
 
-  // Visual in-page edit mode state
+function writeCachedContent(nextContent) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(nextContent));
+  } catch (e) {
+    console.error('Failed to cache site customizer data to localStorage', e);
+  }
+}
+
+export function SiteCustomizerProvider({ children }) {
+  // Load cached content immediately for flicker-free first paint, then hydrate from Supabase DB
+  const [content, setContent] = useState(readCachedContent);
+  const contentRef = useRef(content);
+
+  // Visual in-page edit mode state (per-browser UI toggle)
   const [isVisualEditMode, setIsVisualEditMode] = useState(() => {
     return localStorage.getItem('lw365_visual_edit_mode') === 'true';
   });
@@ -39,42 +53,174 @@ export function SiteCustomizerProvider({ children }) {
   // Active modal edit field state
   const [activeEditField, setActiveEditField] = useState(null);
 
-  // Sync to localStorage
+  // Remote DB sync state
+  const [saveStatus, setSaveStatus] = useState('idle'); // 'idle' | 'saving' | 'saved' | 'error'
+  const [saveError, setSaveError] = useState(null);
+  const [lastSavedAt, setLastSavedAt] = useState(null);
+
+  const debounceTimerRef = useRef(null);
+  const saveSeqRef = useRef(0);
+  const hasLocalMutationRef = useRef(false);
+
+  const applyLocalContent = useCallback((nextContent) => {
+    contentRef.current = nextContent;
+    setContent(nextContent);
+    writeCachedContent(nextContent);
+  }, []);
+
+  // Hydrate latest global config from Backend DB on mount
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(content));
-    } catch (e) {
-      console.error('Failed to save site customizer data to localStorage', e);
-    }
-  }, [content]);
+    let active = true;
+
+    siteConfigApi
+      .get()
+      .then((data) => {
+        if (!active || hasLocalMutationRef.current) return;
+        if (data?.content && typeof data.content === 'object') {
+          const merged = deepMerge(DEFAULT_SITE_CONTENT, data.content);
+          applyLocalContent(merged);
+          if (data.updatedAt) setLastSavedAt(data.updatedAt);
+        } else {
+          // DB has no custom overrides (e.g. factory default or after global reset)
+          applyLocalContent(DEFAULT_SITE_CONTENT);
+        }
+      })
+      .catch((err) => {
+        // Keep localStorage cache / default fallback when offline or cold-starting
+        console.warn('Could not load global site config from server:', err?.message || err);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [applyLocalContent]);
+
+  // Cleanup pending debounce timer on unmount
+  useEffect(() => {
+    return () => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     localStorage.setItem('lw365_visual_edit_mode', isVisualEditMode ? 'true' : 'false');
   }, [isVisualEditMode]);
 
-  // Update a field by dot-path
-  const updateField = useCallback((path, value) => {
-    setContent((prev) => setByPath(prev, path, value));
+  // Persist a full content snapshot to Supabase via PUT /api/site-config
+  const persistContentToServer = useCallback(async (snapshot) => {
+    const seq = ++saveSeqRef.current;
+    setSaveStatus('saving');
+    setSaveError(null);
+
+    try {
+      const res = await siteConfigApi.update(snapshot);
+      if (seq === saveSeqRef.current) {
+        setSaveStatus('saved');
+        setLastSavedAt(res?.updatedAt || new Date().toISOString());
+      }
+      return { success: true, updatedAt: res?.updatedAt || null };
+    } catch (err) {
+      const msg = extractApiError(err, 'ไม่สามารถบันทึกลงฐานข้อมูลได้ กรุณาตรวจสอบสิทธิ์ผู้ดูแลระบบ');
+      if (seq === saveSeqRef.current) {
+        setSaveStatus('error');
+        setSaveError(msg);
+      }
+      return { success: false, error: msg };
+    }
   }, []);
+
+  // Schedule debounced or immediate DB sync
+  const scheduleServerSync = useCallback(
+    (nextContent, immediate = false) => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+        debounceTimerRef.current = null;
+      }
+
+      if (immediate) {
+        return persistContentToServer(nextContent);
+      }
+
+      setSaveStatus('saving');
+      setSaveError(null);
+      debounceTimerRef.current = setTimeout(() => {
+        debounceTimerRef.current = null;
+        persistContentToServer(contentRef.current);
+      }, SAVE_DEBOUNCE_MS);
+      return Promise.resolve({ success: true, queued: true });
+    },
+    [persistContentToServer]
+  );
+
+  // Update a field by dot-path (optimistic local update + DB sync)
+  const updateField = useCallback(
+    (path, value, options = {}) => {
+      hasLocalMutationRef.current = true;
+      const nextContent = setByPath(contentRef.current, path, value);
+      applyLocalContent(nextContent);
+      return scheduleServerSync(nextContent, Boolean(options.immediate));
+    },
+    [applyLocalContent, scheduleServerSync]
+  );
 
   // Bulk update multiple fields
-  const updateContent = useCallback((updater) => {
-    if (typeof updater === 'function') {
-      setContent((prev) => updater(prev));
-    } else if (typeof updater === 'object') {
-      setContent((prev) => deepMerge(prev, updater));
-    }
-  }, []);
+  const updateContent = useCallback(
+    (updater, options = {}) => {
+      hasLocalMutationRef.current = true;
+      const prev = contentRef.current;
+      let nextContent = prev;
+      if (typeof updater === 'function') {
+        nextContent = updater(prev);
+      } else if (typeof updater === 'object' && updater !== null) {
+        nextContent = deepMerge(prev, updater);
+      }
+      applyLocalContent(nextContent);
+      return scheduleServerSync(nextContent, Boolean(options.immediate));
+    },
+    [applyLocalContent, scheduleServerSync]
+  );
 
-  // Reset all to factory defaults
-  const resetDefaults = useCallback(() => {
-    setContent(DEFAULT_SITE_CONTENT);
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch (e) {
-      console.error(e);
+  // Retry saving current content snapshot to DB
+  const retrySave = useCallback(() => {
+    return scheduleServerSync(contentRef.current, true);
+  }, [scheduleServerSync]);
+
+  // Reset all to factory defaults (both locally and in Supabase DB)
+  const resetDefaults = useCallback(async () => {
+    hasLocalMutationRef.current = true;
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = null;
     }
-  }, []);
+
+    const seq = ++saveSeqRef.current;
+    setSaveStatus('saving');
+    setSaveError(null);
+
+    try {
+      await siteConfigApi.reset();
+      applyLocalContent(DEFAULT_SITE_CONTENT);
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {
+        console.error(e);
+      }
+      if (seq === saveSeqRef.current) {
+        setSaveStatus('saved');
+        setLastSavedAt(new Date().toISOString());
+      }
+      return { success: true };
+    } catch (err) {
+      const msg = extractApiError(err, 'ไม่สามารถคืนค่าเริ่มต้นในฐานข้อมูลได้');
+      if (seq === saveSeqRef.current) {
+        setSaveStatus('error');
+        setSaveError(msg);
+      }
+      return { success: false, error: msg };
+    }
+  }, [applyLocalContent]);
 
   // Toggle visual edit mode
   const toggleVisualEditMode = useCallback(() => {
@@ -90,31 +236,44 @@ export function SiteCustomizerProvider({ children }) {
     setActiveEditField(null);
   }, []);
 
-  // Save from quick modal
-  const saveActiveField = useCallback((key, newValue) => {
-    updateField(key, newValue);
-    setActiveEditField(null);
-  }, [updateField]);
+  // Save from quick visual edit modal (immediately persists to DB)
+  const saveActiveField = useCallback(
+    async (key, newValue) => {
+      hasLocalMutationRef.current = true;
+      const nextContent = setByPath(contentRef.current, key, newValue);
+      applyLocalContent(nextContent);
+      const result = await scheduleServerSync(nextContent, true);
+      if (result.success) {
+        setActiveEditField(null);
+      }
+      return result;
+    },
+    [applyLocalContent, scheduleServerSync]
+  );
 
   // Export JSON string
   const exportConfig = useCallback(() => {
     return JSON.stringify(content, null, 2);
   }, [content]);
 
-  // Import JSON string
-  const importConfig = useCallback((jsonString) => {
-    try {
-      const parsed = JSON.parse(jsonString);
-      if (typeof parsed !== 'object' || parsed === null) {
-        throw new Error('รูปแบบไฟล์ JSON ไม่ถูกต้อง');
+  // Import JSON string & persist to DB
+  const importConfig = useCallback(
+    async (jsonString) => {
+      try {
+        const parsed = JSON.parse(jsonString);
+        if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+          throw new Error('รูปแบบไฟล์ JSON ไม่ถูกต้อง');
+        }
+        hasLocalMutationRef.current = true;
+        const merged = deepMerge(DEFAULT_SITE_CONTENT, parsed);
+        applyLocalContent(merged);
+        return await scheduleServerSync(merged, true);
+      } catch (error) {
+        return { success: false, error: error.message };
       }
-      const merged = deepMerge(DEFAULT_SITE_CONTENT, parsed);
-      setContent(merged);
-      return { success: true };
-    } catch (error) {
-      return { success: false, error: error.message };
-    }
-  }, []);
+    },
+    [applyLocalContent, scheduleServerSync]
+  );
 
   const value = useMemo(
     () => ({
@@ -122,6 +281,10 @@ export function SiteCustomizerProvider({ children }) {
       updateField,
       updateContent,
       resetDefaults,
+      retrySave,
+      saveStatus,
+      saveError,
+      lastSavedAt,
       isVisualEditMode,
       setIsVisualEditMode,
       toggleVisualEditMode,
@@ -138,7 +301,12 @@ export function SiteCustomizerProvider({ children }) {
       updateField,
       updateContent,
       resetDefaults,
+      retrySave,
+      saveStatus,
+      saveError,
+      lastSavedAt,
       isVisualEditMode,
+      toggleVisualEditMode,
       activeEditField,
       openEditModal,
       closeEditModal,

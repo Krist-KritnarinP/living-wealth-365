@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { X, Check, RotateCcw, Edit3, HelpCircle } from 'lucide-react';
+import { X, Check, RotateCcw, Edit3, HelpCircle, Loader2 } from 'lucide-react';
 import { useSiteCustomizer, DEFAULT_SITE_CONTENT, getByPath } from '../../context/SiteCustomizerContext';
 import { useToast } from '../../context/ToastContext';
 
@@ -7,6 +7,7 @@ export default function VisualEditModal() {
   const { activeEditField, closeEditModal, saveActiveField } = useSiteCustomizer();
   const { showToast } = useToast();
   const [draftValue, setDraftValue] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
   const inputRef = useRef(null);
 
   useEffect(() => {
@@ -28,9 +29,16 @@ export default function VisualEditModal() {
 
   const { key, label, multiline, type, fallback } = activeEditField;
 
-  const handleSave = () => {
-    saveActiveField(key, draftValue);
-    showToast(`บันทึก "${label}" สำเร็จแล้ว`, 'success');
+  const handleSave = async () => {
+    if (isSaving) return;
+    setIsSaving(true);
+    const result = await saveActiveField(key, draftValue);
+    setIsSaving(false);
+    if (result?.success) {
+      showToast(`บันทึก "${label}" ลงฐานข้อมูลสำเร็จแล้ว`, 'success');
+    } else {
+      showToast(result?.error || 'ไม่สามารถบันทึกลงฐานข้อมูลได้ กรุณาลองใหม่', 'error');
+    }
   };
 
   const handleResetToDefault = () => {
@@ -139,10 +147,15 @@ export default function VisualEditModal() {
             <button
               type="button"
               onClick={handleSave}
+              disabled={isSaving}
               className="btn btn-secondary btn-sm rounded-xl text-xs font-bold text-white shadow-xs gap-1.5 px-4"
             >
-              <Check className="w-4 h-4" />
-              <span>บันทึกการเปลี่ยนแปลง</span>
+              {isSaving ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Check className="w-4 h-4" />
+              )}
+              <span>{isSaving ? 'กำลังบันทึก...' : 'บันทึกการเปลี่ยนแปลง'}</span>
             </button>
           </div>
         </div>

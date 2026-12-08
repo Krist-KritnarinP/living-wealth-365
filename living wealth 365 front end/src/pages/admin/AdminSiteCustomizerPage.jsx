@@ -16,6 +16,9 @@ import {
   Eye,
   Shield,
   Layers,
+  CloudCheck,
+  Loader2,
+  AlertCircle,
 } from 'lucide-react';
 import DashboardLayout from '../../components/common/DashboardLayout';
 import { useSiteCustomizer } from '../../context/SiteCustomizerContext';
@@ -27,6 +30,9 @@ export default function AdminSiteCustomizerPage() {
     content,
     updateField,
     resetDefaults,
+    retrySave,
+    saveStatus,
+    saveError,
     setIsVisualEditMode,
     exportConfig,
     importConfig,
@@ -53,14 +59,23 @@ export default function AdminSiteCustomizerPage() {
     updateField(path, value);
   };
 
-  const handleSaveNotification = () => {
-    showToast('บันทึกการตั้งค่าลงเครื่องเรียบร้อยแล้ว (Auto-saved)', 'success');
+  const handleSaveNotification = async () => {
+    const result = await retrySave();
+    if (result?.success) {
+      showToast('บันทึกการตั้งค่าลงฐานข้อมูลเรียบร้อยแล้ว (เห็นเหมือนกันทุกเครื่อง)', 'success');
+    } else {
+      showToast(result?.error || 'ไม่สามารถบันทึกลงฐานข้อมูลได้ กรุณาลองใหม่', 'error');
+    }
   };
 
-  const handleResetAll = () => {
-    resetDefaults();
+  const handleResetAll = async () => {
     setShowResetConfirm(false);
-    showToast('คืนค่าเริ่มต้นหน้าเว็บทั้งหมดสำเร็จแล้ว', 'info');
+    const result = await resetDefaults();
+    if (result?.success) {
+      showToast('คืนค่าเริ่มต้นหน้าเว็บทั้งหมดในฐานข้อมูลสำเร็จแล้ว', 'info');
+    } else {
+      showToast(result?.error || 'ไม่สามารถคืนค่าเริ่มต้นในฐานข้อมูลได้', 'error');
+    }
   };
 
   const handleExport = () => {
@@ -75,17 +90,17 @@ export default function AdminSiteCustomizerPage() {
     showToast('ส่งออกไฟล์การตั้งค่า JSON สำเร็จ', 'success');
   };
 
-  const handleImportSubmit = (e) => {
+  const handleImportSubmit = async (e) => {
     e.preventDefault();
     setImportError('');
     if (!importJsonText.trim()) {
       setImportError('กรุณาวางเนื้อหา JSON ที่ต้องการนำเข้า');
       return;
     }
-    const result = importConfig(importJsonText);
+    const result = await importConfig(importJsonText);
     if (result.success) {
       setImportJsonText('');
-      showToast('นำเข้าข้อมูลการตั้งค่าเว็บไซต์สำเร็จแล้ว', 'success');
+      showToast('นำเข้าข้อมูลและบันทึกลงฐานข้อมูลสำเร็จแล้ว', 'success');
     } else {
       setImportError(`เกิดข้อผิดพลาด: ${result.error}`);
     }
@@ -111,6 +126,30 @@ export default function AdminSiteCustomizerPage() {
 
           {/* Quick Header Actions */}
           <div className="flex flex-wrap items-center gap-2.5">
+            {saveStatus === 'saving' && (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary/10 text-primary text-xs font-semibold">
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                กำลังบันทึกลงฐานข้อมูล...
+              </span>
+            )}
+            {saveStatus === 'saved' && (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-success/15 text-success text-xs font-semibold">
+                <CloudCheck className="w-3.5 h-3.5" />
+                บันทึกลงฐานข้อมูลแล้ว
+              </span>
+            )}
+            {saveStatus === 'error' && (
+              <button
+                type="button"
+                onClick={handleSaveNotification}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-error/15 text-error text-xs font-semibold hover:bg-error/20"
+                title={saveError || 'บันทึกไม่สำเร็จ คลิกเพื่อลองใหม่'}
+              >
+                <AlertCircle className="w-3.5 h-3.5" />
+                บันทึกไม่สำเร็จ — ลองใหม่
+              </button>
+            )}
+
             <Link
               to={ROUTES.HOME}
               onClick={() => setIsVisualEditMode(true)}

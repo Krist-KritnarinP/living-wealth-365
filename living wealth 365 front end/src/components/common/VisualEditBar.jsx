@@ -9,6 +9,9 @@ import {
   ChevronDown,
   LayoutTemplate,
   ExternalLink,
+  CloudCheck,
+  Loader2,
+  AlertCircle,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useSiteCustomizer } from '../../context/SiteCustomizerContext';
@@ -18,7 +21,14 @@ import ConfirmModal from './ConfirmModal';
 
 export default function VisualEditBar() {
   const { currentUser } = useAuth();
-  const { isVisualEditMode, toggleVisualEditMode, resetDefaults } = useSiteCustomizer();
+  const {
+    isVisualEditMode,
+    toggleVisualEditMode,
+    resetDefaults,
+    saveStatus,
+    saveError,
+    retrySave,
+  } = useSiteCustomizer();
   const { showToast } = useToast();
   const location = useLocation();
 
@@ -38,10 +48,14 @@ export default function VisualEditBar() {
     setConfirmResetOpen(true);
   };
 
-  const confirmReset = () => {
-    resetDefaults();
+  const confirmReset = async () => {
     setConfirmResetOpen(false);
-    showToast('คืนค่าเริ่มต้นหน้าเว็บทั้งหมดเรียบร้อยแล้ว', 'info');
+    const result = await resetDefaults();
+    if (result?.success) {
+      showToast('คืนค่าเริ่มต้นหน้าเว็บทั้งหมดลงฐานข้อมูลเรียบร้อยแล้ว', 'info');
+    } else {
+      showToast(result?.error || 'ไม่สามารถคืนค่าเริ่มต้นในฐานข้อมูลได้', 'error');
+    }
   };
 
   return (
@@ -69,6 +83,29 @@ export default function VisualEditBar() {
                 <Sliders className="w-3.5 h-3.5 text-secondary" />
                 <span>Admin Site Customizer</span>
               </span>
+              {saveStatus === 'saving' && (
+                <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-primary/70">
+                  <Loader2 className="w-3 h-3 animate-spin" />
+                  กำลังบันทึก
+                </span>
+              )}
+              {saveStatus === 'saved' && (
+                <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-success">
+                  <CloudCheck className="w-3 h-3" />
+                  เข้า DB แล้ว
+                </span>
+              )}
+              {saveStatus === 'error' && (
+                <button
+                  type="button"
+                  onClick={retrySave}
+                  className="inline-flex items-center gap-1 text-[10px] font-semibold text-error hover:underline"
+                  title={saveError || 'บันทึกไม่สำเร็จ คลิกเพื่อลองใหม่'}
+                >
+                  <AlertCircle className="w-3 h-3" />
+                  ลองใหม่
+                </button>
+              )}
             </div>
 
             <div className="flex items-center gap-1.5">

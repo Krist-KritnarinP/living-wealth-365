@@ -138,6 +138,13 @@ export const uploadApi = {
   getStorageStats: () => api.get('/upload/storage').then((res) => res.data),
 };
 
+// 🎨 Site Customizer & Seasonal Theme APIs (Global DB Config)
+export const siteConfigApi = {
+  get: () => api.get('/site-config').then((res) => res.data),
+  update: (content) => api.put('/site-config', { content }).then((res) => res.data),
+  reset: () => api.delete('/site-config').then((res) => res.data),
+};
+
 // 🔗 Helper for resolving relative asset URLs
 export const resolveAssetUrl = (url, fallback = '') => {
   if (!url) return fallback;

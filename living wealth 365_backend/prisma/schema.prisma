@@ -272,3 +272,14 @@ model RetirementPlanSubmission {
 
   @@map("retirement_plan_submissions")
 }
+
+// 10. การตั้งค่าเนื้อหาหน้าเว็บกลาง (Site Customizer & Seasonal Theme)
+model SiteConfig {
+  key         String   @id @default("default")
+  contentJson Json
+  updatedById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("site_configs")
+}
