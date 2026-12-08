@@ -43,7 +43,7 @@ export default function AboutPage() {
             </h1>
 
             <p className="text-base sm:text-lg lg:text-xl text-base-content/80 leading-relaxed">
-              Living Wealth 365 เริ่มจากความตั้งใจของ <strong>Admin A & Admin B</strong> ที่อยากให้การวางแผนการเงิน
+              Living Wealth 365 เริ่มจากความตั้งใจของ <strong>ทีมงาน Living Wealth 365</strong> ที่อยากให้การวางแผนการเงิน
               และการดูแลสุขภาพกายใจเดินไปด้วยกันได้จริง เราจึงรวมความรู้ประกัน ภาษี สุขภาพ และแร่ธาตุธรรมชาติไว้ในที่เดียว
             </p>
 
@@ -59,103 +59,94 @@ export default function AboutPage() {
                 href="#founders"
                 className="btn btn-outline btn-md rounded-2xl font-bold px-6 gap-2"
               >
-                <span>รู้จัก Admin A & Admin B</span>
+                <span>รู้จัก ทีมงาน Living Wealth 365</span>
               </a>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. THE STORY OF TOP & JOY */}
+      {/* 2. UNIFIED TEAM SECTION */}
       <section id="founders" className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 scroll-mt-24">
         <div className="text-center max-w-2xl mx-auto space-y-3 mb-12">
           <h2 className="text-2xl sm:text-3xl font-black text-primary">
-            สองมุมมองที่หลอมรวมเป็นหนึ่ง
+            รู้จักทีมงาน Living Wealth 365
           </h2>
           <p className="text-sm sm:text-base zen-muted">
-            การผสานระหว่างความรอบคอบทางสถาปัตยกรรมการเงิน กับสุนทรียศาสตร์และพลังงานธรรมชาติ
+            การผสานระหว่างความรอบคอบทางสถาปัตยกรรมการเงิน กับสุนทรียศาสตร์สุขภาพองค์รวมและพลังงานธรรมชาติ
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
-          {/* Top's Profile Card */}
-          <div className="p-6 sm:p-8 rounded-3xl zen-surface border border-base-300/60 shadow-xs space-y-5 flex flex-col justify-between">
-            <div className="space-y-4">
-              <div className="aspect-square w-32 h-32 rounded-3xl overflow-hidden bg-base-200 border-2 border-secondary/40 shadow-md">
+        <div className="p-6 sm:p-10 rounded-3xl zen-surface border border-base-300/60 shadow-xs space-y-8">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
+            <div className="flex -space-x-4 shrink-0">
+              <div className="aspect-square w-24 h-24 sm:w-28 sm:h-28 rounded-3xl overflow-hidden bg-base-200 border-2 border-secondary/40 shadow-md">
                 <img
                   src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&auto=format&fit=crop&q=80"
-                  alt="Admin A - Life & Wealth Planner"
+                  alt="ทีมงาน Living Wealth 365 - Life & Wealth Advisory"
                   className="w-full h-full object-cover"
                 />
               </div>
-
-              <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-secondary">
-                  Life & Wealth Planner
-                </span>
-                <h3 className="text-2xl font-black text-primary mt-0.5">Admin A</h3>
-              </div>
-
-              <p className="text-sm text-base-content/80 leading-relaxed">
-                "ผมเชื่อว่าการวางแผนการเงินช่วยให้คนคลายความกังวล และเห็นภาพชัดขึ้นว่าชีวิตที่อยากมีต้องเตรียมตัวอย่างไร
-                ผ่านโครงสร้างการเงินที่เหมาะกับตัวเองจริง ๆ"
-              </p>
-
-              <div className="space-y-1.5 text-xs text-base-content/70">
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-success" />
-                  <span>ที่ปรึกษาการเงินและตัวแทนประกันชีวิต AIA ได้รับอนุญาต</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-success" />
-                  <span>ผู้เชี่ยวชาญการวางแผนภาษีบุคคลธรรมดาและมรดก</span>
-                </div>
+              <div className="aspect-square w-24 h-24 sm:w-28 sm:h-28 rounded-3xl overflow-hidden bg-base-200 border-2 border-secondary/40 shadow-md">
+                <img
+                  src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=500&auto=format&fit=crop&q=80"
+                  alt="ทีมงาน Living Wealth 365 - Wellbeing & Natural Energy"
+                  className="w-full h-full object-cover"
+                />
               </div>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-base-200/50 border border-base-300/40 text-xs italic zen-muted">
-              "ความมั่งคั่งที่แท้จริง คือการไม่ต้องกังวลเรื่องเงินอีกต่อไป"
+            <div className="space-y-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-secondary">
+                Life, Wealth &amp; Wellbeing Advisory Team
+              </span>
+              <h3 className="text-2xl sm:text-3xl font-black text-primary">
+                ทีมงาน Living Wealth 365
+              </h3>
+              <p className="text-sm sm:text-base text-base-content/80 leading-relaxed max-w-2xl">
+                เราเชื่อว่าการวางแผนการเงินที่มั่นคงและการดูแลสุขภาพกายใจต้องเดินไปด้วยกันได้จริง
+                ทีมงานจึงร่วมกันออกแบบองค์ความรู้ เครื่องมือวางแผนการเงิน ประกันภัย เวิร์กชอป
+                และแร่ธาตุธรรมชาติ เพื่อให้คุณใช้ชีวิตได้อย่างสบายใจในทุกช่วงวัย
+              </p>
             </div>
           </div>
 
-          {/* Joy's Profile Card */}
-          <div className="p-6 sm:p-8 rounded-3xl zen-surface border border-base-300/60 shadow-xs space-y-5 flex flex-col justify-between">
-            <div className="space-y-4">
-              <div className="aspect-square w-32 h-32 rounded-3xl overflow-hidden bg-base-200 border-2 border-secondary/40 shadow-md">
-                <img
-                  src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=500&auto=format&fit=crop&q=80"
-                  alt="Admin B - Natural Energy & Wellbeing Curator"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-
-              <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-secondary">
-                  Natural Energy & Wellbeing Curator
-                </span>
-                <h3 className="text-2xl font-black text-primary mt-0.5">Admin B</h3>
-              </div>
-
-              <p className="text-sm text-base-content/80 leading-relaxed">
-                "ธรรมชาติใช้เวลาหลายล้านปีกว่าจะตกผลึกเป็นแร่ธาตุแต่ละชิ้น ชีวิตคนเราก็ต้องการเวลาและการดูแลอย่างสม่ำเสมอเช่นกัน
-                ดิฉันจึงศึกษาทั้งวิทยาศาสตร์แร่ธาตุและการดูแลสุขภาพองค์รวมเพื่อช่วยให้กายกับใจสมดุล"
-              </p>
-
-              <div className="space-y-1.5 text-xs text-base-content/70">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2 border-t border-base-300/50">
+            <div className="p-5 rounded-2xl bg-base-200/40 border border-base-300/40 space-y-3">
+              <h4 className="text-base font-extrabold text-primary">
+                ด้านการวางแผนการเงิน &amp; ความคุ้มครอง
+              </h4>
+              <div className="space-y-2 text-xs sm:text-sm text-base-content/80">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-success" />
-                  <span>ผู้ศึกษาและคัดสรรแร่ธาตุธรรมชาติจากแหล่งกำเนิดทั่วโลก</span>
+                  <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
+                  <span>ที่ปรึกษาการเงินและตัวแทนประกันชีวิต AIA ที่ได้รับอนุญาต</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-success" />
-                  <span>ผู้ให้คำปรึกษาด้าน Longevity, การนอนหลับ และ Health Sanctuary</span>
+                  <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
+                  <span>การวางแผนภาษีบุคคลธรรมดา งบเกษียณ และแผนมรดก</span>
                 </div>
               </div>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-base-200/50 border border-base-300/40 text-xs italic zen-muted">
-              "สิ่งที่ล้ำค่าและมั่นคงที่สุด ต้องใช้เวลาในการตกผลึก"
+            <div className="p-5 rounded-2xl bg-base-200/40 border border-base-300/40 space-y-3">
+              <h4 className="text-base font-extrabold text-primary">
+                ด้านสุขภาพองค์รวม เวิร์กชอป &amp; แร่ธาตุธรรมชาติ
+              </h4>
+              <div className="space-y-2 text-xs sm:text-sm text-base-content/80">
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
+                  <span>คัดสรรแร่ธาตุธรรมชาติแท้ตามหลักธรณีวิทยาและพลังงานสมดุล</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
+                  <span>ออกแบบเวิร์กชอปองค์กร &amp; กลุ่มเล็ก ด้าน Longevity และ Health Sanctuary</span>
+                </div>
+              </div>
             </div>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-base-200/50 border border-base-300/40 text-xs sm:text-sm italic zen-muted text-center">
+            "ความมั่งคั่งที่แท้จริง คือการมีสุขภาพดี ความสบายใจทางการเงิน และเวลาอยู่กับคนที่รักในทุกวัน"
           </div>
         </div>
       </section>
@@ -213,12 +204,12 @@ export default function AboutPage() {
             </h2>
             <p className="text-sm text-base-content/75 max-w-lg mx-auto leading-relaxed">
               ไม่ว่าจะเรื่องภาษี การปกป้องสุขภาพ พอร์ตเกษียณ หรือแร่ธาตุธรรมชาติ
-              กรอกข้อมูลด้านล่าง แล้ว Admin A หรือ Admin B จะติดต่อกลับตามเวลาที่คุณสะดวก
+              กรอกข้อมูลด้านล่าง แล้วทีมงาน Living Wealth 365 จะติดต่อกลับตามเวลาที่คุณสะดวก
             </p>
           </div>
 
           <LeadCaptureForm
-            defaultInterest="Let's Talk กับ Admin A & Admin B (การวางแผนชีวิตและสมดุล 6 มิติ)"
+            defaultInterest="Let's Talk กับ ทีมงาน Living Wealth 365 (การวางแผนชีวิตและสมดุล 6 มิติ)"
             onSuccess={() => {}}
           />
         </div>

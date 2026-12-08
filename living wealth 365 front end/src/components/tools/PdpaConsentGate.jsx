@@ -77,7 +77,7 @@ export default function PdpaConsentGate({ open, currentMode, onSelectMode, onClo
               </div>
               <ul className="text-xs sm:text-sm text-base-content/80 space-y-1.5 list-disc pl-4 leading-relaxed">
                 <li>บันทึกชื่อ ช่องทางติดต่อ และสรุปงบประมาณหลังเกษียณเมื่อคุณกดส่งแผน</li>
-                <li>ใช้เพื่อการวิเคราะห์และให้คำปรึกษาโดย Admin A และ Admin B เท่านั้น</li>
+                <li>ใช้เพื่อการวิเคราะห์และให้คำปรึกษาโดย ทีมงาน Living Wealth 365 เท่านั้น</li>
                 <li>ไม่เผยแพร่ให้บุคคลภายนอก และแจ้งขอแก้ไขหรือลบข้อมูลได้ทุกเมื่อ</li>
               </ul>
             </div>

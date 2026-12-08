@@ -11,18 +11,20 @@ export const DEFAULT_SITE_CONTENT = {
   announcement: {
     enabled: false,
     badge: 'NEW 2026',
-    text: 'ประเมินสมดุลชีวิต 6 มิติ (Life Map) และศึกษาข้อมูลแร่ธาตุธรรมชาติ พร้อมนัดหมายปรึกษา Admin A & Admin B',
+    text: 'ประเมินสมดุลชีวิต 6 มิติ (Life Map) และศึกษาข้อมูลแร่ธาตุธรรมชาติ พร้อมนัดหมายปรึกษา ทีมงาน Living Wealth 365',
     link: '#lifemap',
     linkText: 'สำรวจเพิ่มเติม',
   },
 
-  // 2. Brand Identity & Founders
+  // 2. Brand Identity & Team
   brand: {
     name: 'Living Wealth 365',
     slogan: 'A LIFE WELL PLANNED. A LIFE WELL LIVED.',
-    adminAName: 'Admin A',
+    teamName: 'ทีมงาน Living Wealth 365',
+    teamRole: 'Life, Wealth & Wellbeing Advisory Team',
+    adminAName: 'ทีมงาน Living Wealth 365',
     adminARole: 'Life & Wealth Planner',
-    adminBName: 'Admin B',
+    adminBName: 'ทีมงาน Living Wealth 365',
     adminBRole: 'Natural Energy & Wellbeing Curator',
   },
 
@@ -32,10 +34,10 @@ export const DEFAULT_SITE_CONTENT = {
     titleLine1: 'วันนี้... อะไรคือสิ่งที่คุณ',
     titleLine2: 'อยากรักษาไว้มากที่สุด?',
     description:
-      'ดูแลสุขภาพ เวลาที่อยู่กับคนที่รัก และความสบายใจทางการเงินไปพร้อมกัน โดย Admin A & Admin B',
+      'ดูแลสุขภาพ เวลาที่อยู่กับคนที่รัก และความสบายใจทางการเงินไปพร้อมกัน โดย ทีมงาน Living Wealth 365',
     primaryBtnText: 'อ่านเรื่องราว & ทดลองวางแผน',
     primaryBtnLink: '#lifemap',
-    secondaryBtnText: 'รู้จัก Admin A & Admin B',
+    secondaryBtnText: 'รู้จัก ทีมงาน Living Wealth 365',
     secondaryBtnLink: '/about',
     trust1: 'วางแผนการเงิน & ประกัน AIA โดยที่ปรึกษาที่ได้รับอนุญาต',
     trust2: 'เวิร์กชอปองค์กร & กลุ่มเล็ก • วิทยาศาสตร์แร่ธาตุ SiO₂',
@@ -68,14 +70,14 @@ export const DEFAULT_SITE_CONTENT = {
       desc: 'โครงสร้างการเงิน 4 เสาหลัก การคำนวณและวางแผนภาษี 2568 และแนวทางการดูแลจิตใจอย่างเป็นระบบ',
       point1: 'Wealth: แผนประกันสุขภาพ & วางแผนภาษี 2568',
       point2: 'Inner Life: การฝึกสติและความสงบภายใน',
-      point3: "Journal: บันทึกความคิดของ Admin A & Admin B",
+      point3: "Journal: บันทึกความคิดของ ทีมงาน Living Wealth 365",
       btnText: 'สำรวจหมวด Learning',
       link: '/wealth',
     },
     connecting: {
       badge: 'Gateway 03',
       title: 'Connecting (เพื่อนร่วมทาง)',
-      desc: 'ทำความรู้จัก Admin A & Admin B และนัดหมายสนทนาเพื่อแลกเปลี่ยนมุมมองและวางแผนชีวิตอย่างเป็นกลาง',
+      desc: 'ทำความรู้จัก ทีมงาน Living Wealth 365 และนัดหมายสนทนาเพื่อแลกเปลี่ยนมุมมองและวางแผนชีวิตอย่างเป็นกลาง',
       point1: 'About: จุดเริ่มต้นของ Living Wealth 365',
       point2: 'แนวทางการให้คำปรึกษาอย่างเป็นกลาง',
       point3: 'นัดหมายปรึกษาส่วนตัว 1 ต่อ 1',
@@ -84,12 +86,12 @@ export const DEFAULT_SITE_CONTENT = {
     },
   },
 
-  // 5. Personal Brand Narrative (Admin A & Admin B)
+  // 5. Personal Brand Narrative (ทีมงาน Living Wealth 365)
   narrative: {
-    badge: 'ADMIN A & ADMIN B • เพื่อนร่วมทางของคุณ',
+    badge: 'ทีมงาน Living Wealth 365 • เพื่อนร่วมทางของคุณ',
     titleLine1: 'เริ่มจากการรับฟังชีวิตที่คุณต้องการ',
     titleLine2: 'แล้วค่อยวางแผนการเงินไปพร้อมกัน',
-    body: 'Admin A และ Admin B เชื่อว่าความมั่นคงทางการเงินกับสุขภาพกายใจต้องเดินไปด้วยกัน การมีแผนรับมือความเสี่ยงที่รัดกุมช่วยให้คุณมีพื้นที่และเวลาดูแลตัวเองกับคนที่รักได้อย่างเต็มที่',
+    body: 'ทีมงาน Living Wealth 365 เชื่อว่าความมั่นคงทางการเงินกับสุขภาพกายใจต้องเดินไปด้วยกัน การมีแผนรับมือความเสี่ยงที่รัดกุมช่วยให้คุณมีพื้นที่และเวลาดูแลตัวเองกับคนที่รักได้อย่างเต็มที่',
     boxQuote:
       '"ทุกบทสนทนาเริ่มต้นจากการรับฟัง เพื่อให้คุณได้แผนที่เข้าใจง่ายและสบายใจที่จะตัดสินใจด้วยตัวเอง"',
     btnText: "นัดหมายสนทนา (Let's Talk)",
@@ -112,7 +114,7 @@ export const DEFAULT_SITE_CONTENT = {
   // 7. Journal Section Header
   journal: {
     badge: 'คลังความรู้และบทความ',
-    title: "วารสารความคิดและ Admin A's Notes",
+    title: "วารสารความคิดและ บันทึกความคิดทีมงาน Living Wealth 365",
     subtitle: 'บทความคัดสรรเพื่อช่วยให้คุณวางแผนชีวิต บริหารภาษี และดูแลสุขภาพ',
     btnText: 'อ่านวารสารทั้งหมด',
     btnLink: '/journal',
@@ -123,17 +125,17 @@ export const DEFAULT_SITE_CONTENT = {
     badge: 'การให้คำปรึกษาแบบส่วนตัว',
     title: 'พร้อมเริ่มต้นวางแผนชีวิตและการเงินแล้วหรือยัง?',
     subtitle:
-      'Admin A & Admin B พร้อมรับฟังและร่วมออกแบบแนวทางชีวิตและการเงินที่เหมาะสมกับคุณโดยเฉพาะ',
+      'ทีมงาน Living Wealth 365 พร้อมรับฟังและร่วมออกแบบแนวทางชีวิตและการเงินที่เหมาะสมกับคุณโดยเฉพาะ',
     ctaButtonText: 'ส่งคำขอรับคำปรึกษา',
     successTitle: 'รับข้อมูลเรียบร้อยแล้ว',
     successMessage:
-      'ขอบคุณที่ไว้วางใจ Admin A & Admin B จะติดต่อกลับเพื่อนัดหมายเวลาที่สะดวกโดยเร็วที่สุดครับ',
+      'ขอบคุณที่ไว้วางใจ ทีมงาน Living Wealth 365 จะติดต่อกลับเพื่อนัดหมายเวลาที่สะดวกโดยเร็วที่สุดครับ',
   },
 
   // 9. Footer & Legal
   footer: {
     aboutText:
-      'พื้นที่รวบรวมความรู้และเครื่องมือวางแผนชีวิต การเงิน สุขภาพ และแร่ธาตุธรรมชาติ โดย Admin A & Admin B',
+      'พื้นที่รวบรวมความรู้และเครื่องมือวางแผนชีวิต การเงิน สุขภาพ และแร่ธาตุธรรมชาติ โดย ทีมงาน Living Wealth 365',
     quote:
       '"เพื่อนร่วมทางที่พร้อมรับฟังและช่วยวางแผนชีวิตให้เหมาะกับคุณในทุกช่วงวัย"',
     phone: '081-234-5678',

@@ -87,7 +87,7 @@ export default function Navbar() {
       items: [
         {
           label: language === 'th' ? "บทความ & เรื่องเล่าวางแผนชีวิต" : "Journal & Life Stories",
-          desc: language === 'th' ? 'ซีรีส์เกษียณ 36 ตอน ภาษี และบันทึกจาก Admin A & Admin B' : 'Retirement 36 series, tax insights & founder notes',
+          desc: language === 'th' ? 'ซีรีส์เกษียณ 36 ตอน ภาษี และบันทึกจาก ทีมงาน Living Wealth 365' : 'Retirement 36 series, tax insights & founder notes',
           path: ROUTES.JOURNAL,
           icon: Feather,
         },

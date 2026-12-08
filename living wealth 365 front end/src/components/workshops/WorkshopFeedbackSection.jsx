@@ -185,7 +185,7 @@ export default function WorkshopFeedbackSection({
                 แบ่งปันความคิดเห็นจากผู้เข้าร่วม
               </h3>
               <p className="text-sm text-base-content/75">
-                เคยเข้าร่วมเวิร์กชอปกับ Admin A &amp; Admin B แล้วเป็นอย่างไรบ้าง?
+                เคยเข้าร่วมเวิร์กชอปกับ ทีมงาน Living Wealth 365 แล้วเป็นอย่างไรบ้าง?
                 ส่งรีวิวเพื่อให้ทีมงานพัฒนาหลักสูตรต่อได้เลยครับ
               </p>
             </div>

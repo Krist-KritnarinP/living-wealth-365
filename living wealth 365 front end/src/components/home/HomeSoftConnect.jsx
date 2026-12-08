@@ -9,26 +9,26 @@ const QUICK_LINE_TOPICS = [
   {
     id: 'WORKSHOP',
     label: 'จัดเวิร์กชอป',
-    advisor: 'Admin A & Admin B',
-    message: `สวัสดีครับ/ค่ะ Admin A & Admin B\nสนใจสอบถามการจัดเวิร์กชอป (องค์กร / กลุ่มเล็ก) จากเว็บไซต์ Living Wealth 365\nรบกวนขอรายละเอียดหัวข้อและช่วงเวลาที่สะดวกพูดคุยครับ/ค่ะ`,
+    advisor: 'ทีมงาน Living Wealth 365',
+    message: `สวัสดีครับ/ค่ะ ทีมงาน Living Wealth 365\nสนใจสอบถามการจัดเวิร์กชอป (องค์กร / กลุ่มเล็ก) จากเว็บไซต์ Living Wealth 365\nรบกวนขอรายละเอียดหัวข้อและช่วงเวลาที่สะดวกพูดคุยครับ/ค่ะ`,
   },
   {
     id: 'INSURANCE',
     label: 'ประกันสุขภาพ / AIA',
-    advisor: 'Admin A',
-    message: `สวัสดีครับ/ค่ะ Admin A\nสนใจปรึกษาและเปรียบเทียบแผนประกันสุขภาพ / โรคร้ายแรง / อุบัติเหตุ AIA จาก Living Wealth 365\nอยากขอคำแนะนำให้เหมาะกับช่วงอายุและงบประมาณครับ/ค่ะ`,
+    advisor: 'ทีมงาน Living Wealth 365',
+    message: `สวัสดีครับ/ค่ะ ทีมงาน Living Wealth 365\nสนใจปรึกษาและเปรียบเทียบแผนประกันสุขภาพ / โรคร้ายแรง / อุบัติเหตุ AIA จาก Living Wealth 365\nอยากขอคำแนะนำให้เหมาะกับช่วงอายุและงบประมาณครับ/ค่ะ`,
   },
   {
     id: 'TAX',
     label: 'ภาษี & เกษียณ',
-    advisor: 'Admin A',
-    message: `สวัสดีครับ/ค่ะ Admin A\nสนใจปรึกษาเรื่องการวางแผนภาษีและการเตรียมงบเกษียณผ่าน Living Wealth 365 ครับ/ค่ะ`,
+    advisor: 'ทีมงาน Living Wealth 365',
+    message: `สวัสดีครับ/ค่ะ ทีมงาน Living Wealth 365\nสนใจปรึกษาเรื่องการวางแผนภาษีและการเตรียมงบเกษียณผ่าน Living Wealth 365 ครับ/ค่ะ`,
   },
   {
     id: 'ENERGY',
     label: 'แร่ธาตุ & หินคัดสรร',
-    advisor: 'Admin B',
-    message: `สวัสดีค่ะ Admin B\nสนใจปรึกษาการเลือกแร่ธาตุและหินธรรมชาติแท้ให้เหมาะกับวันเกิดและเป้าหมายชีวิตค่ะ`,
+    advisor: 'ทีมงาน Living Wealth 365',
+    message: `สวัสดีค่ะ ทีมงาน Living Wealth 365\nสนใจปรึกษาการเลือกแร่ธาตุและหินธรรมชาติแท้ให้เหมาะกับวันเกิดและเป้าหมายชีวิตค่ะ`,
   },
 ];
 
@@ -63,7 +63,7 @@ export default function HomeSoftConnect({
     >
       <div className="w-full zen-surface rounded-3xl p-6 sm:p-8 lg:p-10 space-y-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          {/* Left: Warm Human Intro (Admin A & Admin B) */}
+          {/* Left: Warm Human Intro (ทีมงาน Living Wealth 365) */}
           <div className="lg:col-span-6 flex flex-col sm:flex-row items-start sm:items-center gap-5">
             <div className="flex -space-x-3 shrink-0">
               <img
@@ -71,7 +71,7 @@ export default function HomeSoftConnect({
                   content?.narrative?.adminAImage ||
                   'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80'
                 }
-                alt="Admin A - Life & Wealth Planner"
+                alt="ทีมงาน Living Wealth 365 - Life & Wealth Planner"
                 className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border-2 border-base-100 shadow-sm"
               />
               <img
@@ -79,14 +79,14 @@ export default function HomeSoftConnect({
                   content?.narrative?.adminBImage ||
                   'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=300&auto=format&fit=crop&q=80'
                 }
-                alt="Admin B - Natural Energy & Wellbeing Curator"
+                alt="ทีมงาน Living Wealth 365 - Natural Energy & Wellbeing Curator"
                 className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border-2 border-base-100 shadow-sm"
               />
             </div>
 
             <div className="space-y-2">
               <span className="text-xs font-bold text-secondary block">
-                ADMIN A &amp; ADMIN B
+                ทีมงาน Living Wealth 365
               </span>
               <h2 id="home-connect-heading" className="editorial-display text-xl sm:text-2xl font-bold text-primary leading-snug">
                 <EditableText
@@ -106,14 +106,14 @@ export default function HomeSoftConnect({
                   fieldKey="narrative.body"
                   label="Narrative เนื้อหา"
                   multiline
-                  fallback="Admin A และ Admin B เชื่อว่าความมั่นคงทางการเงินกับสุขภาพกายใจต้องเดินไปด้วยกัน"
+                  fallback="ทีมงาน Living Wealth 365 เชื่อว่าความมั่นคงทางการเงินกับสุขภาพกายใจต้องเดินไปด้วยกัน"
                 />
               </p>
               <Link
                 to={ROUTES.ABOUT}
                 className="inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:text-secondary transition-colors"
               >
-                <span>ทำความรู้จัก Admin A &amp; Admin B</span>
+                <span>ทำความรู้จัก ทีมงาน Living Wealth 365</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
             </div>
@@ -182,7 +182,7 @@ export default function HomeSoftConnect({
               defaultNotes={defaultNotes}
               title={
                 content?.leadForm?.title ||
-                'ฝากข้อมูลเพื่อให้ Admin A หรือ Admin B ติดต่อกลับ'
+                'ฝากข้อมูลเพื่อให้ทีมงาน Living Wealth 365 ติดต่อกลับ'
               }
               subtitle={
                 content?.leadForm?.subtitle ||

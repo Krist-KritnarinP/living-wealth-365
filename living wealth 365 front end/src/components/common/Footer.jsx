@@ -32,7 +32,7 @@ export default function Footer() {
                 fieldKey="footer.aboutText"
                 label="Footer คำแนะนำแบรนด์"
                 multiline
-                fallback="พื้นที่รวบรวมความรู้และเครื่องมือวางแผนชีวิต การเงิน สุขภาพ และแร่ธาตุธรรมชาติ โดย Admin A & Admin B"
+                fallback="พื้นที่รวบรวมความรู้และเครื่องมือวางแผนชีวิต การเงิน สุขภาพ และแร่ธาตุธรรมชาติ โดย ทีมงาน Living Wealth 365"
               />
             </p>
             <div className="p-3 rounded-xl bg-base-200/50 border border-base-300/40 text-xs text-base-content/70 italic flex items-start gap-2">
@@ -149,7 +149,7 @@ export default function Footer() {
                   className="hover:text-primary transition-colors flex items-center gap-1.5"
                 >
                   <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                  Journal & Admin A's Notes: วารสารความคิด
+                  Journal & บันทึกความคิดทีมงาน Living Wealth 365: วารสารความคิด
                 </Link>
               </li>
             </ul>
@@ -167,7 +167,7 @@ export default function Footer() {
                 <EditableText
                   fieldKey="footer.phone"
                   label="Footer เบอร์โทร"
-                  fallback="082-111-2222 (Admin A) / 083-333-4444 (Admin B)"
+                  fallback="082-111-2222 (ทีมงาน Living Wealth 365)"
                 />
               </div>
               <div className="flex items-center gap-2">
@@ -192,7 +192,7 @@ export default function Footer() {
                   className="btn btn-primary btn-md w-full rounded-full font-bold gap-2 shadow-xs"
                 >
                   <HeartHandshake className="w-4 h-4 shrink-0" />
-                  <span>นัดหมายปรึกษา {content?.brand?.adminAName || 'Admin A'} &amp; {content?.brand?.adminBName || 'Admin B'}</span>
+                  <span>นัดหมายปรึกษา {content?.brand?.teamName || 'ทีมงาน Living Wealth 365'}</span>
                 </Link>
               </div>
             </div>
@@ -205,7 +205,7 @@ export default function Footer() {
             <EditableText
               fieldKey="footer.copyright"
               label="Footer ลิขสิทธิ์"
-              fallback={`© ${new Date().getFullYear()} Living Wealth 365 by Admin A & Admin B. All rights reserved.`}
+              fallback={`© ${new Date().getFullYear()} Living Wealth 365 by ทีมงาน Living Wealth 365. All rights reserved.`}
             />
           </p>
           <div className="flex items-center gap-6">

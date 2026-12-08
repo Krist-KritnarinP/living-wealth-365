@@ -83,7 +83,7 @@ export default function ProductLivePreview({ product = {} }) {
                     <span>ของแท้ 100%</span>
                   </span>
                   <span className="px-2.5 py-0.5 rounded-full bg-black/50 backdrop-blur-md">
-                    คัดสรรโดย Admin B
+                    คัดสรรโดย ทีมงาน Living Wealth 365
                   </span>
                 </div>
               </div>
@@ -180,7 +180,7 @@ export default function ProductLivePreview({ product = {} }) {
                 </div>
                 <div className="text-center text-[11px] text-base-content/65 flex items-center justify-center gap-1 font-semibold">
                   <Send className="w-3 h-3 text-secondary" />
-                  <span>มีปุ่มปรึกษา Admin B ส่งแบบฟอร์มวัดขนาดข้อมือ</span>
+                  <span>มีปุ่มปรึกษา ทีมงาน Living Wealth 365 ส่งแบบฟอร์มวัดขนาดข้อมือ</span>
                 </div>
               </div>
             </div>

@@ -58,7 +58,7 @@ export default function AdminSiteCustomizerPage() {
     { id: 'announcement', label: 'แถบประกาศ & แบรนด์', icon: Megaphone },
     { id: 'hero', label: 'ส่วนหัวเว็บไซต์ (Hero)', icon: Sparkles },
     { id: 'gateways', label: '3 ประตูใหญ่ & หมวดหมู่', icon: Compass },
-    { id: 'narrative', label: 'เรื่องราว Admin A & B', icon: HeartHandshake },
+    { id: 'narrative', label: 'เรื่องราว ทีมงาน Living Wealth 365', icon: HeartHandshake },
     { id: 'leadForm', label: 'แบบฟอร์ม Let\'s Talk', icon: MessageSquare },
     { id: 'footer', label: 'ท้ายเว็บ & ข้อมูลติดต่อ', icon: FileText },
     { id: 'backup', label: 'สำรอง & คืนค่า (JSON)', icon: Layers },
@@ -431,7 +431,7 @@ export default function AdminSiteCustomizerPage() {
                   <span>ข้อมูลแบรนด์และผู้ก่อตั้ง (Brand & Founders Identity)</span>
                 </h3>
                 <p className="text-xs zen-muted mt-0.5">
-                  ชื่อแบรนด์ สโลแกน และการแสดงชื่อ Admin A & Admin B ทั่วทั้งระบบ
+                  ชื่อแบรนด์ สโลแกน และการแสดงชื่อ ทีมงาน Living Wealth 365 ทั่วทั้งระบบ
                 </p>
               </div>
 
@@ -456,51 +456,29 @@ export default function AdminSiteCustomizerPage() {
                   />
                 </div>
 
-                <div className="p-4 rounded-2xl bg-base-200/50 space-y-3">
+                <div className="md:col-span-2 p-4 rounded-2xl bg-base-200/50 space-y-3">
                   <span className="text-xs font-bold text-secondary uppercase">
-                    Admin A Identity
+                    ชื่อทีมงานและผู้ดูแลหลัก (Team Identity)
                   </span>
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-bold">ชื่อที่แสดง:</label>
-                    <input
-                      type="text"
-                      value={content?.brand?.adminAName || ''}
-                      onChange={(e) => handleFieldChange('brand.adminAName', e.target.value)}
-                      className="input input-bordered input-sm w-full rounded-xl"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-bold">ตำแหน่ง/ความเชี่ยวชาญ:</label>
-                    <input
-                      type="text"
-                      value={content?.brand?.adminARole || ''}
-                      onChange={(e) => handleFieldChange('brand.adminARole', e.target.value)}
-                      className="input input-bordered input-sm w-full rounded-xl"
-                    />
-                  </div>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-base-200/50 space-y-3">
-                  <span className="text-xs font-bold text-secondary uppercase">
-                    Admin B Identity
-                  </span>
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-bold">ชื่อที่แสดง:</label>
-                    <input
-                      type="text"
-                      value={content?.brand?.adminBName || ''}
-                      onChange={(e) => handleFieldChange('brand.adminBName', e.target.value)}
-                      className="input input-bordered input-sm w-full rounded-xl"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-bold">ตำแหน่ง/ความเชี่ยวชาญ:</label>
-                    <input
-                      type="text"
-                      value={content?.brand?.adminBRole || ''}
-                      onChange={(e) => handleFieldChange('brand.adminBRole', e.target.value)}
-                      className="input input-bordered input-sm w-full rounded-xl"
-                    />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-bold">ชื่อทีมงานที่แสดง:</label>
+                      <input
+                        type="text"
+                        value={content?.brand?.teamName || 'ทีมงาน Living Wealth 365'}
+                        onChange={(e) => handleFieldChange('brand.teamName', e.target.value)}
+                        className="input input-bordered input-sm w-full rounded-xl"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-bold">บทบาท/ความเชี่ยวชาญ:</label>
+                      <input
+                        type="text"
+                        value={content?.brand?.teamRole || 'Life, Wealth & Wellbeing Advisory Team'}
+                        onChange={(e) => handleFieldChange('brand.teamRole', e.target.value)}
+                        className="input input-bordered input-sm w-full rounded-xl"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
@@ -980,7 +958,7 @@ export default function AdminSiteCustomizerPage() {
             <div className="border-b border-base-300/60 pb-4">
               <h3 className="text-lg font-bold text-primary flex items-center gap-2">
                 <HeartHandshake className="w-5 h-5 text-secondary" />
-                <span>เรื่องราวและปรัชญา Admin A & Admin B (Personal Narrative)</span>
+                <span>เรื่องราวและปรัชญา ทีมงาน Living Wealth 365 (Personal Narrative)</span>
               </h3>
             </div>
 
@@ -1047,7 +1025,7 @@ export default function AdminSiteCustomizerPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-base-content/80">
-                    รูปภาพ Admin A (URL):
+                    รูปภาพ ทีมงาน Living Wealth 365 (URL):
                   </label>
                   <input
                     type="text"
@@ -1058,7 +1036,7 @@ export default function AdminSiteCustomizerPage() {
                 </div>
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-base-content/80">
-                    รูปภาพ Admin B (URL):
+                    รูปภาพ ทีมงาน Living Wealth 365 (URL):
                   </label>
                   <input
                     type="text"

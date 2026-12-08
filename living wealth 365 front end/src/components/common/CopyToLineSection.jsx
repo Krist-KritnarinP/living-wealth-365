@@ -9,32 +9,32 @@ export default function CopyToLineSection() {
     {
       id: 'INSURANCE',
       label: 'ประกันสุขภาพ & โรคร้ายแรง',
-      advisor: 'Admin A',
-      message: `สวัสดี Admin A
+      advisor: 'ทีมงาน Living Wealth 365',
+      message: `สวัสดี ทีมงาน Living Wealth 365
 ได้เข้าชมเว็บไซต์ Living Wealth 365 และสนใจปรึกษาเรื่องการวางแผนประกันสุขภาพเหมาจ่าย / คุ้มครองโรคร้ายแรง
 ต้องการขอคำแนะนำเบื้องต้นเพื่อเปรียบเทียบแผนที่เหมาะสมกับช่วงอายุและงบประมาณ`,
     },
     {
       id: 'TAX',
       label: 'วางแผนภาษี & เกษียณ',
-      advisor: 'Admin A',
-      message: `สวัสดี Admin A
+      advisor: 'ทีมงาน Living Wealth 365',
+      message: `สวัสดี ทีมงาน Living Wealth 365
 สนใจปรึกษาเรื่องการบริหารภาษีเงินได้บุคคลธรรมดา และการวางแผนพอร์ตเกษียณบำนาญผ่าน Living Wealth 365
 ต้องการขอคำแนะนำเพื่อวางแผนสิทธิลดหย่อนภาษีให้เหมาะสม`,
     },
     {
       id: 'ENERGY',
       label: 'คริสตัล & แร่ธรรมชาติ',
-      advisor: 'Admin B',
-      message: `สวัสดี Admin B
+      advisor: 'ทีมงาน Living Wealth 365',
+      message: `สวัสดี ทีมงาน Living Wealth 365
 สนใจปรึกษาเรื่องการเลือกแร่ธาตุและคริสตัลธรรมชาติแท้ตามหลักจักระและวันเกิด ผ่าน Living Wealth 365
 ต้องการขอคำแนะนำชิ้นงานคัดสรรที่เหมาะสม`,
     },
     {
       id: 'LIFEMAP',
       label: 'สมดุลชีวิต 6 มิติ',
-      advisor: 'Admin A & Admin B',
-      message: `สวัสดี Admin A & Admin B
+      advisor: 'ทีมงาน Living Wealth 365',
+      message: `สวัสดี ทีมงาน Living Wealth 365
 สนใจนัดหมายพูดคุยเพื่อประเมินสมดุลชีวิต 6 มิติ กับ Living Wealth 365
 ต้องการนัดหมายเวลาเพื่อสนทนาและร่วมวางแนวทางชีวิต`,
     },
@@ -67,7 +67,7 @@ export default function CopyToLineSection() {
           </h3>
 
           <p className="text-sm sm:text-base text-base-content/80 leading-relaxed">
-            เลือกหัวข้อที่ต้องการปรึกษา แล้วคัดลอกข้อความนำไปส่งใน LINE ของ <strong>Admin A & Admin B</strong> โดยตรง ไม่มีค่าใช้จ่ายในการปรึกษาเบื้องต้น
+            เลือกหัวข้อที่ต้องการปรึกษา แล้วคัดลอกข้อความนำไปส่งใน LINE ของ <strong>ทีมงาน Living Wealth 365</strong> โดยตรง ไม่มีค่าใช้จ่ายในการปรึกษาเบื้องต้น
           </p>
 
           <div className="space-y-2 pt-2">

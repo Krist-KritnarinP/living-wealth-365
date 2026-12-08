@@ -49,7 +49,7 @@ const formatBaht = (n) =>
 /**
  * 1. POST /api/retirement-plans
  * บันทึกผลคำนวณแผนงบประมาณหลังเกษียณ (เก็บข้อมูลเฉพาะเมื่อ consentAccepted === true)
- * พร้อมสร้างรายการติดตามใน Lead Pipeline ให้ Admin A & Admin B
+ * พร้อมสร้างรายการติดตามใน Lead Pipeline ให้ ทีมงาน Living Wealth 365
  */
 retirementPlansRouter.post('/', leadLimiter, optionalUser, async (req, res) => {
   try {

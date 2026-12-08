@@ -397,10 +397,10 @@ export function getPlanInfographic(plan) {
       { label: 'วงเงินความคุ้มครอง', value: plan.coverageAmount || 'ตามแผนที่เลือก', hint: plan.categoryName || 'AIA Thailand' },
       { label: 'เบี้ยประกันประมาณการ', value: plan.startingPrice || 'คำนวณเฉพาะบุคคล', hint: 'ปรับตามช่วงอายุและทุนประกัน' },
       { label: 'สิทธิ์ลดหย่อนภาษี', value: isRetirement ? '200,000 บ.' : isHealth ? '25,000 บ.' : '100,000 บ.', hint: 'ตามหลักเกณฑ์กรมสรรพากร' },
-      { label: 'ความคุ้มครองหลัก', value: `${Math.max(featuresList.length, 3)} สิทธิประโยชน์`, hint: 'ออกแบบร่วมกับที่ปรึกษา Admin A' },
+      { label: 'ความคุ้มครองหลัก', value: `${Math.max(featuresList.length, 3)} สิทธิประโยชน์`, hint: 'ออกแบบร่วมกับที่ปรึกษา ทีมงาน Living Wealth 365' },
     ],
     flowSteps: [
-      { step: '01', title: 'ประเมินเป้าหมายและความเสี่ยง', desc: 'วิเคราะห์ช่วงอายุ งบประมาณ และภาระครอบครัวร่วมกับ Admin A' },
+      { step: '01', title: 'ประเมินเป้าหมายและความเสี่ยง', desc: 'วิเคราะห์ช่วงอายุ งบประมาณ และภาระครอบครัวร่วมกับ ทีมงาน Living Wealth 365' },
       { step: '02', title: 'ปรับแต่งความคุ้มครอง', desc: plan.tagline || 'กำหนดวงเงินและสัญญาเพิ่มเติมให้ตรงความต้องการจริง' },
       { step: '03', title: 'คุ้มครองต่อเนื่องและลดหย่อนภาษี', desc: 'รับความคุ้มครองตั้งแต่วันอนุมัติพร้อมสิทธิประโยชน์ทางภาษีประจำปี' },
     ],

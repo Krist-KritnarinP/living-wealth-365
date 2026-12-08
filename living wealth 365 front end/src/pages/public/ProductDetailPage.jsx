@@ -76,7 +76,7 @@ export default function ProductDetailPage() {
   const handleLineOrder = () => {
     if (!product) return;
     const priceFormatted = typeof product.price === 'number' ? product.price.toLocaleString() : product.price;
-    const text = `สวัสดี Admin B สนใจสั่งซื้อและสอบถามข้อมูลแร่ธาตุคัดสรร:\n\n• ชิ้นงาน: ${product.name}\n• รหัสสินค้า: ${product.id}\n• จำนวน: ${quantity} ชิ้น\n• ราคาโดยประมาณ: ฿${priceFormatted}\n\nรบกวนแนะนำขนาดข้อมือและขั้นตอนการจัดส่งเพิ่มเติม`;
+    const text = `สวัสดี ทีมงาน Living Wealth 365 สนใจสั่งซื้อและสอบถามข้อมูลแร่ธาตุคัดสรร:\n\n• ชิ้นงาน: ${product.name}\n• รหัสสินค้า: ${product.id}\n• จำนวน: ${quantity} ชิ้น\n• ราคาโดยประมาณ: ฿${priceFormatted}\n\nรบกวนแนะนำขนาดข้อมือและขั้นตอนการจัดส่งเพิ่มเติม`;
     const lineUrl = `https://line.me/R/ti/p/@livingwealth365?text=${encodeURIComponent(text)}`;
     window.open(lineUrl, '_blank', 'noopener,noreferrer');
   };
@@ -198,7 +198,7 @@ export default function ProductDetailPage() {
                     <span>ผลึกแร่ธรรมชาติแท้ 100% (Natural Authentic)</span>
                   </span>
                   <span className="px-2.5 py-1 rounded-full bg-black/50 backdrop-blur-md">
-                    คัดสรรโดย Admin B
+                    คัดสรรโดย ทีมงาน Living Wealth 365
                   </span>
                 </div>
               </div>
@@ -344,7 +344,7 @@ export default function ProductDetailPage() {
                   className="btn btn-ghost btn-sm w-full rounded-xl font-bold text-xs gap-1.5 text-base-content/75 hover:text-primary"
                 >
                   <Send className="w-3.5 h-3.5 text-secondary" />
-                  <span>ต้องการคำแนะนำขนาดข้อมือ หรือปรึกษา Admin B โดยตรง</span>
+                  <span>ต้องการคำแนะนำขนาดข้อมือ หรือปรึกษา ทีมงาน Living Wealth 365 โดยตรง</span>
                 </button>
               </div>
             </div>
@@ -485,7 +485,7 @@ export default function ProductDetailPage() {
         <div className="modal modal-open z-50">
           <div className="modal-box rounded-3xl zen-surface border border-base-300 max-w-lg p-6 sm:p-8">
             <h3 className="font-black text-xl text-primary">
-              ปรึกษา Admin B เรื่อง {product.name}
+              ปรึกษา ทีมงาน Living Wealth 365 เรื่อง {product.name}
             </h3>
             <p className="py-2 text-sm text-base-content/80">
               กรอกข้อมูลเพื่อให้ทีมงาน Living Wealth 365 ติดต่อกลับเพื่อวัดขนาดข้อมือ ส่งรูปผลึกมุมใกล้ และคำแนะนำการดูแล

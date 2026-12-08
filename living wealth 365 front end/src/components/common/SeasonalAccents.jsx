@@ -146,25 +146,25 @@ const FOOTER_BANNERS = {
     img: '/seasonal/perch-santa.png',
     boxClass: 'bg-[#B62B1C]/8 border-[#B62B1C]/20',
     title: 'Merry Christmas & Happy Holidays',
-    body: 'ขอให้เทศกาลแห่งความสุขนี้เต็มไปด้วยสุขภาพที่ดี ความอบอุ่น และความมั่นคงทางการเงินจาก Admin A & Admin B',
+    body: 'ขอให้เทศกาลแห่งความสุขนี้เต็มไปด้วยสุขภาพที่ดี ความอบอุ่น และความมั่นคงทางการเงินจาก ทีมงาน Living Wealth 365',
   },
   CHINESE_NEW_YEAR: {
     img: '/seasonal/perch-dragon.png',
     boxClass: 'bg-[#B62B1C]/8 border-[#FFB53B]/45',
     title: 'ซินเจียยู่อี่ ซินนี้ฮวดไช้ • Happy Chinese New Year',
-    body: 'ขอให้ปีใหม่จีนนี้มั่งคั่ง ร่ำรวย สุขภาพแข็งแรง และสมปรารถนาทุกประการจาก Admin A & Admin B',
+    body: 'ขอให้ปีใหม่จีนนี้มั่งคั่ง ร่ำรวย สุขภาพแข็งแรง และสมปรารถนาทุกประการจาก ทีมงาน Living Wealth 365',
   },
   HALLOWEEN: {
     img: '/seasonal/perch-pumpkin.png',
     boxClass: 'bg-[#EA580C]/8 border-[#FFB53B]/40',
     title: 'Happy Halloween • อุ่นใจไร้เรื่องน่ากังวล',
-    body: 'เตรียมแผนความคุ้มครองและการเงินไว้ล่วงหน้า เพื่อให้ทุกวันของคุณและครอบครัวสบายใจไร้กังวล จาก Admin A & Admin B',
+    body: 'เตรียมแผนความคุ้มครองและการเงินไว้ล่วงหน้า เพื่อให้ทุกวันของคุณและครอบครัวสบายใจไร้กังวล จาก ทีมงาน Living Wealth 365',
   },
   SONGKRAN: {
     img: '/seasonal/perch-songkran.png',
     boxClass: 'bg-[#38BDF8]/10 border-[#023E8D]/20',
     title: 'สุขสันต์วันสงกรานต์ • สวัสดีปีใหม่ไทย',
-    body: 'ขอให้เย็นกาย สบายใจ สุขภาพแข็งแรง และมั่งคั่งยั่งยืนตลอดปีใหม่ไทยนี้ จาก Admin A & Admin B',
+    body: 'ขอให้เย็นกาย สบายใจ สุขภาพแข็งแรง และมั่งคั่งยั่งยืนตลอดปีใหม่ไทยนี้ จาก ทีมงาน Living Wealth 365',
   },
 };
 

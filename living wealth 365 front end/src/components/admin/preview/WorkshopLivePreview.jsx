@@ -61,7 +61,7 @@ export default function WorkshopLivePreview({ data }) {
               </span>
               <span className="flex items-center gap-1.5">
                 <UserCheck className="w-3.5 h-3.5 text-secondary shrink-0" />
-                {data.facilitator || 'Admin A & Admin B'}
+                {data.facilitator || 'ทีมงาน Living Wealth 365'}
               </span>
             </div>
           </div>

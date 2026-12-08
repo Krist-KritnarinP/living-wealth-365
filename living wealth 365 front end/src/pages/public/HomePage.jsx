@@ -77,7 +77,7 @@ export default function HomePage() {
                   fieldKey="hero.description"
                   label="Hero คำบรรยายหลัก"
                   multiline
-                  fallback="ดูแลสุขภาพ เวลาที่อยู่กับคนที่รัก และความสบายใจทางการเงินไปพร้อมกัน โดย Admin A & Admin B"
+                  fallback="ดูแลสุขภาพ เวลาที่อยู่กับคนที่รัก และความสบายใจทางการเงินไปพร้อมกัน โดย ทีมงาน Living Wealth 365"
                 />
               </p>
 
@@ -162,7 +162,7 @@ export default function HomePage() {
         defaultInterest={
           selectedItem
             ? selectedItem.name
-            : `Let's Talk กับ ${content?.brand?.adminAName || 'Admin A'} & ${content?.brand?.adminBName || 'Admin B'}`
+            : `Let's Talk กับ ${content?.brand?.teamName || 'ทีมงาน Living Wealth 365'}`
         }
         defaultNotes={leadNotes}
       />

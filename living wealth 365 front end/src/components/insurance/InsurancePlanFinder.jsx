@@ -601,13 +601,13 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote }) {
           <div className="rounded-3xl bg-primary text-primary-content p-5 sm:p-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1 min-w-0">
               <div className="text-xs font-bold uppercase tracking-wider text-secondary">
-                1-ON-1 TAILORED QUOTATION BY ADMIN A
+                1-ON-1 TAILORED QUOTATION BY ทีมงาน Living Wealth 365
               </div>
               <h3 className="text-lg sm:text-xl font-black leading-snug">
                 อยากได้ตารางเบี้ยจริง AIA แบบรวมหลายแผนในงบเดียว?
               </h3>
               <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
-                ส่งสรุปความต้องการนี้ให้ Admin A ช่วยคำนวณเบี้ยประกันรายปีและเปรียบเทียบแผนที่เหมาะสมที่สุด
+                ส่งสรุปความต้องการนี้ให้ ทีมงาน Living Wealth 365 ช่วยคำนวณเบี้ยประกันรายปีและเปรียบเทียบแผนที่เหมาะสมที่สุด
               </p>
             </div>
             <button

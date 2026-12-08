@@ -40,7 +40,7 @@ export default function AdminBlogPage() {
     category: 'การวางแผนภาษี',
     pillar: 'JOURNAL',
     postType: 'ARTICLE',
-    authorName: 'Admin A & Admin B',
+    authorName: 'ทีมงาน Living Wealth 365',
     tags: '',
     excerpt: '',
     content: '',
@@ -55,7 +55,7 @@ export default function AdminBlogPage() {
       category: 'การวางแผนภาษี',
       pillar: 'JOURNAL',
       postType: 'ARTICLE',
-      authorName: 'Admin A & Admin B',
+      authorName: 'ทีมงาน Living Wealth 365',
       tags: '',
       excerpt: '',
       content: '',
@@ -181,7 +181,7 @@ export default function AdminBlogPage() {
         content: '',
         imageUrl: '',
         readTime: '5 นาที',
-        authorName: 'Admin A & Admin B',
+        authorName: 'ทีมงาน Living Wealth 365',
         tags: '',
       });
       setEditingPost(null);
@@ -228,7 +228,7 @@ export default function AdminBlogPage() {
         category: pendingTarget.category || 'การวางแผนภาษี',
         pillar: pendingTarget.pillar || 'JOURNAL',
         postType: pendingTarget.postType || 'ARTICLE',
-        authorName: pendingTarget.authorName || (typeof pendingTarget.author === 'string' ? pendingTarget.author : 'Admin A & Admin B'),
+        authorName: pendingTarget.authorName || (typeof pendingTarget.author === 'string' ? pendingTarget.author : 'ทีมงาน Living Wealth 365'),
         tags: pendingTarget.tags || '',
         excerpt: pendingTarget.excerpt || '',
         content: pendingTarget.content || '',
@@ -339,7 +339,7 @@ export default function AdminBlogPage() {
                     {post.authorName ||
                       (typeof post.author === 'object'
                         ? post.author?.name || post.author?.username
-                        : post.author || 'Admin A & Admin B')}
+                        : post.author || 'ทีมงาน Living Wealth 365')}
                   </td>
                   <td className="whitespace-nowrap">
                     {post.publishedAt ||
@@ -518,8 +518,8 @@ export default function AdminBlogPage() {
                           className="select select-bordered w-full rounded-xl bg-base-100"
                         >
                           <option value="ARTICLE">บทความทั่วไป (Article)</option>
-                          <option value="TOPS_NOTES">Admin A's Notes (บันทึกของ Admin A)</option>
-                          <option value="JOURNEY">Admin B's Journey (บันทึกการเดินทางของ Admin B)</option>
+                          <option value="TOPS_NOTES">บันทึกความคิด (ทีมงาน Living Wealth 365)</option>
+                          <option value="JOURNEY">เรื่องราวการเดินทาง (ทีมงาน Living Wealth 365)</option>
                           <option value="EXPLORING">Exploring (การสำรวจร่วมกัน)</option>
                         </select>
                       </div>
@@ -533,7 +533,7 @@ export default function AdminBlogPage() {
                           type="text"
                           value={formData.authorName}
                           onChange={(e) => setFormData({ ...formData, authorName: e.target.value })}
-                          placeholder="เช่น Admin A & Admin B, Admin A, หรือ Admin B"
+                          placeholder="เช่น ทีมงาน Living Wealth 365"
                           className="input input-bordered w-full rounded-xl bg-base-100"
                         />
                       </div>

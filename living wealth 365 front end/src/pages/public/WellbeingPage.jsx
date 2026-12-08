@@ -72,7 +72,7 @@ export default function WellbeingPage() {
                 to="/about#talk"
                 className="btn btn-secondary btn-outline btn-md rounded-2xl font-bold px-6 gap-2"
               >
-                <span>ปรึกษาแนวทาง Longevity กับ Admin B</span>
+                <span>ปรึกษาแนวทาง Longevity กับ ทีมงาน Living Wealth 365</span>
               </Link>
             </div>
           </div>
@@ -229,7 +229,7 @@ export default function WellbeingPage() {
               บทความและวิทยาศาสตร์ในหมวด Wellbeing
             </h2>
             <p className="text-sm zen-muted mt-1">
-              คำแนะนำด้านการนอน การชะลอวัย และสุขภาพองค์รวมโดย Admin B
+              คำแนะนำด้านการนอน การชะลอวัย และสุขภาพองค์รวมโดย ทีมงาน Living Wealth 365
             </p>
           </div>
           <Link

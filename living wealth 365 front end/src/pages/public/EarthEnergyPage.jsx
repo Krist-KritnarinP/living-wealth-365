@@ -67,7 +67,7 @@ export default function EarthEnergyPage() {
               <strong> โครงสร้างแร่และคุณสมบัติเพียโซอิเล็กทริก (SiO₂)</strong>,
               <strong> ประวัติศาสตร์แหล่งกำเนิด</strong>,
               <strong> การใช้ประกอบการเจริญสติ</strong>,
-              และ <strong>ความงดงามตามธรรมชาติ</strong> คัดสรรโดย Admin A & Admin B
+              และ <strong>ความงดงามตามธรรมชาติ</strong> คัดสรรโดย ทีมงาน Living Wealth 365
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -144,7 +144,7 @@ export default function EarthEnergyPage() {
               สนใจชิ้นงาน {selectedProduct.name}
             </h3>
             <p className="py-2 text-sm text-base-content/80">
-              กรอกข้อมูลเพื่อให้ Admin B หรือทีมงาน Living Wealth ติดต่อกลับเพื่อส่งมอบข้อมูลผลึก ขนาดข้อมือ และคำแนะนำการใช้งาน
+              กรอกข้อมูลเพื่อให้ ทีมงาน Living Wealth 365 หรือทีมงาน Living Wealth ติดต่อกลับเพื่อส่งมอบข้อมูลผลึก ขนาดข้อมือ และคำแนะนำการใช้งาน
             </p>
 
             <div className="mt-4">

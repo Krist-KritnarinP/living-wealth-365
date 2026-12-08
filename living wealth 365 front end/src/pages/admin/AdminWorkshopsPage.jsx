@@ -99,7 +99,7 @@ const EMPTY_FORM = {
   duration: '2.5 – 3 ชั่วโมง',
   groupSize: '6–12 คน (กลุ่มเล็ก) / 20–60 คน (องค์กร)',
   format: 'On-site / Studio / ออฟฟิศองค์กร',
-  facilitator: 'Admin A & Admin B',
+  facilitator: 'ทีมงาน Living Wealth 365',
   imageUrl: '',
   painPointsText: '',
   whatAndHowText: '',
@@ -170,7 +170,7 @@ export default function AdminWorkshopsPage() {
       duration: ws.duration || '',
       groupSize: ws.groupSize || '',
       format: ws.format || '',
-      facilitator: ws.facilitator || 'Admin A & Admin B',
+      facilitator: ws.facilitator || 'ทีมงาน Living Wealth 365',
       imageUrl: ws.imageUrl || '',
       painPointsText: arrayToLines(ws.painPoints),
       whatAndHowText: whatAndHowToText(ws.whatAndHow),
@@ -716,9 +716,8 @@ export default function AdminWorkshopsPage() {
                       onChange={(e) => setFormData({ ...formData, facilitator: e.target.value })}
                       className="select select-bordered w-full rounded-xl text-sm"
                     >
-                      <option value="Admin A">Admin A</option>
-                      <option value="Admin B">Admin B</option>
-                      <option value="Admin A & Admin B">Admin A &amp; Admin B</option>
+                      <option value="ทีมงาน Living Wealth 365">ทีมงาน Living Wealth 365</option>
+                      <option value="ทีมงาน Living Wealth 365 พร้อมวิทยากรรับเชิญ">ทีมงาน Living Wealth 365 พร้อมวิทยากรรับเชิญ</option>
                     </select>
                   </div>
                   <div className="space-y-1">

@@ -34,14 +34,14 @@ enum ContentPillar {
   INNER_LIFE     // 4. Philosophy, Buddhism, Consciousness, Meditation
   EARTH_ENERGY   // 5. Minerals, Crystals, Chakras, Traditions
   JOURNAL        // 6. Explore & Journal, Books, Tech, Longevity, Travel
-  ABOUT          // 7. Philosophy, Admin A & Admin B
+  ABOUT          // 7. Philosophy, ทีมงาน Living Wealth 365
 }
 
 // ✍️ รูปแบบเนื้อหา
 enum PostType {
   ARTICLE        // บทความวิชาการ / บทความยาว
-  TOPS_NOTES     // 🌟 บันทึกความคิดของ Admin A (Admin A's Notes)
-  JOURNEY        // 🌟 เรื่องราวการเดินทางและการทดลองของ Admin B (Admin B's Journey)
+  TOPS_NOTES     // 🌟 บันทึกความคิดของ ทีมงาน Living Wealth 365 (บันทึกความคิดทีมงาน Living Wealth 365)
+  JOURNEY        // 🌟 เรื่องราวการเดินทางและการทดลองของ ทีมงาน Living Wealth 365 (เรื่องราวการเดินทางทีมงาน Living Wealth 365)
   EXPLORING      // สิ่งที่กำลังค้นคว้า / รีวิวหนังสือ / Longevity
 }
 
@@ -86,7 +86,7 @@ model Lead {
   id            String     @id @default(uuid())
   name          String     // ชื่อลูกค้าสำหรับติดต่อ
   phone         String     // เบอร์โทรศัพท์
-  interest      String     // บริการหรือหัวข้อที่สนใจ (เช่น วางแผนชีวิต, ภาษี, ประกัน, พูดคุยกับ Admin A & Admin B)
+  interest      String     // บริการหรือหัวข้อที่สนใจ (เช่น วางแผนชีวิต, ภาษี, ประกัน, พูดคุยกับ ทีมงาน Living Wealth 365)
   preferredTime String?    // ช่วงเวลาที่สะดวกรับสาย
   status        LeadStatus @default(NEW)
   notes         String?    @db.Text // บันทึกจากลูกค้าหรือที่ปรึกษา
@@ -111,8 +111,8 @@ model Post {
   imageUrl    String?       @db.Text
   category    String        @default("การวางแผนการเงิน")
   pillar      ContentPillar @default(JOURNAL) // 🏛️ จัดอยู่ใน 7 เสาหลัก
-  postType    PostType      @default(ARTICLE) // ✍️ บทความ / Admin A's Notes / Admin B's Journey
-  authorName  String        @default("Admin A & Admin B") // 👤 ผู้เขียน: Admin A, Admin B, หรือ Admin A & Admin B
+  postType    PostType      @default(ARTICLE) // ✍️ บทความ / บันทึกความคิดทีมงาน Living Wealth 365 / เรื่องราวการเดินทางทีมงาน Living Wealth 365
+  authorName  String        @default("ทีมงาน Living Wealth 365") // 👤 ผู้เขียน: ทีมงาน Living Wealth 365, ทีมงาน Living Wealth 365, หรือ ทีมงาน Living Wealth 365
   readTime    String?       @default("5 นาที")
   tags        String?       // #Tax, #Longevity, #Mindfulness
   published   Boolean       @default(false)
@@ -140,7 +140,7 @@ model Product {
   aspect         EarthAspect  @default(CHAKRA_ENERGY) // 💎 มิติของชิ้นงาน: วิทย์ / ประวัติศาสตร์ / วัฒนธรรม / จักระ
   chakra         String?      // จักระที่สอดคล้อง เช่น จักระ 4 (หัวใจ), จักระ 6 (ตาที่สาม)
   mineralFormula String?      // สูตรโครงสร้างแร่ทางเคมี เช่น SiO2, Cu2CO3(OH)2
-  isCurated      Boolean      @default(true) // ชิ้นงานคัดสรรพิเศษโดย Admin A & Admin B
+  isCurated      Boolean      @default(true) // ชิ้นงานคัดสรรพิเศษโดย ทีมงาน Living Wealth 365
   isActive       Boolean      @default(true)
   
   // Relations
@@ -205,7 +205,7 @@ model Workshop {
   duration    String
   groupSize   String
   format      String
-  facilitator String             @default("Admin A & Admin B")
+  facilitator String             @default("ทีมงาน Living Wealth 365")
   imageUrl    String?            @db.Text
   painPoints  Json               @default("[]") // string[]
   whatAndHow  Json               @default("[]") // { step, title, detail }[]

@@ -133,10 +133,10 @@ export function computeStorageStats({ posts = [], products = [], insurancePlans 
 
   // 4. Site Customizer images
   if (siteContent?.narrative?.adminAImage) {
-    addAsset(siteContent.narrative.adminAImage, 'รูป Admin A', 'หน้าแรก / เรื่องราว');
+    addAsset(siteContent.narrative.adminAImage, 'รูป ทีมงาน Living Wealth 365', 'หน้าแรก / เรื่องราว');
   }
   if (siteContent?.narrative?.adminBImage) {
-    addAsset(siteContent.narrative.adminBImage, 'รูป Admin B', 'หน้าแรก / เรื่องราว');
+    addAsset(siteContent.narrative.adminBImage, 'รูป ทีมงาน Living Wealth 365', 'หน้าแรก / เรื่องราว');
   }
 
   // Calculate totals

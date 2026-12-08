@@ -94,7 +94,7 @@ test('evaluateAndFilterPlans filters by goals and enforces in-budget ceiling whe
   assert.ok(result.recommendedPlans.every((r) => r.plan.slug !== 'aia-infinite-care'));
 });
 
-test('buildProfileLeadNotes outputs concise Thai summary for Admin A handoff', () => {
+test('buildProfileLeadNotes outputs concise Thai summary for ทีมงาน Living Wealth 365 handoff', () => {
   const profile = {
     gender: 'MALE',
     ageBand: '40_49',

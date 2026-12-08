@@ -388,7 +388,7 @@ export function AuthProvider({ children }) {
     const newPost = {
       id: `post-${Date.now()}`,
       slug: postData.title.toLowerCase().replace(/[^a-z0-9ก-๙]+/g, '-'),
-      author: currentUser?.name || 'Admin B',
+      author: currentUser?.name || 'ทีมงาน Living Wealth 365',
       publishedAt: new Date().toISOString().substring(0, 10),
       published: true,
       ...postData,

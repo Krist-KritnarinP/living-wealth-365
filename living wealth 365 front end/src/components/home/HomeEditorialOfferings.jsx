@@ -28,7 +28,7 @@ export default function HomeEditorialOfferings({
               <EditableText
                 fieldKey="journal.title"
                 label="หมวดวารสาร หัวข้อ"
-                fallback="วารสารความคิดและ Admin A's Notes"
+                fallback="วารสารความคิดและ บันทึกความคิดทีมงาน Living Wealth 365"
               />
             </h2>
           </div>
@@ -44,7 +44,7 @@ export default function HomeEditorialOfferings({
 
         {featuredPosts.length === 0 ? (
           <p className="text-sm text-base-content/70 py-6">
-            กำลังเตรียมบทความชุดใหม่จาก Admin A &amp; Admin B
+            กำลังเตรียมบทความชุดใหม่จาก ทีมงาน Living Wealth 365
           </p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">

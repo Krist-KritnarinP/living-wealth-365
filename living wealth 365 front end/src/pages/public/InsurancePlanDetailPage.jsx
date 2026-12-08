@@ -493,7 +493,7 @@ export default function InsurancePlanDetailPage() {
               ขอใบเสนอราคาและปรึกษาแผน {plan.name}
             </h2>
             <p className="text-sm sm:text-base text-base-content/75 leading-relaxed">
-              กรอกข้อมูลด้านล่าง เพื่อให้ <strong>Admin A</strong> หรือทีมที่ปรึกษาคำนวณเบี้ยประกันเฉพาะอายุและออกแบบพอร์ตคุ้มครองให้เหมาะสมที่สุด (ฟรี ไม่มีค่าใช้จ่าย)
+              กรอกข้อมูลด้านล่าง เพื่อให้ <strong>ทีมงาน Living Wealth 365</strong> หรือทีมที่ปรึกษาคำนวณเบี้ยประกันเฉพาะอายุและออกแบบพอร์ตคุ้มครองให้เหมาะสมที่สุด (ฟรี ไม่มีค่าใช้จ่าย)
             </p>
           </div>
 

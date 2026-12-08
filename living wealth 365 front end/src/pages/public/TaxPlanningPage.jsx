@@ -76,7 +76,7 @@ export default function TaxPlanningPage() {
               <div className="p-3 rounded-2xl bg-base-200/50 border border-base-300/40 space-y-1">
                 <span className="text-[11px] font-bold text-secondary uppercase block">คำปรึกษาส่วนตัว</span>
                 <span className="text-sm sm:text-base font-black text-primary">ปรึกษาเบื้องต้นอย่างเป็นกลาง</span>
-                <span className="text-[10px] text-base-content/65 block">โดย Admin A & Admin B</span>
+                <span className="text-[10px] text-base-content/65 block">โดย ทีมงาน Living Wealth 365</span>
               </div>
             </div>
           </div>

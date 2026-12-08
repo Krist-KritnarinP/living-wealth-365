@@ -66,7 +66,7 @@ export default function AccountCartPage() {
 
   const handleSendToLine = async () => {
     if (cartItems.length === 0) return;
-    const text = `สวัสดี Admin B สนใจสั่งซื้อรายการจาก Living Wealth 365:\n${buildOrderSummary()}\nรบกวนแนะนำรายละเอียดและการจัดส่งเพิ่มเติม`;
+    const text = `สวัสดี ทีมงาน Living Wealth 365 สนใจสั่งซื้อรายการจาก Living Wealth 365:\n${buildOrderSummary()}\nรบกวนแนะนำรายละเอียดและการจัดส่งเพิ่มเติม`;
     try {
       await navigator.clipboard.writeText(text);
       showToast('คัดลอกสรุปออเดอร์แล้ว กำลังเปิด LINE...', 'success');
@@ -115,7 +115,7 @@ export default function AccountCartPage() {
                 ยังไม่มีรายการสินค้าในตะกร้า
               </h2>
               <p className="text-sm text-base-content/70 leading-relaxed">
-                เลือกชมผลึกแร่ธาตุธรรมชาติและชิ้นงานมงคลที่คัดสรรโดย Admin B แล้วกดเพิ่มลงตะกร้าเพื่อสรุปรายการได้เลยครับ
+                เลือกชมผลึกแร่ธาตุธรรมชาติและชิ้นงานมงคลที่คัดสรรโดย ทีมงาน Living Wealth 365 แล้วกดเพิ่มลงตะกร้าเพื่อสรุปรายการได้เลยครับ
               </p>
             </div>
             <Link

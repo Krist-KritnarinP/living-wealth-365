@@ -390,7 +390,7 @@ export default function WorkshopsPage() {
       <WorkshopCreditsSection
         eyebrow="องค์กรที่เคยร่วมโครงการ"
         heading="เครดิตองค์กรและกลุ่มผู้เข้าร่วมโครงการ"
-        subtitle="องค์กร ทีมงาน และกลุ่มผู้เข้าร่วมที่ไว้วางใจออกแบบกิจกรรมร่วมกับ Admin A & Admin B"
+        subtitle="องค์กร ทีมงาน และกลุ่มผู้เข้าร่วมที่ไว้วางใจออกแบบกิจกรรมร่วมกับ ทีมงาน Living Wealth 365"
         credits={overviewCredits}
       />
 
@@ -414,7 +414,7 @@ export default function WorkshopsPage() {
               สนใจจัดเวิร์กชอปสำหรับองค์กรหรือกลุ่มเล็ก?
             </h2>
             <p className="text-base text-base-content/80 leading-relaxed">
-              ฝากชื่อและเบอร์ติดต่อไว้ได้เลยครับ ทีมงาน Admin A &amp; Admin B จะติดต่อกลับเพื่อช่วยออกแบบหัวข้อ
+              ฝากชื่อและเบอร์ติดต่อไว้ได้เลยครับ ทีมงาน ทีมงาน Living Wealth 365 จะติดต่อกลับเพื่อช่วยออกแบบหัวข้อ
               ระยะเวลา และจัดเตรียมอุปกรณ์ให้เหมาะกับจำนวนผู้เข้าร่วมของคุณ
             </p>
             <div className="p-5 rounded-2xl zen-surface border border-base-300/60 space-y-2 text-sm text-base-content/80">

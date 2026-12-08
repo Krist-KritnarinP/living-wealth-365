@@ -112,7 +112,7 @@ export default function RetirementConsultForm({
             บันทึกแผนและส่งให้ที่ปรึกษาเรียบร้อยแล้ว
           </h3>
           <p className="text-xs sm:text-sm text-base-content/80 leading-relaxed">
-            ทีมงาน Admin A และ Admin B ได้รับสรุปแผนงบประมาณหลังเกษียณของคุณแล้ว และจะติดต่อกลับตามช่วงเวลาที่ระบุภายใน 24 ชั่วโมง
+            ทีมงาน ทีมงาน Living Wealth 365 ได้รับสรุปแผนงบประมาณหลังเกษียณของคุณแล้ว และจะติดต่อกลับตามช่วงเวลาที่ระบุภายใน 24 ชั่วโมง
           </p>
           <p className="text-xs font-semibold text-base-content/65">
             รหัสอ้างอิง: <span className="font-mono text-primary">{submittedRef}</span> • บันทึกความยินยอมตาม {PDPA_CONSENT_VERSION}

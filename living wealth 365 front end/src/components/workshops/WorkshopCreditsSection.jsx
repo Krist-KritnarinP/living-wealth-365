@@ -6,7 +6,7 @@ import { Building2, Users, Award } from 'lucide-react';
 export default function WorkshopCreditsSection({
   eyebrow = 'องค์กรและผู้เคยเข้าร่วมโครงการ',
   heading = 'เครดิตองค์กร ทีมงาน และกลุ่มผู้เข้าร่วม',
-  subtitle = 'ตัวอย่างองค์กรและกลุ่มผู้เข้าร่วมที่ไว้วางใจออกแบบกิจกรรมร่วมกับ Admin A & Admin B',
+  subtitle = 'ตัวอย่างองค์กรและกลุ่มผู้เข้าร่วมที่ไว้วางใจออกแบบกิจกรรมร่วมกับ ทีมงาน Living Wealth 365',
   credits = [],
 }) {
   const safeCredits = Array.isArray(credits) ? credits : [];

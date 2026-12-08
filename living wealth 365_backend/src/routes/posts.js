@@ -20,7 +20,7 @@ const basePostSchema = z.object({
   category: z.string().trim().max(100).optional().default('การวางแผนการเงิน'),
   pillar: z.string().trim().max(50).optional().default('JOURNAL'),
   postType: z.string().trim().max(50).optional().default('ARTICLE'),
-  authorName: z.string().trim().max(100).optional().default('Admin B'),
+  authorName: z.string().trim().max(100).optional().default('ทีมงาน Living Wealth 365'),
   readTime: z.string().trim().max(50).optional().default('5 นาที'),
   tags: z.string().trim().max(300).nullable().optional(),
   published: z.boolean().optional().default(true),

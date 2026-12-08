@@ -314,7 +314,7 @@ export default function WorkshopDetailPage() {
               สนใจจัดหลักสูตร {workshop.title}
             </h2>
             <p className="text-sm sm:text-base text-base-content/75">
-              ฝากข้อมูลติดต่อเพื่อให้ Admin A &amp; Admin B ติดต่อกลับและปรับเนื้อหาให้ตรงกับกลุ่มของคุณ
+              ฝากข้อมูลติดต่อเพื่อให้ ทีมงาน Living Wealth 365 ติดต่อกลับและปรับเนื้อหาให้ตรงกับกลุ่มของคุณ
             </p>
           </div>
           <LeadCaptureForm

@@ -14,7 +14,7 @@ export const SEED_WORKSHOPS = [
     duration: '2.5 – 3 ชั่วโมง',
     groupSize: '6–15 คน (กลุ่มเล็ก & ส่วนตัว) / 20–50 คน (องค์กร)',
     format: 'On-site / Private Studio / ออฟฟิศองค์กร',
-    facilitator: 'Admin B & ทีมผู้เชี่ยวชาญด้าน Essential Oil',
+    facilitator: 'ทีมงาน Living Wealth 365 & ทีมผู้เชี่ยวชาญด้าน Essential Oil',
     imageUrl: 'https://pub-10dc92b49894448a9fe11f81ccc1e577.r2.dev/essential-oil-iam-1796283468174-726416.jpg',
     slides: [
       'https://pub-10dc92b49894448a9fe11f81ccc1e577.r2.dev/essential-oil-iam-1796283468174-726416.jpg',
@@ -88,7 +88,7 @@ export const SEED_WORKSHOPS = [
     duration: 'ครึ่งวัน (3 ชม.) หรือ เต็มวัน (6 ชม.)',
     groupSize: '20–100+ ท่าน (สำหรับองค์กร / ผู้บริหาร / ทีมงาน)',
     format: 'On-site / ออฟฟิศองค์กร / Outing & Retreat',
-    facilitator: 'Admin A & Admin B พร้อมทีมผู้เชี่ยวชาญศาสตร์องค์รวม',
+    facilitator: 'ทีมงาน Living Wealth 365 พร้อมทีมผู้เชี่ยวชาญศาสตร์องค์รวม',
     imageUrl: 'https://pub-10dc92b49894448a9fe11f81ccc1e577.r2.dev/miracle-harmony-corporate-1796283469527-272334.jpg',
     slides: ['https://pub-10dc92b49894448a9fe11f81ccc1e577.r2.dev/miracle-harmony-corporate-1796283469527-272334.jpg'],
     painPoints: [
