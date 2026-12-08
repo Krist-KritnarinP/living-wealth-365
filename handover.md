@@ -1495,3 +1495,28 @@ npm start     # Runs on http://localhost:5001 (Health check: /api/health)
   - `src/components/home/HeroLightMeshStage.jsx`: Full-bleed edge-to-edge HTML5 2D canvas behind the open Cloud Dancer (`#EFEDE9`) Hero rendering slow breathing sunlit bokeh light fields + refractive hairline light waves that gently bend & glow near the cursor (DPR capped at 1.5, pauses offscreen/hidden, respects `prefers-reduced-motion`).
   - `src/components/home/AdvisoryStepRows.jsx`: Adapted from `beautifului.dev` Interactive Task Status Rows — 3-step expandable Liquid Glass advisory journey card with calm live pulse indicator and desktop-only subtle 3D light-catch tilt (disabled automatically on touch/mobile & reduced-motion).
   - `src/components/common/SlidingGlassTabs.jsx`: Adapted from `beautifului.dev` + `apple-design` Sliding Liquid Glass Segmented Switcher using `ResizeObserver` + critically-damped spring curve (`cubic-bezier(0.22, 1, 0.36, 1)`), integrated into `HomeToolsStrip.jsx`.
+
+
+---
+
+## Milestone Update — Dec 8–9, 2026 (Global DB Persistence, Inventory/Orders, Admin Refactor & Supabase RLS)
+- **Site Customizer & Visual Edit → Supabase DB (`SiteConfig` / `site_configs`)**:
+  - Added `GET /api/site-config` (public, `no-store`), `PUT /api/site-config` (Admin + JWT), `DELETE /api/site-config` (Admin + JWT).
+  - Upgraded `SiteCustomizerContext` to persist **sparse overrides only** (`extractOverrides`), require explicit Save before applying changes in `AdminSiteCustomizerPage` (Draft-before-Save), and commit Visual Edit modal changes to DB before updating live state.
+  - Added `<EditableText>` across all public pages and Home sections (with optional `maxLengthHint`).
+  - Added Cloudflare R2 full-bleed photo-only Hero right-side card option (`rightCardMode: 'STEPS' | 'IMAGE'`, `imageSize: '16:9' | '4:3' | '4:5'`, `CoverFramePicker` zoom & position framing).
+- **Brand Rename Site-Wide**:
+  - Replaced all `Admin A & Admin B`, `Admin A`, and `Admin B` references across Frontend, Backend, and live Supabase DB (`site_configs`, `posts`, `workshops`) with unified **`ทีมงาน Living Wealth 365`**.
+- **Cross-Device DB Cart + Inventory & Order Lifecycle**:
+  - Added `Product.stock`, `CartItem` (`cart_items`), `Order` (`orders`), `OrderItem` (`order_items`), and `OrderStatus` (`RESERVED` / `SOLD` / `CANCELLED` / `RETURNED`) in Supabase.
+  - Added `/api/cart` (cross-device sync + automatic guest `localStorage` merge on login) and `/api/orders` (atomic `$transaction` stock reservation, Admin `SOLD`/`CANCELLED`/`RETURNED` transitions with automatic restock).
+  - Enriched `GET /api/products` for Admin with live `inventoryStats` (`inCart`, `reserved`, `sold`, `returned`) and added Out-of-Stock badges & disabled buttons on `ProductCard` / `ProductDetailPage`.
+  - Added Customer Order Tracking tab to `AccountHistoryPage.jsx` and persisted Admin Activity Logs to Supabase (`activity_logs` + `/api/activity-logs`).
+- **Admin Giant-File Refactor (`ponytail` modular split, 4/4 Browser QA Verified)**:
+  - Split `AdminSiteCustomizerPage.jsx` (1,368 → 319 lines, 7 tab components in `src/components/admin/customizer/`).
+  - Split `AdminProductsPage.jsx` (1,051 → 648 lines, `ProductOrdersPanel` + `ProductFormModal` in `src/components/admin/products/`).
+  - Split `AdminInsurancePage.jsx` (1,032 → 693 lines, `InsuranceFormModal` in `src/components/admin/insurance/`).
+  - Split `AdminWorkshopsPage.jsx` (951 → 640 lines, `WorkshopFormModal` in `src/components/admin/workshops/`).
+- **Supabase Security Hardening (RLS Enabled 14/14 Tables)**:
+  - Enabled `ROW LEVEL SECURITY` on all 14 `public` tables in Supabase (`activity_logs`, `cart_items`, `insurance_plans`, `leads`, `order_items`, `orders`, `posts`, `products`, `retirement_plan_submissions`, `site_configs`, `users`, `wishlists`, `workshop_feedbacks`, `workshops`) to resolve `rls_disabled_in_public` and `sensitive_columns_exposed` alerts while Express + Prisma continues operating normally via `postgres` role.
+- **Verification**: `oxlint` 0 errors · `npm test` **45/45 passed** · `npm run build` passed · Real browser QA 4/4 PASS on `/admin/customizer`, `/admin/cms/products`, `/admin/cms/insurance`, `/admin/cms/workshops`.
