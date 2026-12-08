@@ -39,11 +39,11 @@ export const DEFAULT_SITE_CONTENT = {
     secondaryBtnLink: '/about',
     trust1: 'วางแผนการเงิน & ประกัน AIA โดยที่ปรึกษาที่ได้รับอนุญาต',
     trust2: 'เวิร์กชอปองค์กร & กลุ่มเล็ก • วิทยาศาสตร์แร่ธาตุ SiO₂',
-    imageUrl:
-      'https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=1000&auto=format&fit=crop&q=80',
-    imageBadge: 'ที่ปรึกษาคู่คิด',
-    imageTitle: 'สุขภาพดี • การเงินมั่นคง • จิตใจสงบสุข',
-    imageSubtitle: 'Admin A & Admin B พร้อมร่วมค้นหาชีวิตที่ใช่ที่สุดสำหรับคุณ',
+    rightCardMode: 'STEPS', // 'STEPS' | 'IMAGE'
+    imageUrl: '',
+    imageBadge: '',
+    imageTitle: '',
+    imageSubtitle: '',
   },
 
   // 4. Core Pathways

@@ -23,6 +23,7 @@ import {
   Undo2,
 } from 'lucide-react';
 import DashboardLayout from '../../components/common/DashboardLayout';
+import FileUploadZone from '../../components/common/FileUploadZone';
 import { useSiteCustomizer, setByPath } from '../../context/SiteCustomizerContext';
 import { useToast } from '../../context/ToastContext';
 import { ROUTES } from '../../constants/routes';
@@ -644,47 +645,103 @@ export default function AdminSiteCustomizerPage() {
                 </div>
               </div>
 
-              {/* Hero Image & Card Overlay */}
-              <div className="border-t border-base-300/60 pt-4 space-y-3">
-                <span className="text-xs font-bold text-primary">
-                  รูปภาพและข้อความการ์ด Hero ฝั่งขวา
-                </span>
-                <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold text-base-content/80">
-                    ลิงก์รูปภาพ Hero (Image URL):
-                  </label>
-                  <input
-                    type="text"
-                    value={content?.hero?.imageUrl || ''}
-                    onChange={(e) => handleFieldChange('hero.imageUrl', e.target.value)}
-                    className="input input-bordered w-full rounded-xl text-sm font-mono text-xs"
-                  />
+              {/* Hero Right Card: 3-Step Box or Uploaded R2 Image */}
+              <div className="border-t border-base-300/60 pt-5 space-y-4">
+                <div className="space-y-1">
+                  <span className="text-sm font-bold text-primary">
+                    การ์ดฝั่งขวาของ Hero (เส้นทางวางแผนชีวิต 3 ขั้นตอน / รูปภาพ R2)
+                  </span>
+                  <p className="text-xs zen-muted">
+                    เลือกรูปแบบการแสดงผลกล่องฝั่งขวาของส่วนหัวหน้าแรก หรืออัปโหลดรูปภาพเก็บไว้บน Cloudflare R2
+                  </p>
                 </div>
+
+                {/* Mode Switcher */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {[
+                    {
+                      id: 'STEPS',
+                      title: 'กล่องเส้นทางวางแผนชีวิต 3 ขั้นตอน',
+                      desc: 'แสดงการ์ด 3 ขั้นตอนแบบโต้ตอบ (ค่าเริ่มต้น)',
+                    },
+                    {
+                      id: 'IMAGE',
+                      title: 'รูปภาพที่อัปโหลด (Cloudflare R2)',
+                      desc: 'แสดงรูปภาพแบนเนอร์/ภาพแนะนำที่อัปโหลดแทนกล่อง 3 ขั้นตอน',
+                    },
+                  ].map((opt) => {
+                    const active = (content?.hero?.rightCardMode || 'STEPS') === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => handleFieldChange('hero.rightCardMode', opt.id)}
+                        className={`text-left p-3.5 rounded-2xl border transition-all cursor-pointer space-y-1 ${
+                          active
+                            ? 'bg-primary/10 border-primary ring-1 ring-primary/30'
+                            : 'bg-base-100/60 border-base-300/70 hover:border-primary/40'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs sm:text-sm font-bold text-primary">
+                            {opt.title}
+                          </span>
+                          {active && <Check className="w-4 h-4 text-primary shrink-0" />}
+                        </div>
+                        <p className="text-[11px] text-base-content/75 leading-relaxed">
+                          {opt.desc}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Cloudflare R2 Image Upload */}
+                <FileUploadZone
+                  label="อัปโหลดรูปภาพการ์ด Hero ฝั่งขวา (Cloudflare R2)"
+                  accept="image"
+                  value={content?.hero?.imageUrl || ''}
+                  onChange={(url) => {
+                    setDraftOverride((prev) => {
+                      const base = prev ?? liveContent;
+                      const withUrl = setByPath(base, 'hero.imageUrl', url);
+                      return url
+                        ? setByPath(withUrl, 'hero.rightCardMode', 'IMAGE')
+                        : withUrl;
+                    });
+                  }}
+                  helpText="รองรับ JPG, PNG, WebP (บีบอัดอัตโนมัติและจัดเก็บบน Cloudflare R2) — กดปุ่มบันทึกการเปลี่ยนแปลงเพื่อให้หน้าเว็บจริงอัปเดต"
+                />
+
+                {/* Optional Caption Overlay Fields */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="space-y-1">
-                    <label className="text-[11px] font-bold">การ์ด Badge:</label>
+                    <label className="text-[11px] font-bold">การ์ด Badge (ไม่บังคับ):</label>
                     <input
                       type="text"
                       value={content?.hero?.imageBadge || ''}
                       onChange={(e) => handleFieldChange('hero.imageBadge', e.target.value)}
+                      placeholder="เว้นว่างได้หากแสดงเฉพาะรูป"
                       className="input input-bordered input-sm w-full rounded-xl"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[11px] font-bold">การ์ด หัวข้อ:</label>
+                    <label className="text-[11px] font-bold">การ์ด หัวข้อ (ไม่บังคับ):</label>
                     <input
                       type="text"
                       value={content?.hero?.imageTitle || ''}
                       onChange={(e) => handleFieldChange('hero.imageTitle', e.target.value)}
+                      placeholder="เว้นว่างได้หากแสดงเฉพาะรูป"
                       className="input input-bordered input-sm w-full rounded-xl"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[11px] font-bold">การ์ด ข้อความย่อย:</label>
+                    <label className="text-[11px] font-bold">การ์ด ข้อความย่อย (ไม่บังคับ):</label>
                     <input
                       type="text"
                       value={content?.hero?.imageSubtitle || ''}
                       onChange={(e) => handleFieldChange('hero.imageSubtitle', e.target.value)}
+                      placeholder="เว้นว่างได้หากแสดงเฉพาะรูป"
                       className="input input-bordered input-sm w-full rounded-xl"
                     />
                   </div>
