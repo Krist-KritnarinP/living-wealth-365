@@ -1,4 +1,5 @@
 import { Eye, Save } from "lucide-react";
+import { useLanguage } from "../../../context/LanguageContext";
 import FileUploadZone from "../../common/FileUploadZone";
 import CoverFramePicker from "../../common/CoverFramePicker";
 import ProductLivePreview from "../preview/ProductLivePreview";
@@ -24,6 +25,7 @@ export default function ProductFormModal({
   clearDraft,
   showToast,
 }) {
+  const { t } = useLanguage();
   if (!isOpen) return null;
   const setModalOpen = (open) => {
     if (!open) onClose();
