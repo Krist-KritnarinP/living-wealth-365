@@ -26,6 +26,13 @@ enum LeadStatus {
   CANCELLED
 }
 
+enum OrderStatus {
+  RESERVED  // จองแล้ว (ล็อกสต็อกไว้รอชำระ/ยืนยัน)
+  SOLD      // ขายแล้ว (ยืนยันชำระ/ปิดการขาย)
+  CANCELLED // ยกเลิกการจอง (คืนสต็อกอัตโนมัติ)
+  RETURNED  // คืนสินค้า (คืนสต็อกอัตโนมัติ)
+}
+
 // 🏛️ 7 เสาหลักของ Living Wealth 365
 enum ContentPillar {
   LIFE           // 1. Life Planning, Purpose, Lifestyle, Living after Retirement
@@ -73,6 +80,8 @@ model User {
   leads           Lead[]                     // ประวัติการส่งฟอร์มขอคำปรึกษา
   posts           Post[]                     // บทความที่เขียน (สำหรับ Admin)
   wishlists       Wishlist[]                 // สินค้าสายมูที่บันทึกไว้ใน Wishlist
+  cartItems       CartItem[]                 // ตะกร้าสินค้าที่ซิงก์ข้ามเครื่องตามบัญชี
+  orders          Order[]                    // ประวัติคำสั่งซื้อและการจองสินค้า
   retirementPlans RetirementPlanSubmission[] // แผนงบประมาณหลังเกษียณที่ยินยอมบันทึกตาม PDPA
   
   createdAt   DateTime   @default(now())
@@ -142,9 +151,12 @@ model Product {
   mineralFormula String?      // สูตรโครงสร้างแร่ทางเคมี เช่น SiO2, Cu2CO3(OH)2
   isCurated      Boolean      @default(true) // ชิ้นงานคัดสรรพิเศษโดย ทีมงาน Living Wealth 365
   isActive       Boolean      @default(true)
-  
+  stock          Int          @default(10) // จำนวนสต็อกพร้อมขายปัจจุบัน
+
   // Relations
   wishlistedBy   Wishlist[]
+  cartItems      CartItem[]
+  orderItems     OrderItem[]
   
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
@@ -282,4 +294,57 @@ model SiteConfig {
   updatedAt   DateTime @updatedAt
 
   @@map("site_configs")
+}
+
+// 11. ตะกร้าสินค้าซิงก์ข้ามเครื่องตามบัญชีผู้ใช้ (Database Cart)
+model CartItem {
+  id        String   @id @default(uuid())
+  userId    String
+  productId String
+  quantity  Int      @default(1)
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, productId])
+  @@map("cart_items")
+}
+
+// 12. คำสั่งซื้อและการจองสินค้า (Order & Inventory Lifecycle)
+model Order {
+  id            String      @id @default(uuid())
+  orderCode     String      @unique
+  userId        String?
+  user          User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  customerName  String
+  customerPhone String
+  notes         String?     @db.Text
+  totalAmount   Decimal     @default(0) @db.Decimal(10, 2)
+  status        OrderStatus @default(RESERVED)
+
+  items         OrderItem[]
+
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@map("orders")
+}
+
+// 13. รายการสินค้าในแต่ละคำสั่งซื้อ (Order Items)
+model OrderItem {
+  id          String   @id @default(uuid())
+  orderId     String
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String?
+  product     Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productName String
+  unitPrice   Decimal  @default(0) @db.Decimal(10, 2)
+  quantity    Int      @default(1)
+
+  createdAt   DateTime @default(now())
+
+  @@map("order_items")
 }

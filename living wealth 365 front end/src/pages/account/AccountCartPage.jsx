@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ShoppingBag,
@@ -25,9 +26,11 @@ export default function AccountCartPage() {
     updateQuantity,
     removeFromCart,
     clearCart,
+    submitOrder,
   } = useCart();
   const { showToast } = useToast();
   const navigate = useNavigate();
+  const [isSubmittingOrder, setIsSubmittingOrder] = useState(false);
 
   const buildOrderSummary = () => {
     const lines = cartItems.map(
@@ -41,25 +44,43 @@ export default function AccountCartPage() {
     )}\nยอดรวม: ฿${cartTotal.toLocaleString()}`;
   };
 
-  const handleCheckoutWithAdvisor = () => {
-    if (cartItems.length === 0) return;
+  const handleCheckoutWithAdvisor = async () => {
+    if (cartItems.length === 0 || isSubmittingOrder) return;
+    setIsSubmittingOrder(true);
+
     const itemSummary = cartItems
       .map((i) => `${i.name} (x${i.quantity})`)
       .join(', ');
+    const summaryText = buildOrderSummary();
+    const orderTotal = cartTotal;
+    const orderCount = cartCount;
 
-    const newLead = addLead({
-      name: currentUser?.name || 'ลูกค้าสมาชิก',
-      phone: currentUser?.phone || 'ไม่ระบุเบอร์โทร',
-      interest: `สั่งซื้อจากตะกร้า: ${itemSummary} (รวม ฿${cartTotal.toLocaleString()})`,
-      preferredTime: 'ช่วงบ่าย (13:00 - 17:00)',
-      notes: buildOrderSummary(),
+    const orderResult = await submitOrder({
+      customerName: currentUser?.name || 'ลูกค้าสมาชิก',
+      customerPhone: currentUser?.phone || '0000000000',
+      notes: summaryText,
     });
 
-    clearCart();
-    showToast('ส่งคำสั่งซื้อไปยังที่ปรึกษาเรียบร้อยแล้ว', 'success');
+    if (!orderResult?.success) {
+      setIsSubmittingOrder(false);
+      showToast(orderResult?.error || 'ไม่สามารถจองสินค้าได้ กรุณาตรวจสอบสต็อกคงเหลือ', 'error');
+      return;
+    }
+
+    const orderCode = orderResult.order?.orderCode || '';
+    const newLead = await addLead({
+      name: currentUser?.name || 'ลูกค้าสมาชิก',
+      phone: currentUser?.phone || '0000000000',
+      interest: `จองสินค้า ${orderCode}: ${itemSummary} (รวม ฿${orderTotal.toLocaleString()})`,
+      preferredTime: 'ช่วงบ่าย (13:00 - 17:00)',
+      notes: `${orderCode ? `รหัสคำสั่งจอง: ${orderCode}\n` : ''}${summaryText}`,
+    });
+
+    setIsSubmittingOrder(false);
+    showToast(`จองสินค้าสำเร็จ (${orderCode || 'RESERVED'}) ล็อกสต็อกและแจ้งทีมงานแล้ว`, 'success');
     navigate(
-      `${ROUTES.THANK_YOU}?leadId=${newLead.id}&interest=${encodeURIComponent(
-        `คำสั่งซื้อ ${cartCount} รายการ (฿${cartTotal.toLocaleString()})`
+      `${ROUTES.THANK_YOU}?leadId=${newLead?.id || orderResult.order?.id || ''}&interest=${encodeURIComponent(
+        `คำสั่งจอง ${orderCode} • ${orderCount} รายการ (฿${orderTotal.toLocaleString()})`
       )}`
     );
   };

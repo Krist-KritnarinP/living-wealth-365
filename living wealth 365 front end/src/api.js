@@ -145,6 +145,32 @@ export const siteConfigApi = {
   reset: () => api.delete('/site-config').then((res) => res.data),
 };
 
+// 🛒 Database-Synced Cart APIs (Per-User Cross-Device Sync)
+export const cartApi = {
+  get: () => api.get('/cart').then((res) => res.data.items),
+  merge: (items) => api.post('/cart/merge', { items }).then((res) => res.data.items),
+  addItem: (productId, quantity = 1) =>
+    api.post('/cart/items', { productId, quantity }).then((res) => res.data.items),
+  updateItem: (productId, quantity) =>
+    api.patch(`/cart/items/${productId}`, { quantity }).then((res) => res.data.items),
+  removeItem: (productId) =>
+    api.delete(`/cart/items/${productId}`).then((res) => res.data.items),
+  clear: () => api.delete('/cart').then((res) => res.data.items),
+};
+
+// 📦 Orders & Inventory Lifecycle APIs (RESERVED -> SOLD / CANCELLED / RETURNED)
+export const ordersApi = {
+  create: (data) => api.post('/orders', data).then((res) => res.data),
+  getAll: (status) =>
+    api
+      .get('/orders', { params: status && status !== 'ALL' ? { status } : {} })
+      .then((res) => res.data.orders),
+  updateStatus: (id, status, notes) =>
+    api
+      .patch(`/orders/${id}/status`, { status, ...(notes !== undefined ? { notes } : {}) })
+      .then((res) => res.data),
+};
+
 // 🔗 Helper for resolving relative asset URLs
 export const resolveAssetUrl = (url, fallback = '') => {
   if (!url) return fallback;

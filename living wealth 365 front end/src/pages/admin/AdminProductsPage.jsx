@@ -1,5 +1,19 @@
-import { useState } from 'react';
-import { Plus, Trash2, CheckCircle2, XCircle, Edit2, Move, Eye, Save } from 'lucide-react';
+import { useState, useEffect, useCallback } from 'react';
+import {
+  Plus,
+  Trash2,
+  CheckCircle2,
+  XCircle,
+  Edit2,
+  Move,
+  Eye,
+  Save,
+  Package,
+  ShoppingCart,
+  Clock,
+  RotateCcw,
+  RefreshCw,
+} from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
@@ -14,12 +28,26 @@ import { AutoSaveBanner, FieldError } from '../../components/admin/AutoSaveBanne
 import { useAutoSaveDraft } from '../../hooks/useAutoSaveDraft';
 import { extractApiError } from '../../utils/draftStorage';
 import { logActivity } from '../../utils/activityLogger';
-import { resolveAssetUrl } from '../../api';
+import { resolveAssetUrl, productsApi, ordersApi } from '../../api';
+
+const ORDER_STATUS_META = {
+  RESERVED: { label: 'จองแล้ว (ล็อกสต็อก)', badge: 'bg-amber-500/15 text-amber-800 border-amber-500/30 [[data-theme=zen-dark]_&]:text-amber-300' },
+  SOLD: { label: 'ขายแล้ว', badge: 'bg-emerald-500/15 text-emerald-700 border-emerald-500/30 [[data-theme=zen-dark]_&]:text-emerald-300' },
+  CANCELLED: { label: 'ยกเลิกจอง (คืนสต็อกแล้ว)', badge: 'bg-base-300/60 text-base-content/70 border-base-300' },
+  RETURNED: { label: 'คืนสินค้า (คืนสต็อกแล้ว)', badge: 'bg-rose-500/15 text-rose-700 border-rose-500/30 [[data-theme=zen-dark]_&]:text-rose-300' },
+};
 
 export default function AdminProductsPage() {
   const { products, addProduct, updateProduct, deleteProduct } = useAuth();
   const { t } = useLanguage();
   const { showToast } = useToast();
+
+  const [activeView, setActiveView] = useState('products'); // 'products' | 'orders'
+  const [adminProducts, setAdminProducts] = useState(null);
+  const [orders, setOrders] = useState([]);
+  const [orderFilter, setOrderFilter] = useState('ALL');
+  const [loadingInventory, setLoadingInventory] = useState(false);
+  const [updatingOrderId, setUpdatingOrderId] = useState(null);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [modalTab, setModalTab] = useState('form'); // 'form' | 'preview'
@@ -40,6 +68,7 @@ export default function AdminProductsPage() {
     name: '',
     category: 'อำนาจ & ความมั่งคั่ง',
     price: '1,990',
+    stock: 10,
     stoneType: '',
     aspect: 'SCIENCE',
     chakra: '',
@@ -49,12 +78,51 @@ export default function AdminProductsPage() {
     dayOfWeek: 'วันพฤหัสบดี, วันจันทร์',
   });
 
+  const displayProducts = adminProducts ?? products;
+
+  const refreshInventoryAndOrders = useCallback(async () => {
+    setLoadingInventory(true);
+    try {
+      const [freshProducts, freshOrders] = await Promise.all([
+        productsApi.getAll(),
+        ordersApi.getAll(),
+      ]);
+      if (Array.isArray(freshProducts)) setAdminProducts(freshProducts);
+      if (Array.isArray(freshOrders)) setOrders(freshOrders);
+    } catch (err) {
+      console.warn('[AdminProductsPage] Failed to refresh inventory/orders:', err?.message || err);
+    } finally {
+      setLoadingInventory(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshInventoryAndOrders();
+  }, [refreshInventoryAndOrders]);
+
+  const handleUpdateOrderStatus = async (order, nextStatus) => {
+    setUpdatingOrderId(order.id);
+    try {
+      await ordersApi.updateStatus(order.id, nextStatus);
+      showToast(
+        `อัปเดตคำสั่งซื้อ ${order.orderCode} เป็น "${ORDER_STATUS_META[nextStatus]?.label || nextStatus}" แล้ว`,
+        'success'
+      );
+      await refreshInventoryAndOrders();
+    } catch (err) {
+      showToast(extractApiError(err, 'ไม่สามารถอัปเดตสถานะคำสั่งซื้อได้'), 'error');
+    } finally {
+      setUpdatingOrderId(null);
+    }
+  };
+
   const handleOpenAdd = () => {
     setEditingProduct(null);
     setFormData({
       name: '',
       category: 'อำนาจ & ความมั่งคั่ง',
       price: '1,990',
+      stock: 10,
       stoneType: '',
       aspect: 'SCIENCE',
       chakra: '',
@@ -137,6 +205,7 @@ export default function AdminProductsPage() {
     const payload = {
       ...formData,
       price: cleanPrice === '' ? null : Number(cleanPrice),
+      stock: Math.max(0, Number.parseInt(formData.stock ?? 0, 10) || 0),
       isActive: !isDraft,
     };
 
@@ -183,6 +252,7 @@ export default function AdminProductsPage() {
       });
       setEditingProduct(null);
       setModalOpen(false);
+      refreshInventoryAndOrders();
     } catch (err) {
       showToast(extractApiError(err, 'ไม่สามารถบันทึกสินค้าได้ กรุณาตรวจสอบข้อมูลอีกครั้ง'), 'error');
     } finally {
@@ -224,6 +294,7 @@ export default function AdminProductsPage() {
         name: pendingTarget.name || '',
         category: pendingTarget.category || 'อำนาจ & ความมั่งคั่ง',
         price: pendingTarget.price || '',
+        stock: typeof pendingTarget.stock === 'number' ? pendingTarget.stock : 10,
         stoneType: pendingTarget.stoneType || '',
         aspect: pendingTarget.aspect || 'SCIENCE',
         chakra: pendingTarget.chakra || '',
@@ -269,37 +340,210 @@ export default function AdminProductsPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-base-300/50 pb-5">
           <div className="space-y-1">
             <h1 className="editorial-display text-2xl sm:text-3xl font-extrabold text-primary tabular-nums">
-              {t('cmsProducts')} ({products.length})
+              {t('cmsProducts')} ({displayProducts.length})
             </h1>
             <p className="text-sm sm:text-base text-base-content/75">
-              เพิ่ม แก้ไข และเปิด/ปิดการแสดงผลหินมงคลในแคตตาล็อกหน้าเว็บ
+              จัดการสินค้า สต็อกพร้อมขาย ติดตามสถานะตะกร้า การจอง การขาย และรับคืนสินค้าแบบเรียลไทม์
             </p>
           </div>
 
-          <button
-            onClick={handleOpenAdd}
-            className="btn btn-primary btn-md rounded-full font-bold gap-2 px-5 shadow-xs self-start sm:self-auto"
-          >
-            <Plus className="w-4 h-4 shrink-0" />
-            <span>เพิ่มสินค้ามงคลใหม่</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <button
+              type="button"
+              onClick={refreshInventoryAndOrders}
+              disabled={loadingInventory}
+              className="btn btn-outline btn-md rounded-full font-bold gap-2 px-4"
+              title="รีเฟรชข้อมูลสต็อกและคำสั่งซื้อล่าสุด"
+            >
+              <RefreshCw className={`w-4 h-4 shrink-0 ${loadingInventory ? 'animate-spin' : ''}`} />
+              <span>รีเฟรชสต็อก</span>
+            </button>
+            <button
+              onClick={handleOpenAdd}
+              className="btn btn-primary btn-md rounded-full font-bold gap-2 px-5 shadow-xs"
+            >
+              <Plus className="w-4 h-4 shrink-0" />
+              <span>เพิ่มสินค้ามงคลใหม่</span>
+            </button>
+          </div>
         </div>
 
-        {/* Products Table */}
+        {/* View Switcher: Inventory Catalog vs Orders Lifecycle */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="inline-flex items-center gap-1.5 p-1 rounded-2xl bg-base-200/80 border border-base-300/60">
+            <button
+              type="button"
+              onClick={() => setActiveView('products')}
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all inline-flex items-center gap-2 ${
+                activeView === 'products'
+                  ? 'bg-primary text-primary-content shadow-xs'
+                  : 'text-base-content/75 hover:text-primary'
+              }`}
+            >
+              <Package className="w-4 h-4" />
+              <span>คลังสินค้า &amp; สต็อก ({displayProducts.length})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveView('orders')}
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all inline-flex items-center gap-2 ${
+                activeView === 'orders'
+                  ? 'bg-primary text-primary-content shadow-xs'
+                  : 'text-base-content/75 hover:text-primary'
+              }`}
+            >
+              <ShoppingCart className="w-4 h-4" />
+              <span>
+                คำสั่งจอง &amp; การขาย ({orders.length})
+              </span>
+              {orders.filter((o) => o.status === 'RESERVED').length > 0 && (
+                <span className="badge badge-warning badge-xs font-black">
+                  {orders.filter((o) => o.status === 'RESERVED').length} จอง
+                </span>
+              )}
+            </button>
+          </div>
+        </div>
+
+        {activeView === 'orders' ? (
+          <div className="zen-surface rounded-3xl p-6 border border-base-300/60 shadow-xs space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-base-300/50 pb-4">
+              <div>
+                <h2 className="text-lg font-extrabold text-primary">
+                  รายการจอง การขาย และการคืนสินค้า
+                </h2>
+                <p className="text-xs text-base-content/70">
+                  กดยืนยันขายแล้ว หรือกดรับคืนสินค้า/ยกเลิกจองเพื่อให้ระบบคืนสต็อกอัตโนมัติ
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { id: 'ALL', label: 'ทั้งหมด' },
+                  { id: 'RESERVED', label: 'จองแล้ว' },
+                  { id: 'SOLD', label: 'ขายแล้ว' },
+                  { id: 'RETURNED', label: 'คืนสินค้า' },
+                  { id: 'CANCELLED', label: 'ยกเลิกจอง' },
+                ].map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setOrderFilter(f.id)}
+                    className={`btn btn-xs rounded-xl font-bold ${
+                      orderFilter === f.id ? 'btn-primary' : 'btn-ghost border border-base-300'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {orders.filter((o) => orderFilter === 'ALL' || o.status === orderFilter).length === 0 ? (
+              <div className="text-center py-12 text-sm text-base-content/60">
+                ยังไม่มีรายการคำสั่งซื้อในสถานะนี้
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {orders
+                  .filter((o) => orderFilter === 'ALL' || o.status === orderFilter)
+                  .map((order) => {
+                    const meta = ORDER_STATUS_META[order.status] || ORDER_STATUS_META.RESERVED;
+                    const busy = updatingOrderId === order.id;
+                    return (
+                      <div
+                        key={order.id}
+                        className="p-4 sm:p-5 rounded-2xl bg-base-100/80 border border-base-300/60 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                      >
+                        <div className="space-y-1.5 min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-mono text-xs font-extrabold text-primary">
+                              {order.orderCode}
+                            </span>
+                            <span
+                              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${meta.badge}`}
+                            >
+                              {meta.label}
+                            </span>
+                            <span className="text-xs text-base-content/60">
+                              {new Date(order.createdAt).toLocaleString('th-TH')}
+                            </span>
+                          </div>
+                          <div className="text-sm font-bold text-base-content">
+                            {order.customerName} · {order.customerPhone}
+                          </div>
+                          <div className="flex flex-wrap gap-2 text-xs text-base-content/80">
+                            {(order.items || []).map((item) => (
+                              <span
+                                key={item.id}
+                                className="px-2.5 py-1 rounded-lg bg-base-200/80 border border-base-300/50 font-medium"
+                              >
+                                {item.productName} × {item.quantity} (฿
+                                {(item.unitPrice * item.quantity).toLocaleString()})
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
+                          <span className="text-base font-black text-secondary mr-2 tabular-nums">
+                            ฿{Number(order.totalAmount || 0).toLocaleString()}
+                          </span>
+                          {order.status === 'RESERVED' && (
+                            <>
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => handleUpdateOrderStatus(order, 'SOLD')}
+                                className="btn btn-success btn-xs rounded-xl font-bold text-white gap-1"
+                              >
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                ยืนยันขายแล้ว
+                              </button>
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => handleUpdateOrderStatus(order, 'CANCELLED')}
+                                className="btn btn-ghost btn-xs rounded-xl text-error border border-error/30 gap-1"
+                              >
+                                <XCircle className="w-3.5 h-3.5" />
+                                ยกเลิกจอง (คืนสต็อก)
+                              </button>
+                            </>
+                          )}
+                          {order.status === 'SOLD' && (
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => handleUpdateOrderStatus(order, 'RETURNED')}
+                              className="btn btn-outline btn-error btn-xs rounded-xl font-bold gap-1"
+                            >
+                              <RotateCcw className="w-3.5 h-3.5" />
+                              รับคืนสินค้า (คืนสต็อก)
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+              </div>
+            )}
+          </div>
+        ) : (
+        /* Products Table */
         <div className="zen-surface rounded-3xl p-6 border border-base-300/60 shadow-xs overflow-x-auto">
           <table className="table table-zebra w-full text-xs sm:text-sm">
             <thead>
               <tr className="border-b border-base-300 text-base-content/70">
-                <th className="min-w-50">รูปภาพ & ชื่อสินค้า</th>
-                <th className="whitespace-nowrap">มิติ & สูตรแร่</th>
+                <th className="min-w-50">รูปภาพ &amp; ชื่อสินค้า</th>
+                <th className="whitespace-nowrap">มิติ &amp; สูตรแร่</th>
                 <th className="whitespace-nowrap">ราคา</th>
-                <th className="whitespace-nowrap">เหมาะกับวันเกิด</th>
+                <th className="whitespace-nowrap min-w-[190px]">สต็อก &amp; สถานะสินค้า</th>
                 <th className="whitespace-nowrap text-center min-w-[130px]">สถานะแสดงผล</th>
                 <th className="text-right whitespace-nowrap">การจัดการ</th>
               </tr>
             </thead>
             <tbody>
-              {products.map((prod) => (
+              {displayProducts.map((prod) => (
                 <tr key={prod.id} className="hover:bg-base-200/50">
                   <td>
                     <div className="flex items-center gap-3">
@@ -340,7 +584,43 @@ export default function AdminProductsPage() {
                   <td className="font-extrabold text-secondary whitespace-nowrap">
                     ฿{typeof prod.price === 'number' ? prod.price.toLocaleString() : prod.price}
                   </td>
-                  <td className="whitespace-nowrap">{prod.dayOfWeek || prod.dayMatch || 'ทุกวันเกิด'}</td>
+                  <td>
+                    <div className="flex flex-wrap gap-1.5 text-[11px] font-bold">
+                      <span
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border ${
+                          (prod.stock ?? 0) > 0
+                            ? 'bg-emerald-500/15 text-emerald-700 border-emerald-500/30 [[data-theme=zen-dark]_&]:text-emerald-300'
+                            : 'bg-rose-500/15 text-rose-700 border-rose-500/30 [[data-theme=zen-dark]_&]:text-rose-300'
+                        }`}
+                      >
+                        <Package className="w-3 h-3" />
+                        พร้อมขาย {prod.stock ?? 0}
+                      </span>
+                      {(prod.inventoryStats?.inCart || 0) > 0 && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-700 border border-sky-500/30 [[data-theme=zen-dark]_&]:text-sky-300">
+                          <ShoppingCart className="w-3 h-3" />
+                          ในตะกร้า {prod.inventoryStats.inCart}
+                        </span>
+                      )}
+                      {(prod.inventoryStats?.reserved || 0) > 0 && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-800 border border-amber-500/30 [[data-theme=zen-dark]_&]:text-amber-300">
+                          <Clock className="w-3 h-3" />
+                          จอง {prod.inventoryStats.reserved}
+                        </span>
+                      )}
+                      {(prod.inventoryStats?.sold || 0) > 0 && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-primary/15 text-primary border border-primary/30">
+                          ขายแล้ว {prod.inventoryStats.sold}
+                        </span>
+                      )}
+                      {(prod.inventoryStats?.returned || 0) > 0 && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-rose-500/10 text-rose-700 border border-rose-500/25 [[data-theme=zen-dark]_&]:text-rose-300">
+                          <RotateCcw className="w-3 h-3" />
+                          คืน {prod.inventoryStats.returned}
+                        </span>
+                      )}
+                    </div>
+                  </td>
                   <td className="whitespace-nowrap text-center">
                     <button
                       type="button"
@@ -399,6 +679,7 @@ export default function AdminProductsPage() {
             </tbody>
           </table>
         </div>
+        )}
 
         {/* New Product Modal */}
         {modalOpen && (
@@ -497,6 +778,26 @@ export default function AdminProductsPage() {
                     />
                     <FieldError message={formErrors.price} />
                   </div>
+                </div>
+
+                {/* Stock Quantity */}
+                <div className="flex flex-col gap-1.5 w-full">
+                  <label className="text-xs font-bold text-base-content/80">
+                    จำนวนสต็อกพร้อมขาย (ชิ้น)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={100000}
+                    value={formData.stock ?? 0}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        stock: Math.max(0, Number.parseInt(e.target.value || '0', 10) || 0),
+                      })
+                    }
+                    className="input input-bordered w-full rounded-xl bg-base-100"
+                  />
                 </div>
 
                 {/* Aspect & Chakra */}

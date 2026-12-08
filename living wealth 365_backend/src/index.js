@@ -19,6 +19,8 @@ import { workshopsRouter } from './routes/workshops.js';
 import { retirementPlansRouter } from './routes/retirementPlans.js';
 import { uploadRouter } from './routes/upload.js';
 import { siteConfigRouter } from './routes/siteConfig.js';
+import { cartRouter } from './routes/cart.js';
+import { ordersRouter } from './routes/orders.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
 dotenv.config();
@@ -83,6 +85,8 @@ app.use('/api/workshops', workshopsRouter);
 app.use('/api/retirement-plans', retirementPlansRouter);
 app.use('/api/upload', uploadRouter);
 app.use('/api/site-config', siteConfigRouter);
+app.use('/api/cart', cartRouter);
+app.use('/api/orders', ordersRouter);
 
 // Global Error Handler
 app.use(errorHandler);

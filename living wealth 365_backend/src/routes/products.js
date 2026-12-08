@@ -24,6 +24,7 @@ const baseProductSchema = z.object({
   mineralFormula: z.string().trim().max(200).nullable().optional(),
   isCurated: z.boolean().optional().default(true),
   isActive: z.boolean().optional().default(true),
+  stock: z.coerce.number().int().min(0).max(100000).optional().default(10),
 });
 
 const createProductSchema = baseProductSchema.superRefine((data, ctx) => {
@@ -66,6 +67,54 @@ productsRouter.get('/', optionalUser, async (req, res) => {
       where,
       orderBy: { createdAt: 'desc' },
     });
+
+    // For Admin: enrich each product with live inventory stats (inCart, reserved, sold, returned)
+    if (isAdmin && products.length > 0) {
+      const productIds = products.map((p) => p.id);
+      const [cartGroups, orderItems] = await Promise.all([
+        prisma.cartItem.groupBy({
+          by: ['productId'],
+          where: { productId: { in: productIds } },
+          _sum: { quantity: true },
+        }),
+        prisma.orderItem.findMany({
+          where: { productId: { in: productIds } },
+          select: {
+            productId: true,
+            quantity: true,
+            order: { select: { status: true } },
+          },
+        }),
+      ]);
+
+      const statsMap = new Map();
+      const ensure = (pid) => {
+        if (!statsMap.has(pid)) {
+          statsMap.set(pid, { inCart: 0, reserved: 0, sold: 0, returned: 0, cancelled: 0 });
+        }
+        return statsMap.get(pid);
+      };
+
+      for (const cg of cartGroups) {
+        ensure(cg.productId).inCart = cg._sum.quantity || 0;
+      }
+      for (const oi of orderItems) {
+        if (!oi.productId) continue;
+        const st = ensure(oi.productId);
+        const status = oi.order?.status;
+        if (status === 'RESERVED') st.reserved += oi.quantity;
+        else if (status === 'SOLD') st.sold += oi.quantity;
+        else if (status === 'RETURNED') st.returned += oi.quantity;
+        else if (status === 'CANCELLED') st.cancelled += oi.quantity;
+      }
+
+      const enriched = products.map((p) => ({
+        ...p,
+        inventoryStats: statsMap.get(p.id) || { inCart: 0, reserved: 0, sold: 0, returned: 0, cancelled: 0 },
+      }));
+      return res.json({ products: enriched });
+    }
+
     res.json({ products });
   } catch (error) {
     console.error('[Get Products Error]:', error);
@@ -117,6 +166,7 @@ productsRouter.post('/', authenticateUser, requireAdmin, async (req, res) => {
         mineralFormula: data.mineralFormula ?? null,
         isCurated: data.isCurated,
         isActive: data.isActive,
+        stock: data.stock,
       },
     });
 
@@ -155,6 +205,7 @@ productsRouter.patch('/:id', authenticateUser, requireAdmin, async (req, res) =>
         ...(data.mineralFormula !== undefined ? { mineralFormula: data.mineralFormula } : {}),
         ...(data.isCurated !== undefined ? { isCurated: data.isCurated } : {}),
         ...(data.isActive !== undefined ? { isActive: data.isActive } : {}),
+        ...(data.stock !== undefined ? { stock: data.stock } : {}),
       },
     });
 
