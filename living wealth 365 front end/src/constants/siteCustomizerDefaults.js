@@ -41,6 +41,7 @@ export const DEFAULT_SITE_CONTENT = {
     trust2: 'เวิร์กชอปองค์กร & กลุ่มเล็ก • วิทยาศาสตร์แร่ธาตุ SiO₂',
     rightCardMode: 'STEPS', // 'STEPS' | 'IMAGE'
     imageUrl: '',
+    imageSize: '4:3', // '16:9' | '4:3' | '4:5'
     imageBadge: '',
     imageTitle: '',
     imageSubtitle: '',

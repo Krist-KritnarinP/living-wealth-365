@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import DashboardLayout from '../../components/common/DashboardLayout';
 import FileUploadZone from '../../components/common/FileUploadZone';
+import CoverFramePicker from '../../components/common/CoverFramePicker';
 import { useSiteCustomizer, setByPath } from '../../context/SiteCustomizerContext';
 import { useToast } from '../../context/ToastContext';
 import { ROUTES } from '../../constants/routes';
@@ -713,38 +714,42 @@ export default function AdminSiteCustomizerPage() {
                   helpText="รองรับ JPG, PNG, WebP (บีบอัดอัตโนมัติและจัดเก็บบน Cloudflare R2) — กดปุ่มบันทึกการเปลี่ยนแปลงเพื่อให้หน้าเว็บจริงอัปเดต"
                 />
 
-                {/* Optional Caption Overlay Fields */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-bold">การ์ด Badge (ไม่บังคับ):</label>
-                    <input
-                      type="text"
-                      value={content?.hero?.imageBadge || ''}
-                      onChange={(e) => handleFieldChange('hero.imageBadge', e.target.value)}
-                      placeholder="เว้นว่างได้หากแสดงเฉพาะรูป"
-                      className="input input-bordered input-sm w-full rounded-xl"
-                    />
+                {/* Frame Size & Interactive Position/Zoom Framing */}
+                <div className="space-y-3">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-base-content/80">
+                      สัดส่วนกรอบรูป (Frame Size):
+                    </label>
+                    <div className="flex flex-wrap gap-2">
+                      {[
+                        { id: '16:9', label: 'แนวนอนกว้าง (16:9)' },
+                        { id: '4:3', label: 'มาตรฐานเต็มกรอบ (4:3)' },
+                        { id: '4:5', label: 'ทรงสูง (4:5)' },
+                      ].map((sz) => {
+                        const active = (content?.hero?.imageSize || '4:3') === sz.id;
+                        return (
+                          <button
+                            key={sz.id}
+                            type="button"
+                            onClick={() => handleFieldChange('hero.imageSize', sz.id)}
+                            className={`btn btn-xs sm:btn-sm rounded-xl font-bold ${
+                              active
+                                ? 'btn-primary text-white'
+                                : 'btn-outline border-base-300 text-base-content/80'
+                            }`}
+                          >
+                            {sz.label}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-bold">การ์ด หัวข้อ (ไม่บังคับ):</label>
-                    <input
-                      type="text"
-                      value={content?.hero?.imageTitle || ''}
-                      onChange={(e) => handleFieldChange('hero.imageTitle', e.target.value)}
-                      placeholder="เว้นว่างได้หากแสดงเฉพาะรูป"
-                      className="input input-bordered input-sm w-full rounded-xl"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-bold">การ์ด ข้อความย่อย (ไม่บังคับ):</label>
-                    <input
-                      type="text"
-                      value={content?.hero?.imageSubtitle || ''}
-                      onChange={(e) => handleFieldChange('hero.imageSubtitle', e.target.value)}
-                      placeholder="เว้นว่างได้หากแสดงเฉพาะรูป"
-                      className="input input-bordered input-sm w-full rounded-xl"
-                    />
-                  </div>
+
+                  <CoverFramePicker
+                    value={content?.hero?.imageUrl || ''}
+                    onChange={(framedUrl) => handleFieldChange('hero.imageUrl', framedUrl)}
+                    label="ปรับตำแหน่ง (Position) และขนาดซูม (Zoom) ของรูปภาพ"
+                  />
                 </div>
               </div>
             </div>

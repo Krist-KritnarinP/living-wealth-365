@@ -4,8 +4,8 @@ import { Compass, Presentation, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useSiteCustomizer } from '../../context/SiteCustomizerContext';
 import { ROUTES } from '../../constants/routes';
-import { resolveAssetUrl } from '../../api';
 import EditableText from '../../components/common/EditableText';
+import FramedImage from '../../components/common/FramedImage';
 import { SeasonalButtonCap } from '../../components/common/SeasonalAccents';
 import HeroLightMeshStage from '../../components/home/HeroLightMeshStage';
 import AdvisoryStepRows from '../../components/home/AdvisoryStepRows';
@@ -27,11 +27,12 @@ export default function HomePage() {
   const heroImageUrl = content?.hero?.imageUrl?.trim() || '';
   const showHeroImageCard =
     content?.hero?.rightCardMode === 'IMAGE' && Boolean(heroImageUrl);
-  const hasHeroImageCaption = Boolean(
-    content?.hero?.imageBadge?.trim() ||
-      content?.hero?.imageTitle?.trim() ||
-      content?.hero?.imageSubtitle?.trim()
-  );
+  const heroImageAspectClass =
+    content?.hero?.imageSize === '16:9'
+      ? 'aspect-[16/9]'
+      : content?.hero?.imageSize === '4:5'
+        ? 'aspect-[4/5]'
+        : 'aspect-[4/3]';
 
   const handleSelectProduct = (prod) => {
     setSelectedItem(prod);
@@ -123,38 +124,17 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Right 5 Columns: Uploaded R2 Hero Image Card or 3-Step Advisory Rows */}
+            {/* Right 5 Columns: Full-Bleed R2 Hero Image Card or 3-Step Advisory Rows */}
             <div className="lg:col-span-5 min-w-0">
               {showHeroImageCard ? (
-                <div className="zen-surface liquid-glass-interactive rounded-[2rem] p-2.5 sm:p-3 overflow-hidden shadow-md">
-                  <div className="relative overflow-hidden rounded-[1.5rem] bg-base-200/50">
-                    <img
-                      src={resolveAssetUrl(heroImageUrl)}
-                      alt={content?.hero?.imageTitle?.trim() || 'Living Wealth 365 Hero'}
-                      loading="eager"
-                      fetchPriority="high"
-                      className="w-full aspect-[4/3] sm:aspect-[16/11] object-cover block"
-                    />
-                  </div>
-                  {hasHeroImageCaption && (
-                    <div className="px-3.5 pt-3.5 pb-2 space-y-1">
-                      {content?.hero?.imageBadge?.trim() && (
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-secondary/15 text-secondary text-[11px] font-bold">
-                          {content.hero.imageBadge}
-                        </span>
-                      )}
-                      {content?.hero?.imageTitle?.trim() && (
-                        <h2 className="text-base sm:text-lg font-extrabold text-primary leading-snug">
-                          {content.hero.imageTitle}
-                        </h2>
-                      )}
-                      {content?.hero?.imageSubtitle?.trim() && (
-                        <p className="text-xs sm:text-sm text-base-content/75 leading-relaxed">
-                          {content.hero.imageSubtitle}
-                        </p>
-                      )}
-                    </div>
-                  )}
+                <div
+                  className={`relative w-full ${heroImageAspectClass} rounded-[2rem] overflow-hidden shadow-lg border border-white/60 [[data-theme=zen-dark]_&]:border-white/10 bg-base-200/40`}
+                >
+                  <FramedImage
+                    src={heroImageUrl}
+                    alt="Living Wealth 365"
+                    className="w-full h-full block"
+                  />
                 </div>
               ) : (
                 <AdvisoryStepRows />
