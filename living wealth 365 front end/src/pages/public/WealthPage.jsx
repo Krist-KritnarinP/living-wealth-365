@@ -15,6 +15,7 @@ import {
   Layers,
   SlidersHorizontal,
   ChevronDown,
+  Info,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { ROUTES } from '../../constants/routes';
@@ -216,6 +217,15 @@ export default function WealthPage() {
                 />
               </div>
             )}
+          </div>
+
+          {/* Important Notice Box Above Insurance Category Filters */}
+          <div className="rounded-2xl bg-amber-500/10 border border-amber-500/35 p-4 flex items-start gap-2.5 text-xs sm:text-sm text-base-content/85 leading-relaxed">
+            <Info className="w-4 h-4 sm:w-5 sm:h-5 text-amber-600 [[data-theme=zen-dark]_&]:text-amber-400 shrink-0 mt-0.5" />
+            <p>
+              <strong className="text-primary">หมายเหตุ:</strong> ตัวเลขค่าเบี้ยที่แสดงเป็นการประมาณการเบื้องต้นตามช่วงอายุ เพศ และระดับความคุ้มครองเพื่อช่วยวางแผนงบประมาณเท่านั้น
+              เบี้ยประกันภัยจริงของ AIA ขึ้นอยู่กับอายุจริงรายปี ทุนประกันที่เลือก ประวัติสุขภาพ และขั้นอาชีพ (โดยเฉพาะประกันอุบัติเหตุ AIA PA)
+            </p>
           </div>
 
           {/* Filter Pills — Full-width single-row scrollable Liquid Glass rail */}
