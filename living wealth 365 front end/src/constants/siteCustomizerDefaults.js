@@ -7,6 +7,11 @@ export const DEFAULT_SITE_CONTENT = {
     showAccents: true,
   },
 
+  // 0.5 Feature Visibility Flags (Hide/SOON for public users while Admin can still access)
+  features: {
+    lifeMapEnabled: false,
+  },
+
   // 1. Top Announcement Bar (Disabled by default for clean floating Liquid Glass header)
   announcement: {
     enabled: false,

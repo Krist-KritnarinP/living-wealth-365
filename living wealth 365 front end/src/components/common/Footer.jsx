@@ -3,11 +3,15 @@ import { Phone, Mail, MapPin, Compass, HeartHandshake, Sparkles, Feather } from 
 import { ROUTES } from '../../constants/routes';
 import BrandLogo from './BrandLogo';
 import { useSiteCustomizer } from '../../context/SiteCustomizerContext';
+import { useAuth } from '../../context/AuthContext';
 import EditableText from './EditableText';
 import { SeasonalFooterBanner } from './SeasonalAccents';
 
 export default function Footer() {
   const { content } = useSiteCustomizer();
+  const { currentUser } = useAuth();
+  const isAdmin = currentUser?.role === 'ADMIN';
+  const lifeMapEnabled = Boolean(content?.features?.lifeMapEnabled);
 
   return (
     <footer className="w-full mt-20 border-t border-base-300/40 zen-surface">
@@ -53,13 +57,28 @@ export default function Footer() {
             </h4>
             <ul className="space-y-2 text-sm text-base-content/80">
               <li>
-                <Link
-                  to={ROUTES.LIFE}
-                  className="hover:text-primary transition-colors flex items-center gap-1.5"
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                  Life: สมดุลชีวิต 6 มิติ (Life Map)
-                </Link>
+                {!lifeMapEnabled && !isAdmin ? (
+                  <span className="text-base-content/45 cursor-not-allowed select-none flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-base-content/35"></span>
+                    <span>Life: สมดุลชีวิต 6 มิติ (Life Map)</span>
+                    <span className="px-1.5 py-0.5 rounded-full bg-base-300 text-base-content/70 text-[9px] font-black tracking-wider">
+                      SOON
+                    </span>
+                  </span>
+                ) : (
+                  <Link
+                    to={ROUTES.LIFE}
+                    className="hover:text-primary transition-colors flex items-center gap-1.5"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                    <span>Life: สมดุลชีวิต 6 มิติ (Life Map)</span>
+                    {!lifeMapEnabled && isAdmin && (
+                      <span className="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 text-[9px] font-black">
+                        SOON • Admin
+                      </span>
+                    )}
+                  </Link>
+                )}
               </li>
               <li>
                 <Link
@@ -210,7 +229,23 @@ export default function Footer() {
           </p>
           <div className="flex items-center gap-6">
             <Link to={ROUTES.ABOUT} className="hover:text-primary transition-colors">เกี่ยวกับเรา</Link>
-            <Link to={ROUTES.LIFE} className="hover:text-primary transition-colors">Life Map 6 มิติ</Link>
+            {!lifeMapEnabled && !isAdmin ? (
+              <span className="text-base-content/45 cursor-not-allowed select-none inline-flex items-center gap-1">
+                <span>Life Map 6 มิติ</span>
+                <span className="px-1.5 py-0.5 rounded-full bg-base-300 text-base-content/70 text-[9px] font-black">
+                  SOON
+                </span>
+              </span>
+            ) : (
+              <Link to={ROUTES.LIFE} className="hover:text-primary transition-colors inline-flex items-center gap-1">
+                <span>Life Map 6 มิติ</span>
+                {!lifeMapEnabled && isAdmin && (
+                  <span className="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 text-[9px] font-black">
+                    SOON
+                  </span>
+                )}
+              </Link>
+            )}
             <Link to={ROUTES.WEALTH} className="hover:text-primary transition-colors">วางแผนภาษี & เกษียณ</Link>
           </div>
         </div>

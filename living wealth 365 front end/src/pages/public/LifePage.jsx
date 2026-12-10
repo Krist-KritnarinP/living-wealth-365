@@ -13,17 +13,70 @@ import {
   BookOpen,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useSiteCustomizer } from '../../context/SiteCustomizerContext';
 import { ROUTES } from '../../constants/routes';
 import LifeMapTeaser from '../../components/common/LifeMapTeaser';
 import FramedImage from '../../components/common/FramedImage';
 import EditableText from '../../components/common/EditableText';
 
 export default function LifePage() {
-  const { posts } = useAuth();
+  const { posts, currentUser } = useAuth();
+  const { content } = useSiteCustomizer();
+  const lifeMapEnabled = Boolean(content?.features?.lifeMapEnabled);
+  const isAdmin = currentUser?.role === 'ADMIN';
   const lifePosts = posts.filter((p) => p.pillar === 'LIFE' || p.category?.includes('ชีวิต'));
+
+  if (!lifeMapEnabled && !isAdmin) {
+    return (
+      <div className="w-full py-16 sm:py-24 px-4 sm:px-8 lg:px-12 xl:px-16">
+        <div className="max-w-2xl mx-auto zen-surface rounded-3xl border border-base-300/60 p-8 sm:p-12 text-center space-y-5 shadow-xs">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-base-300/70 text-base-content/75 text-xs font-black tracking-widest uppercase">
+            <Compass className="w-4 h-4" />
+            <span>SOON • กำลังพัฒนา</span>
+          </div>
+          <h1 className="text-2xl sm:text-4xl font-black text-primary leading-tight">
+            สมดุลชีวิต 6 มิติ (Life Map)
+          </h1>
+          <p className="text-sm sm:text-base text-base-content/75 leading-relaxed">
+            ฟีเจอร์นี้อยู่ระหว่างการปรับปรุงและเตรียมเปิดให้บริการเร็วๆ นี้ ระหว่างนี้คุณสามารถทดลองใช้เครื่องมือวางแผนเกษียณและคำนวณภาษีได้ทันทีครับ
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <Link to={ROUTES.HOME} className="btn btn-primary btn-md rounded-2xl font-bold px-6">
+              กลับสู่หน้าแรก
+            </Link>
+            <Link to={ROUTES.TOOLS} className="btn btn-outline btn-md rounded-2xl font-bold px-6">
+              ไปที่ศูนย์รวมเครื่องมือ
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full space-y-16 lg:space-y-24 py-8">
+      {/* Admin-Only Preview Banner when feature is marked SOON */}
+      {!lifeMapEnabled && isAdmin && (
+        <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16">
+          <div className="rounded-2xl bg-amber-500/15 border border-amber-500/40 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+            <div className="flex items-center gap-2 font-bold text-amber-900 [[data-theme=zen-dark]_&]:text-amber-200">
+              <span className="px-2 py-0.5 rounded-md bg-amber-500 text-white text-[10px] font-black tracking-wider">
+                SOON
+              </span>
+              <span>
+                ฟีเจอร์ Life Map (/life) ถูกซ่อนจากผู้ใช้ทั่วไปอยู่ — มองเห็นและเข้าดูได้เฉพาะ Admin เท่านั้น
+              </span>
+            </div>
+            <Link
+              to={ROUTES.ADMIN_CUSTOMIZER}
+              className="btn btn-xs btn-primary rounded-xl font-bold"
+            >
+              เปิดใช้งานใน Site Customizer
+            </Link>
+          </div>
+        </div>
+      )}
+
       {/* 1. HERO SECTION */}
       <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16">
         <div className="w-full rounded-3xl zen-surface border border-base-300/60 p-6 sm:p-10 lg:p-16 relative overflow-hidden shadow-xs">

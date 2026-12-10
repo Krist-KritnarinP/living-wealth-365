@@ -1,4 +1,4 @@
-import { Sparkles, Check, Megaphone, Shield } from "lucide-react";
+import { Sparkles, Check, Megaphone, Shield, Compass } from "lucide-react";
 
 export default function AnnouncementBrandTab({ content, handleFieldChange }) {
   return (
@@ -100,6 +100,52 @@ export default function AnnouncementBrandTab({ content, handleFieldChange }) {
               )}
             </div>
 
+            {/* 0.5 Feature Visibility Controls (SOON / Admin-Only Preview) */}
+            <div className="zen-surface rounded-3xl p-6 sm:p-8 border border-base-300/60 shadow-xs space-y-4">
+              <div className="border-b border-base-300/60 pb-4">
+                <h3 className="text-lg font-bold text-primary flex items-center gap-2">
+                  <Compass className="w-5 h-5 text-secondary shrink-0" />
+                  <span>ควบคุมการเปิด-ปิดฟีเจอร์หน้าเว็บ (Feature Visibility)</span>
+                </h3>
+                <p className="text-xs zen-muted mt-0.5">
+                  ปิดฟีเจอร์ที่ยังไม่พร้อมให้ผู้ใช้ทั่วไปเข้าถึง (จะแสดงเป็นสีเทาพร้อมป้าย SOON แต่ Admin ยังเข้าดูและทดสอบได้ตามปกติ)
+                </p>
+              </div>
+
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-base-200/50 border border-base-300/50">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-bold text-primary">
+                      สมดุลชีวิต 6 มิติ (Life Map / /life)
+                    </span>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
+                        content?.features?.lifeMapEnabled
+                          ? 'bg-success/15 text-success border border-success/30'
+                          : 'bg-base-300 text-base-content/70'
+                      }`}
+                    >
+                      {content?.features?.lifeMapEnabled ? 'เปิดใช้งาน (LIVE)' : 'SOON (Admin เท่านั้น)'}
+                    </span>
+                  </div>
+                  <p className="text-xs text-base-content/70">
+                    เมื่อปิด ผู้ใช้ทั่วไปจะเห็นเป็นสีเทาติดป้าย SOON กดเข้าไม่ได้ ส่วน Admin ยังกดเข้าดู /life ได้ปกติ
+                  </p>
+                </div>
+                <label className="cursor-pointer inline-flex items-center gap-2.5 shrink-0">
+                  <span className="text-xs font-bold">
+                    {content?.features?.lifeMapEnabled ? 'เปิดให้ User เข้าได้' : 'ซ่อนเป็น SOON'}
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(content?.features?.lifeMapEnabled)}
+                    onChange={(e) => handleFieldChange('features.lifeMapEnabled', e.target.checked)}
+                    className="toggle toggle-primary"
+                  />
+                </label>
+              </div>
+            </div>
+
             <div className="zen-surface rounded-3xl p-6 sm:p-8 border border-base-300/60 shadow-xs space-y-6">
               <div className="flex items-center justify-between border-b border-base-300/60 pb-4">
                 <div>
@@ -180,6 +226,52 @@ export default function AnnouncementBrandTab({ content, handleFieldChange }) {
             </div>
 
             {/* Brand & Founders Section */}
+            {/* 0.5 Feature Visibility Controls (SOON / Admin-Only Preview) */}
+            <div className="zen-surface rounded-3xl p-6 sm:p-8 border border-base-300/60 shadow-xs space-y-4">
+              <div className="border-b border-base-300/60 pb-4">
+                <h3 className="text-lg font-bold text-primary flex items-center gap-2">
+                  <Compass className="w-5 h-5 text-secondary shrink-0" />
+                  <span>ควบคุมการเปิด-ปิดฟีเจอร์หน้าเว็บ (Feature Visibility)</span>
+                </h3>
+                <p className="text-xs zen-muted mt-0.5">
+                  ปิดฟีเจอร์ที่ยังไม่พร้อมให้ผู้ใช้ทั่วไปเข้าถึง (จะแสดงเป็นสีเทาพร้อมป้าย SOON แต่ Admin ยังเข้าดูและทดสอบได้ตามปกติ)
+                </p>
+              </div>
+
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-base-200/50 border border-base-300/50">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-bold text-primary">
+                      สมดุลชีวิต 6 มิติ (Life Map / /life)
+                    </span>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
+                        content?.features?.lifeMapEnabled
+                          ? 'bg-success/15 text-success border border-success/30'
+                          : 'bg-base-300 text-base-content/70'
+                      }`}
+                    >
+                      {content?.features?.lifeMapEnabled ? 'เปิดใช้งาน (LIVE)' : 'SOON (Admin เท่านั้น)'}
+                    </span>
+                  </div>
+                  <p className="text-xs text-base-content/70">
+                    เมื่อปิด ผู้ใช้ทั่วไปจะเห็นเป็นสีเทาติดป้าย SOON กดเข้าไม่ได้ ส่วน Admin ยังกดเข้าดู /life ได้ปกติ
+                  </p>
+                </div>
+                <label className="cursor-pointer inline-flex items-center gap-2.5 shrink-0">
+                  <span className="text-xs font-bold">
+                    {content?.features?.lifeMapEnabled ? 'เปิดให้ User เข้าได้' : 'ซ่อนเป็น SOON'}
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(content?.features?.lifeMapEnabled)}
+                    onChange={(e) => handleFieldChange('features.lifeMapEnabled', e.target.checked)}
+                    className="toggle toggle-primary"
+                  />
+                </label>
+              </div>
+            </div>
+
             <div className="zen-surface rounded-3xl p-6 sm:p-8 border border-base-300/60 shadow-xs space-y-6">
               <div className="border-b border-base-300/60 pb-4">
                 <h3 className="text-lg font-bold text-primary flex items-center gap-2">

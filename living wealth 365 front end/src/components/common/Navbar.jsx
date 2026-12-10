@@ -37,6 +37,9 @@ export default function Navbar() {
   const { theme, toggleTheme, currentUser, wishlist } = useAuth();
   const { cartCount, openCart } = useCart();
   const { language, toggleLanguage, t } = useLanguage();
+  const { content } = useSiteCustomizer();
+  const isAdmin = currentUser?.role === 'ADMIN';
+  const lifeMapEnabled = Boolean(content?.features?.lifeMapEnabled);
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(null);
@@ -96,6 +99,7 @@ export default function Navbar() {
           desc: language === 'th' ? 'ออกแบบเป้าหมายชีวิต เวลา และความสุขรอบด้าน' : 'Purpose, time design & 6 life dimensions',
           path: ROUTES.LIFE,
           icon: Compass,
+          comingSoon: !lifeMapEnabled,
         },
         {
           label: language === 'th' ? 'สุขภาพ & โลกภายใน (Wellbeing)' : 'Wellbeing & Longevity',
@@ -216,6 +220,37 @@ export default function Navbar() {
                   <div className="absolute top-full left-0 mt-2.5 w-[23rem] max-w-[90vw] p-2.5 rounded-3xl liquid-glass-solid flex flex-col gap-1 z-50 animate-pop-in">
                     {gw.items.map((item) => {
                       const ItemIcon = item.icon;
+                      const isLockedForUser = Boolean(item.comingSoon && !isAdmin);
+                      const isAdminPreview = Boolean(item.comingSoon && isAdmin);
+
+                      if (isLockedForUser) {
+                        return (
+                          <div
+                            key={item.path}
+                            aria-disabled="true"
+                            className="p-3 rounded-2xl flex items-start gap-3 opacity-55 grayscale cursor-not-allowed select-none text-base-content/70"
+                            title="เร็วๆ นี้ (Coming Soon)"
+                          >
+                            <div className="p-2.5 rounded-xl bg-base-300/70 text-base-content/55 shrink-0 mt-0.5">
+                              <ItemIcon className="w-4 h-4" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2">
+                                <span className="text-[15px] font-bold leading-snug">
+                                  {item.label}
+                                </span>
+                                <span className="px-2 py-0.5 rounded-full bg-base-300 text-base-content/75 text-[10px] font-black tracking-wider shrink-0">
+                                  SOON
+                                </span>
+                              </div>
+                              <p className="text-xs zen-muted leading-relaxed mt-0.5 font-normal">
+                                {item.desc}
+                              </p>
+                            </div>
+                          </div>
+                        );
+                      }
+
                       return (
                         <Link
                           key={item.path}
@@ -231,9 +266,16 @@ export default function Navbar() {
                             <ItemIcon className="w-4 h-4" />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <span className="text-[15px] font-bold group-hover:text-primary transition-colors block leading-snug">
-                              {item.label}
-                            </span>
+                            <div className="flex items-center gap-2">
+                              <span className="text-[15px] font-bold group-hover:text-primary transition-colors block leading-snug">
+                                {item.label}
+                              </span>
+                              {isAdminPreview && (
+                                <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 border border-amber-500/35 text-[10px] font-black tracking-wider shrink-0">
+                                  SOON • Admin
+                                </span>
+                              )}
+                            </div>
                             <p className="text-xs zen-muted leading-relaxed mt-0.5 font-normal">
                               {item.desc}
                             </p>
@@ -457,25 +499,42 @@ export default function Navbar() {
                 <span>{gw.title}</span>
               </div>
               <div className="grid grid-cols-1 gap-1 pl-2">
-                {gw.items.map((item) => (
-                  <Link
-                    key={item.path}
-                    to={item.path}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={`px-3 py-2 rounded-xl text-sm font-semibold transition-all flex items-center justify-between ${
-                      isActive(item.path.split('?')[0])
-                        ? 'bg-primary/10 text-primary font-bold'
-                        : 'text-base-content/80 hover:bg-base-200'
-                    }`}
-                  >
-                    <span>{item.label}</span>
-                    {item.badge && (
-                      <span className="badge badge-xs badge-secondary text-[9px] font-bold">
-                        {item.badge}
+                {gw.items.map((item) =>
+                  item.comingSoon && !isAdmin ? (
+                    <div
+                      key={item.path}
+                      aria-disabled="true"
+                      className="px-3 py-2 rounded-xl text-sm font-semibold flex items-center justify-between text-base-content/50 opacity-60 cursor-not-allowed select-none"
+                    >
+                      <span>{item.label}</span>
+                      <span className="px-2 py-0.5 rounded-full bg-base-300 text-base-content/75 text-[10px] font-black tracking-wider">
+                        SOON
                       </span>
-                    )}
-                  </Link>
-                ))}
+                    </div>
+                  ) : (
+                    <Link
+                      key={item.path}
+                      to={item.path}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={`px-3 py-2 rounded-xl text-sm font-semibold transition-all flex items-center justify-between ${
+                        isActive(item.path.split('?')[0])
+                          ? 'bg-primary/10 text-primary font-bold'
+                          : 'text-base-content/80 hover:bg-base-200'
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                      {item.comingSoon && isAdmin ? (
+                        <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 border border-amber-500/35 text-[9px] font-black">
+                          SOON • Admin
+                        </span>
+                      ) : item.badge ? (
+                        <span className="badge badge-xs badge-secondary text-[9px] font-bold">
+                          {item.badge}
+                        </span>
+                      ) : null}
+                    </Link>
+                  )
+                )}
               </div>
             </div>
           ))}

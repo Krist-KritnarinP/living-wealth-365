@@ -15,6 +15,9 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { FINANCIAL_TOOLS } from '../../constants/financialTools';
+import { ROUTES } from '../../constants/routes';
+import { useAuth } from '../../context/AuthContext';
+import { useSiteCustomizer } from '../../context/SiteCustomizerContext';
 import EditableText from '../../components/common/EditableText';
 
 const ICON_MAP = {
@@ -31,6 +34,10 @@ const ICON_MAP = {
 };
 
 export default function ToolsHubPage() {
+  const { currentUser } = useAuth();
+  const { content } = useSiteCustomizer();
+  const isAdmin = currentUser?.role === 'ADMIN';
+  const lifeMapEnabled = Boolean(content?.features?.lifeMapEnabled);
   const liveTools = FINANCIAL_TOOLS.filter((t) => t.status === 'LIVE');
   const roadmapTools = FINANCIAL_TOOLS.filter((t) => t.status === 'COMING_SOON');
 
@@ -104,36 +111,61 @@ export default function ToolsHubPage() {
           {liveTools.map((tool) => {
             const Icon = ICON_MAP[tool.iconName] || Calculator;
             const isFeatured = tool.slug === 'retirement-budget';
+            const isLifeMap = tool.path === ROUTES.LIFE;
+            const isLockedForUser = isLifeMap && !lifeMapEnabled && !isAdmin;
+            const isAdminSoon = isLifeMap && !lifeMapEnabled && isAdmin;
+            const CardTag = isLockedForUser ? 'div' : Link;
+            const cardProps = isLockedForUser
+              ? { 'aria-disabled': 'true' }
+              : { to: tool.path };
             return (
-              <Link
+              <CardTag
                 key={tool.id}
-                to={tool.path}
-                className={`group rounded-3xl p-6 sm:p-7 border transition-all flex flex-col justify-between gap-5 hover-card-elevate ${
-                  isFeatured
-                    ? 'bg-[#023E8D] dark:bg-[#0D2444] text-white border-[#023E8D] dark:border-primary/35 shadow-lg'
-                    : 'zen-surface border-base-300/70 hover:border-primary/40'
+                {...cardProps}
+                className={`group rounded-3xl p-6 sm:p-7 border transition-all flex flex-col justify-between gap-5 ${
+                  isLockedForUser
+                    ? 'zen-surface border-base-300/60 opacity-60 grayscale cursor-not-allowed select-none'
+                    : isFeatured
+                      ? 'bg-[#023E8D] dark:bg-[#0D2444] text-white border-[#023E8D] dark:border-primary/35 shadow-lg hover-card-elevate'
+                      : 'zen-surface border-base-300/70 hover:border-primary/40 hover-card-elevate'
                 }`}
               >
                 <div className="space-y-4">
                   <div className="flex items-center justify-between gap-3">
                     <div
                       className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
-                        isFeatured
-                          ? 'bg-secondary/20 text-secondary border border-secondary/35'
-                          : 'bg-primary/10 text-primary'
+                        isLockedForUser
+                          ? 'bg-base-300/70 text-base-content/55'
+                          : isFeatured
+                            ? 'bg-secondary/20 text-secondary border border-secondary/35'
+                            : 'bg-primary/10 text-primary'
                       }`}
                     >
                       <Icon className="w-6 h-6" aria-hidden="true" />
                     </div>
                     <span
                       className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${
-                        isFeatured
-                          ? 'bg-secondary text-secondary-content'
-                          : 'bg-success/15 text-success border border-success/30'
+                        isLockedForUser
+                          ? 'bg-base-300 text-base-content/75 font-black tracking-wider'
+                          : isAdminSoon
+                            ? 'bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 border border-amber-500/35 font-black'
+                            : isFeatured
+                              ? 'bg-secondary text-secondary-content'
+                              : 'bg-success/15 text-success border border-success/30'
                       }`}
                     >
-                      <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>{isFeatured ? 'ใหม่ • พร้อมใช้งาน' : 'พร้อมใช้งาน'}</span>
+                      {!isLockedForUser && !isAdminSoon && (
+                        <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                      )}
+                      <span>
+                        {isLockedForUser
+                          ? 'SOON'
+                          : isAdminSoon
+                            ? 'SOON • Admin เท่านั้น'
+                            : isFeatured
+                              ? 'ใหม่ • พร้อมใช้งาน'
+                              : 'พร้อมใช้งาน'}
+                      </span>
                     </span>
                   </div>
 
@@ -176,13 +208,19 @@ export default function ToolsHubPage() {
 
                 <div
                   className={`inline-flex items-center gap-2 font-bold text-sm pt-2 ${
-                    isFeatured ? 'text-secondary' : 'text-primary'
+                    isLockedForUser
+                      ? 'text-base-content/50'
+                      : isFeatured
+                        ? 'text-secondary'
+                        : 'text-primary'
                   }`}
                 >
-                  <span>เปิดใช้งานเครื่องมือ</span>
-                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                  <span>{isLockedForUser ? 'กำลังพัฒนา (SOON)' : 'เปิดใช้งานเครื่องมือ'}</span>
+                  {!isLockedForUser && (
+                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                  )}
                 </div>
-              </Link>
+              </CardTag>
             );
           })}
         </div>
