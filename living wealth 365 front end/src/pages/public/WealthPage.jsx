@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useLocation, Link } from 'react-router-dom';
 import {
   Coins,
@@ -16,6 +17,7 @@ import {
   SlidersHorizontal,
   ChevronDown,
   Info,
+  CheckCircle2,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { ROUTES } from '../../constants/routes';
@@ -26,6 +28,8 @@ import LeadCaptureForm from '../../components/forms/LeadCaptureForm';
 import { CATEGORY_GROUPS } from '../../utils/insuranceInfographic';
 import FramedImage from '../../components/common/FramedImage';
 import SlidingGlassTabs from '../../components/common/SlidingGlassTabs';
+
+const DISCLAIMER_SESSION_KEY = 'lw365_aia_disclaimer_ack';
 
 export default function WealthPage() {
   const location = useLocation();
@@ -43,6 +47,22 @@ export default function WealthPage() {
 
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [selectedPlanForModal, setSelectedPlanForModal] = useState(null);
+  const [showDisclaimerModal, setShowDisclaimerModal] = useState(() => {
+    try {
+      return sessionStorage.getItem(DISCLAIMER_SESSION_KEY) !== '1';
+    } catch {
+      return true;
+    }
+  });
+
+  const handleAcknowledgeDisclaimer = () => {
+    try {
+      sessionStorage.setItem(DISCLAIMER_SESSION_KEY, '1');
+    } catch {
+      // Ignore storage errors
+    }
+    setShowDisclaimerModal(false);
+  };
 
   useEffect(() => {
     const tabParam = new URLSearchParams(location.search).get('tab');
@@ -208,6 +228,7 @@ export default function WealthPage() {
               <div className="animate-fade-in pt-1">
                 <InsurancePlanFinder
                   plans={lifePlans}
+                  onOpenDisclaimer={() => setShowDisclaimerModal(true)}
                   onRequestQuote={({ plan, interest, notes }) =>
                     setSelectedPlanForModal({
                       name: interest || plan?.name || 'แผนประกัน AIA',
@@ -220,12 +241,21 @@ export default function WealthPage() {
           </div>
 
           {/* Important Notice Box Above Insurance Category Filters */}
-          <div className="rounded-2xl bg-amber-500/10 border border-amber-500/35 p-4 flex items-start gap-2.5 text-xs sm:text-sm text-base-content/85 leading-relaxed">
-            <Info className="w-4 h-4 sm:w-5 sm:h-5 text-amber-600 [[data-theme=zen-dark]_&]:text-amber-400 shrink-0 mt-0.5" />
-            <p>
-              <strong className="text-primary">หมายเหตุ:</strong> ตัวเลขค่าเบี้ยที่แสดงเป็นการประมาณการเบื้องต้นตามช่วงอายุ เพศ และระดับความคุ้มครองเพื่อช่วยวางแผนงบประมาณเท่านั้น
-              เบี้ยประกันภัยจริงของ AIA ขึ้นอยู่กับอายุจริงรายปี ทุนประกันที่เลือก ประวัติสุขภาพ และขั้นอาชีพ (โดยเฉพาะประกันอุบัติเหตุ AIA PA)
-            </p>
+          <div className="rounded-2xl bg-amber-500/10 border border-amber-500/35 p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3 text-xs sm:text-sm text-base-content/85 leading-relaxed">
+            <div className="flex items-start gap-2.5 min-w-0">
+              <Info className="w-4 h-4 sm:w-5 sm:h-5 text-amber-600 [[data-theme=zen-dark]_&]:text-amber-400 shrink-0 mt-0.5" />
+              <p>
+                <strong className="text-primary">หมายเหตุ:</strong> ตัวเลขค่าเบี้ยที่แสดงเป็นการประมาณการเบื้องต้นตามช่วงอายุ เพศ และระดับความคุ้มครองเพื่อช่วยวางแผนงบประมาณเท่านั้น
+                เบี้ยประกันภัยจริงของ AIA ขึ้นอยู่กับอายุจริงรายปี ทุนประกันที่เลือก ประวัติสุขภาพ และขั้นอาชีพ (โดยเฉพาะประกันอุบัติเหตุ AIA PA)
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowDisclaimerModal(true)}
+              className="btn btn-ghost btn-xs rounded-xl text-primary font-bold shrink-0 self-end sm:self-center"
+            >
+              อ่านรายละเอียด
+            </button>
           </div>
 
           {/* Filter Pills — Full-width single-row scrollable Liquid Glass rail */}
@@ -474,6 +504,60 @@ export default function WealthPage() {
           <div className="modal-backdrop bg-black/40" onClick={() => setSelectedPlanForModal(null)}></div>
         </div>
       )}
+
+      {/* Viewport-Centered Disclaimer Modal Popup (Portaled to document.body so it always appears immediately on top of screen) */}
+      {showDisclaimerModal &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="aia-disclaimer-title"
+          >
+            <div className="relative w-full max-w-lg liquid-glass-solid rounded-3xl border border-amber-500/40 shadow-2xl p-6 sm:p-8 space-y-5 animate-pop-in">
+              <div className="flex items-start gap-3.5">
+                <div className="w-11 h-11 rounded-2xl bg-amber-500/15 text-amber-600 [[data-theme=zen-dark]_&]:text-amber-400 flex items-center justify-center shrink-0">
+                  <Info className="w-6 h-6" />
+                </div>
+                <div className="space-y-1">
+                  <span className="text-xs font-bold uppercase tracking-wider text-secondary">
+                    ข้อควรทราบก่อนดูประมาณการเบี้ย
+                  </span>
+                  <h3
+                    id="aia-disclaimer-title"
+                    className="text-lg sm:text-xl font-black text-primary leading-snug"
+                  >
+                    หมายเหตุการประมาณการเบี้ยประกันภัย AIA
+                  </h3>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-base-200/70 border border-base-300/60 text-sm text-base-content/85 leading-relaxed space-y-2.5">
+                <p>
+                  <strong>หมายเหตุ:</strong> ตัวเลขค่าเบี้ยที่แสดงเป็นการประมาณการเบื้องต้นตามช่วงอายุ เพศ และระดับความคุ้มครองเพื่อช่วยวางแผนงบประมาณเท่านั้น
+                </p>
+                <p>
+                  เบี้ยประกันภัยจริงของ AIA ขึ้นอยู่กับ{' '}
+                  <strong>อายุจริงรายปี, ทุนประกันที่เลือก, ประวัติสุขภาพ และขั้นอาชีพ</strong>{' '}
+                  (โดยเฉพาะประกันอุบัติเหตุ AIA PA)
+                </p>
+              </div>
+
+              <div className="flex justify-end pt-2 border-t border-base-300/60">
+                <button
+                  type="button"
+                  onClick={handleAcknowledgeDisclaimer}
+                  className="btn btn-primary btn-md rounded-2xl font-bold px-6 gap-2 shadow-sm w-full sm:w-auto"
+                >
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  <span>รับทราบและตกลง</span>
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

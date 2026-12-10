@@ -49,28 +49,10 @@ const DEFAULT_PROFILE = {
   onlyInBudget: false,
 };
 
-const DISCLAIMER_SESSION_KEY = 'lw365_aia_disclaimer_ack';
-
 const fmt = (n) => Math.round(Number(n || 0)).toLocaleString('th-TH');
 
-export default function InsurancePlanFinder({ plans = [], onRequestQuote }) {
+export default function InsurancePlanFinder({ plans = [], onRequestQuote, onOpenDisclaimer }) {
   const [profile, setProfile] = useState(DEFAULT_PROFILE);
-  const [showDisclaimerModal, setShowDisclaimerModal] = useState(() => {
-    try {
-      return sessionStorage.getItem(DISCLAIMER_SESSION_KEY) !== '1';
-    } catch {
-      return true;
-    }
-  });
-
-  const handleAcknowledgeDisclaimer = () => {
-    try {
-      sessionStorage.setItem(DISCLAIMER_SESSION_KEY, '1');
-    } catch {
-      // Ignore storage errors
-    }
-    setShowDisclaimerModal(false);
-  };
 
   const toggleGoal = (goalId) => {
     setProfile((prev) => {
@@ -155,13 +137,15 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote }) {
             เบี้ยประกันภัยจริงของ AIA ขึ้นอยู่กับอายุจริงรายปี ทุนประกันที่เลือก ประวัติสุขภาพ และขั้นอาชีพ (โดยเฉพาะประกันอุบัติเหตุ AIA PA)
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setShowDisclaimerModal(true)}
-          className="btn btn-ghost btn-xs rounded-xl text-primary font-bold shrink-0 self-end sm:self-center"
-        >
-          อ่านรายละเอียด
-        </button>
+        {onOpenDisclaimer && (
+          <button
+            type="button"
+            onClick={onOpenDisclaimer}
+            className="btn btn-ghost btn-xs rounded-xl text-primary font-bold shrink-0 self-end sm:self-center"
+          >
+            อ่านรายละเอียด
+          </button>
+        )}
       </div>
 
       {/* Main 2-Column Interactive Workspace */}
@@ -657,55 +641,6 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote }) {
           </div>
         </div>
       </div>
-
-      {/* Mandatory-Read Disclaimer Modal Popup */}
-      {showDisclaimerModal && (
-        <div
-          className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="aia-disclaimer-title"
-        >
-          <div className="relative w-full max-w-lg liquid-glass-solid rounded-3xl border border-amber-500/40 shadow-2xl p-6 sm:p-8 space-y-5 animate-pop-in">
-            <div className="flex items-start gap-3.5">
-              <div className="w-11 h-11 rounded-2xl bg-amber-500/15 text-amber-600 [[data-theme=zen-dark]_&]:text-amber-400 flex items-center justify-center shrink-0">
-                <Info className="w-6 h-6" />
-              </div>
-              <div className="space-y-1">
-                <span className="text-xs font-bold uppercase tracking-wider text-secondary">
-                  ข้อควรทราบก่อนดูประมาณการเบี้ย
-                </span>
-                <h3
-                  id="aia-disclaimer-title"
-                  className="text-lg sm:text-xl font-black text-primary leading-snug"
-                >
-                  หมายเหตุการประมาณการเบี้ยประกันภัย AIA
-                </h3>
-              </div>
-            </div>
-
-            <div className="p-4 rounded-2xl bg-base-200/70 border border-base-300/60 text-sm text-base-content/85 leading-relaxed space-y-2.5">
-              <p>
-                <strong>หมายเหตุ:</strong> ตัวเลขค่าเบี้ยที่แสดงเป็นการประมาณการเบื้องต้นตามช่วงอายุ เพศ และระดับความคุ้มครองเพื่อช่วยวางแผนงบประมาณเท่านั้น
-              </p>
-              <p>
-                เบี้ยประกันภัยจริงของ AIA ขึ้นอยู่กับ <strong>อายุจริงรายปี, ทุนประกันที่เลือก, ประวัติสุขภาพ และขั้นอาชีพ</strong> (โดยเฉพาะประกันอุบัติเหตุ AIA PA)
-              </p>
-            </div>
-
-            <div className="flex justify-end pt-2 border-t border-base-300/60">
-              <button
-                type="button"
-                onClick={handleAcknowledgeDisclaimer}
-                className="btn btn-primary btn-md rounded-2xl font-bold px-6 gap-2 shadow-sm w-full sm:w-auto"
-              >
-                <CheckCircle2 className="w-4 h-4 shrink-0" />
-                <span>รับทราบและตกลง</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
