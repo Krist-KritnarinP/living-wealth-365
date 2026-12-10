@@ -222,6 +222,24 @@ export default function AdminSiteCustomizerPage() {
           </div>
         </div>
 
+        {/* Warning Banner when viewing Admin page without a real JWT session */}
+        {!localStorage.getItem('lw365_token') && (
+          <div className="rounded-2xl bg-error/10 border border-error/35 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm">
+            <div className="flex items-start gap-2.5 text-error font-semibold">
+              <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
+              <span>
+                เซสชันนี้ไม่มี JWT Token จริง (โหมดทดสอบออฟไลน์) — จะไม่สามารถบันทึกการเปลี่ยนแปลงลงฐานข้อมูลได้ กรุณาเข้าสู่ระบบด้วยบัญชี Admin จริงก่อนครับ
+              </span>
+            </div>
+            <Link
+              to={`${ROUTES.LOGIN}?redirect=${encodeURIComponent(ROUTES.ADMIN_CUSTOMIZER)}`}
+              className="btn btn-error btn-xs sm:btn-sm rounded-xl font-bold text-white shrink-0 self-end sm:self-center"
+            >
+              เข้าสู่ระบบ Admin จริง
+            </Link>
+          </div>
+        )}
+
         {/* Tab Navigation Pill Bar */}
         <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
           {tabs.map((tab) => {

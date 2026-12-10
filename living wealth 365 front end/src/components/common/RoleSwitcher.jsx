@@ -1,10 +1,12 @@
 import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
 import { UserCheck, Shield, Eye, LogOut } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../constants/routes';
 
 export default function RoleSwitcher() {
   const { currentUser, loginAsCustomer, loginAsAdmin, logout } = useAuth();
+  const { showToast } = useToast();
   const navigate = useNavigate();
 
   // Hide developer role switcher in production builds
@@ -37,7 +39,15 @@ export default function RoleSwitcher() {
 
       <button
         onClick={async () => {
-          await loginAsCustomer();
+          const res = await loginAsCustomer();
+          if (!res?.token) {
+            showToast(
+              'ปุ่มสลับสิทธิ์ทดสอบถูกปิดบนเซิร์ฟเวอร์จริง — กรุณาเข้าสู่ระบบด้วยบัญชีจริงที่หน้า /login',
+              'error'
+            );
+            navigate(ROUTES.LOGIN);
+            return;
+          }
           navigate(ROUTES.ACCOUNT);
         }}
         className={`btn btn-xs rounded-xl ${
@@ -51,7 +61,15 @@ export default function RoleSwitcher() {
 
       <button
         onClick={async () => {
-          await loginAsAdmin();
+          const res = await loginAsAdmin();
+          if (!res?.token) {
+            showToast(
+              'ปุ่มสลับสิทธิ์ทดสอบถูกปิดบนเซิร์ฟเวอร์จริง — กรุณาเข้าสู่ระบบด้วยบัญชี Admin จริงที่หน้า /login',
+              'error'
+            );
+            navigate(ROUTES.LOGIN);
+            return;
+          }
           navigate(ROUTES.ADMIN_DASHBOARD);
         }}
         className={`btn btn-xs rounded-xl ${
