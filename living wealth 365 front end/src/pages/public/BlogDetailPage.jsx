@@ -3,6 +3,7 @@ import { ArrowLeft, Clock, User, Share2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { ROUTES } from '../../constants/routes';
+import { getPostTypeLabel } from '../../constants/blogMeta';
 import { resolveAssetUrl } from '../../api';
 import { stripImageFrame } from '../../utils/imageFrame';
 import LeadCaptureForm from '../../components/forms/LeadCaptureForm';
@@ -64,9 +65,9 @@ export default function BlogDetailPage() {
             <span className="badge badge-primary text-xs font-bold px-3 py-1">
               {post.pillar || post.category}
             </span>
-            {post.postType && post.postType !== 'ARTICLE' && (
+            {post.postType && (
               <span className="badge badge-secondary text-xs font-bold px-3 py-1">
-                {post.postType === 'TOPS_NOTES' ? "บันทึกความคิดทีมงาน Living Wealth 365" : post.postType === 'JOURNEY' ? "เรื่องราวการเดินทางทีมงาน Living Wealth 365" : 'Exploring'}
+                {getPostTypeLabel(post.postType)}
               </span>
             )}
             {post.category && post.category !== post.pillar && (

@@ -2,6 +2,7 @@ import { Calendar, Clock, User, Feather, Sparkles } from 'lucide-react';
 import { resolveAssetUrl } from '../../../api';
 import FramedImage from '../../common/FramedImage';
 import { stripImageFrame } from '../../../utils/imageFrame';
+import { getPostTypeLabel } from '../../../constants/blogMeta';
 
 function renderInlineFormatting(text) {
   if (!text || typeof text !== 'string') return text;
@@ -27,8 +28,9 @@ export default function BlogLivePreview({ post = {} }) {
   const excerpt = post.excerpt || 'คำโปรยสั้นๆ ของบทความ...';
   const content = post.content || 'เนื้อหาบทความ...';
   const author = post.authorName || 'ทีมงาน Living Wealth 365';
-  const pillar = post.pillar || 'JOURNAL';
+  const pillar = post.pillar || 'WEALTH';
   const postType = post.postType || 'ARTICLE';
+  const postTypeLabel = getPostTypeLabel(postType);
   const readTime = post.readTime || '5 นาที';
   const imageUrl = post.imageUrl || '';
 
@@ -41,7 +43,7 @@ export default function BlogLivePreview({ post = {} }) {
           <span>มุมมองเสมือนจริงสำหรับผู้ชม (Public Audience View)</span>
         </div>
         <span className="badge badge-primary badge-outline text-[11px] font-bold">
-          {pillar} • {postType}
+          {pillar} • {postTypeLabel}
         </span>
       </div>
 

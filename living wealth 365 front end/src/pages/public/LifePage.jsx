@@ -13,6 +13,7 @@ import {
   BookOpen,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { getPostTypeLabel } from '../../constants/blogMeta';
 import { useSiteCustomizer } from '../../context/SiteCustomizerContext';
 import { ROUTES } from '../../constants/routes';
 import LifeMapTeaser from '../../components/common/LifeMapTeaser';
@@ -229,7 +230,7 @@ export default function LifePage() {
                 </div>
                 <div className="flex items-center gap-2 text-xs">
                   <span className="badge badge-sm badge-secondary font-bold">
-                    {post.postType === 'TOPS_NOTES' ? "บันทึกความคิดทีมงาน Living Wealth 365" : 'Article'}
+                    {getPostTypeLabel(post.postType)}
                   </span>
                   <span className="zen-muted">• {post.readTime || '5 นาที'}</span>
                 </div>

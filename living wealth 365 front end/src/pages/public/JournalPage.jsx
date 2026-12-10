@@ -17,6 +17,7 @@ import FramedImage from '../../components/common/FramedImage';
 import { ArticleGridSkeleton } from '../../components/common/Skeletons';
 import SlidingGlassTabs from '../../components/common/SlidingGlassTabs';
 import EditableText from '../../components/common/EditableText';
+import { BLOG_PILLARS, BLOG_MOOD_TYPES, getPostTypeLabel } from '../../constants/blogMeta';
 
 export default function JournalPage() {
   const { posts, loading } = useAuth();
@@ -28,21 +29,12 @@ export default function JournalPage() {
 
   const pillars = [
     { id: 'ALL', label: 'ทั้งหมด' },
-    { id: 'LIFE', label: '1. Life (สมดุลชีวิต)' },
-    { id: 'WEALTH', label: '2. Wealth (การเงิน)' },
-    { id: 'WELLBEING', label: '3. Wellbeing (สุขภาพ)' },
-    { id: 'INNER_LIFE', label: '4. Inner Life (โลกภายใน)' },
-    { id: 'EARTH_ENERGY', label: '5. Earth & Energy (แร่ธาตุ)' },
-    { id: 'JOURNAL', label: "6. Journal & บันทึกความคิดทีมงาน Living Wealth 365" },
-    { id: 'ABOUT', label: '7. Philosophy' },
+    ...BLOG_PILLARS,
   ];
 
   const types = [
-    { id: 'ALL', label: 'ทุกรูปแบบ' },
-    { id: 'TOPS_NOTES', label: "บันทึกความคิดทีมงาน Living Wealth 365" },
-    { id: 'JOURNEY', label: "เรื่องราวการเดินทางทีมงาน Living Wealth 365" },
-    { id: 'ARTICLE', label: 'บทความวิชาการ' },
-    { id: 'EXPLORING', label: 'การสำรวจร่วมกัน' },
+    { id: 'ALL', label: 'ทุกอารมณ์' },
+    ...BLOG_MOOD_TYPES,
   ];
 
   const filteredPosts = posts.filter((post) => {
@@ -119,10 +111,10 @@ export default function JournalPage() {
           </div>
         </div>
 
-        {/* Type Rail */}
+        {/* Content Mood / Purpose Rail */}
         <div className="flex items-center gap-2.5">
           <span className="text-xs sm:text-sm font-bold text-base-content/75 whitespace-nowrap shrink-0">
-            รูปแบบ:
+            อารมณ์เนื้อหา:
           </span>
           <div className="min-w-0 flex-1">
             <SlidingGlassTabs
@@ -131,7 +123,7 @@ export default function JournalPage() {
               onChange={setSelectedType}
               variant="secondary"
               size="sm"
-              ariaLabel="กรองบทความตามรูปแบบ"
+              ariaLabel="กรองบทความตามอารมณ์และจุดประสงค์เนื้อหา"
             />
           </div>
         </div>
@@ -178,9 +170,9 @@ export default function JournalPage() {
                     <span className="badge badge-sm badge-primary font-bold">
                       {post.pillar || post.category}
                     </span>
-                    {post.postType && post.postType !== 'ARTICLE' && (
+                    {post.postType && (
                       <span className="badge badge-sm badge-secondary font-bold">
-                        {post.postType === 'TOPS_NOTES' ? "บันทึกความคิดทีมงาน Living Wealth 365" : post.postType === 'JOURNEY' ? "เรื่องราวการเดินทางทีมงาน Living Wealth 365" : 'Exploring'}
+                        {getPostTypeLabel(post.postType)}
                       </span>
                     )}
                     <span className="zen-muted ml-auto">• {post.readTime || '5 นาที'}</span>

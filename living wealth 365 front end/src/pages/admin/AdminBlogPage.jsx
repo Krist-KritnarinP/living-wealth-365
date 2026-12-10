@@ -14,6 +14,12 @@ import { AutoSaveBanner, FieldError } from '../../components/admin/AutoSaveBanne
 import { useAutoSaveDraft } from '../../hooks/useAutoSaveDraft';
 import { extractApiError } from '../../utils/draftStorage';
 import { logActivity } from '../../utils/activityLogger';
+import {
+  BLOG_PILLARS,
+  BLOG_MOOD_TYPES,
+  getPostTypeLabel,
+  normalizeBlogPillar,
+} from '../../constants/blogMeta';
 
 export default function AdminBlogPage() {
   const { posts, addPost, updatePost, deletePost } = useAuth();
@@ -38,7 +44,7 @@ export default function AdminBlogPage() {
   const [formData, setFormData] = useState({
     title: '',
     category: 'การวางแผนภาษี',
-    pillar: 'JOURNAL',
+    pillar: 'WEALTH',
     postType: 'ARTICLE',
     authorName: 'ทีมงาน Living Wealth 365',
     tags: '',
@@ -53,7 +59,7 @@ export default function AdminBlogPage() {
     setFormData({
       title: '',
       category: 'การวางแผนภาษี',
-      pillar: 'JOURNAL',
+      pillar: 'WEALTH',
       postType: 'ARTICLE',
       authorName: 'ทีมงาน Living Wealth 365',
       tags: '',
@@ -175,7 +181,7 @@ export default function AdminBlogPage() {
       setFormData({
         title: '',
         category: 'วางแผนภาษี',
-        pillar: 'JOURNAL',
+        pillar: 'WEALTH',
         postType: 'ARTICLE',
         excerpt: '',
         content: '',
@@ -226,7 +232,7 @@ export default function AdminBlogPage() {
       setFormData({
         title: pendingTarget.title || '',
         category: pendingTarget.category || 'การวางแผนภาษี',
-        pillar: pendingTarget.pillar || 'JOURNAL',
+        pillar: normalizeBlogPillar(pendingTarget.pillar),
         postType: pendingTarget.postType || 'ARTICLE',
         authorName: pendingTarget.authorName || (typeof pendingTarget.author === 'string' ? pendingTarget.author : 'ทีมงาน Living Wealth 365'),
         tags: pendingTarget.tags || '',
@@ -326,11 +332,11 @@ export default function AdminBlogPage() {
                   <td className="whitespace-nowrap">
                     <div className="flex flex-col gap-1 items-start">
                       <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-primary/10 text-primary border border-primary/20">
-                        {post.pillar || 'JOURNAL'}
+                        {post.pillar || 'WEALTH'}
                       </span>
-                      {post.postType && post.postType !== 'ARTICLE' && (
+                      {post.postType && (
                         <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-secondary/15 text-secondary">
-                          {post.postType}
+                          {getPostTypeLabel(post.postType)}
                         </span>
                       )}
                     </div>
@@ -492,7 +498,7 @@ export default function AdminBlogPage() {
                     </div>
 
                     {/* Pillar & Post Type */}
-                    <div className="grid grid-cols-2 gap-4 w-full">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
                       <div className="flex flex-col gap-1.5 w-full">
                         <label className="text-xs font-bold text-base-content/80">เสาหลัก (Pillar)</label>
                         <select
@@ -500,28 +506,32 @@ export default function AdminBlogPage() {
                           onChange={(e) => setFormData({ ...formData, pillar: e.target.value })}
                           className="select select-bordered w-full rounded-xl bg-base-100"
                         >
-                          <option value="LIFE">1. LIFE (สมดุลชีวิต 6 มิติ)</option>
-                          <option value="WEALTH">2. WEALTH (สถาปัตยกรรมการเงิน)</option>
-                          <option value="WELLBEING">3. WELLBEING (อายุวัฒนะ & สุขภาพ)</option>
-                          <option value="INNER_LIFE">4. INNER_LIFE (โลกภายใน & สมาธิ)</option>
-                          <option value="EARTH_ENERGY">5. EARTH_ENERGY (แร่ธาตุธรรมชาติ)</option>
-                          <option value="JOURNAL">6. JOURNAL (วารสาร & ความคิด)</option>
-                          <option value="ABOUT">7. ABOUT (ปรัชญา & เรื่องราว)</option>
+                          {BLOG_PILLARS.map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {p.adminLabel}
+                            </option>
+                          ))}
                         </select>
                       </div>
 
                       <div className="flex flex-col gap-1.5 w-full">
-                        <label className="text-xs font-bold text-base-content/80">รูปแบบเนื้อหา (Type)</label>
+                        <label className="text-xs font-bold text-base-content/80">
+                          อารมณ์ / จุดประสงค์เนื้อหา
+                        </label>
                         <select
                           value={formData.postType}
                           onChange={(e) => setFormData({ ...formData, postType: e.target.value })}
                           className="select select-bordered w-full rounded-xl bg-base-100"
                         >
-                          <option value="ARTICLE">บทความทั่วไป (Article)</option>
-                          <option value="TOPS_NOTES">บันทึกความคิด (ทีมงาน Living Wealth 365)</option>
-                          <option value="JOURNEY">เรื่องราวการเดินทาง (ทีมงาน Living Wealth 365)</option>
-                          <option value="EXPLORING">Exploring (การสำรวจร่วมกัน)</option>
+                          {BLOG_MOOD_TYPES.map((m) => (
+                            <option key={m.id} value={m.id}>
+                              {m.label}
+                            </option>
+                          ))}
                         </select>
+                        <span className="text-[11px] text-base-content/60">
+                          {BLOG_MOOD_TYPES.find((m) => m.id === formData.postType)?.desc}
+                        </span>
                       </div>
                     </div>
 
