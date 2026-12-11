@@ -38,7 +38,8 @@ export default function PageHeroSection({
   children,
 }) {
   const { content } = useSiteCustomizer();
-  const { isAdmin } = useAuth();
+  const { currentUser } = useAuth();
+  const isAdmin = currentUser?.role === 'ADMIN';
 
   const pageConfig = content?.pages?.[pageKey] || {};
   const imageUrl = (pageConfig.heroImageUrl || '').trim();
