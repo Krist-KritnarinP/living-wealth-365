@@ -17,6 +17,7 @@ import { useAuth } from '../../context/AuthContext';
 import { ROUTES } from '../../constants/routes';
 import FramedImage from '../../components/common/FramedImage';
 import EditableText from '../../components/common/EditableText';
+import PageHeroSection from '../../components/common/PageHeroSection';
 
 export default function WellbeingPage() {
   const { posts } = useAuth();
@@ -42,9 +43,7 @@ export default function WellbeingPage() {
   return (
     <div className="w-full space-y-16 lg:space-y-24 py-8">
       {/* 1. HERO SECTION */}
-      <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16">
-        <div className="w-full rounded-3xl zen-surface border border-base-300/60 p-6 sm:p-10 lg:p-16 relative overflow-hidden shadow-xs">
-          <div className="max-w-3xl space-y-6">
+      <PageHeroSection pageKey="wellbeing" alt="Wellbeing & Longevity">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/25 text-primary text-xs sm:text-sm font-black tracking-wide shadow-xs">
               <Activity className="w-4 h-4 text-secondary shrink-0" />
               <EditableText
@@ -103,9 +102,7 @@ export default function WellbeingPage() {
                 />
               </Link>
             </div>
-          </div>
-        </div>
-      </section>
+      </PageHeroSection>
 
       {/* 2. 4 PILLARS OF LONGEVITY */}
       <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16">

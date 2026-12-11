@@ -13,6 +13,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { ROUTES } from '../../constants/routes';
 import EditableText from '../../components/common/EditableText';
+import PageHeroSection from '../../components/common/PageHeroSection';
 import { NON_LIFE_CATEGORIES } from '../../constants/insuranceCategories';
 import PlanCard from '../../components/insurance/PlanCard';
 import LeadCaptureForm from '../../components/forms/LeadCaptureForm';
@@ -110,9 +111,7 @@ export default function NonLifeInsurancePage() {
   return (
     <div className="w-full space-y-14 lg:space-y-20 py-8">
       {/* 1. HERO BANNER (100% Full-Screen Edge-to-Edge) */}
-      <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16">
-        <div className="w-full rounded-3xl zen-surface border border-base-300/60 p-6 sm:p-10 lg:p-16 relative overflow-hidden shadow-xs">
-          <div className="max-w-3xl space-y-6">
+      <PageHeroSection pageKey="nonLife" alt="Non-Life Insurance">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/25 text-primary text-xs sm:text-sm font-black tracking-wide shadow-xs">
               <Umbrella className="w-4 h-4 text-secondary shrink-0" />
               <EditableText
@@ -178,9 +177,7 @@ export default function NonLifeInsurancePage() {
                 </Link>
               )}
             </div>
-          </div>
-        </div>
-      </section>
+      </PageHeroSection>
 
       {/* 2. 4 CORE NON-LIFE PROTECTION PILLARS */}
       <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 space-y-6">

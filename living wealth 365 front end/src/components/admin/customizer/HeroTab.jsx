@@ -1,9 +1,33 @@
-import { Sparkles, Check } from "lucide-react";
+import { useState } from "react";
+import { Sparkles, Check, Image as ImageIcon, ExternalLink } from "lucide-react";
+import { Link } from "react-router-dom";
 import FileUploadZone from "../../common/FileUploadZone";
 import CoverFramePicker from "../../common/CoverFramePicker";
+import { SUBPAGE_HERO_SLOTS } from "../../common/PageHeroSection";
 import { setByPath } from "../../../context/SiteCustomizerContext";
 
-export default function HeroTab({ content, liveContent, handleFieldChange, setDraftOverride }) {
+const FRAME_SIZES = [
+  { id: '16:9', label: 'แนวนอนกว้าง (16:9)' },
+  { id: '4:3', label: 'มาตรฐานเต็มกรอบ (4:3)' },
+  { id: '4:5', label: 'ทรงสูง (4:5)' },
+];
+
+export default function HeroTab({
+  content,
+  liveContent,
+  handleFieldChange,
+  setDraftOverride,
+  initialPageKey = '',
+}) {
+  const defaultSubpage = SUBPAGE_HERO_SLOTS.some((s) => s.key === initialPageKey)
+    ? initialPageKey
+    : SUBPAGE_HERO_SLOTS[0].key;
+  const [selectedSubpage, setSelectedSubpage] = useState(defaultSubpage);
+
+  const activeSlot =
+    SUBPAGE_HERO_SLOTS.find((s) => s.key === selectedSubpage) || SUBPAGE_HERO_SLOTS[0];
+  const subpageImageUrl = content?.pages?.[activeSlot.key]?.heroImageUrl || '';
+  const subpageImageSize = content?.pages?.[activeSlot.key]?.heroImageSize || '4:3';
   return (
           <div className="zen-surface rounded-3xl p-6 sm:p-8 border border-base-300/60 shadow-xs space-y-6">
             <div className="border-b border-base-300/60 pb-4">
@@ -242,6 +266,105 @@ export default function HeroTab({ content, liveContent, handleFieldChange, setDr
                     value={content?.hero?.imageUrl || ''}
                     onChange={(framedUrl) => handleFieldChange('hero.imageUrl', framedUrl)}
                     label="ปรับตำแหน่ง (Position) และขนาดซูม (Zoom) ของรูปภาพ"
+                  />
+                </div>
+              </div>
+
+              {/* Subpages Right-Side Hero Image Cards (10 Pages — Cloudflare R2) */}
+              <div className="border-t border-base-300/60 pt-6 space-y-4">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="space-y-1">
+                    <span className="text-sm font-bold text-primary flex items-center gap-2">
+                      <ImageIcon className="w-4 h-4 text-secondary" />
+                      <span>รูปภาพ Hero ฝั่งขวาของหน้าย่อย (10 หน้า — Cloudflare R2)</span>
+                    </span>
+                    <p className="text-xs zen-muted">
+                      เลือกหน้าเพื่ออัปโหลดรูปภาพ ปรับสัดส่วน และลากจัดตำแหน่งเหมือนหน้าแรก (หากยังไม่ใส่รูป ผู้ใช้ทั่วไปจะไม่เห็นกรอบว่าง)
+                    </p>
+                  </div>
+                  <Link
+                    to={activeSlot.route}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn btn-xs btn-outline border-base-300 rounded-xl gap-1"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span>ดูหน้า {activeSlot.label}</span>
+                  </Link>
+                </div>
+
+                {/* Page Selector Pills */}
+                <div className="flex flex-wrap gap-2">
+                  {SUBPAGE_HERO_SLOTS.map((slot) => {
+                    const isSelected = slot.key === activeSlot.key;
+                    const hasImg = Boolean((content?.pages?.[slot.key]?.heroImageUrl || '').trim());
+                    return (
+                      <button
+                        key={slot.key}
+                        type="button"
+                        onClick={() => setSelectedSubpage(slot.key)}
+                        className={`btn btn-xs sm:btn-sm rounded-xl font-bold gap-1.5 ${
+                          isSelected
+                            ? 'btn-primary text-white'
+                            : 'btn-outline border-base-300 text-base-content/80 hover:border-primary/40'
+                        }`}
+                      >
+                        <span
+                          className={`w-2 h-2 rounded-full ${
+                            hasImg ? 'bg-success' : isSelected ? 'bg-white/50' : 'bg-base-300'
+                          }`}
+                        />
+                        <span>{slot.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Selected Subpage Uploader & Framing */}
+                <div className="p-4 sm:p-5 rounded-2xl bg-base-200/40 border border-base-300/60 space-y-4">
+                  <FileUploadZone
+                    label={`รูปภาพ Hero ฝั่งขวา — ${activeSlot.label} (Cloudflare R2)`}
+                    accept="image"
+                    value={subpageImageUrl}
+                    onChange={(url) =>
+                      handleFieldChange(`pages.${activeSlot.key}.heroImageUrl`, url)
+                    }
+                    helpText="รองรับ JPG, PNG, WebP (จัดเก็บบน Cloudflare R2) — กดปุ่มบันทึกการเปลี่ยนแปลงด้านบนเพื่อให้หน้าเว็บจริงอัปเดต"
+                  />
+
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-base-content/80">
+                      สัดส่วนกรอบรูป (Frame Size):
+                    </label>
+                    <div className="flex flex-wrap gap-2">
+                      {FRAME_SIZES.map((sz) => {
+                        const active = subpageImageSize === sz.id;
+                        return (
+                          <button
+                            key={sz.id}
+                            type="button"
+                            onClick={() =>
+                              handleFieldChange(`pages.${activeSlot.key}.heroImageSize`, sz.id)
+                            }
+                            className={`btn btn-xs sm:btn-sm rounded-xl font-bold ${
+                              active
+                                ? 'btn-primary text-white'
+                                : 'btn-outline border-base-300 text-base-content/80'
+                            }`}
+                          >
+                            {sz.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <CoverFramePicker
+                    value={subpageImageUrl}
+                    onChange={(framedUrl) =>
+                      handleFieldChange(`pages.${activeSlot.key}.heroImageUrl`, framedUrl)
+                    }
+                    label={`ปรับตำแหน่ง (Position) และขนาดซูม (Zoom) — ${activeSlot.label}`}
                   />
                 </div>
               </div>

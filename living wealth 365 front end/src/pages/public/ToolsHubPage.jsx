@@ -19,6 +19,7 @@ import { ROUTES } from '../../constants/routes';
 import { useAuth } from '../../context/AuthContext';
 import { useSiteCustomizer } from '../../context/SiteCustomizerContext';
 import EditableText from '../../components/common/EditableText';
+import PageHeroSection from '../../components/common/PageHeroSection';
 
 const ICON_MAP = {
   Wallet,
@@ -44,8 +45,7 @@ export default function ToolsHubPage() {
   return (
     <div className="w-full space-y-12 lg:space-y-16 py-8">
       {/* Header Banner */}
-      <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16">
-        <div className="zen-surface rounded-3xl border border-base-300/70 p-6 sm:p-10 lg:p-14 space-y-5">
+      <PageHeroSection pageKey="tools" alt="LW365 Financial Planning Tools" paddingClass="p-6 sm:p-10 lg:p-14" leftClassName="space-y-5">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold tracking-wide">
             <Wallet className="w-3.5 h-3.5 text-secondary" aria-hidden="true" />
             <EditableText
@@ -93,8 +93,7 @@ export default function ToolsHubPage() {
               )
             )}
           </div>
-        </div>
-      </section>
+      </PageHeroSection>
 
       {/* Active / Live Tools */}
       <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 space-y-6">

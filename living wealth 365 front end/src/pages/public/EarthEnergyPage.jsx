@@ -15,6 +15,7 @@ import ProductCard from '../../components/mutelu/ProductCard';
 import StoneCalculator from '../../components/mutelu/StoneCalculator';
 import LeadCaptureForm from '../../components/forms/LeadCaptureForm';
 import EditableText from '../../components/common/EditableText';
+import PageHeroSection from '../../components/common/PageHeroSection';
 
 export default function EarthEnergyPage() {
   const { products } = useAuth();
@@ -50,9 +51,7 @@ export default function EarthEnergyPage() {
   return (
     <div className="w-full space-y-16 lg:space-y-24 py-8">
       {/* 1. HERO SECTION */}
-      <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16">
-        <div className="w-full rounded-3xl zen-surface border border-base-300/60 p-6 sm:p-10 lg:p-16 relative overflow-hidden shadow-xs">
-          <div className="max-w-3xl space-y-6">
+      <PageHeroSection pageKey="earthEnergy" alt="Earth & Energy Curation">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/25 text-primary text-xs sm:text-sm font-black tracking-wide shadow-xs">
               <Gem className="w-4 h-4 text-secondary shrink-0" />
               <EditableText
@@ -106,9 +105,7 @@ export default function EarthEnergyPage() {
                 <span>สำรวจคลังแร่คัดสรร ({products.length} ชิ้น)</span>
               </a>
             </div>
-          </div>
-        </div>
-      </section>
+      </PageHeroSection>
 
       {/* 2. STONE CALCULATOR & 3D VISUALIZER */}
       <section id="calculator" className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 scroll-mt-24 overflow-x-clip">

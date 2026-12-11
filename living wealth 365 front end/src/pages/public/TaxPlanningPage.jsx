@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import TaxCalculator from '../../components/tax/TaxCalculator';
 import EditableText from '../../components/common/EditableText';
+import PageHeroSection from '../../components/common/PageHeroSection';
 import { ROUTES } from '../../constants/routes';
 
 export default function TaxPlanningPage() {
@@ -39,9 +40,7 @@ export default function TaxPlanningPage() {
       </nav>
 
       {/* 🌟 1. HERO SECTION */}
-      <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16">
-        <div className="w-full rounded-3xl zen-surface border border-base-300/60 p-6 sm:p-10 lg:p-14 relative overflow-hidden shadow-xs">
-          <div className="max-w-3xl space-y-5">
+      <PageHeroSection pageKey="tax" alt="Tax Planning 2568" paddingClass="p-6 sm:p-10 lg:p-14" leftClassName="space-y-5">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/25 text-primary text-xs sm:text-sm font-black tracking-wide shadow-xs">
               <Calculator className="w-4 h-4 text-secondary shrink-0" />
               <EditableText
@@ -98,9 +97,7 @@ export default function TaxPlanningPage() {
                 <span className="text-[10px] text-base-content/65 block">โดย ทีมงาน Living Wealth 365</span>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
+      </PageHeroSection>
 
       {/* 🧮 2. CORE INTERACTIVE TAX CALCULATOR ENGINE */}
       <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16">

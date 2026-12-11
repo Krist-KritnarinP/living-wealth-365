@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import LeadCaptureForm from '../../components/forms/LeadCaptureForm';
 import EditableText from '../../components/common/EditableText';
+import PageHeroSection from '../../components/common/PageHeroSection';
 
 export default function AboutPage() {
   const location = useLocation();
@@ -30,9 +31,7 @@ export default function AboutPage() {
   return (
     <div className="w-full space-y-16 lg:space-y-24 py-8">
       {/* 1. HERO SECTION */}
-      <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16">
-        <div className="w-full rounded-3xl zen-surface border border-base-300/60 p-6 sm:p-10 lg:p-16 relative overflow-hidden shadow-xs">
-          <div className="max-w-3xl space-y-6">
+      <PageHeroSection pageKey="about" alt="About Living Wealth 365">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/25 text-primary text-xs sm:text-sm font-black tracking-wide shadow-xs">
               <Info className="w-4 h-4 text-secondary shrink-0" />
               <EditableText
@@ -91,9 +90,7 @@ export default function AboutPage() {
                 />
               </a>
             </div>
-          </div>
-        </div>
-      </section>
+      </PageHeroSection>
 
       {/* 2. UNIFIED TEAM SECTION */}
       <section id="founders" className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 scroll-mt-24">

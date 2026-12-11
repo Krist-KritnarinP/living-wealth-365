@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   Sliders,
   Sparkles,
@@ -51,7 +51,13 @@ export default function AdminSiteCustomizerPage() {
   const content = draftOverride ?? liveContent;
   const hasUnsavedChanges = draftOverride !== null;
 
-  const [activeTab, setActiveTab] = useState('announcement');
+  const [searchParams] = useSearchParams();
+  const initialTab = searchParams.get('tab');
+  const initialPageKey = searchParams.get('page') || '';
+  const validTabIds = ['announcement', 'hero', 'gateways', 'narrative', 'leadForm', 'footer', 'backup'];
+  const [activeTab, setActiveTab] = useState(
+    validTabIds.includes(initialTab) ? initialTab : 'announcement'
+  );
   const [importJsonText, setImportJsonText] = useState('');
   const [importError, setImportError] = useState('');
   const [showResetConfirm, setShowResetConfirm] = useState(false);
@@ -272,6 +278,7 @@ export default function AdminSiteCustomizerPage() {
             liveContent={liveContent}
             handleFieldChange={handleFieldChange}
             setDraftOverride={setDraftOverride}
+            initialPageKey={initialPageKey}
           />
         )}
         {activeTab === 'gateways' && (
