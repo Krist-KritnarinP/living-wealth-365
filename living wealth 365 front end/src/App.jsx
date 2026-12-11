@@ -1,5 +1,6 @@
-import { useEffect, lazy, Suspense } from 'react';
+import { useEffect, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom';
+import { lazyWithRetry } from './utils/lazyWithRetry';
 import { AuthProvider } from './context/AuthContext';
 import { LanguageProvider } from './context/LanguageContext';
 import { ToastProvider } from './context/ToastContext';
@@ -21,44 +22,44 @@ import { PageSkeleton, ArticleDetailSkeleton, DashboardSkeleton } from './compon
 
 // 🏛️ The 7 Content Pillar Pages
 import HomePage from './pages/public/HomePage';
-const LifePage = lazy(() => import('./pages/public/LifePage'));
-const WealthPage = lazy(() => import('./pages/public/WealthPage'));
-const NonLifeInsurancePage = lazy(() => import('./pages/public/NonLifeInsurancePage'));
-const InsurancePlanDetailPage = lazy(() => import('./pages/public/InsurancePlanDetailPage'));
-const WellbeingPage = lazy(() => import('./pages/public/WellbeingPage'));
-const InnerLifePage = lazy(() => import('./pages/public/InnerLifePage'));
-const EarthEnergyPage = lazy(() => import('./pages/public/EarthEnergyPage'));
-const ProductDetailPage = lazy(() => import('./pages/public/ProductDetailPage'));
-const JournalPage = lazy(() => import('./pages/public/JournalPage'));
-const BlogDetailPage = lazy(() => import('./pages/public/BlogDetailPage'));
-const AboutPage = lazy(() => import('./pages/public/AboutPage'));
-const TaxPlanningPage = lazy(() => import('./pages/public/TaxPlanningPage'));
-const ToolsHubPage = lazy(() => import('./pages/public/ToolsHubPage'));
-const RetirementBudgetPage = lazy(() => import('./pages/public/RetirementBudgetPage'));
-const WorkshopsPage = lazy(() => import('./pages/public/WorkshopsPage'));
-const WorkshopDetailPage = lazy(() => import('./pages/public/WorkshopDetailPage'));
+const LifePage = lazyWithRetry(() => import('./pages/public/LifePage'));
+const WealthPage = lazyWithRetry(() => import('./pages/public/WealthPage'));
+const NonLifeInsurancePage = lazyWithRetry(() => import('./pages/public/NonLifeInsurancePage'));
+const InsurancePlanDetailPage = lazyWithRetry(() => import('./pages/public/InsurancePlanDetailPage'));
+const WellbeingPage = lazyWithRetry(() => import('./pages/public/WellbeingPage'));
+const InnerLifePage = lazyWithRetry(() => import('./pages/public/InnerLifePage'));
+const EarthEnergyPage = lazyWithRetry(() => import('./pages/public/EarthEnergyPage'));
+const ProductDetailPage = lazyWithRetry(() => import('./pages/public/ProductDetailPage'));
+const JournalPage = lazyWithRetry(() => import('./pages/public/JournalPage'));
+const BlogDetailPage = lazyWithRetry(() => import('./pages/public/BlogDetailPage'));
+const AboutPage = lazyWithRetry(() => import('./pages/public/AboutPage'));
+const TaxPlanningPage = lazyWithRetry(() => import('./pages/public/TaxPlanningPage'));
+const ToolsHubPage = lazyWithRetry(() => import('./pages/public/ToolsHubPage'));
+const RetirementBudgetPage = lazyWithRetry(() => import('./pages/public/RetirementBudgetPage'));
+const WorkshopsPage = lazyWithRetry(() => import('./pages/public/WorkshopsPage'));
+const WorkshopDetailPage = lazyWithRetry(() => import('./pages/public/WorkshopDetailPage'));
 
 // Auth & Utility Pages
-const LoginPage = lazy(() => import('./pages/public/LoginPage'));
-const RegisterPage = lazy(() => import('./pages/public/RegisterPage'));
-const ThankYouPage = lazy(() => import('./pages/public/ThankYouPage'));
+const LoginPage = lazyWithRetry(() => import('./pages/public/LoginPage'));
+const RegisterPage = lazyWithRetry(() => import('./pages/public/RegisterPage'));
+const ThankYouPage = lazyWithRetry(() => import('./pages/public/ThankYouPage'));
 
 // Customer Pages
-const AccountDashboardPage = lazy(() => import('./pages/account/AccountDashboardPage'));
-const AccountHistoryPage = lazy(() => import('./pages/account/AccountHistoryPage'));
-const AccountWishlistPage = lazy(() => import('./pages/account/AccountWishlistPage'));
-const AccountCartPage = lazy(() => import('./pages/account/AccountCartPage'));
+const AccountDashboardPage = lazyWithRetry(() => import('./pages/account/AccountDashboardPage'));
+const AccountHistoryPage = lazyWithRetry(() => import('./pages/account/AccountHistoryPage'));
+const AccountWishlistPage = lazyWithRetry(() => import('./pages/account/AccountWishlistPage'));
+const AccountCartPage = lazyWithRetry(() => import('./pages/account/AccountCartPage'));
 
 // Admin Pages
-const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage'));
-const AdminSiteCustomizerPage = lazy(() => import('./pages/admin/AdminSiteCustomizerPage'));
-const AdminInsurancePage = lazy(() => import('./pages/admin/AdminInsurancePage'));
-const AdminBlogPage = lazy(() => import('./pages/admin/AdminBlogPage'));
-const AdminProductsPage = lazy(() => import('./pages/admin/AdminProductsPage'));
-const AdminWorkshopsPage = lazy(() => import('./pages/admin/AdminWorkshopsPage'));
-const AdminActivityLogPage = lazy(() => import('./pages/admin/AdminActivityLogPage'));
+const AdminDashboardPage = lazyWithRetry(() => import('./pages/admin/AdminDashboardPage'));
+const AdminSiteCustomizerPage = lazyWithRetry(() => import('./pages/admin/AdminSiteCustomizerPage'));
+const AdminInsurancePage = lazyWithRetry(() => import('./pages/admin/AdminInsurancePage'));
+const AdminBlogPage = lazyWithRetry(() => import('./pages/admin/AdminBlogPage'));
+const AdminProductsPage = lazyWithRetry(() => import('./pages/admin/AdminProductsPage'));
+const AdminWorkshopsPage = lazyWithRetry(() => import('./pages/admin/AdminWorkshopsPage'));
+const AdminActivityLogPage = lazyWithRetry(() => import('./pages/admin/AdminActivityLogPage'));
 
-const LoadingPreviewPage = lazy(() => import('./pages/public/LoadingPreviewPage'));
+const LoadingPreviewPage = lazyWithRetry(() => import('./pages/public/LoadingPreviewPage'));
 
 // Suspense fallback that matches the layout of the page being loaded
 function skeletonFor(pathname, isDashboard) {
