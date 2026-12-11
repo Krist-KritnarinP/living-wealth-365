@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Sparkles, Check, Image as ImageIcon, ExternalLink } from "lucide-react";
 import { Link } from "react-router-dom";
 import FileUploadZone from "../../common/FileUploadZone";
@@ -23,6 +23,13 @@ export default function HeroTab({
     ? initialPageKey
     : SUBPAGE_HERO_SLOTS[0].key;
   const [selectedSubpage, setSelectedSubpage] = useState(defaultSubpage);
+  const subpageSectionRef = useRef(null);
+
+  useEffect(() => {
+    if (initialPageKey && SUBPAGE_HERO_SLOTS.some((s) => s.key === initialPageKey)) {
+      subpageSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [initialPageKey]);
 
   const activeSlot =
     SUBPAGE_HERO_SLOTS.find((s) => s.key === selectedSubpage) || SUBPAGE_HERO_SLOTS[0];
@@ -271,7 +278,11 @@ export default function HeroTab({
               </div>
 
               {/* Subpages Right-Side Hero Image Cards (10 Pages — Cloudflare R2) */}
-              <div className="border-t border-base-300/60 pt-6 space-y-4">
+              <div
+                ref={subpageSectionRef}
+                id="subpage-hero-slots"
+                className="border-t border-base-300/60 pt-6 space-y-4 scroll-mt-24"
+              >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="space-y-1">
                     <span className="text-sm font-bold text-primary flex items-center gap-2">
