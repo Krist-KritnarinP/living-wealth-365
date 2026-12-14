@@ -84,7 +84,7 @@ export default function WellbeingPage() {
       {(personalityEnabled || isAdmin) && (
         <div className="space-y-3">
           {!personalityEnabled && isAdmin && (
-            <div className="max-w-5xl mx-auto px-4 sm:px-8">
+            <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16">
               <div className="p-3 rounded-2xl bg-amber-500/15 border border-amber-500/35 text-xs font-bold text-amber-900 [[data-theme=zen-dark]_&]:text-amber-200">
                 ซ่อนจาก User อยู่ — แบบประเมินบุคลิกภาพถูกปิดจากผู้ใช้ทั่วไป (มองเห็นเฉพาะ Admin)
               </div>
