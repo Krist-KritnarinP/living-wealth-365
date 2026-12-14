@@ -1,4 +1,4 @@
-import { ShieldAlert, ShieldCheck, Lock, UserX, KeyRound, Eye } from 'lucide-react';
+import { ShieldAlert, ShieldCheck, Lock, UserX, KeyRound, Eye, Info } from 'lucide-react';
 
 const EVENT_BADGE = {
   REGISTER: { label: 'สมัครสมาชิก', cls: 'bg-emerald-500/15 text-emerald-700 [[data-theme=zen-dark]_&]:text-emerald-300' },
@@ -74,14 +74,32 @@ export default function SecurityLogsTab({ securityData, loading }) {
         </div>
       </div>
 
-      {/* Security Safeguards Banner */}
-      <div className="p-4 rounded-2xl bg-primary/5 border border-primary/20 text-xs text-base-content/80 flex items-start gap-2.5">
-        <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-        <div className="space-y-0.5">
-          <strong className="text-primary block">มาตรฐานการปกป้องข้อมูลลูกค้าที่ทำงานอยู่จริง:</strong>
-          <span>
-            bcrypt Password Hash • AES-256-GCM เข้ารหัสเบอร์โทร/โน้ตลูกค้า • HttpOnly Cookie + Rotating Refresh Token • Daily Salted IP Hash (ไม่เก็บ IP จริง) • Supabase RLS 18/18 ตาราง • Auto-Prune 90 วันตาม พ.ร.บ. คอมฯ
-          </span>
+      {/* Security Safeguards Pill with Hover/Focus Tooltip */}
+      <div className="relative group inline-flex items-center">
+        <button
+          type="button"
+          className="px-4 py-2.5 rounded-2xl bg-primary/5 border border-primary/20 text-xs text-primary font-bold flex items-center gap-2 hover:bg-primary/10 transition-colors cursor-help"
+          aria-describedby="security-safeguards-tooltip"
+        >
+          <ShieldCheck className="w-4 h-4 shrink-0" />
+          <span>มาตรฐานการปกป้องข้อมูลลูกค้าทำงานอยู่ (PDPA &amp; ความปลอดภัยสูงสุด)</span>
+          <Info className="w-3.5 h-3.5 opacity-70 shrink-0" />
+        </button>
+
+        <div
+          id="security-safeguards-tooltip"
+          role="tooltip"
+          className="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150 absolute left-0 top-full mt-2 z-30 w-80 sm:w-[440px] max-w-[90vw] p-3.5 rounded-2xl liquid-glass-solid border border-base-300 shadow-xl text-[11px] text-base-content/85 leading-relaxed"
+        >
+          <div className="font-bold text-primary mb-1">รายละเอียดมาตรการความปลอดภัยเบื้องหลัง:</div>
+          <ul className="space-y-1 list-disc list-inside">
+            <li>เข้ารหัสรหัสผ่านด้วย bcrypt (ไม่เก็บรหัสผ่านจริง)</li>
+            <li>เข้ารหัสเบอร์โทรและบันทึกส่วนตัวด้วย AES-256-GCM</li>
+            <li>ยืนยันตัวตนด้วย HttpOnly Secure Cookie + Rotating Refresh Token</li>
+            <li>เก็บ IP แบบ Daily Salted Hash (ไม่เก็บ IP จริง)</li>
+            <li>เปิด Row-Level Security (RLS) ครบทุกตารางฐานข้อมูล</li>
+            <li>ลบประวัติ Log อัตโนมัติเมื่อครบ 90 วันตาม พ.ร.บ. คอมพิวเตอร์ฯ</li>
+          </ul>
         </div>
       </div>
 
