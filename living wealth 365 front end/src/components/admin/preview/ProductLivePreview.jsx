@@ -93,7 +93,7 @@ export default function ProductLivePreview({ product = {} }) {
             <div className="lg:col-span-6 space-y-4">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 border border-primary/25 text-primary text-xs font-black shadow-xs">
                 <Gem className="w-3.5 h-3.5 text-secondary shrink-0" />
-                <span>PILLAR 5: EARTH & ENERGY CURATION</span>
+                <span>แร่ธาตุธรรมชาติ &amp; ผลึกแร่คัดสรร</span>
               </div>
 
               <h1 className="text-2xl sm:text-3xl font-black text-primary leading-tight wrap-anywhere">

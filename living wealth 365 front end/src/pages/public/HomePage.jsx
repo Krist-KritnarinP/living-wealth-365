@@ -14,8 +14,10 @@ import HomeEditorialOfferings from '../../components/home/HomeEditorialOfferings
 import HomeSoftConnect from '../../components/home/HomeSoftConnect';
 
 export default function HomePage() {
-  const { products, posts, insurancePlans = [] } = useAuth();
+  const { products, posts, insurancePlans = [], currentUser } = useAuth();
   const { content } = useSiteCustomizer();
+  const isAdmin = currentUser?.role === 'ADMIN';
+  const workshopsEnabled = content?.features?.workshopsEnabled !== false;
   const [selectedItem, setSelectedItem] = useState(null);
   const [leadNotes, setLeadNotes] = useState('');
 
@@ -95,18 +97,20 @@ export default function HomePage() {
                   />
                 </a>
 
-                <Link
-                  to={ROUTES.WORKSHOPS}
-                  className="btn lw-glass-pill text-primary hover:bg-white/80 dark:hover:bg-white/10 btn-lg rounded-full font-bold px-7 gap-2 text-base sm:text-lg border"
-                >
-                  <Presentation className="w-5 h-5 shrink-0" aria-hidden="true" />
-                  <EditableText
-                    fieldKey="hero.secondaryBtnText"
-                    label="ข้อความปุ่มรอง Hero"
-                    fallback="สำรวจเวิร์กชอป"
-                    maxLengthHint={24}
-                  />
-                </Link>
+                {(workshopsEnabled || isAdmin) && (
+                  <Link
+                    to={ROUTES.WORKSHOPS}
+                    className="btn lw-glass-pill text-primary hover:bg-white/80 dark:hover:bg-white/10 btn-lg rounded-full font-bold px-7 gap-2 text-base sm:text-lg border"
+                  >
+                    <Presentation className="w-5 h-5 shrink-0" aria-hidden="true" />
+                    <EditableText
+                      fieldKey="hero.secondaryBtnText"
+                      label="ข้อความปุ่มรอง Hero"
+                      fallback="สำรวจเวิร์กชอป"
+                      maxLengthHint={24}
+                    />
+                  </Link>
+                )}
               </div>
 
               <div className="pt-2 flex flex-col sm:flex-row sm:flex-wrap gap-3 sm:gap-6 text-sm font-medium text-base-content/80">

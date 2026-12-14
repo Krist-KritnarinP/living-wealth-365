@@ -10,12 +10,17 @@ export const DEFAULT_SITE_CONTENT = {
   // 0.5 Feature Visibility Flags (Hide/SOON for public users while Admin can still access)
   features: {
     lifeMapEnabled: false,
+    earthEnergyEnabled: true,
+    workshopsEnabled: true,
+    toolsEnabled: true,
+    nonLifeEnabled: true,
+    journalEnabled: true,
   },
 
   // 1. Top Announcement Bar (Disabled by default for clean floating Liquid Glass header)
   announcement: {
     enabled: false,
-    badge: 'NEW 2026',
+    badge: 'ใหม่ 2026',
     text: 'ประเมินสมดุลชีวิต 6 มิติ (Life Map) และศึกษาข้อมูลแร่ธาตุธรรมชาติ พร้อมนัดหมายปรึกษา ทีมงาน Living Wealth 365',
     link: '#lifemap',
     linkText: 'สำรวจเพิ่มเติม',
@@ -26,11 +31,11 @@ export const DEFAULT_SITE_CONTENT = {
     name: 'Living Wealth 365',
     slogan: 'A LIFE WELL PLANNED. A LIFE WELL LIVED.',
     teamName: 'ทีมงาน Living Wealth 365',
-    teamRole: 'Life, Wealth & Wellbeing Advisory Team',
+    teamRole: 'ทีมที่ปรึกษาวางแผนชีวิต การเงิน และสุขภาพ',
     adminAName: 'ทีมงาน Living Wealth 365',
-    adminARole: 'Life & Wealth Planner',
+    adminARole: 'ที่ปรึกษาวางแผนชีวิตและการเงิน',
     adminBName: 'ทีมงาน Living Wealth 365',
-    adminBRole: 'Natural Energy & Wellbeing Curator',
+    adminBRole: 'ผู้คัดสรรแร่ธาตุธรรมชาติและสุขภาพ',
   },
 
   // 3. Hero Section (Homepage)
@@ -60,30 +65,30 @@ export const DEFAULT_SITE_CONTENT = {
     sectionTitle: 'เรื่องราว ความรู้ และสิ่งที่เราดูแล',
     sectionSubtitle: '',
     living: {
-      badge: 'Gateway 01',
-      title: 'Living (วิถีชีวิต)',
-      desc: 'การสร้างสมดุลชีวิต 6 มิติ (Life Map), วิทยาศาสตร์การชะลอวัยระดับเซลล์ (Longevity), และแร่ธาตุธรรมชาติคัดสรรตามหลักธรณีวิทยาและพลังจักระ',
-      point1: 'Life: การออกแบบเวลา & เกษียณอย่างมั่นคง',
-      point2: 'Wellbeing: การจัดสภาพแวดล้อมบ้านเพื่อการพักผ่อน',
-      point3: 'Earth & Energy: โครงสร้างแร่ธาตุธรรมชาติ',
-      btnText: 'สำรวจหมวด Living',
+      badge: 'เส้นทางที่ 1',
+      title: 'วิถีชีวิตและสุขภาพ',
+      desc: 'การสร้างสมดุลชีวิต 6 มิติ (Life Map), วิทยาศาสตร์การชะลอวัยระดับเซลล์, และแร่ธาตุธรรมชาติคัดสรรตามหลักธรณีวิทยาและพลังจักระ',
+      point1: 'ออกแบบชีวิต: การจัดสรรเวลาและเกษียณอย่างมั่นคง',
+      point2: 'สุขภาพ: การจัดสภาพแวดล้อมบ้านเพื่อการพักผ่อน',
+      point3: 'แร่ธาตุธรรมชาติ: โครงสร้างแร่ธาตุตามหลักธรณีวิทยา',
+      btnText: 'สำรวจเส้นทางวิถีชีวิต',
       link: '/life',
     },
     learning: {
-      badge: 'Gateway 02',
-      title: 'Learning (การเรียนรู้)',
+      badge: 'เส้นทางที่ 2',
+      title: 'การเงินและการเรียนรู้',
       desc: 'โครงสร้างการเงิน 4 เสาหลัก การคำนวณและวางแผนภาษี 2568 และแนวทางการดูแลจิตใจอย่างเป็นระบบ',
-      point1: 'Wealth: แผนประกันสุขภาพ & วางแผนภาษี 2568',
-      point2: 'Inner Life: การฝึกสติและความสงบภายใน',
-      point3: "Journal: บันทึกความคิดของ ทีมงาน Living Wealth 365",
-      btnText: 'สำรวจหมวด Learning',
+      point1: 'การเงิน: แผนประกันสุขภาพและวางแผนภาษี 2568',
+      point2: 'โลกภายใน: การฝึกสติและความสงบภายใน',
+      point3: 'วารสาร: บันทึกความคิดของ ทีมงาน Living Wealth 365',
+      btnText: 'สำรวจเส้นทางความรู้',
       link: '/wealth',
     },
     connecting: {
-      badge: 'Gateway 03',
-      title: 'Connecting (เพื่อนร่วมทาง)',
+      badge: 'เส้นทางที่ 3',
+      title: 'เพื่อนร่วมทางและคำปรึกษา',
       desc: 'ทำความรู้จัก ทีมงาน Living Wealth 365 และนัดหมายสนทนาเพื่อแลกเปลี่ยนมุมมองและวางแผนชีวิตอย่างเป็นกลาง',
-      point1: 'About: จุดเริ่มต้นของ Living Wealth 365',
+      point1: 'เกี่ยวกับเรา: จุดเริ่มต้นของ Living Wealth 365',
       point2: 'แนวทางการให้คำปรึกษาอย่างเป็นกลาง',
       point3: 'นัดหมายปรึกษาส่วนตัว 1 ต่อ 1',
       btnText: 'รู้จักเรา & นัดหมายสนทนา',
@@ -99,7 +104,7 @@ export const DEFAULT_SITE_CONTENT = {
     body: 'ทีมงาน Living Wealth 365 เชื่อว่าความมั่นคงทางการเงินกับสุขภาพกายใจต้องเดินไปด้วยกัน การมีแผนรับมือความเสี่ยงที่รัดกุมช่วยให้คุณมีพื้นที่และเวลาดูแลตัวเองกับคนที่รักได้อย่างเต็มที่',
     boxQuote:
       '"ทุกบทสนทนาเริ่มต้นจากการรับฟัง เพื่อให้คุณได้แผนที่เข้าใจง่ายและสบายใจที่จะตัดสินใจด้วยตัวเอง"',
-    btnText: "นัดหมายสนทนา (Let's Talk)",
+    btnText: 'นัดหมายสนทนาส่วนตัว',
     btnLink: '/about#talk',
     adminAImage:
       'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&auto=format&fit=crop&q=80',
@@ -109,7 +114,7 @@ export const DEFAULT_SITE_CONTENT = {
 
   // 6. Curated Mineral Section Header
   minerals: {
-    badge: 'Earth & Energy Curation',
+    badge: 'คัดสรรแร่ธาตุธรรมชาติ',
     title: 'แร่ธาตุธรรมชาติ คัดสรรตามหลักวิทยาศาสตร์และจักระ',
     subtitle: 'ผลึกธรรมชาติแท้ โครงสร้าง SiO₂ และคุณสมบัติเพียโซอิเล็กทริกเพื่อความสงบมั่นคง',
     btnText: 'ชมคลังแร่ธาตุทั้งหมด',
@@ -151,6 +156,58 @@ export const DEFAULT_SITE_CONTENT = {
       'ข้อมูลและบทความในเว็บไซต์นี้จัดทำขึ้นเพื่อให้ความรู้และเป็นแนวทางในการวางแผนเบื้องต้นเท่านั้น ไม่ถือเป็นการให้คำปรึกษาทางกฎหมายหรือการลงทุนโดยตรง',
   },
 };
+
+// Shared metadata for Admin Feature Visibility toggles & FeatureGate banners
+export const FEATURE_VISIBILITY_ITEMS = [
+  {
+    key: 'lifeMapEnabled',
+    label: 'สมดุลชีวิต 6 มิติ (Life Map)',
+    pathHint: '/life',
+    mode: 'soon',
+    description:
+      'เมื่อปิด ผู้ใช้ทั่วไปจะเห็นเป็นตัวเทาติดป้าย SOON กดเข้าไม่ได้ ส่วน Admin ยังเข้าดู /life ได้ปกติ',
+  },
+  {
+    key: 'earthEnergyEnabled',
+    label: 'แร่ธาตุธรรมชาติ, รายการโปรด & ตะกร้าสินค้า',
+    pathHint: '/earth-energy, /account/cart',
+    mode: 'hide',
+    description:
+      'เมื่อปิด จะซ่อนเมนูแร่ธาตุ ไอคอนตะกร้า/หัวใจ และหน้าสินค้าจากผู้ใช้ทั่วไป (Admin ยังเห็นและเข้าจัดการได้)',
+  },
+  {
+    key: 'workshopsEnabled',
+    label: 'Workshops & กิจกรรม',
+    pathHint: '/workshops',
+    mode: 'hide',
+    description:
+      'เมื่อปิด จะซ่อนเมนูและส่วน Workshops จากผู้ใช้ทั่วไป (Admin ยังเห็นและเข้าจัดการได้)',
+  },
+  {
+    key: 'toolsEnabled',
+    label: 'เครื่องมือคำนวณการเงิน & ภาษี',
+    pathHint: '/tools, /tax, /tools/retirement-budget',
+    mode: 'hide',
+    description:
+      'เมื่อปิด จะซ่อนเมนูเครื่องมือคำนวณและหน้าคำนวณทั้งหมดจากผู้ใช้ทั่วไป (Admin ยังเข้าทดสอบได้)',
+  },
+  {
+    key: 'nonLifeEnabled',
+    label: 'ประกันวินาศภัย & คุ้มครองทรัพย์สิน',
+    pathHint: '/non-life',
+    mode: 'hide',
+    description:
+      'เมื่อปิด จะซ่อนเมนูและหน้าประกันวินาศภัยจากผู้ใช้ทั่วไป (Admin ยังเข้าดูและจัดการแผนได้)',
+  },
+  {
+    key: 'journalEnabled',
+    label: 'วารสาร & บทความ',
+    pathHint: '/journal',
+    mode: 'hide',
+    description:
+      'เมื่อปิด จะซ่อนเมนูบทความและหน้าวารสารจากผู้ใช้ทั่วไป (Admin ยังเข้าอ่านและพรีวิวได้)',
+  },
+];
 
 // Deep merge helper
 export function deepMerge(target, source) {

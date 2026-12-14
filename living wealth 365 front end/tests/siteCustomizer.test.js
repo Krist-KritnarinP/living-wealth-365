@@ -42,7 +42,7 @@ describe('Site Customizer Configuration & Path Helpers', () => {
       DEFAULT_SITE_CONTENT,
       'gateways.living.title'
     );
-    assert.equal(gateway1Title, 'Living (วิถีชีวิต)');
+    assert.equal(gateway1Title, 'วิถีชีวิตและสุขภาพ');
 
     const fallbackVal = getByPath(
       DEFAULT_SITE_CONTENT,

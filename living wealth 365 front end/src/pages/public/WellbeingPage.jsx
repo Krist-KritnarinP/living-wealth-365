@@ -49,7 +49,7 @@ export default function WellbeingPage() {
               <EditableText
                 fieldKey="pages.wellbeing.badge"
                 label="ป้ายหัวข้อหน้า Wellbeing"
-                fallback="PILLAR 3: WELLBEING & LONGEVITY • สุขภาพระดับเซลล์"
+                fallback="เสาหลักที่ 3 • สุขภาพระดับเซลล์และอายุวัฒนะ"
               />
             </div>
 

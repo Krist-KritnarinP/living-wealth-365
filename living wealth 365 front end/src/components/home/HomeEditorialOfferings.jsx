@@ -4,6 +4,7 @@ import { ROUTES } from '../../constants/routes';
 import FramedImage from '../common/FramedImage';
 import ProductCard from '../mutelu/ProductCard';
 import EditableText from '../common/EditableText';
+import { useAuth } from '../../context/AuthContext';
 
 export default function HomeEditorialOfferings({
   posts = [],
@@ -11,12 +12,20 @@ export default function HomeEditorialOfferings({
   content,
   onSelectProduct,
 }) {
+  const { currentUser } = useAuth();
+  const isAdmin = currentUser?.role === 'ADMIN';
+  const journalEnabled = content?.features?.journalEnabled !== false;
+  const workshopsEnabled = content?.features?.workshopsEnabled !== false;
+  const nonLifeEnabled = content?.features?.nonLifeEnabled !== false;
+  const earthEnergyEnabled = content?.features?.earthEnergyEnabled !== false;
+
   const featuredPosts = posts.filter((p) => p.published).slice(0, 3);
   const curatedProducts = products.filter((p) => p.isActive).slice(0, 3);
 
   return (
     <div id="explore" className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 space-y-20 lg:space-y-24 scroll-mt-24">
       {/* 1. OPEN EDITORIAL ARTICLES (Free Knowledge First — Minimal Framing) */}
+      {(journalEnabled || isAdmin) && (
       <section aria-labelledby="home-journal-heading" className="w-full space-y-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-base-300/60 pb-5">
           <div className="space-y-1.5">
@@ -27,6 +36,11 @@ export default function HomeEditorialOfferings({
                 label="ป้ายหมวดบทความหน้าแรก"
                 fallback="บทความ & แนวคิดเพื่อการวางแผนชีวิต"
               />
+              {!journalEnabled && isAdmin && (
+                <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 text-[10px] font-black">
+                  ซ่อนจาก User
+                </span>
+              )}
             </div>
             <h2 id="home-journal-heading" className="editorial-display text-2xl sm:text-3xl lg:text-4xl font-bold text-primary">
               <EditableText
@@ -93,6 +107,7 @@ export default function HomeEditorialOfferings({
           </div>
         )}
       </section>
+      )}
 
       {/* 2. SOFT DISCOVERY OF OFFERINGS (Workshops -> Wealth/AIA -> Minerals) */}
       <section aria-labelledby="home-offerings-heading" className="w-full space-y-12">
@@ -116,6 +131,7 @@ export default function HomeEditorialOfferings({
         {/* Offering A & B: Clean Alternating Open Editorial Split (No Hard 4-Box Bento) */}
         <div className="divide-y divide-base-300/60">
           {/* 01: Workshops */}
+          {(workshopsEnabled || isAdmin) && (
           <div className="pb-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
             <div className="lg:col-span-7 space-y-3">
               <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-secondary">
@@ -125,6 +141,11 @@ export default function HomeEditorialOfferings({
                   label="ป้ายหมวดเวิร์กชอป"
                   fallback="เวิร์กชอปองค์กร & กลุ่มเล็ก"
                 />
+                {!workshopsEnabled && isAdmin && (
+                  <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 text-[10px] font-black">
+                    ซ่อนจาก User
+                  </span>
+                )}
               </div>
               <h3 className="editorial-display text-2xl sm:text-3xl font-bold text-primary">
                 <EditableText
@@ -164,6 +185,7 @@ export default function HomeEditorialOfferings({
               />
             </div>
           </div>
+          )}
 
           {/* 02: Wealth & AIA Protection */}
           <div className="py-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
@@ -204,18 +226,25 @@ export default function HomeEditorialOfferings({
                   />
                   <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                 </Link>
-                <Link
-                  to={ROUTES.NON_LIFE}
-                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-sm sm:text-base font-bold text-primary hover:bg-[#FFB53B] hover:text-[#332100] transition-colors"
-                >
-                  <EditableText
-                    fieldKey="home.offerings.wealth.cta2"
-                    label="ปุ่มประกันวินาศภัย"
-                    fallback="ประกันวินาศภัย (รถยนต์ บ้าน & เดินทาง)"
-                    maxLengthHint={38}
-                  />
-                  <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-                </Link>
+                {(nonLifeEnabled || isAdmin) && (
+                  <Link
+                    to={ROUTES.NON_LIFE}
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-sm sm:text-base font-bold text-primary hover:bg-[#FFB53B] hover:text-[#332100] transition-colors"
+                  >
+                    <EditableText
+                      fieldKey="home.offerings.wealth.cta2"
+                      label="ปุ่มประกันวินาศภัย"
+                      fallback="ประกันวินาศภัย (รถยนต์ บ้าน & เดินทาง)"
+                      maxLengthHint={38}
+                    />
+                    {!nonLifeEnabled && isAdmin && (
+                      <span className="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 text-[9px] font-black">
+                        ซ่อน
+                      </span>
+                    )}
+                    <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  </Link>
+                )}
               </div>
             </div>
 
@@ -245,6 +274,7 @@ export default function HomeEditorialOfferings({
           </div>
 
           {/* 03: Curated Minerals (Earth & Energy) */}
+          {(earthEnergyEnabled || isAdmin) && (
           <div className="pt-10 space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div className="space-y-1.5 max-w-2xl">
@@ -255,6 +285,11 @@ export default function HomeEditorialOfferings({
                     label="ป้ายหมวดแร่ธาตุหน้าแรก"
                     fallback="แร่ธาตุธรรมชาติ & งานคัดสรร"
                   />
+                  {!earthEnergyEnabled && isAdmin && (
+                    <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 text-[10px] font-black">
+                      ซ่อนจาก User
+                    </span>
+                  )}
                 </div>
                 <h3 className="editorial-display text-2xl sm:text-3xl font-bold text-primary">
                   <EditableText
@@ -291,6 +326,7 @@ export default function HomeEditorialOfferings({
               </div>
             )}
           </div>
+          )}
         </div>
       </section>
     </div>

@@ -100,9 +100,9 @@
    - **Executive / Board Summary (Aggregated Analytics)**: ยอดผู้เข้าชมเว็บทั้งหมด (Visits / Unique Sessions), สัดส่วนผู้สมัครสมาชิก vs ผู้เยี่ยมชมทั่วไป (Conversion Rate), ระยะเวลาเฉลี่ยบนเว็บ (Avg. Session Duration), หน้าที่เข้าชมสูงสุด, จำนวนครั้งที่เข้าใช้งาน
    - **Member Directory & Activity (RBAC Admin-Only)**: รายชื่อสมาชิกที่สมัครเข้ามา, ข้อมูลเบื้องต้น (ชื่อ, อีเมล, วันที่สมัคร, จำนวนครั้งที่ล็อกอิน, ใช้งานล่าสุด, ระยะเวลาใช้งานรวม, หน้า/ฟีเจอร์ที่เข้าใช้)
    - **PDPA Compliance Guardrails**: เพิ่ม Cookie Consent Banner + หน้า Privacy Policy แจ้งวัตถุประสงค์การเก็บสถิติการใช้งาน, แยก Anonymous Session สำหรับ Guest vs Member Activity สำหรับผู้สมัครที่ยินยอม, Mask ข้อมูลอ่อนไหว และจำกัดสิทธิ์เฉพาะ Admin
-2. **Thai-First Base Copy Standardization**:
-   - ปรับภาษา Base หลักทั้งเว็บให้เป็น **ภาษาไทยที่อ่านง่ายเป็นธรรมชาติ** (เหมาะกับกลุ่มวัย 30–70 ปี)
-   - คงภาษาอังกฤษเฉพาะคำที่ควรเป็นภาษาอังกฤษ (ชื่อแบรนด์ `Living Wealth 365`, `AIA`, คำศัพท์เฉพาะ/เทคนิค เช่น `Healthspan`, `Unit Linked`, `Workshops`, `PDPA`, `SiO₂`) และตัดหัวข้อ/ป้ายภาษาอังกฤษเกินจำเป็นออก (เช่น `PILLAR 1: ...`, `NON-LIFE INSURANCE & ASSET PROTECTION` ที่ไม่จำเป็นต้องโชว์เป็นอังกฤษล้วน)
-3. **Admin Feature Visibility Controls (Hide from Users, Visible to Admin)**:
-   - เพิ่มสวิตช์เปิด/ปิดการแสดงผลรายฟีเจอร์ใน **Admin → ปรับแต่งหน้าเว็บ (`SiteConfig`)** เช่น แร่ธาตุ & ตะกร้าสินค้า, เวิร์กชอป, เครื่องมือคำนวณ, ประกันวินาศภัย, วารสาร
-   - เมื่อปิด: ซ่อนจากเมนูและการ์ดสำหรับ Guest/Customer ทั้งหมด แต่ **Admin ที่ล็อกอินยังเห็นและเข้าไปจัดการ/พรีวิวได้ปกติ** พร้อมป้าย `[ซ่อนจาก User อยู่]`
+2. **Thai-First Base Copy Standardization** *(✅ Completed Dec 14, 2026)*:
+   - ปรับภาษา Base หลักทั้งเว็บให้เป็น **ภาษาไทยที่อ่านง่ายเป็นธรรมชาติ** (เหมาะกับกลุ่มวัย 30–70 ปี) ครบทุกหน้าสาธารณะ, Navbar (`เกี่ยวกับเรา`), Footer, `blogMeta.js`, และ `siteCustomizerDefaults.js`
+   - คงภาษาอังกฤษเฉพาะคำที่ควรเป็นภาษาอังกฤษ (`Living Wealth 365`, `AIA`, `Healthspan`, `Lifespan`, `Unit Linked`, `Workshops`, `Life Map`, `PDPA`, `SiO₂`)
+3. **Admin Feature Visibility Controls (Hide from Users, Visible to Admin)** *(✅ Completed Dec 14, 2026)*:
+   - ครบทั้ง 6 ฟีเจอร์ใน **Admin → ปรับแต่งหน้าเว็บ (`SiteConfig`)**: `lifeMapEnabled` (SOON), `earthEnergyEnabled` (แร่ธาตุ/รายการโปรด/ตะกร้า), `workshopsEnabled`, `toolsEnabled`, `nonLifeEnabled`, `journalEnabled`
+   - เมื่อปิด: ซ่อนจาก Navbar, Footer, หน้าแรก และบล็อกเข้า URL ตรงด้วย `<FeatureGate>` สำหรับ Guest/Customer แต่ **Admin ที่ล็อกอินยังเห็นและเข้าจัดการ/พรีวิวได้ปกติ** พร้อมป้าย `[ซ่อนจาก User]` และแถบแจ้งเตือนด้านบน

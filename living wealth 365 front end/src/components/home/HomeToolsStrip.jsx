@@ -28,6 +28,7 @@ export default function HomeToolsStrip({ plans = [] }) {
   const { content } = useSiteCustomizer();
   const isAdmin = currentUser?.role === 'ADMIN';
   const lifeMapEnabled = Boolean(content?.features?.lifeMapEnabled);
+  const toolsEnabled = content?.features?.toolsEnabled !== false;
   const [activeTab, setActiveTab] = useState('retirement');
 
   // Lightweight state for instant 10-second micro previews
@@ -60,6 +61,10 @@ export default function HomeToolsStrip({ plans = [] }) {
       .slice(0, 3);
   }, [plans, budgetTier]);
 
+  if (!toolsEnabled && !isAdmin) {
+    return null;
+  }
+
   return (
     <section
       id="lifemap"
@@ -70,12 +75,17 @@ export default function HomeToolsStrip({ plans = [] }) {
         {/* Header + Apple Liquid Glass Segmented Control */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-base-300/50 pb-5">
           <div className="space-y-1">
-            <h2 id="quick-tools-heading" className="editorial-display text-xl sm:text-2xl font-bold text-primary">
+            <h2 id="quick-tools-heading" className="editorial-display text-xl sm:text-2xl font-bold text-primary flex flex-wrap items-center gap-2">
               <EditableText
                 fieldKey="home.tools.title"
                 label="หัวข้อแถบเครื่องมือหน้าแรก"
                 fallback="ทดลองประเมินตัวเลขของคุณเบื้องต้น"
               />
+              {!toolsEnabled && isAdmin && (
+                <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 text-[10px] font-black">
+                  ซ่อนจาก User
+                </span>
+              )}
             </h2>
             <p className="text-sm text-base-content/75">
               <EditableText

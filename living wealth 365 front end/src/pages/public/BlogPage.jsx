@@ -54,7 +54,7 @@ export default function BlogPage() {
         <div className="w-full rounded-3xl zen-surface p-6 sm:p-10 lg:p-12 text-center space-y-5">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/25 text-primary text-xs sm:text-sm font-black shadow-xs">
             <BookOpen className="w-4 h-4 text-secondary shrink-0" />
-            <span>KNOWLEDGE HUB & TAX STRATEGY</span>
+            <span>คลังความรู้และการวางแผนภาษี</span>
           </div>
 
           <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black text-primary leading-tight">

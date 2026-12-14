@@ -37,7 +37,7 @@ export default function AboutPage() {
               <EditableText
                 fieldKey="pages.about.badge"
                 label="ป้ายหัวข้อหน้า About"
-                fallback="PILLAR 7: ABOUT US & PHILOSOPHY • ปรัชญาและเพื่อนร่วมทาง"
+                fallback="เกี่ยวกับเรา • ปรัชญาและเพื่อนร่วมทาง"
               />
             </div>
 
@@ -230,7 +230,7 @@ export default function AboutPage() {
           <div className="text-center space-y-2">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 border border-primary/25 text-primary text-xs font-black tracking-wide shadow-xs">
               <Heart className="w-3.5 h-3.5 text-secondary shrink-0" />
-              <span>LET'S TALK • นัดหมายสนทนา (ฟรี)</span>
+              <span>นัดหมายสนทนาส่วนตัว (ฟรี)</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-black text-primary">
               มีเรื่องชีวิตหรือการเงินที่อยากพูดคุยกับเราไหม?

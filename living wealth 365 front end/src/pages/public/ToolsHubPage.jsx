@@ -51,7 +51,7 @@ export default function ToolsHubPage() {
             <EditableText
               fieldKey="pages.tools.badge"
               label="ป้ายหัวข้อหน้าศูนย์รวมเครื่องมือ"
-              fallback="LW365 FINANCIAL PLANNING TOOLS"
+              fallback="ศูนย์รวมเครื่องมือวางแผนชีวิตและการเงิน"
             />
           </div>
 

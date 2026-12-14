@@ -86,7 +86,7 @@ export default function LifePage() {
               <EditableText
                 fieldKey="pages.life.badge"
                 label="ป้ายหัวข้อหน้า Life"
-                fallback="PILLAR 1: LIFE & LIVING • การออกแบบชีวิต"
+                fallback="เสาหลักที่ 1 • การออกแบบชีวิตและสมดุล 6 มิติ"
               />
             </div>
 

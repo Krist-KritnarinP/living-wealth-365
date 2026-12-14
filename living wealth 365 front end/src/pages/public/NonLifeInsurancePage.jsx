@@ -117,7 +117,7 @@ export default function NonLifeInsurancePage() {
               <EditableText
                 fieldKey="pages.nonLife.badge"
                 label="ป้ายหัวข้อหน้าประกันวินาศภัย"
-                fallback="NON-LIFE INSURANCE & ASSET PROTECTION"
+                fallback="ประกันวินาศภัย & คุ้มครองทรัพย์สิน"
               />
             </div>
 
@@ -232,7 +232,7 @@ export default function NonLifeInsurancePage() {
         <div className="flex flex-col gap-4 border-b border-base-300/60 pb-5">
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-secondary">
-              COMPARE NON-LIFE PLANS
+              เปรียบเทียบแผนประกันวินาศภัย
             </span>
             <h2 className="text-2xl sm:text-3xl font-black text-primary mt-1">
               แผนประกันวินาศภัยแนะนำ ({filteredPlans.length})
@@ -324,7 +324,7 @@ export default function NonLifeInsurancePage() {
           <div className="text-center max-w-2xl mx-auto space-y-2">
             <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 border border-primary/25 text-primary text-xs font-black shadow-xs">
               <Shield className="w-3.5 h-3.5 text-secondary shrink-0" />
-              <span>NON-LIFE QUOTE &amp; COMPARISON</span>
+              <span>ขอใบเสนอราคา &amp; เปรียบเทียบแผน</span>
             </span>
             <h2 className="text-2xl sm:text-3xl font-black text-primary">
               ขอคำปรึกษา &amp; ประเมินเบี้ยประกันวินาศภัย

@@ -12,6 +12,11 @@ export default function Footer() {
   const { currentUser } = useAuth();
   const isAdmin = currentUser?.role === 'ADMIN';
   const lifeMapEnabled = Boolean(content?.features?.lifeMapEnabled);
+  const earthEnergyEnabled = content?.features?.earthEnergyEnabled !== false;
+  const workshopsEnabled = content?.features?.workshopsEnabled !== false;
+  const toolsEnabled = content?.features?.toolsEnabled !== false;
+  const nonLifeEnabled = content?.features?.nonLifeEnabled !== false;
+  const journalEnabled = content?.features?.journalEnabled !== false;
 
   return (
     <footer className="w-full mt-20 border-t border-base-300/40 zen-surface">
@@ -49,18 +54,18 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Col 2: Living Gateway (วิถีชีวิต) */}
+          {/* Col 2: วิถีชีวิต */}
           <div className="space-y-3">
             <h4 className="text-base font-bold text-primary tracking-wide flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-secondary" />
-              <span>วิถีชีวิต (Living)</span>
+              <span>วิถีชีวิต</span>
             </h4>
             <ul className="space-y-2 text-sm text-base-content/80">
               <li>
                 {!lifeMapEnabled && !isAdmin ? (
                   <span className="text-base-content/45 cursor-not-allowed select-none flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-base-content/35"></span>
-                    <span>Life: สมดุลชีวิต 6 มิติ (Life Map)</span>
+                    <span>สมดุลชีวิต 6 มิติ (Life Map)</span>
                     <span className="px-1.5 py-0.5 rounded-full bg-base-300 text-base-content/70 text-[9px] font-black tracking-wider">
                       SOON
                     </span>
@@ -71,7 +76,7 @@ export default function Footer() {
                     className="hover:text-primary transition-colors flex items-center gap-1.5"
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                    <span>Life: สมดุลชีวิต 6 มิติ (Life Map)</span>
+                    <span>สมดุลชีวิต 6 มิติ (Life Map)</span>
                     {!lifeMapEnabled && isAdmin && (
                       <span className="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 text-[9px] font-black">
                         SOON • Admin
@@ -86,44 +91,60 @@ export default function Footer() {
                   className="hover:text-primary transition-colors flex items-center gap-1.5"
                 >
                   <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                  Wellbeing: วิทยาศาสตร์ Longevity & สุขภาพ
+                  วิทยาศาสตร์อายุวัฒนะ &amp; สุขภาพ
                 </Link>
               </li>
-              <li>
-                <Link
-                  to={ROUTES.EARTH_ENERGY}
-                  className="hover:text-primary transition-colors flex items-center gap-1.5"
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                  Earth & Energy: แร่ธาตุธรรมชาติ & พลังจักระ
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/earth-energy"
-                  className="hover:text-primary transition-colors flex items-center gap-1.5"
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                  วิเคราะห์แร่ธาตุธรรมชาติประจำวันเกิด
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to={ROUTES.WORKSHOPS}
-                  className="hover:text-primary transition-colors flex items-center gap-1.5"
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                  Workshops & Experiences (เวิร์กชอป)
-                </Link>
-              </li>
+              {(earthEnergyEnabled || isAdmin) && (
+                <>
+                  <li>
+                    <Link
+                      to={ROUTES.EARTH_ENERGY}
+                      className="hover:text-primary transition-colors flex items-center gap-1.5"
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                      <span>แร่ธาตุธรรมชาติ &amp; พลังจักระ</span>
+                      {!earthEnergyEnabled && isAdmin && (
+                        <span className="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 text-[9px] font-black">
+                          ซ่อน
+                        </span>
+                      )}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      to="/earth-energy"
+                      className="hover:text-primary transition-colors flex items-center gap-1.5"
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                      วิเคราะห์แร่ธาตุธรรมชาติประจำวันเกิด
+                    </Link>
+                  </li>
+                </>
+              )}
+              {(workshopsEnabled || isAdmin) && (
+                <li>
+                  <Link
+                    to={ROUTES.WORKSHOPS}
+                    className="hover:text-primary transition-colors flex items-center gap-1.5"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                    <span>Workshops &amp; กิจกรรมเวิร์กชอป</span>
+                    {!workshopsEnabled && isAdmin && (
+                      <span className="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 text-[9px] font-black">
+                        ซ่อน
+                      </span>
+                    )}
+                  </Link>
+                </li>
+              )}
             </ul>
           </div>
 
-          {/* Col 3: Learning Gateway (ความรู้ & การเงิน) */}
+          {/* Col 3: ความรู้ & การเงิน */}
           <div className="space-y-3">
             <h4 className="text-base font-bold text-primary tracking-wide flex items-center gap-2">
               <Compass className="w-4 h-4 text-secondary" />
-              <span>การเรียนรู้ (Learning)</span>
+              <span>ความรู้ &amp; การเงิน</span>
             </h4>
             <ul className="space-y-2 text-sm text-base-content/80">
               <li>
@@ -132,53 +153,74 @@ export default function Footer() {
                   className="hover:text-primary transition-colors flex items-center gap-1.5"
                 >
                   <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                  Wealth: ประกันชีวิต AIA & สถาปัตยกรรมการเงิน
+                  ประกันชีวิต AIA &amp; สถาปัตยกรรมการเงิน
                 </Link>
               </li>
-              <li>
-                <Link
-                  to={ROUTES.NON_LIFE}
-                  className="hover:text-primary transition-colors flex items-center gap-1.5"
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                  Non-Life: ประกันวินาศภัย รถยนต์ บ้าน &amp; เดินทาง
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to={ROUTES.TAX}
-                  className="hover:text-primary transition-colors flex items-center gap-1.5"
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                  เครื่องคำนวณและวางแผนภาษี 2568
-                </Link>
-              </li>
+              {(nonLifeEnabled || isAdmin) && (
+                <li>
+                  <Link
+                    to={ROUTES.NON_LIFE}
+                    className="hover:text-primary transition-colors flex items-center gap-1.5"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                    <span>ประกันวินาศภัย รถยนต์ บ้าน &amp; เดินทาง</span>
+                    {!nonLifeEnabled && isAdmin && (
+                      <span className="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 text-[9px] font-black">
+                        ซ่อน
+                      </span>
+                    )}
+                  </Link>
+                </li>
+              )}
+              {(toolsEnabled || isAdmin) && (
+                <li>
+                  <Link
+                    to={ROUTES.TAX}
+                    className="hover:text-primary transition-colors flex items-center gap-1.5"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                    <span>เครื่องคำนวณและวางแผนภาษี 2568</span>
+                    {!toolsEnabled && isAdmin && (
+                      <span className="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 text-[9px] font-black">
+                        ซ่อน
+                      </span>
+                    )}
+                  </Link>
+                </li>
+              )}
               <li>
                 <Link
                   to={ROUTES.INNER_LIFE}
                   className="hover:text-primary transition-colors flex items-center gap-1.5"
                 >
                   <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                  Inner Life: ศิลปะแห่งความเงียบสงบ
+                  โลกภายใน &amp; ศิลปะแห่งความเงียบสงบ
                 </Link>
               </li>
-              <li>
-                <Link
-                  to={ROUTES.JOURNAL}
-                  className="hover:text-primary transition-colors flex items-center gap-1.5"
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                  Journal & บันทึกความคิดทีมงาน Living Wealth 365: วารสารความคิด
-                </Link>
-              </li>
+              {(journalEnabled || isAdmin) && (
+                <li>
+                  <Link
+                    to={ROUTES.JOURNAL}
+                    className="hover:text-primary transition-colors flex items-center gap-1.5"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                    <span>วารสาร &amp; บันทึกความคิดทีมงาน Living Wealth 365</span>
+                    {!journalEnabled && isAdmin && (
+                      <span className="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 text-[9px] font-black">
+                        ซ่อน
+                      </span>
+                    )}
+                  </Link>
+                </li>
+              )}
             </ul>
           </div>
 
-          {/* Col 4: Connecting & Let's Talk */}
+          {/* Col 4: ติดต่อเรา */}
           <div className="space-y-3">
             <h4 className="text-base font-bold text-primary tracking-wide flex items-center gap-2">
               <HeartHandshake className="w-4 h-4 text-secondary" />
-              <span>เพื่อนร่วมทาง (Connecting)</span>
+              <span>เพื่อนร่วมทาง &amp; ติดต่อเรา</span>
             </h4>
             <div className="space-y-2.5 text-sm text-base-content/80">
               <div className="flex items-center gap-2">

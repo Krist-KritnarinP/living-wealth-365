@@ -41,6 +41,11 @@ export default function Navbar() {
   const { content } = useSiteCustomizer();
   const isAdmin = currentUser?.role === 'ADMIN';
   const lifeMapEnabled = Boolean(content?.features?.lifeMapEnabled);
+  const earthEnergyEnabled = content?.features?.earthEnergyEnabled !== false;
+  const workshopsEnabled = content?.features?.workshopsEnabled !== false;
+  const toolsEnabled = content?.features?.toolsEnabled !== false;
+  const nonLifeEnabled = content?.features?.nonLifeEnabled !== false;
+  const journalEnabled = content?.features?.journalEnabled !== false;
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(null);
@@ -82,8 +87,8 @@ export default function Navbar() {
     return location.pathname.startsWith(path);
   };
 
-  // Intuitive Dropdown Menus: หน้าแรก | บทความ | เครื่องมือ | สินค้า & บริการ | Workshops | About
-  const menuGroups = [
+  // Intuitive Dropdown Menus: หน้าแรก | บทความ | เครื่องมือ | สินค้า & บริการ | Workshops | เกี่ยวกับเรา
+  const rawMenuGroups = [
     {
       id: 'articles',
       title: language === 'th' ? 'บทความ' : 'Articles',
@@ -94,6 +99,7 @@ export default function Navbar() {
           desc: language === 'th' ? 'ซีรีส์เกษียณ 36 ตอน ภาษี และบันทึกจาก ทีมงาน Living Wealth 365' : 'Retirement 36 series, tax insights & founder notes',
           path: ROUTES.JOURNAL,
           icon: Feather,
+          hiddenForUser: !journalEnabled,
         },
         {
           label: language === 'th' ? 'สมดุลชีวิต 6 มิติ (Life Map)' : 'Life Map (6 Dimensions)',
@@ -103,7 +109,7 @@ export default function Navbar() {
           comingSoon: !lifeMapEnabled,
         },
         {
-          label: language === 'th' ? 'สุขภาพ & โลกภายใน (Wellbeing)' : 'Wellbeing & Longevity',
+          label: language === 'th' ? 'สุขภาพ & โลกภายใน' : 'Wellbeing & Longevity',
           desc: language === 'th' ? 'ศาสตร์ชะลอวัย สุขภาพกาย และการฝึกจิตใจให้สงบ' : 'Longevity, sleep recovery & inner stillness',
           path: ROUTES.WELLBEING,
           icon: Activity,
@@ -114,24 +120,28 @@ export default function Navbar() {
       id: 'tools',
       title: language === 'th' ? 'เครื่องมือ' : 'Tools',
       icon: Calculator,
+      hiddenForUser: !toolsEnabled,
       items: [
         {
           label: language === 'th' ? 'ศูนย์รวมเครื่องมือทั้งหมด' : 'All Financial Tools Hub',
-          desc: language === 'th' ? 'เครื่องคำนวณและชุดวางแผนชีวิตการเงินของ LW365 ทั้งหมด' : 'Explore the complete LW365 financial tools suite',
+          desc: language === 'th' ? 'เครื่องคำนวณและชุดวางแผนชีวิตการเงินของ Living Wealth 365 ทั้งหมด' : 'Explore the complete Living Wealth 365 financial tools suite',
           path: ROUTES.TOOLS,
           icon: Brain,
+          hiddenForUser: !toolsEnabled,
         },
         {
           label: language === 'th' ? 'คำนวณงบและแผนเกษียณ' : 'Retirement Budget & Planner',
           desc: language === 'th' ? 'สำรวจค่าใช้จ่ายหลังเกษียณ เงินเฟ้อ และกราฟเงินสะสม' : 'Plan retirement expenses, inflation & projection',
           path: ROUTES.TOOL_RETIREMENT_BUDGET,
           icon: Wallet,
+          hiddenForUser: !toolsEnabled,
         },
         {
           label: language === 'th' ? 'คำนวณภาษี 2568' : 'Tax Calculator 2025',
           desc: language === 'th' ? 'ประเมินฐานภาษีบุคคลธรรมดาและสิทธิลดหย่อนประจำปี' : 'Personal income tax & deduction estimator',
           path: ROUTES.TAX,
           icon: Calculator,
+          hiddenForUser: !toolsEnabled,
         },
       ],
     },
@@ -151,16 +161,26 @@ export default function Navbar() {
           desc: language === 'th' ? 'ประกันรถยนต์ บ้าน อัคคีภัย เดินทาง อุบัติเหตุ และทรัพย์สินธุรกิจ' : 'Motor, home, fire, travel, PA & business asset coverage',
           path: ROUTES.NON_LIFE,
           icon: Umbrella,
+          hiddenForUser: !nonLifeEnabled,
         },
         {
           label: language === 'th' ? 'แร่ธาตุ & หินธรรมชาติคัดสรร' : 'Curated Minerals & Crystals',
           desc: language === 'th' ? 'แคตตาล็อกแร่ธาตุ SiO₂ และหินธรรมชาติคัดสรรประจำวันเกิด' : 'Curated mineralogy & natural crystals',
           path: ROUTES.EARTH_ENERGY,
           icon: Gem,
+          hiddenForUser: !earthEnergyEnabled,
         },
       ],
     },
   ];
+
+  const menuGroups = rawMenuGroups
+    .filter((gw) => isAdmin || !gw.hiddenForUser)
+    .map((gw) => ({
+      ...gw,
+      items: gw.items.filter((item) => isAdmin || !item.hiddenForUser),
+    }))
+    .filter((gw) => gw.items.length > 0);
 
   return (
     <header className="w-full px-3 sm:px-6 xl:px-6 2xl:px-12 py-2.5 sm:py-3 sticky top-0 z-40" ref={navRef}>
@@ -276,6 +296,11 @@ export default function Navbar() {
                                   SOON • Admin
                                 </span>
                               )}
+                              {item.hiddenForUser && isAdmin && (
+                                <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 border border-amber-500/35 text-[10px] font-black tracking-wider shrink-0">
+                                  ซ่อนจาก User
+                                </span>
+                              )}
                             </div>
                             <p className="text-xs zen-muted leading-relaxed mt-0.5 font-normal">
                               {item.desc}
@@ -291,20 +316,27 @@ export default function Navbar() {
           })}
 
           {/* 4th Menu: Workshops */}
-          <Link
-            to={ROUTES.WORKSHOPS}
-            onClick={() => setOpenDropdown(null)}
-            className={`px-2.5 2xl:px-3.5 py-1.5 rounded-full text-[13px] 2xl:text-sm font-semibold flex items-center gap-1 2xl:gap-1.5 whitespace-nowrap shrink-0 transition-[background-color,color,transform] duration-200 ${
-              isActive(ROUTES.WORKSHOPS)
-                ? 'bg-primary/14 text-primary font-bold shadow-xs'
-                : 'text-base-content/85 hover:bg-white/40 hover:text-primary'
-            }`}
-          >
-            <Presentation className="w-4 h-4 opacity-75 shrink-0" />
-            <span>Workshops</span>
-          </Link>
+          {(workshopsEnabled || isAdmin) && (
+            <Link
+              to={ROUTES.WORKSHOPS}
+              onClick={() => setOpenDropdown(null)}
+              className={`px-2.5 2xl:px-3.5 py-1.5 rounded-full text-[13px] 2xl:text-sm font-semibold flex items-center gap-1 2xl:gap-1.5 whitespace-nowrap shrink-0 transition-[background-color,color,transform] duration-200 ${
+                isActive(ROUTES.WORKSHOPS)
+                  ? 'bg-primary/14 text-primary font-bold shadow-xs'
+                  : 'text-base-content/85 hover:bg-white/40 hover:text-primary'
+              }`}
+            >
+              <Presentation className="w-4 h-4 opacity-75 shrink-0" />
+              <span>Workshops</span>
+              {!workshopsEnabled && isAdmin && (
+                <span className="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 text-[9px] font-black">
+                  ซ่อน
+                </span>
+              )}
+            </Link>
+          )}
 
-          {/* 5th Menu: About */}
+          {/* 5th Menu: เกี่ยวกับเรา */}
           <Link
             to={ROUTES.ABOUT}
             onClick={() => setOpenDropdown(null)}
@@ -315,46 +347,50 @@ export default function Navbar() {
             }`}
           >
             <Info className="w-4 h-4 opacity-75 shrink-0" />
-            <span>About</span>
+            <span>{language === 'th' ? 'เกี่ยวกับเรา' : 'About'}</span>
           </Link>
         </div>
 
         {/* Action Items */}
         <div className="flex items-center gap-1 2xl:gap-1.5 shrink-0">
           {/* Shopping Cart Button */}
-          <button
-            type="button"
-            id="nav-cart-btn"
-            onClick={openCart}
-            className="btn btn-ghost btn-circle btn-sm 2xl:btn-md relative"
-            title="ตะกร้าสินค้า"
-            aria-label="เปิดตะกร้าสินค้า"
-          >
-            <ShoppingBag className="w-4 h-4 2xl:w-5 2xl:h-5 text-primary" />
-            {cartCount > 0 && (
-              <span className="badge badge-xs badge-secondary text-secondary-content absolute -top-1 -right-1 font-bold text-[10px] min-w-5 h-5 flex items-center justify-center p-0 shadow-xs">
-                {cartCount}
-              </span>
-            )}
-          </button>
+          {(earthEnergyEnabled || isAdmin) && (
+            <button
+              type="button"
+              id="nav-cart-btn"
+              onClick={openCart}
+              className="btn btn-ghost btn-circle btn-sm 2xl:btn-md relative"
+              title="ตะกร้าสินค้า"
+              aria-label="เปิดตะกร้าสินค้า"
+            >
+              <ShoppingBag className="w-4 h-4 2xl:w-5 2xl:h-5 text-primary" />
+              {cartCount > 0 && (
+                <span className="badge badge-xs badge-secondary text-secondary-content absolute -top-1 -right-1 font-bold text-[10px] min-w-5 h-5 flex items-center justify-center p-0 shadow-xs">
+                  {cartCount}
+                </span>
+              )}
+            </button>
+          )}
 
           {/* Wishlist Icon */}
-          <Link
-            to={currentUser ? ROUTES.ACCOUNT_WISHLIST : ROUTES.EARTH_ENERGY}
-            className="btn btn-ghost btn-circle btn-sm 2xl:btn-md relative hidden sm:inline-flex"
-            title={t('savedWishlist')}
-          >
-            <Heart
-              className={`w-4 h-4 2xl:w-5 2xl:h-5 ${
-                wishlist.length > 0 ? 'text-error fill-error' : 'text-base-content/75'
-              }`}
-            />
-            {wishlist.length > 0 && (
-              <span className="badge badge-xs badge-error absolute -top-1 -right-1 font-bold text-[10px] w-5 h-5 flex items-center justify-center p-0 text-white">
-                {wishlist.length}
-              </span>
-            )}
-          </Link>
+          {(earthEnergyEnabled || isAdmin) && (
+            <Link
+              to={currentUser ? ROUTES.ACCOUNT_WISHLIST : ROUTES.EARTH_ENERGY}
+              className="btn btn-ghost btn-circle btn-sm 2xl:btn-md relative hidden sm:inline-flex"
+              title={t('savedWishlist')}
+            >
+              <Heart
+                className={`w-4 h-4 2xl:w-5 2xl:h-5 ${
+                  wishlist.length > 0 ? 'text-error fill-error' : 'text-base-content/75'
+                }`}
+              />
+              {wishlist.length > 0 && (
+                <span className="badge badge-xs badge-error absolute -top-1 -right-1 font-bold text-[10px] w-5 h-5 flex items-center justify-center p-0 text-white">
+                  {wishlist.length}
+                </span>
+              )}
+            </Link>
+          )}
 
           {/* Bilingual Switcher (TH / EN) */}
           <button
@@ -528,6 +564,10 @@ export default function Navbar() {
                         <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 border border-amber-500/35 text-[9px] font-black">
                           SOON • Admin
                         </span>
+                      ) : item.hiddenForUser && isAdmin ? (
+                        <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 border border-amber-500/35 text-[9px] font-black">
+                          ซ่อนจาก User
+                        </span>
                       ) : item.badge ? (
                         <span className="badge badge-xs badge-secondary text-[9px] font-bold">
                           {item.badge}
@@ -540,18 +580,20 @@ export default function Navbar() {
             </div>
           ))}
 
-          {/* Direct Links: Workshops & About */}
-          <div className="grid grid-cols-2 gap-2 pt-1">
-            <Link
-              to={ROUTES.WORKSHOPS}
-              onClick={() => setMobileMenuOpen(false)}
-              className={`px-4 py-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 ${
-                isActive(ROUTES.WORKSHOPS) ? 'bg-primary text-white' : 'bg-base-200/70 text-primary'
-              }`}
-            >
-              <Presentation className="w-4 h-4" />
-              <span>Workshops</span>
-            </Link>
+          {/* Direct Links: Workshops & เกี่ยวกับเรา */}
+          <div className={`grid gap-2 pt-1 ${workshopsEnabled || isAdmin ? 'grid-cols-2' : 'grid-cols-1'}`}>
+            {(workshopsEnabled || isAdmin) && (
+              <Link
+                to={ROUTES.WORKSHOPS}
+                onClick={() => setMobileMenuOpen(false)}
+                className={`px-4 py-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 ${
+                  isActive(ROUTES.WORKSHOPS) ? 'bg-primary text-white' : 'bg-base-200/70 text-primary'
+                }`}
+              >
+                <Presentation className="w-4 h-4" />
+                <span>Workshops</span>
+              </Link>
+            )}
             <Link
               to={ROUTES.ABOUT}
               onClick={() => setMobileMenuOpen(false)}
@@ -560,7 +602,7 @@ export default function Navbar() {
               }`}
             >
               <Info className="w-4 h-4" />
-              <span>About</span>
+              <span>{language === 'th' ? 'เกี่ยวกับเรา' : 'About'}</span>
             </Link>
           </div>
 

@@ -13,6 +13,7 @@ import Navbar from './components/common/Navbar';
 import Footer from './components/common/Footer';
 import RoleSwitcher from './components/common/RoleSwitcher';
 import ProtectedRoute from './components/common/ProtectedRoute';
+import FeatureGate from './components/common/FeatureGate';
 import VisualEditBar from './components/common/VisualEditBar';
 import VisualEditModal from './components/common/VisualEditModal';
 import AmbientBokeh from './components/common/AmbientBokeh';
@@ -102,21 +103,21 @@ function AppShell() {
           <Route path={ROUTES.LIFE} element={<LifePage />} />
           <Route path={ROUTES.WEALTH} element={<WealthPage />} />
           <Route path="/wealth/plan/:slug" element={<InsurancePlanDetailPage />} />
-          <Route path={ROUTES.NON_LIFE} element={<NonLifeInsurancePage />} />
-          <Route path="/non-life/plan/:slug" element={<InsurancePlanDetailPage />} />
+          <Route path={ROUTES.NON_LIFE} element={<FeatureGate featureKey="nonLifeEnabled"><NonLifeInsurancePage /></FeatureGate>} />
+          <Route path="/non-life/plan/:slug" element={<FeatureGate featureKey="nonLifeEnabled"><InsurancePlanDetailPage /></FeatureGate>} />
           <Route path={ROUTES.WELLBEING} element={<WellbeingPage />} />
           <Route path={ROUTES.INNER_LIFE} element={<InnerLifePage />} />
-          <Route path={ROUTES.EARTH_ENERGY} element={<EarthEnergyPage />} />
-          <Route path="/earth-energy/product/:id" element={<ProductDetailPage />} />
-          <Route path="/product/:id" element={<ProductDetailPage />} />
-          <Route path={ROUTES.JOURNAL} element={<JournalPage />} />
-          <Route path="/journal/:slug" element={<BlogDetailPage />} />
+          <Route path={ROUTES.EARTH_ENERGY} element={<FeatureGate featureKey="earthEnergyEnabled"><EarthEnergyPage /></FeatureGate>} />
+          <Route path="/earth-energy/product/:id" element={<FeatureGate featureKey="earthEnergyEnabled"><ProductDetailPage /></FeatureGate>} />
+          <Route path="/product/:id" element={<FeatureGate featureKey="earthEnergyEnabled"><ProductDetailPage /></FeatureGate>} />
+          <Route path={ROUTES.JOURNAL} element={<FeatureGate featureKey="journalEnabled"><JournalPage /></FeatureGate>} />
+          <Route path="/journal/:slug" element={<FeatureGate featureKey="journalEnabled"><BlogDetailPage /></FeatureGate>} />
           <Route path={ROUTES.ABOUT} element={<AboutPage />} />
-          <Route path={ROUTES.TAX} element={<TaxPlanningPage />} />
-          <Route path={ROUTES.TOOLS} element={<ToolsHubPage />} />
-          <Route path={ROUTES.TOOL_RETIREMENT_BUDGET} element={<RetirementBudgetPage />} />
-          <Route path={ROUTES.WORKSHOPS} element={<WorkshopsPage />} />
-          <Route path="/workshops/:slug" element={<WorkshopDetailPage />} />
+          <Route path={ROUTES.TAX} element={<FeatureGate featureKey="toolsEnabled"><TaxPlanningPage /></FeatureGate>} />
+          <Route path={ROUTES.TOOLS} element={<FeatureGate featureKey="toolsEnabled"><ToolsHubPage /></FeatureGate>} />
+          <Route path={ROUTES.TOOL_RETIREMENT_BUDGET} element={<FeatureGate featureKey="toolsEnabled"><RetirementBudgetPage /></FeatureGate>} />
+          <Route path={ROUTES.WORKSHOPS} element={<FeatureGate featureKey="workshopsEnabled"><WorkshopsPage /></FeatureGate>} />
+          <Route path="/workshops/:slug" element={<FeatureGate featureKey="workshopsEnabled"><WorkshopDetailPage /></FeatureGate>} />
           <Route path="/preview/loading" element={<LoadingPreviewPage />} />
 
           {/* 🔄 Backwards Compatibility & Shortlinks */}
@@ -124,7 +125,7 @@ function AppShell() {
           <Route path="/insurance/non-life" element={<Navigate to={ROUTES.NON_LIFE} replace />} />
           <Route path="/mutelu" element={<Navigate to="/earth-energy" replace />} />
           <Route path="/blog" element={<Navigate to="/journal" replace />} />
-          <Route path="/blog/:slug" element={<BlogDetailPage />} />
+          <Route path="/blog/:slug" element={<FeatureGate featureKey="journalEnabled"><BlogDetailPage /></FeatureGate>} />
           <Route path="/tax-calculator" element={<Navigate to={ROUTES.TAX} replace />} />
           <Route path="/tax-planning" element={<Navigate to={ROUTES.TAX} replace />} />
 
@@ -154,7 +155,9 @@ function AppShell() {
             path={ROUTES.ACCOUNT_WISHLIST}
             element={
               <ProtectedRoute requiredRole="CUSTOMER">
-                <AccountWishlistPage />
+                <FeatureGate featureKey="earthEnergyEnabled">
+                  <AccountWishlistPage />
+                </FeatureGate>
               </ProtectedRoute>
             }
           />
@@ -162,7 +165,9 @@ function AppShell() {
             path={ROUTES.ACCOUNT_CART}
             element={
               <ProtectedRoute requiredRole="CUSTOMER">
-                <AccountCartPage />
+                <FeatureGate featureKey="earthEnergyEnabled">
+                  <AccountCartPage />
+                </FeatureGate>
               </ProtectedRoute>
             }
           />

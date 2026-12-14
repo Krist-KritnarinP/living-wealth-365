@@ -210,7 +210,7 @@ export default function ProductDetailPage() {
                 {/* Pillar Badge */}
                 <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 border border-primary/25 text-primary text-xs sm:text-sm font-black tracking-wide shadow-xs">
                   <Gem className="w-4 h-4 text-secondary shrink-0" />
-                  <span>PILLAR 5: EARTH & ENERGY CURATION • คลังผลึกแร่คัดสรร</span>
+                  <span>แร่ธาตุธรรมชาติ &amp; คลังผลึกแร่คัดสรร</span>
                 </div>
 
                 <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-primary leading-tight wrap-anywhere">

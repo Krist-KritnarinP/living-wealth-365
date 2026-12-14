@@ -117,7 +117,7 @@ export default function WealthPage() {
               <EditableText
                 fieldKey="pages.wealth.badge"
                 label="ป้ายหัวข้อหน้า Wealth"
-                fallback="PILLAR 2: WEALTH ARCHITECTURE • สถาปัตยกรรมการเงิน"
+                fallback="เสาหลักที่ 2 • สถาปัตยกรรมการเงิน & ประกัน AIA"
               />
             </div>
 

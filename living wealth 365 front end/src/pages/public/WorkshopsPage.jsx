@@ -153,7 +153,7 @@ export default function WorkshopsPage() {
               <EditableText
                 fieldKey="pages.workshops.badge"
                 label="ป้ายหัวข้อหน้า Workshops"
-                fallback="WORKSHOPS & EXPERIENCES"
+                fallback="Workshops & กิจกรรมเวิร์กชอป"
               />
             </div>
 

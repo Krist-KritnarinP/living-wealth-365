@@ -59,7 +59,7 @@ export default function JournalPage() {
             <EditableText
               fieldKey="pages.journal.badge"
               label="ป้ายหัวข้อหน้าวารสาร"
-              fallback="PILLAR 6: JOURNAL & REFLECTIONS • วารสารความคิด"
+              fallback="วารสาร • คลังความรู้และบันทึกความคิด"
             />
           </div>
 

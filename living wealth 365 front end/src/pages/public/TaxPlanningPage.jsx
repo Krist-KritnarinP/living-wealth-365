@@ -46,7 +46,7 @@ export default function TaxPlanningPage() {
               <EditableText
                 fieldKey="pages.tax.badge"
                 label="ป้ายหัวข้อหน้าวางแผนภาษี"
-                fallback="PILLAR 2: WEALTH & TAX STRATEGY • การวางแผนภาษี 2568"
+                fallback="วางแผนภาษี 2568 • สิทธิลดหย่อนและโครงสร้างการเงิน"
               />
             </div>
 
@@ -54,7 +54,7 @@ export default function TaxPlanningPage() {
               <EditableText
                 fieldKey="pages.tax.titleLine1"
                 label="หัวข้อหน้าวางแผนภาษี บรรทัด 1"
-                fallback="AIA Tax Strategy & Planning"
+                fallback="กลยุทธ์และวางแผนภาษี AIA"
               />{' '}
               <br />
               <EditableText

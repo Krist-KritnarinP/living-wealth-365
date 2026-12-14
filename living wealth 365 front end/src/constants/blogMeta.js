@@ -1,9 +1,9 @@
 export const BLOG_PILLARS = [
-  { id: 'LIFE', label: '1. Life (สมดุลชีวิต)', adminLabel: '1. Life (สมดุลชีวิต)' },
-  { id: 'WEALTH', label: '2. Wealth (การเงิน)', adminLabel: '2. Wealth (การเงิน)' },
-  { id: 'WELLBEING', label: '3. Wellbeing (สุขภาพ)', adminLabel: '3. Wellbeing (สุขภาพ)' },
-  { id: 'EARTH_ENERGY', label: '4. Earth & Energy (แร่ธาตุ)', adminLabel: '4. Earth & Energy (แร่ธาตุ)' },
-  { id: 'ABOUT', label: '5. Philosophy (แนวคิด & ปรัชญา)', adminLabel: '5. Philosophy (แนวคิด & ปรัชญา)' },
+  { id: 'LIFE', label: '1. สมดุลชีวิต', adminLabel: '1. สมดุลชีวิต (Life)' },
+  { id: 'WEALTH', label: '2. การเงินและภาษี', adminLabel: '2. การเงินและภาษี (Wealth)' },
+  { id: 'WELLBEING', label: '3. สุขภาพและอายุวัฒนะ', adminLabel: '3. สุขภาพและอายุวัฒนะ (Wellbeing)' },
+  { id: 'EARTH_ENERGY', label: '4. แร่ธาตุธรรมชาติ', adminLabel: '4. แร่ธาตุธรรมชาติ (Earth & Energy)' },
+  { id: 'ABOUT', label: '5. แนวคิดและปรัชญา', adminLabel: '5. แนวคิดและปรัชญา (Philosophy)' },
 ];
 
 export const BLOG_MOOD_TYPES = [

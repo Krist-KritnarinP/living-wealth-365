@@ -57,7 +57,7 @@ export default function EarthEnergyPage() {
               <EditableText
                 fieldKey="pages.earthEnergy.badge"
                 label="ป้ายหัวข้อหน้า Earth & Energy"
-                fallback="PILLAR 5: EARTH & ENERGY CURATION • แร่ธาตุ & พลังธรรมชาติ"
+                fallback="เสาหลักที่ 5 • แร่ธาตุธรรมชาติ & พลังจักระ"
               />
             </div>
 

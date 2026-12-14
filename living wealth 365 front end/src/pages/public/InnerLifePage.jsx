@@ -69,7 +69,7 @@ export default function InnerLifePage() {
               <EditableText
                 fieldKey="pages.innerLife.badge"
                 label="ป้ายหัวข้อหน้า Inner Life"
-                fallback="PILLAR 4: INNER LIFE • ศิลปะแห่งความเงียบสงบ"
+                fallback="เสาหลักที่ 4 • ศิลปะแห่งความเงียบสงบภายใน"
               />
             </div>
 
