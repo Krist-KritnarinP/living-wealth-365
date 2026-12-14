@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Compass, Presentation, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useSiteCustomizer } from '../../context/SiteCustomizerContext';
+import { isFeatureEnabled } from '../../constants/siteCustomizerDefaults';
 import { ROUTES } from '../../constants/routes';
 import EditableText from '../../components/common/EditableText';
 import FramedImage from '../../components/common/FramedImage';
@@ -17,7 +18,8 @@ export default function HomePage() {
   const { products, posts, insurancePlans = [], currentUser } = useAuth();
   const { content } = useSiteCustomizer();
   const isAdmin = currentUser?.role === 'ADMIN';
-  const workshopsEnabled = content?.features?.workshopsEnabled !== false;
+  const workshopsEnabled = isFeatureEnabled(content, 'workshopsEnabled');
+  const toolsEnabled = isFeatureEnabled(content, 'toolsEnabled');
   const [selectedItem, setSelectedItem] = useState(null);
   const [leadNotes, setLeadNotes] = useState('');
 
@@ -85,7 +87,7 @@ export default function HomePage() {
 
               <div className="flex flex-wrap items-center gap-3.5 pt-1">
                 <a
-                  href="#lifemap"
+                  href={toolsEnabled || isAdmin ? '#lifemap' : '#explore'}
                   className="relative btn btn-primary btn-lg rounded-full font-bold px-8 gap-2 text-base sm:text-lg shadow-sm overflow-visible"
                 >
                   <SeasonalButtonCap />

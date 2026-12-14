@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { EyeOff, ArrowLeft, Settings } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useSiteCustomizer } from '../../context/SiteCustomizerContext';
-import { FEATURE_VISIBILITY_ITEMS } from '../../constants/siteCustomizerDefaults';
+import { FEATURE_VISIBILITY_ITEMS, isFeatureEnabled } from '../../constants/siteCustomizerDefaults';
 import { ROUTES } from '../../constants/routes';
 
 export default function FeatureGate({ featureKey, children }) {
@@ -11,7 +11,7 @@ export default function FeatureGate({ featureKey, children }) {
   const { content } = useSiteCustomizer();
 
   const isAdmin = currentUser?.role === 'ADMIN';
-  const isEnabled = content?.features?.[featureKey] !== false;
+  const isEnabled = isFeatureEnabled(content, featureKey);
 
   if (isEnabled) {
     return children;

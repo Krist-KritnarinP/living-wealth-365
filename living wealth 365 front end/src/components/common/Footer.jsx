@@ -3,6 +3,7 @@ import { Phone, Mail, MapPin, Compass, HeartHandshake, Sparkles, Feather } from 
 import { ROUTES } from '../../constants/routes';
 import BrandLogo from './BrandLogo';
 import { useSiteCustomizer } from '../../context/SiteCustomizerContext';
+import { isFeatureEnabled } from '../../constants/siteCustomizerDefaults';
 import { useAuth } from '../../context/AuthContext';
 import EditableText from './EditableText';
 import { SeasonalFooterBanner } from './SeasonalAccents';
@@ -11,15 +12,15 @@ export default function Footer() {
   const { content } = useSiteCustomizer();
   const { currentUser } = useAuth();
   const isAdmin = currentUser?.role === 'ADMIN';
-  const lifeMapEnabled = Boolean(content?.features?.lifeMapEnabled);
-  const journalEnabled = content?.features?.journalEnabled !== false;
-  const wellbeingEnabled = content?.features?.wellbeingEnabled !== false;
-  const taxToolEnabled = content?.features?.taxToolEnabled !== false;
-  const wealthEnabled = content?.features?.wealthEnabled !== false;
-  const nonLifeEnabled = content?.features?.nonLifeEnabled !== false;
-  const earthEnergyEnabled = content?.features?.earthEnergyEnabled !== false;
-  const workshopsEnabled = content?.features?.workshopsEnabled !== false;
-  const aboutEnabled = content?.features?.aboutEnabled !== false;
+  const lifeMapEnabled = isFeatureEnabled(content, 'lifeMapEnabled');
+  const journalEnabled = isFeatureEnabled(content, 'journalEnabled');
+  const wellbeingEnabled = isFeatureEnabled(content, 'wellbeingEnabled');
+  const taxToolEnabled = isFeatureEnabled(content, 'taxToolEnabled');
+  const wealthEnabled = isFeatureEnabled(content, 'wealthEnabled');
+  const nonLifeEnabled = isFeatureEnabled(content, 'nonLifeEnabled');
+  const earthEnergyEnabled = isFeatureEnabled(content, 'earthEnergyEnabled');
+  const workshopsEnabled = isFeatureEnabled(content, 'workshopsEnabled');
+  const aboutEnabled = isFeatureEnabled(content, 'aboutEnabled');
 
   return (
     <footer className="w-full mt-20 border-t border-base-300/40 zen-surface">

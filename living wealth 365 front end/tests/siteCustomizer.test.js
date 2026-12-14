@@ -2,6 +2,9 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   DEFAULT_SITE_CONTENT,
+  FEATURE_VISIBILITY_GROUPS,
+  FEATURE_VISIBILITY_ITEMS,
+  isFeatureEnabled,
   getByPath,
   setByPath,
   deleteByPath,
@@ -96,5 +99,27 @@ describe('Site Customizer Configuration & Path Helpers', () => {
     assert.deepEqual(sparseAfter, {
       hero: { badge: 'CUSTOM BADGE' },
     });
+  });
+
+  test('isFeatureEnabled safely falls back to DEFAULT_SITE_CONTENT when cache omits features', () => {
+    // Missing features object entirely (stale localStorage cache)
+    assert.equal(isFeatureEnabled({}, 'lifeMapEnabled'), false);
+    assert.equal(isFeatureEnabled({}, 'workshopsEnabled'), true);
+    assert.equal(isFeatureEnabled(null, 'earthEnergyEnabled'), true);
+
+    // Explicit boolean overrides always win
+    assert.equal(isFeatureEnabled({ features: { lifeMapEnabled: true } }, 'lifeMapEnabled'), true);
+    assert.equal(isFeatureEnabled({ features: { workshopsEnabled: false } }, 'workshopsEnabled'), false);
+
+    // Every grouped feature item has a matching boolean key in DEFAULT_SITE_CONTENT.features
+    assert.equal(FEATURE_VISIBILITY_GROUPS.length, 4);
+    assert.equal(FEATURE_VISIBILITY_ITEMS.length, 11);
+    for (const item of FEATURE_VISIBILITY_ITEMS) {
+      assert.equal(
+        typeof DEFAULT_SITE_CONTENT.features[item.key],
+        'boolean',
+        `Missing default boolean for ${item.key}`
+      );
+    }
   });
 });

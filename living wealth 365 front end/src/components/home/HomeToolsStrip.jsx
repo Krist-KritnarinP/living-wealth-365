@@ -9,6 +9,7 @@ import SlidingGlassTabs from '../common/SlidingGlassTabs';
 import EditableText from '../common/EditableText';
 import { useAuth } from '../../context/AuthContext';
 import { useSiteCustomizer } from '../../context/SiteCustomizerContext';
+import { isFeatureEnabled } from '../../constants/siteCustomizerDefaults';
 
 const TABS = [
   { id: 'retirement', label: 'งบหลังเกษียณ', icon: Wallet },
@@ -27,11 +28,11 @@ export default function HomeToolsStrip({ plans = [] }) {
   const { currentUser } = useAuth();
   const { content } = useSiteCustomizer();
   const isAdmin = currentUser?.role === 'ADMIN';
-  const lifeMapEnabled = Boolean(content?.features?.lifeMapEnabled);
-  const toolsEnabled = content?.features?.toolsEnabled !== false;
-  const retirementToolEnabled = content?.features?.retirementToolEnabled !== false;
-  const taxToolEnabled = content?.features?.taxToolEnabled !== false;
-  const wealthEnabled = content?.features?.wealthEnabled !== false;
+  const lifeMapEnabled = isFeatureEnabled(content, 'lifeMapEnabled');
+  const toolsEnabled = isFeatureEnabled(content, 'toolsEnabled');
+  const retirementToolEnabled = isFeatureEnabled(content, 'retirementToolEnabled');
+  const taxToolEnabled = isFeatureEnabled(content, 'taxToolEnabled');
+  const wealthEnabled = isFeatureEnabled(content, 'wealthEnabled');
 
   const visibleTabs = useMemo(
     () =>
@@ -81,7 +82,7 @@ export default function HomeToolsStrip({ plans = [] }) {
       .slice(0, 3);
   }, [plans, budgetTier]);
 
-  if (!toolsEnabled && !isAdmin) {
+  if (!isAdmin && (!toolsEnabled || visibleTabs.length === 0)) {
     return null;
   }
 

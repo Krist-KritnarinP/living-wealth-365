@@ -1,5 +1,5 @@
 import { Sparkles, Check, Megaphone, Shield, Compass, BookOpen, Calculator, Presentation } from "lucide-react";
-import { FEATURE_VISIBILITY_GROUPS } from "../../../constants/siteCustomizerDefaults";
+import { FEATURE_VISIBILITY_GROUPS, isFeatureEnabled } from "../../../constants/siteCustomizerDefaults";
 
 const GROUP_ICON_MAP = {
   BookOpen,
@@ -124,9 +124,7 @@ export default function AnnouncementBrandTab({ content, handleFieldChange }) {
                 {FEATURE_VISIBILITY_GROUPS.map((group) => {
                   const GroupIcon = GROUP_ICON_MAP[group.iconName] || Compass;
                   const enabledCount = group.items.filter((item) =>
-                    item.mode === 'soon'
-                      ? Boolean(content?.features?.[item.key])
-                      : content?.features?.[item.key] !== false
+                    isFeatureEnabled(content, item.key)
                   ).length;
                   const allEnabled = enabledCount === group.items.length;
 
@@ -181,10 +179,7 @@ export default function AnnouncementBrandTab({ content, handleFieldChange }) {
                       {/* Sub-features list */}
                       <div className="divide-y divide-base-300/50">
                         {group.items.map((item) => {
-                          const isSoonMode = item.mode === 'soon';
-                          const isEnabled = isSoonMode
-                            ? Boolean(content?.features?.[item.key])
-                            : content?.features?.[item.key] !== false;
+                          const isEnabled = isFeatureEnabled(content, item.key);
                           return (
                             <div
                               key={item.key}
@@ -205,18 +200,14 @@ export default function AnnouncementBrandTab({ content, handleFieldChange }) {
                                         : 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30'
                                     }`}
                                   >
-                                    {isEnabled
-                                      ? 'เปิดใช้งาน (LIVE)'
-                                      : isSoonMode
-                                        ? 'SOON (Admin เท่านั้น)'
-                                        : 'ซ่อนจาก User (Admin เท่านั้น)'}
+                                    {isEnabled ? 'เปิดใช้งาน (LIVE)' : 'ซ่อนจาก User (Admin เท่านั้น)'}
                                   </span>
                                 </div>
                                 <p className="text-xs text-base-content/70">{item.description}</p>
                               </div>
                               <label className="cursor-pointer inline-flex items-center gap-2.5 shrink-0">
                                 <span className="text-xs font-bold">
-                                  {isEnabled ? 'เปิดให้ User เข้าได้' : isSoonMode ? 'ซ่อนเป็น SOON' : 'ซ่อนจาก User'}
+                                  {isEnabled ? 'เปิดให้ User เข้าได้' : 'ซ่อนจาก User'}
                                 </span>
                                 <input
                                   type="checkbox"

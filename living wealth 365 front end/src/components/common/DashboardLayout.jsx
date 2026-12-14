@@ -25,6 +25,8 @@ import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
+import { useSiteCustomizer } from '../../context/SiteCustomizerContext';
+import { isFeatureEnabled } from '../../constants/siteCustomizerDefaults';
 import { ROUTES } from '../../constants/routes';
 import BrandLogo from './BrandLogo';
 import StorageUsageCard from '../admin/StorageUsageCard';
@@ -34,6 +36,8 @@ export default function DashboardLayout({ children, type = 'customer' }) {
   const { cartCount } = useCart();
   const { language, toggleLanguage, t } = useLanguage();
   const { showToast } = useToast();
+  const { content } = useSiteCustomizer();
+  const earthEnergyEnabled = isFeatureEnabled(content, 'earthEnergyEnabled');
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -99,18 +103,22 @@ export default function DashboardLayout({ children, type = 'customer' }) {
       icon: FileText,
       count: myLeadsCount > 0 ? myLeadsCount : null,
     },
-    {
-      title: language === 'th' ? 'รายการที่บันทึกไว้' : 'Saved Wishlist',
-      path: ROUTES.ACCOUNT_WISHLIST,
-      icon: Heart,
-      count: wishlist.length > 0 ? wishlist.length : null,
-    },
-    {
-      title: language === 'th' ? 'ตะกร้าสินค้า' : 'Shopping Bag',
-      path: ROUTES.ACCOUNT_CART,
-      icon: ShoppingBag,
-      count: cartCount > 0 ? cartCount : null,
-    },
+    ...(earthEnergyEnabled
+      ? [
+          {
+            title: language === 'th' ? 'รายการที่บันทึกไว้' : 'Saved Wishlist',
+            path: ROUTES.ACCOUNT_WISHLIST,
+            icon: Heart,
+            count: wishlist.length > 0 ? wishlist.length : null,
+          },
+          {
+            title: language === 'th' ? 'ตะกร้าสินค้า' : 'Shopping Bag',
+            path: ROUTES.ACCOUNT_CART,
+            icon: ShoppingBag,
+            count: cartCount > 0 ? cartCount : null,
+          },
+        ]
+      : []),
   ];
 
   const adminNav = [
@@ -462,7 +470,7 @@ export default function DashboardLayout({ children, type = 'customer' }) {
 
           {/* Topbar Action Controls */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {type === 'customer' && (
+            {type === 'customer' && earthEnergyEnabled && (
               <Link
                 to={ROUTES.ACCOUNT_CART}
                 className="btn btn-ghost btn-circle btn-sm relative"

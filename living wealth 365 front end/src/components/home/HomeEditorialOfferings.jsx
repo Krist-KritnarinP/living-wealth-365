@@ -5,6 +5,7 @@ import FramedImage from '../common/FramedImage';
 import ProductCard from '../mutelu/ProductCard';
 import EditableText from '../common/EditableText';
 import { useAuth } from '../../context/AuthContext';
+import { isFeatureEnabled } from '../../constants/siteCustomizerDefaults';
 
 export default function HomeEditorialOfferings({
   posts = [],
@@ -14,11 +15,11 @@ export default function HomeEditorialOfferings({
 }) {
   const { currentUser } = useAuth();
   const isAdmin = currentUser?.role === 'ADMIN';
-  const journalEnabled = content?.features?.journalEnabled !== false;
-  const workshopsEnabled = content?.features?.workshopsEnabled !== false;
-  const wealthEnabled = content?.features?.wealthEnabled !== false;
-  const nonLifeEnabled = content?.features?.nonLifeEnabled !== false;
-  const earthEnergyEnabled = content?.features?.earthEnergyEnabled !== false;
+  const journalEnabled = isFeatureEnabled(content, 'journalEnabled');
+  const workshopsEnabled = isFeatureEnabled(content, 'workshopsEnabled');
+  const wealthEnabled = isFeatureEnabled(content, 'wealthEnabled');
+  const nonLifeEnabled = isFeatureEnabled(content, 'nonLifeEnabled');
+  const earthEnergyEnabled = isFeatureEnabled(content, 'earthEnergyEnabled');
 
   const featuredPosts = posts.filter((p) => p.published).slice(0, 3);
   const curatedProducts = products.filter((p) => p.isActive).slice(0, 3);

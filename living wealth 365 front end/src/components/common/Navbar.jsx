@@ -30,6 +30,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useSiteCustomizer } from '../../context/SiteCustomizerContext';
+import { isFeatureEnabled } from '../../constants/siteCustomizerDefaults';
 import { ROUTES } from '../../constants/routes';
 import BrandLogo from './BrandLogo';
 import { SeasonalLogoBadge } from './SeasonalAccents';
@@ -40,17 +41,17 @@ export default function Navbar() {
   const { language, toggleLanguage, t } = useLanguage();
   const { content } = useSiteCustomizer();
   const isAdmin = currentUser?.role === 'ADMIN';
-  const lifeMapEnabled = Boolean(content?.features?.lifeMapEnabled);
-  const journalEnabled = content?.features?.journalEnabled !== false;
-  const wellbeingEnabled = content?.features?.wellbeingEnabled !== false;
-  const toolsEnabled = content?.features?.toolsEnabled !== false;
-  const retirementToolEnabled = content?.features?.retirementToolEnabled !== false;
-  const taxToolEnabled = content?.features?.taxToolEnabled !== false;
-  const wealthEnabled = content?.features?.wealthEnabled !== false;
-  const nonLifeEnabled = content?.features?.nonLifeEnabled !== false;
-  const earthEnergyEnabled = content?.features?.earthEnergyEnabled !== false;
-  const workshopsEnabled = content?.features?.workshopsEnabled !== false;
-  const aboutEnabled = content?.features?.aboutEnabled !== false;
+  const lifeMapEnabled = isFeatureEnabled(content, 'lifeMapEnabled');
+  const journalEnabled = isFeatureEnabled(content, 'journalEnabled');
+  const wellbeingEnabled = isFeatureEnabled(content, 'wellbeingEnabled');
+  const toolsEnabled = isFeatureEnabled(content, 'toolsEnabled');
+  const retirementToolEnabled = isFeatureEnabled(content, 'retirementToolEnabled');
+  const taxToolEnabled = isFeatureEnabled(content, 'taxToolEnabled');
+  const wealthEnabled = isFeatureEnabled(content, 'wealthEnabled');
+  const nonLifeEnabled = isFeatureEnabled(content, 'nonLifeEnabled');
+  const earthEnergyEnabled = isFeatureEnabled(content, 'earthEnergyEnabled');
+  const workshopsEnabled = isFeatureEnabled(content, 'workshopsEnabled');
+  const aboutEnabled = isFeatureEnabled(content, 'aboutEnabled');
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(null);
@@ -247,37 +248,6 @@ export default function Navbar() {
                   <div className="absolute top-full left-0 mt-2.5 w-[23rem] max-w-[90vw] p-2.5 rounded-3xl liquid-glass-solid flex flex-col gap-1 z-50 animate-pop-in">
                     {gw.items.map((item) => {
                       const ItemIcon = item.icon;
-                      const isLockedForUser = Boolean(item.comingSoon && !isAdmin);
-                      const isAdminPreview = Boolean(item.comingSoon && isAdmin);
-
-                      if (isLockedForUser) {
-                        return (
-                          <div
-                            key={item.path}
-                            aria-disabled="true"
-                            className="p-3 rounded-2xl flex items-start gap-3 opacity-55 grayscale cursor-not-allowed select-none text-base-content/70"
-                            title="เร็วๆ นี้ (Coming Soon)"
-                          >
-                            <div className="p-2.5 rounded-xl bg-base-300/70 text-base-content/55 shrink-0 mt-0.5">
-                              <ItemIcon className="w-4 h-4" />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-2">
-                                <span className="text-[15px] font-bold leading-snug">
-                                  {item.label}
-                                </span>
-                                <span className="px-2 py-0.5 rounded-full bg-base-300 text-base-content/75 text-[10px] font-black tracking-wider shrink-0">
-                                  SOON
-                                </span>
-                              </div>
-                              <p className="text-xs zen-muted leading-relaxed mt-0.5 font-normal">
-                                {item.desc}
-                              </p>
-                            </div>
-                          </div>
-                        );
-                      }
-
                       return (
                         <Link
                           key={item.path}
@@ -297,11 +267,6 @@ export default function Navbar() {
                               <span className="text-[15px] font-bold group-hover:text-primary transition-colors block leading-snug">
                                 {item.label}
                               </span>
-                              {isAdminPreview && (
-                                <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 border border-amber-500/35 text-[10px] font-black tracking-wider shrink-0">
-                                  SOON • Admin
-                                </span>
-                              )}
                               {item.hiddenForUser && isAdmin && (
                                 <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 border border-amber-500/35 text-[10px] font-black tracking-wider shrink-0">
                                   ซ่อนจาก User
@@ -498,23 +463,25 @@ export default function Navbar() {
             </button>
 
             <div className="flex items-center gap-2">
-              <Link
-                to={currentUser ? ROUTES.ACCOUNT_WISHLIST : ROUTES.EARTH_ENERGY}
-                onClick={() => setMobileMenuOpen(false)}
-                className="btn btn-ghost btn-circle btn-sm relative"
-                title={t('savedWishlist')}
-              >
-                <Heart
-                  className={`w-5 h-5 ${
-                    wishlist.length > 0 ? 'text-error fill-error' : 'text-base-content/75'
-                  }`}
-                />
-                {wishlist.length > 0 && (
-                  <span className="badge badge-xs badge-error absolute -top-1 -right-1 font-bold text-[10px] w-4 h-4 flex items-center justify-center p-0 text-white">
-                    {wishlist.length}
-                  </span>
-                )}
-              </Link>
+              {(earthEnergyEnabled || isAdmin) && (
+                <Link
+                  to={currentUser ? ROUTES.ACCOUNT_WISHLIST : ROUTES.EARTH_ENERGY}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="btn btn-ghost btn-circle btn-sm relative"
+                  title={t('savedWishlist')}
+                >
+                  <Heart
+                    className={`w-5 h-5 ${
+                      wishlist.length > 0 ? 'text-error fill-error' : 'text-base-content/75'
+                    }`}
+                  />
+                  {wishlist.length > 0 && (
+                    <span className="badge badge-xs badge-error absolute -top-1 -right-1 font-bold text-[10px] w-4 h-4 flex items-center justify-center p-0 text-white">
+                      {wishlist.length}
+                    </span>
+                  )}
+                </Link>
+              )}
 
               <button
                 onClick={toggleTheme}
@@ -549,46 +516,29 @@ export default function Navbar() {
                 <span>{gw.title}</span>
               </div>
               <div className="grid grid-cols-1 gap-1 pl-2">
-                {gw.items.map((item) =>
-                  item.comingSoon && !isAdmin ? (
-                    <div
-                      key={item.path}
-                      aria-disabled="true"
-                      className="px-3 py-2 rounded-xl text-sm font-semibold flex items-center justify-between text-base-content/50 opacity-60 cursor-not-allowed select-none"
-                    >
-                      <span>{item.label}</span>
-                      <span className="px-2 py-0.5 rounded-full bg-base-300 text-base-content/75 text-[10px] font-black tracking-wider">
-                        SOON
+                {gw.items.map((item) => (
+                  <Link
+                    key={item.path}
+                    to={item.path}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`px-3 py-2 rounded-xl text-sm font-semibold transition-all flex items-center justify-between ${
+                      isActive(item.path.split('?')[0])
+                        ? 'bg-primary/10 text-primary font-bold'
+                        : 'text-base-content/80 hover:bg-base-200'
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    {item.hiddenForUser && isAdmin ? (
+                      <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 border border-amber-500/35 text-[9px] font-black">
+                        ซ่อนจาก User
                       </span>
-                    </div>
-                  ) : (
-                    <Link
-                      key={item.path}
-                      to={item.path}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className={`px-3 py-2 rounded-xl text-sm font-semibold transition-all flex items-center justify-between ${
-                        isActive(item.path.split('?')[0])
-                          ? 'bg-primary/10 text-primary font-bold'
-                          : 'text-base-content/80 hover:bg-base-200'
-                      }`}
-                    >
-                      <span>{item.label}</span>
-                      {item.comingSoon && isAdmin ? (
-                        <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 border border-amber-500/35 text-[9px] font-black">
-                          SOON • Admin
-                        </span>
-                      ) : item.hiddenForUser && isAdmin ? (
-                        <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 border border-amber-500/35 text-[9px] font-black">
-                          ซ่อนจาก User
-                        </span>
-                      ) : item.badge ? (
-                        <span className="badge badge-xs badge-secondary text-[9px] font-bold">
-                          {item.badge}
-                        </span>
-                      ) : null}
-                    </Link>
-                  )
-                )}
+                    ) : item.badge ? (
+                      <span className="badge badge-xs badge-secondary text-[9px] font-bold">
+                        {item.badge}
+                      </span>
+                    ) : null}
+                  </Link>
+                ))}
               </div>
             </div>
           ))}
@@ -643,14 +593,16 @@ export default function Navbar() {
                   >
                     <span>{t('consultationHistory')}</span>
                   </Link>
-                  <Link
-                    to={ROUTES.ACCOUNT_WISHLIST}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="px-4 py-2 rounded-xl text-sm font-semibold hover:bg-base-200 flex items-center gap-2"
-                  >
-                    <Heart className="w-4 h-4 text-error" />
-                    <span>{t('savedWishlist')} ({wishlist.length})</span>
-                  </Link>
+                  {earthEnergyEnabled && (
+                    <Link
+                      to={ROUTES.ACCOUNT_WISHLIST}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="px-4 py-2 rounded-xl text-sm font-semibold hover:bg-base-200 flex items-center gap-2"
+                    >
+                      <Heart className="w-4 h-4 text-error" />
+                      <span>{t('savedWishlist')} ({wishlist.length})</span>
+                    </Link>
+                  )}
                 </>
               )}
             </div>

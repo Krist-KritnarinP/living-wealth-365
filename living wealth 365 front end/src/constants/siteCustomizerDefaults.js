@@ -282,6 +282,13 @@ export const FEATURE_VISIBILITY_GROUPS = [
 // Flat list derived from groups for FeatureGate lookups
 export const FEATURE_VISIBILITY_ITEMS = FEATURE_VISIBILITY_GROUPS.flatMap((g) => g.items);
 
+// Single source of truth for reading feature visibility flags with safe default fallback
+export function isFeatureEnabled(content, key) {
+  const val = content?.features?.[key];
+  if (typeof val === 'boolean') return val;
+  return DEFAULT_SITE_CONTENT.features[key] !== false;
+}
+
 // Deep merge helper
 export function deepMerge(target, source) {
   const output = { ...target };

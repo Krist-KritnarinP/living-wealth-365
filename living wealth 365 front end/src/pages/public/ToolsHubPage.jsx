@@ -18,6 +18,7 @@ import { FINANCIAL_TOOLS } from '../../constants/financialTools';
 import { ROUTES } from '../../constants/routes';
 import { useAuth } from '../../context/AuthContext';
 import { useSiteCustomizer } from '../../context/SiteCustomizerContext';
+import { isFeatureEnabled } from '../../constants/siteCustomizerDefaults';
 import EditableText from '../../components/common/EditableText';
 import PageHeroSection from '../../components/common/PageHeroSection';
 
@@ -38,10 +39,10 @@ export default function ToolsHubPage() {
   const { currentUser } = useAuth();
   const { content } = useSiteCustomizer();
   const isAdmin = currentUser?.role === 'ADMIN';
-  const lifeMapEnabled = Boolean(content?.features?.lifeMapEnabled);
-  const retirementToolEnabled = content?.features?.retirementToolEnabled !== false;
-  const taxToolEnabled = content?.features?.taxToolEnabled !== false;
-  const wealthEnabled = content?.features?.wealthEnabled !== false;
+  const lifeMapEnabled = isFeatureEnabled(content, 'lifeMapEnabled');
+  const retirementToolEnabled = isFeatureEnabled(content, 'retirementToolEnabled');
+  const taxToolEnabled = isFeatureEnabled(content, 'taxToolEnabled');
+  const wealthEnabled = isFeatureEnabled(content, 'wealthEnabled');
 
   const isToolHiddenByFlag = (tool) => {
     if (tool.path === ROUTES.LIFE) return !lifeMapEnabled;
