@@ -39,10 +39,11 @@ export default function HomeToolsStrip({ plans = [] }) {
         if (isAdmin) return true;
         if (tab.id === 'retirement') return retirementToolEnabled;
         if (tab.id === 'tax') return taxToolEnabled;
+        if (tab.id === 'lifemap') return lifeMapEnabled;
         if (tab.id === 'finder') return wealthEnabled;
         return true;
       }),
-    [isAdmin, retirementToolEnabled, taxToolEnabled, wealthEnabled]
+    [isAdmin, retirementToolEnabled, taxToolEnabled, lifeMapEnabled, wealthEnabled]
   );
 
   const [selectedTab, setSelectedTab] = useState('retirement');
@@ -272,27 +273,18 @@ export default function HomeToolsStrip({ plans = [] }) {
                   {((lifeScore.health + lifeScore.wealth + lifeScore.time) / 3).toFixed(1)} / 10
                 </strong>
               </div>
-              {!lifeMapEnabled && !isAdmin ? (
-                <span className="inline-flex items-center gap-2 text-sm font-bold text-base-content/45 cursor-not-allowed select-none shrink-0">
-                  <span>ประเมินครบ 6 มิติบนเรดาร์</span>
-                  <span className="px-2 py-0.5 rounded-full bg-base-300 text-base-content/75 text-[10px] font-black tracking-wider">
-                    SOON
+              <Link
+                to={ROUTES.LIFE}
+                className="inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:text-secondary transition-colors shrink-0"
+              >
+                <span>ประเมินครบ 6 มิติบนเรดาร์</span>
+                {!lifeMapEnabled && isAdmin && (
+                  <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 text-[10px] font-black">
+                    ซ่อนจาก User
                   </span>
-                </span>
-              ) : (
-                <Link
-                  to={ROUTES.LIFE}
-                  className="inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:text-secondary transition-colors shrink-0"
-                >
-                  <span>ประเมินครบ 6 มิติบนเรดาร์</span>
-                  {!lifeMapEnabled && isAdmin && (
-                    <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 text-[10px] font-black">
-                      SOON • Admin
-                    </span>
-                  )}
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </Link>
-              )}
+                )}
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
             </div>
           </div>
         )}

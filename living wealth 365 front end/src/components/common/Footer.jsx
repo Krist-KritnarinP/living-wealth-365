@@ -64,16 +64,8 @@ export default function Footer() {
               <span>วิถีชีวิต</span>
             </h4>
             <ul className="space-y-2 text-sm text-base-content/80">
-              <li>
-                {!lifeMapEnabled && !isAdmin ? (
-                  <span className="text-base-content/45 cursor-not-allowed select-none flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-base-content/35"></span>
-                    <span>สมดุลชีวิต 6 มิติ (Life Map)</span>
-                    <span className="px-1.5 py-0.5 rounded-full bg-base-300 text-base-content/70 text-[9px] font-black tracking-wider">
-                      SOON
-                    </span>
-                  </span>
-                ) : (
+              {(lifeMapEnabled || isAdmin) && (
+                <li>
                   <Link
                     to={ROUTES.LIFE}
                     className="hover:text-primary transition-colors flex items-center gap-1.5"
@@ -82,12 +74,12 @@ export default function Footer() {
                     <span>สมดุลชีวิต 6 มิติ (Life Map)</span>
                     {!lifeMapEnabled && isAdmin && (
                       <span className="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 text-[9px] font-black">
-                        SOON • Admin
+                        ซ่อน
                       </span>
                     )}
                   </Link>
-                )}
-              </li>
+                </li>
+              )}
               {(wellbeingEnabled || isAdmin) && (
                 <li>
                   <Link
@@ -297,19 +289,12 @@ export default function Footer() {
             {(aboutEnabled || isAdmin) && (
               <Link to={ROUTES.ABOUT} className="hover:text-primary transition-colors">เกี่ยวกับเรา</Link>
             )}
-            {!lifeMapEnabled && !isAdmin ? (
-              <span className="text-base-content/45 cursor-not-allowed select-none inline-flex items-center gap-1">
-                <span>Life Map 6 มิติ</span>
-                <span className="px-1.5 py-0.5 rounded-full bg-base-300 text-base-content/70 text-[9px] font-black">
-                  SOON
-                </span>
-              </span>
-            ) : (
+            {(lifeMapEnabled || isAdmin) && (
               <Link to={ROUTES.LIFE} className="hover:text-primary transition-colors inline-flex items-center gap-1">
                 <span>Life Map 6 มิติ</span>
                 {!lifeMapEnabled && isAdmin && (
                   <span className="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 text-[9px] font-black">
-                    SOON
+                    ซ่อน
                   </span>
                 )}
               </Link>

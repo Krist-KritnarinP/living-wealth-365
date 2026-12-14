@@ -185,8 +185,8 @@ export const FEATURE_VISIBILITY_GROUPS = [
         key: 'lifeMapEnabled',
         label: 'สมดุลชีวิต 6 มิติ (Life Map)',
         pathHint: '/life',
-        mode: 'soon',
-        description: 'เมื่อปิด ผู้ใช้ทั่วไปจะเห็นเป็นตัวเทาติดป้าย SOON กดเข้าไม่ได้ (Admin เข้าดูได้ปกติ)',
+        mode: 'hide',
+        description: 'ซ่อนเมนู การ์ด และหน้าสมดุลชีวิต 6 มิติ (Life Map) จากผู้ใช้ทั่วไป',
       },
       {
         key: 'wellbeingEnabled',

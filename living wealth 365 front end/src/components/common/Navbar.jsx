@@ -111,7 +111,7 @@ export default function Navbar() {
           desc: language === 'th' ? 'ออกแบบเป้าหมายชีวิต เวลา และความสุขรอบด้าน' : 'Purpose, time design & 6 life dimensions',
           path: ROUTES.LIFE,
           icon: Compass,
-          comingSoon: !lifeMapEnabled,
+          hiddenForUser: !lifeMapEnabled,
         },
         {
           label: language === 'th' ? 'สุขภาพ & โลกภายใน' : 'Wellbeing & Longevity',

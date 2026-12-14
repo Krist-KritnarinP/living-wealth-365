@@ -100,7 +100,7 @@ function AppShell() {
         <Routes>
           {/* 🏛️ 1. The 7 Pillar Public Routes */}
           <Route path={ROUTES.HOME} element={<HomePage />} />
-          <Route path={ROUTES.LIFE} element={<LifePage />} />
+          <Route path={ROUTES.LIFE} element={<FeatureGate featureKey="lifeMapEnabled"><LifePage /></FeatureGate>} />
           <Route path={ROUTES.WEALTH} element={<FeatureGate featureKey="wealthEnabled"><WealthPage /></FeatureGate>} />
           <Route path="/wealth/plan/:slug" element={<FeatureGate featureKey="wealthEnabled"><InsurancePlanDetailPage /></FeatureGate>} />
           <Route path={ROUTES.NON_LIFE} element={<FeatureGate featureKey="nonLifeEnabled"><NonLifeInsurancePage /></FeatureGate>} />
