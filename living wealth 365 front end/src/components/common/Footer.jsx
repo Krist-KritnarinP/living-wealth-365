@@ -12,11 +12,14 @@ export default function Footer() {
   const { currentUser } = useAuth();
   const isAdmin = currentUser?.role === 'ADMIN';
   const lifeMapEnabled = Boolean(content?.features?.lifeMapEnabled);
+  const journalEnabled = content?.features?.journalEnabled !== false;
+  const wellbeingEnabled = content?.features?.wellbeingEnabled !== false;
+  const taxToolEnabled = content?.features?.taxToolEnabled !== false;
+  const wealthEnabled = content?.features?.wealthEnabled !== false;
+  const nonLifeEnabled = content?.features?.nonLifeEnabled !== false;
   const earthEnergyEnabled = content?.features?.earthEnergyEnabled !== false;
   const workshopsEnabled = content?.features?.workshopsEnabled !== false;
-  const toolsEnabled = content?.features?.toolsEnabled !== false;
-  const nonLifeEnabled = content?.features?.nonLifeEnabled !== false;
-  const journalEnabled = content?.features?.journalEnabled !== false;
+  const aboutEnabled = content?.features?.aboutEnabled !== false;
 
   return (
     <footer className="w-full mt-20 border-t border-base-300/40 zen-surface">
@@ -85,15 +88,22 @@ export default function Footer() {
                   </Link>
                 )}
               </li>
-              <li>
-                <Link
-                  to={ROUTES.WELLBEING}
-                  className="hover:text-primary transition-colors flex items-center gap-1.5"
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                  วิทยาศาสตร์อายุวัฒนะ &amp; สุขภาพ
-                </Link>
-              </li>
+              {(wellbeingEnabled || isAdmin) && (
+                <li>
+                  <Link
+                    to={ROUTES.WELLBEING}
+                    className="hover:text-primary transition-colors flex items-center gap-1.5"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                    <span>วิทยาศาสตร์อายุวัฒนะ &amp; สุขภาพ</span>
+                    {!wellbeingEnabled && isAdmin && (
+                      <span className="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 text-[9px] font-black">
+                        ซ่อน
+                      </span>
+                    )}
+                  </Link>
+                </li>
+              )}
               {(earthEnergyEnabled || isAdmin) && (
                 <>
                   <li>
@@ -147,15 +157,22 @@ export default function Footer() {
               <span>ความรู้ &amp; การเงิน</span>
             </h4>
             <ul className="space-y-2 text-sm text-base-content/80">
-              <li>
-                <Link
-                  to={ROUTES.WEALTH}
-                  className="hover:text-primary transition-colors flex items-center gap-1.5"
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                  ประกันชีวิต AIA &amp; สถาปัตยกรรมการเงิน
-                </Link>
-              </li>
+              {(wealthEnabled || isAdmin) && (
+                <li>
+                  <Link
+                    to={ROUTES.WEALTH}
+                    className="hover:text-primary transition-colors flex items-center gap-1.5"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                    <span>ประกันชีวิต AIA &amp; สถาปัตยกรรมการเงิน</span>
+                    {!wealthEnabled && isAdmin && (
+                      <span className="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 text-[9px] font-black">
+                        ซ่อน
+                      </span>
+                    )}
+                  </Link>
+                </li>
+              )}
               {(nonLifeEnabled || isAdmin) && (
                 <li>
                   <Link
@@ -172,7 +189,7 @@ export default function Footer() {
                   </Link>
                 </li>
               )}
-              {(toolsEnabled || isAdmin) && (
+              {(taxToolEnabled || isAdmin) && (
                 <li>
                   <Link
                     to={ROUTES.TAX}
@@ -180,7 +197,7 @@ export default function Footer() {
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
                     <span>เครื่องคำนวณและวางแผนภาษี 2568</span>
-                    {!toolsEnabled && isAdmin && (
+                    {!taxToolEnabled && isAdmin && (
                       <span className="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 text-[9px] font-black">
                         ซ่อน
                       </span>
@@ -188,15 +205,22 @@ export default function Footer() {
                   </Link>
                 </li>
               )}
-              <li>
-                <Link
-                  to={ROUTES.INNER_LIFE}
-                  className="hover:text-primary transition-colors flex items-center gap-1.5"
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                  โลกภายใน &amp; ศิลปะแห่งความเงียบสงบ
-                </Link>
-              </li>
+              {(wellbeingEnabled || isAdmin) && (
+                <li>
+                  <Link
+                    to={ROUTES.INNER_LIFE}
+                    className="hover:text-primary transition-colors flex items-center gap-1.5"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                    <span>โลกภายใน &amp; ศิลปะแห่งความเงียบสงบ</span>
+                    {!wellbeingEnabled && isAdmin && (
+                      <span className="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 text-[9px] font-black">
+                        ซ่อน
+                      </span>
+                    )}
+                  </Link>
+                </li>
+              )}
               {(journalEnabled || isAdmin) && (
                 <li>
                   <Link
@@ -270,7 +294,9 @@ export default function Footer() {
             />
           </p>
           <div className="flex items-center gap-6">
-            <Link to={ROUTES.ABOUT} className="hover:text-primary transition-colors">เกี่ยวกับเรา</Link>
+            {(aboutEnabled || isAdmin) && (
+              <Link to={ROUTES.ABOUT} className="hover:text-primary transition-colors">เกี่ยวกับเรา</Link>
+            )}
             {!lifeMapEnabled && !isAdmin ? (
               <span className="text-base-content/45 cursor-not-allowed select-none inline-flex items-center gap-1">
                 <span>Life Map 6 มิติ</span>
@@ -288,7 +314,9 @@ export default function Footer() {
                 )}
               </Link>
             )}
-            <Link to={ROUTES.WEALTH} className="hover:text-primary transition-colors">วางแผนภาษี & เกษียณ</Link>
+            {(wealthEnabled || isAdmin) && (
+              <Link to={ROUTES.WEALTH} className="hover:text-primary transition-colors">วางแผนภาษี &amp; เกษียณ</Link>
+            )}
           </div>
         </div>
       </div>

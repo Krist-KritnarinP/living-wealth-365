@@ -41,11 +41,16 @@ export default function Navbar() {
   const { content } = useSiteCustomizer();
   const isAdmin = currentUser?.role === 'ADMIN';
   const lifeMapEnabled = Boolean(content?.features?.lifeMapEnabled);
+  const journalEnabled = content?.features?.journalEnabled !== false;
+  const wellbeingEnabled = content?.features?.wellbeingEnabled !== false;
+  const toolsEnabled = content?.features?.toolsEnabled !== false;
+  const retirementToolEnabled = content?.features?.retirementToolEnabled !== false;
+  const taxToolEnabled = content?.features?.taxToolEnabled !== false;
+  const wealthEnabled = content?.features?.wealthEnabled !== false;
+  const nonLifeEnabled = content?.features?.nonLifeEnabled !== false;
   const earthEnergyEnabled = content?.features?.earthEnergyEnabled !== false;
   const workshopsEnabled = content?.features?.workshopsEnabled !== false;
-  const toolsEnabled = content?.features?.toolsEnabled !== false;
-  const nonLifeEnabled = content?.features?.nonLifeEnabled !== false;
-  const journalEnabled = content?.features?.journalEnabled !== false;
+  const aboutEnabled = content?.features?.aboutEnabled !== false;
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(null);
@@ -113,6 +118,7 @@ export default function Navbar() {
           desc: language === 'th' ? 'ศาสตร์ชะลอวัย สุขภาพกาย และการฝึกจิตใจให้สงบ' : 'Longevity, sleep recovery & inner stillness',
           path: ROUTES.WELLBEING,
           icon: Activity,
+          hiddenForUser: !wellbeingEnabled,
         },
       ],
     },
@@ -120,7 +126,6 @@ export default function Navbar() {
       id: 'tools',
       title: language === 'th' ? 'เครื่องมือ' : 'Tools',
       icon: Calculator,
-      hiddenForUser: !toolsEnabled,
       items: [
         {
           label: language === 'th' ? 'ศูนย์รวมเครื่องมือทั้งหมด' : 'All Financial Tools Hub',
@@ -134,14 +139,14 @@ export default function Navbar() {
           desc: language === 'th' ? 'สำรวจค่าใช้จ่ายหลังเกษียณ เงินเฟ้อ และกราฟเงินสะสม' : 'Plan retirement expenses, inflation & projection',
           path: ROUTES.TOOL_RETIREMENT_BUDGET,
           icon: Wallet,
-          hiddenForUser: !toolsEnabled,
+          hiddenForUser: !retirementToolEnabled,
         },
         {
           label: language === 'th' ? 'คำนวณภาษี 2568' : 'Tax Calculator 2025',
           desc: language === 'th' ? 'ประเมินฐานภาษีบุคคลธรรมดาและสิทธิลดหย่อนประจำปี' : 'Personal income tax & deduction estimator',
           path: ROUTES.TAX,
           icon: Calculator,
-          hiddenForUser: !toolsEnabled,
+          hiddenForUser: !taxToolEnabled,
         },
       ],
     },
@@ -155,6 +160,7 @@ export default function Navbar() {
           desc: language === 'th' ? 'เปรียบเทียบแผนสุขภาพ โรคร้ายแรง บำนาญ พร้อมระบบคัดกรองและคำนวณเบี้ย' : 'Protection, health & annuity plans with instant premium estimator',
           path: ROUTES.WEALTH,
           icon: Coins,
+          hiddenForUser: !wealthEnabled,
         },
         {
           label: language === 'th' ? 'ประกันวินาศภัย & ทรัพย์สิน' : 'Non-Life & Asset Protection',
@@ -337,18 +343,25 @@ export default function Navbar() {
           )}
 
           {/* 5th Menu: เกี่ยวกับเรา */}
-          <Link
-            to={ROUTES.ABOUT}
-            onClick={() => setOpenDropdown(null)}
-            className={`px-2.5 2xl:px-3.5 py-1.5 rounded-full text-[13px] 2xl:text-sm font-semibold flex items-center gap-1 2xl:gap-1.5 whitespace-nowrap shrink-0 transition-[background-color,color,transform] duration-200 ${
-              isActive(ROUTES.ABOUT)
-                ? 'bg-primary/14 text-primary font-bold shadow-xs'
-                : 'text-base-content/85 hover:bg-white/40 hover:text-primary'
-            }`}
-          >
-            <Info className="w-4 h-4 opacity-75 shrink-0" />
-            <span>{language === 'th' ? 'เกี่ยวกับเรา' : 'About'}</span>
-          </Link>
+          {(aboutEnabled || isAdmin) && (
+            <Link
+              to={ROUTES.ABOUT}
+              onClick={() => setOpenDropdown(null)}
+              className={`px-2.5 2xl:px-3.5 py-1.5 rounded-full text-[13px] 2xl:text-sm font-semibold flex items-center gap-1 2xl:gap-1.5 whitespace-nowrap shrink-0 transition-[background-color,color,transform] duration-200 ${
+                isActive(ROUTES.ABOUT)
+                  ? 'bg-primary/14 text-primary font-bold shadow-xs'
+                  : 'text-base-content/85 hover:bg-white/40 hover:text-primary'
+              }`}
+            >
+              <Info className="w-4 h-4 opacity-75 shrink-0" />
+              <span>{language === 'th' ? 'เกี่ยวกับเรา' : 'About'}</span>
+              {!aboutEnabled && isAdmin && (
+                <span className="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 text-[9px] font-black">
+                  ซ่อน
+                </span>
+              )}
+            </Link>
+          )}
         </div>
 
         {/* Action Items */}
@@ -581,30 +594,34 @@ export default function Navbar() {
           ))}
 
           {/* Direct Links: Workshops & เกี่ยวกับเรา */}
-          <div className={`grid gap-2 pt-1 ${workshopsEnabled || isAdmin ? 'grid-cols-2' : 'grid-cols-1'}`}>
-            {(workshopsEnabled || isAdmin) && (
-              <Link
-                to={ROUTES.WORKSHOPS}
-                onClick={() => setMobileMenuOpen(false)}
-                className={`px-4 py-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 ${
-                  isActive(ROUTES.WORKSHOPS) ? 'bg-primary text-white' : 'bg-base-200/70 text-primary'
-                }`}
-              >
-                <Presentation className="w-4 h-4" />
-                <span>Workshops</span>
-              </Link>
-            )}
-            <Link
-              to={ROUTES.ABOUT}
-              onClick={() => setMobileMenuOpen(false)}
-              className={`px-4 py-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 ${
-                isActive(ROUTES.ABOUT) ? 'bg-primary text-white' : 'bg-base-200/70 text-primary'
-              }`}
-            >
-              <Info className="w-4 h-4" />
-              <span>{language === 'th' ? 'เกี่ยวกับเรา' : 'About'}</span>
-            </Link>
-          </div>
+          {(workshopsEnabled || aboutEnabled || isAdmin) && (
+            <div className={`grid gap-2 pt-1 ${(workshopsEnabled || isAdmin) && (aboutEnabled || isAdmin) ? 'grid-cols-2' : 'grid-cols-1'}`}>
+              {(workshopsEnabled || isAdmin) && (
+                <Link
+                  to={ROUTES.WORKSHOPS}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`px-4 py-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 ${
+                    isActive(ROUTES.WORKSHOPS) ? 'bg-primary text-white' : 'bg-base-200/70 text-primary'
+                  }`}
+                >
+                  <Presentation className="w-4 h-4" />
+                  <span>Workshops</span>
+                </Link>
+              )}
+              {(aboutEnabled || isAdmin) && (
+                <Link
+                  to={ROUTES.ABOUT}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`px-4 py-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 ${
+                    isActive(ROUTES.ABOUT) ? 'bg-primary text-white' : 'bg-base-200/70 text-primary'
+                  }`}
+                >
+                  <Info className="w-4 h-4" />
+                  <span>{language === 'th' ? 'เกี่ยวกับเรา' : 'About'}</span>
+                </Link>
+              )}
+            </div>
+          )}
 
           {/* Customer / Account Quick Links */}
           {currentUser && (

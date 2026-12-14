@@ -39,7 +39,20 @@ export default function ToolsHubPage() {
   const { content } = useSiteCustomizer();
   const isAdmin = currentUser?.role === 'ADMIN';
   const lifeMapEnabled = Boolean(content?.features?.lifeMapEnabled);
-  const liveTools = FINANCIAL_TOOLS.filter((t) => t.status === 'LIVE');
+  const retirementToolEnabled = content?.features?.retirementToolEnabled !== false;
+  const taxToolEnabled = content?.features?.taxToolEnabled !== false;
+  const wealthEnabled = content?.features?.wealthEnabled !== false;
+
+  const isToolHiddenByFlag = (tool) => {
+    if (tool.path === ROUTES.TOOL_RETIREMENT_BUDGET) return !retirementToolEnabled;
+    if (tool.path === ROUTES.TAX) return !taxToolEnabled;
+    if (tool.path.startsWith(ROUTES.WEALTH)) return !wealthEnabled;
+    return false;
+  };
+
+  const liveTools = FINANCIAL_TOOLS.filter(
+    (t) => t.status === 'LIVE' && (isAdmin || !isToolHiddenByFlag(t))
+  );
   const roadmapTools = FINANCIAL_TOOLS.filter((t) => t.status === 'COMING_SOON');
 
   return (
@@ -113,6 +126,7 @@ export default function ToolsHubPage() {
             const isLifeMap = tool.path === ROUTES.LIFE;
             const isLockedForUser = isLifeMap && !lifeMapEnabled && !isAdmin;
             const isAdminSoon = isLifeMap && !lifeMapEnabled && isAdmin;
+            const isAdminHidden = isAdmin && isToolHiddenByFlag(tool);
             const CardTag = isLockedForUser ? 'div' : Link;
             const cardProps = isLockedForUser
               ? { 'aria-disabled': 'true' }
@@ -146,14 +160,14 @@ export default function ToolsHubPage() {
                       className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${
                         isLockedForUser
                           ? 'bg-base-300 text-base-content/75 font-black tracking-wider'
-                          : isAdminSoon
+                          : isAdminSoon || isAdminHidden
                             ? 'bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 border border-amber-500/35 font-black'
                             : isFeatured
                               ? 'bg-secondary text-secondary-content'
                               : 'bg-success/15 text-success border border-success/30'
                       }`}
                     >
-                      {!isLockedForUser && !isAdminSoon && (
+                      {!isLockedForUser && !isAdminSoon && !isAdminHidden && (
                         <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                       )}
                       <span>
@@ -161,9 +175,11 @@ export default function ToolsHubPage() {
                           ? 'SOON'
                           : isAdminSoon
                             ? 'SOON • Admin เท่านั้น'
-                            : isFeatured
-                              ? 'ใหม่ • พร้อมใช้งาน'
-                              : 'พร้อมใช้งาน'}
+                            : isAdminHidden
+                              ? 'ซ่อนจาก User • Admin'
+                              : isFeatured
+                                ? 'ใหม่ • พร้อมใช้งาน'
+                                : 'พร้อมใช้งาน'}
                       </span>
                     </span>
                   </div>

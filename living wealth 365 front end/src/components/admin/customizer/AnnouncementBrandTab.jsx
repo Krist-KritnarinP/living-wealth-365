@@ -1,5 +1,12 @@
-import { Sparkles, Check, Megaphone, Shield, Compass } from "lucide-react";
-import { FEATURE_VISIBILITY_ITEMS } from "../../../constants/siteCustomizerDefaults";
+import { Sparkles, Check, Megaphone, Shield, Compass, BookOpen, Calculator, Presentation } from "lucide-react";
+import { FEATURE_VISIBILITY_GROUPS } from "../../../constants/siteCustomizerDefaults";
+
+const GROUP_ICON_MAP = {
+  BookOpen,
+  Calculator,
+  Sparkles,
+  Presentation,
+};
 
 export default function AnnouncementBrandTab({ content, handleFieldChange }) {
   return (
@@ -113,50 +120,115 @@ export default function AnnouncementBrandTab({ content, handleFieldChange }) {
                 </p>
               </div>
 
-              <div className="space-y-3">
-                {FEATURE_VISIBILITY_ITEMS.map((item) => {
-                  const isSoonMode = item.mode === 'soon';
-                  const isEnabled = isSoonMode
-                    ? Boolean(content?.features?.[item.key])
-                    : content?.features?.[item.key] !== false;
+              <div className="space-y-5">
+                {FEATURE_VISIBILITY_GROUPS.map((group) => {
+                  const GroupIcon = GROUP_ICON_MAP[group.iconName] || Compass;
+                  const enabledCount = group.items.filter((item) =>
+                    item.mode === 'soon'
+                      ? Boolean(content?.features?.[item.key])
+                      : content?.features?.[item.key] !== false
+                  ).length;
+                  const allEnabled = enabledCount === group.items.length;
+
+                  const toggleGroup = (nextState) => {
+                    group.items.forEach((item) => {
+                      handleFieldChange(`features.${item.key}`, nextState);
+                    });
+                  };
+
                   return (
                     <div
-                      key={item.key}
-                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-base-200/50 border border-base-300/50"
+                      key={group.id}
+                      className="rounded-2xl border border-base-300/70 bg-base-100/60 overflow-hidden"
                     >
-                      <div className="space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-bold text-primary">{item.label}</span>
-                          <span className="text-[11px] font-mono text-base-content/55">
-                            {item.pathHint}
-                          </span>
-                          <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
-                              isEnabled
-                                ? 'bg-success/15 text-success border border-success/30'
-                                : 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30'
-                            }`}
-                          >
-                            {isEnabled
-                              ? 'เปิดใช้งาน (LIVE)'
-                              : isSoonMode
-                                ? 'SOON (Admin เท่านั้น)'
-                                : 'ซ่อนจาก User (Admin เท่านั้น)'}
-                          </span>
+                      {/* Group Header */}
+                      <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-3.5 bg-base-200/70 border-b border-base-300/60">
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-8 h-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                            <GroupIcon className="w-4 h-4" />
+                          </div>
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <h4 className="text-sm font-bold text-primary">{group.title}</h4>
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-base-100 text-base-content/75 border border-base-300/70">
+                                เปิดอยู่ {enabledCount}/{group.items.length}
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-base-content/65">{group.subtitle}</p>
+                          </div>
                         </div>
-                        <p className="text-xs text-base-content/70">{item.description}</p>
+
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => toggleGroup(true)}
+                            disabled={allEnabled}
+                            className="btn btn-xs rounded-full btn-ghost border border-base-300/70 disabled:opacity-40"
+                          >
+                            เปิดทั้งหมวด
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => toggleGroup(false)}
+                            disabled={enabledCount === 0}
+                            className="btn btn-xs rounded-full btn-ghost border border-base-300/70 disabled:opacity-40"
+                          >
+                            ซ่อนทั้งหมวด
+                          </button>
+                        </div>
                       </div>
-                      <label className="cursor-pointer inline-flex items-center gap-2.5 shrink-0">
-                        <span className="text-xs font-bold">
-                          {isEnabled ? 'เปิดให้ User เข้าได้' : isSoonMode ? 'ซ่อนเป็น SOON' : 'ซ่อนจาก User'}
-                        </span>
-                        <input
-                          type="checkbox"
-                          checked={isEnabled}
-                          onChange={(e) => handleFieldChange(`features.${item.key}`, e.target.checked)}
-                          className="toggle toggle-primary"
-                        />
-                      </label>
+
+                      {/* Sub-features list */}
+                      <div className="divide-y divide-base-300/50">
+                        {group.items.map((item) => {
+                          const isSoonMode = item.mode === 'soon';
+                          const isEnabled = isSoonMode
+                            ? Boolean(content?.features?.[item.key])
+                            : content?.features?.[item.key] !== false;
+                          return (
+                            <div
+                              key={item.key}
+                              className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-5 py-3.5 hover:bg-base-200/30 transition-colors"
+                            >
+                              <div className="space-y-0.5">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="text-sm font-bold text-base-content">
+                                    {item.label}
+                                  </span>
+                                  <span className="text-[11px] font-mono text-base-content/50">
+                                    {item.pathHint}
+                                  </span>
+                                  <span
+                                    className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
+                                      isEnabled
+                                        ? 'bg-success/15 text-success border border-success/30'
+                                        : 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30'
+                                    }`}
+                                  >
+                                    {isEnabled
+                                      ? 'เปิดใช้งาน (LIVE)'
+                                      : isSoonMode
+                                        ? 'SOON (Admin เท่านั้น)'
+                                        : 'ซ่อนจาก User (Admin เท่านั้น)'}
+                                  </span>
+                                </div>
+                                <p className="text-xs text-base-content/70">{item.description}</p>
+                              </div>
+                              <label className="cursor-pointer inline-flex items-center gap-2.5 shrink-0">
+                                <span className="text-xs font-bold">
+                                  {isEnabled ? 'เปิดให้ User เข้าได้' : isSoonMode ? 'ซ่อนเป็น SOON' : 'ซ่อนจาก User'}
+                                </span>
+                                <input
+                                  type="checkbox"
+                                  checked={isEnabled}
+                                  onChange={(e) => handleFieldChange(`features.${item.key}`, e.target.checked)}
+                                  className="toggle toggle-primary toggle-sm"
+                                />
+                              </label>
+                            </div>
+                          );
+                        })}
+                      </div>
                     </div>
                   );
                 })}

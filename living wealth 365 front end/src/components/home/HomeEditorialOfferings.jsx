@@ -16,6 +16,7 @@ export default function HomeEditorialOfferings({
   const isAdmin = currentUser?.role === 'ADMIN';
   const journalEnabled = content?.features?.journalEnabled !== false;
   const workshopsEnabled = content?.features?.workshopsEnabled !== false;
+  const wealthEnabled = content?.features?.wealthEnabled !== false;
   const nonLifeEnabled = content?.features?.nonLifeEnabled !== false;
   const earthEnergyEnabled = content?.features?.earthEnergyEnabled !== false;
 
@@ -188,6 +189,7 @@ export default function HomeEditorialOfferings({
           )}
 
           {/* 02: Wealth & AIA Protection */}
+          {(wealthEnabled || nonLifeEnabled || isAdmin) && (
           <div className="py-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
             <div className="lg:col-span-7 space-y-3 lg:order-2">
               <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-secondary">
@@ -197,6 +199,11 @@ export default function HomeEditorialOfferings({
                   label="ป้ายหมวดการเงินและประกัน"
                   fallback="วางแผนการเงิน ภาษี & ประกัน AIA"
                 />
+                {!wealthEnabled && !nonLifeEnabled && isAdmin && (
+                  <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 text-[10px] font-black">
+                    ซ่อนจาก User
+                  </span>
+                )}
               </div>
               <h3 className="editorial-display text-2xl sm:text-3xl font-bold text-primary">
                 <EditableText
@@ -214,18 +221,25 @@ export default function HomeEditorialOfferings({
                 />
               </p>
               <div className="flex flex-wrap items-center gap-2 pt-1 -ml-3.5">
-                <Link
-                  to={ROUTES.WEALTH}
-                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-sm sm:text-base font-bold text-primary hover:bg-[#FFB53B] hover:text-[#332100] transition-colors"
-                >
-                  <EditableText
-                    fieldKey="home.offerings.wealth.cta1"
-                    label="ปุ่มสำรวจแผนประกัน AIA"
-                    fallback="สำรวจแผนประกัน AIA & คัดกรองประมาณการเบี้ย"
-                    maxLengthHint={42}
-                  />
-                  <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-                </Link>
+                {(wealthEnabled || isAdmin) && (
+                  <Link
+                    to={ROUTES.WEALTH}
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-sm sm:text-base font-bold text-primary hover:bg-[#FFB53B] hover:text-[#332100] transition-colors"
+                  >
+                    <EditableText
+                      fieldKey="home.offerings.wealth.cta1"
+                      label="ปุ่มสำรวจแผนประกัน AIA"
+                      fallback="สำรวจแผนประกัน AIA & คัดกรองประมาณการเบี้ย"
+                      maxLengthHint={42}
+                    />
+                    {!wealthEnabled && isAdmin && (
+                      <span className="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 text-[9px] font-black">
+                        ซ่อน
+                      </span>
+                    )}
+                    <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  </Link>
+                )}
                 {(nonLifeEnabled || isAdmin) && (
                   <Link
                     to={ROUTES.NON_LIFE}
@@ -272,6 +286,7 @@ export default function HomeEditorialOfferings({
               </ul>
             </div>
           </div>
+          )}
 
           {/* 03: Curated Minerals (Earth & Energy) */}
           {(earthEnergyEnabled || isAdmin) && (

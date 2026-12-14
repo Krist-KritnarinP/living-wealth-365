@@ -101,21 +101,21 @@ function AppShell() {
           {/* 🏛️ 1. The 7 Pillar Public Routes */}
           <Route path={ROUTES.HOME} element={<HomePage />} />
           <Route path={ROUTES.LIFE} element={<LifePage />} />
-          <Route path={ROUTES.WEALTH} element={<WealthPage />} />
-          <Route path="/wealth/plan/:slug" element={<InsurancePlanDetailPage />} />
+          <Route path={ROUTES.WEALTH} element={<FeatureGate featureKey="wealthEnabled"><WealthPage /></FeatureGate>} />
+          <Route path="/wealth/plan/:slug" element={<FeatureGate featureKey="wealthEnabled"><InsurancePlanDetailPage /></FeatureGate>} />
           <Route path={ROUTES.NON_LIFE} element={<FeatureGate featureKey="nonLifeEnabled"><NonLifeInsurancePage /></FeatureGate>} />
           <Route path="/non-life/plan/:slug" element={<FeatureGate featureKey="nonLifeEnabled"><InsurancePlanDetailPage /></FeatureGate>} />
-          <Route path={ROUTES.WELLBEING} element={<WellbeingPage />} />
-          <Route path={ROUTES.INNER_LIFE} element={<InnerLifePage />} />
+          <Route path={ROUTES.WELLBEING} element={<FeatureGate featureKey="wellbeingEnabled"><WellbeingPage /></FeatureGate>} />
+          <Route path={ROUTES.INNER_LIFE} element={<FeatureGate featureKey="wellbeingEnabled"><InnerLifePage /></FeatureGate>} />
           <Route path={ROUTES.EARTH_ENERGY} element={<FeatureGate featureKey="earthEnergyEnabled"><EarthEnergyPage /></FeatureGate>} />
           <Route path="/earth-energy/product/:id" element={<FeatureGate featureKey="earthEnergyEnabled"><ProductDetailPage /></FeatureGate>} />
           <Route path="/product/:id" element={<FeatureGate featureKey="earthEnergyEnabled"><ProductDetailPage /></FeatureGate>} />
           <Route path={ROUTES.JOURNAL} element={<FeatureGate featureKey="journalEnabled"><JournalPage /></FeatureGate>} />
           <Route path="/journal/:slug" element={<FeatureGate featureKey="journalEnabled"><BlogDetailPage /></FeatureGate>} />
-          <Route path={ROUTES.ABOUT} element={<AboutPage />} />
-          <Route path={ROUTES.TAX} element={<FeatureGate featureKey="toolsEnabled"><TaxPlanningPage /></FeatureGate>} />
+          <Route path={ROUTES.ABOUT} element={<FeatureGate featureKey="aboutEnabled"><AboutPage /></FeatureGate>} />
+          <Route path={ROUTES.TAX} element={<FeatureGate featureKey="taxToolEnabled"><TaxPlanningPage /></FeatureGate>} />
           <Route path={ROUTES.TOOLS} element={<FeatureGate featureKey="toolsEnabled"><ToolsHubPage /></FeatureGate>} />
-          <Route path={ROUTES.TOOL_RETIREMENT_BUDGET} element={<FeatureGate featureKey="toolsEnabled"><RetirementBudgetPage /></FeatureGate>} />
+          <Route path={ROUTES.TOOL_RETIREMENT_BUDGET} element={<FeatureGate featureKey="retirementToolEnabled"><RetirementBudgetPage /></FeatureGate>} />
           <Route path={ROUTES.WORKSHOPS} element={<FeatureGate featureKey="workshopsEnabled"><WorkshopsPage /></FeatureGate>} />
           <Route path="/workshops/:slug" element={<FeatureGate featureKey="workshopsEnabled"><WorkshopDetailPage /></FeatureGate>} />
           <Route path="/preview/loading" element={<LoadingPreviewPage />} />

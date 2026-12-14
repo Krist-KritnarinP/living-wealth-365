@@ -9,12 +9,21 @@ export const DEFAULT_SITE_CONTENT = {
 
   // 0.5 Feature Visibility Flags (Hide/SOON for public users while Admin can still access)
   features: {
-    lifeMapEnabled: false,
-    earthEnergyEnabled: true,
-    workshopsEnabled: true,
-    toolsEnabled: true,
-    nonLifeEnabled: true,
+    // หมวดบทความ
     journalEnabled: true,
+    lifeMapEnabled: false,
+    wellbeingEnabled: true,
+    // หมวดเครื่องมือ
+    toolsEnabled: true,
+    retirementToolEnabled: true,
+    taxToolEnabled: true,
+    // หมวดสินค้า & บริการ
+    wealthEnabled: true,
+    nonLifeEnabled: true,
+    earthEnergyEnabled: true,
+    // หมวดกิจกรรม & หน้าหลักอื่น ๆ
+    workshopsEnabled: true,
+    aboutEnabled: true,
   },
 
   // 1. Top Announcement Bar (Disabled by default for clean floating Liquid Glass header)
@@ -157,57 +166,121 @@ export const DEFAULT_SITE_CONTENT = {
   },
 };
 
-// Shared metadata for Admin Feature Visibility toggles & FeatureGate banners
-export const FEATURE_VISIBILITY_ITEMS = [
+// Grouped metadata for Admin Feature Visibility toggles (matching Navbar menu structure)
+export const FEATURE_VISIBILITY_GROUPS = [
   {
-    key: 'lifeMapEnabled',
-    label: 'สมดุลชีวิต 6 มิติ (Life Map)',
-    pathHint: '/life',
-    mode: 'soon',
-    description:
-      'เมื่อปิด ผู้ใช้ทั่วไปจะเห็นเป็นตัวเทาติดป้าย SOON กดเข้าไม่ได้ ส่วน Admin ยังเข้าดู /life ได้ปกติ',
+    id: 'articles',
+    title: 'หมวดบทความ',
+    subtitle: 'เมนู "บทความ" และหน้าเนื้อหาที่เกี่ยวข้อง',
+    iconName: 'BookOpen',
+    items: [
+      {
+        key: 'journalEnabled',
+        label: 'บทความ & วารสารความคิด',
+        pathHint: '/journal',
+        mode: 'hide',
+        description: 'ซ่อนเมนูบทความ, หน้าวารสาร และส่วนบทความบนหน้าแรกจากผู้ใช้ทั่วไป',
+      },
+      {
+        key: 'lifeMapEnabled',
+        label: 'สมดุลชีวิต 6 มิติ (Life Map)',
+        pathHint: '/life',
+        mode: 'soon',
+        description: 'เมื่อปิด ผู้ใช้ทั่วไปจะเห็นเป็นตัวเทาติดป้าย SOON กดเข้าไม่ได้ (Admin เข้าดูได้ปกติ)',
+      },
+      {
+        key: 'wellbeingEnabled',
+        label: 'สุขภาพ & โลกภายใน',
+        pathHint: '/wellbeing, /inner-life',
+        mode: 'hide',
+        description: 'ซ่อนเมนูและหน้าสุขภาพระดับเซลล์ / ความสงบภายในจากผู้ใช้ทั่วไป',
+      },
+    ],
   },
   {
-    key: 'earthEnergyEnabled',
-    label: 'แร่ธาตุธรรมชาติ, รายการโปรด & ตะกร้าสินค้า',
-    pathHint: '/earth-energy, /account/cart',
-    mode: 'hide',
-    description:
-      'เมื่อปิด จะซ่อนเมนูแร่ธาตุ ไอคอนตะกร้า/หัวใจ และหน้าสินค้าจากผู้ใช้ทั่วไป (Admin ยังเห็นและเข้าจัดการได้)',
+    id: 'tools',
+    title: 'หมวดเครื่องมือ',
+    subtitle: 'เมนู "เครื่องมือ" และเครื่องคำนวณการเงิน-ภาษี',
+    iconName: 'Calculator',
+    items: [
+      {
+        key: 'toolsEnabled',
+        label: 'ศูนย์รวมเครื่องมือทั้งหมด',
+        pathHint: '/tools',
+        mode: 'hide',
+        description: 'ซ่อนหน้าศูนย์รวมเครื่องมือและแถบทดลองคำนวณหน้าแรกจากผู้ใช้ทั่วไป',
+      },
+      {
+        key: 'retirementToolEnabled',
+        label: 'คำนวณงบและแผนเกษียณ',
+        pathHint: '/tools/retirement-budget',
+        mode: 'hide',
+        description: 'ซ่อนเมนู การ์ด และหน้าคำนวณงบหลังเกษียณจากผู้ใช้ทั่วไป',
+      },
+      {
+        key: 'taxToolEnabled',
+        label: 'คำนวณภาษี 2568',
+        pathHint: '/tax',
+        mode: 'hide',
+        description: 'ซ่อนเมนู การ์ด และหน้าคำนวณภาษี 2568 จากผู้ใช้ทั่วไป',
+      },
+    ],
   },
   {
-    key: 'workshopsEnabled',
-    label: 'Workshops & กิจกรรม',
-    pathHint: '/workshops',
-    mode: 'hide',
-    description:
-      'เมื่อปิด จะซ่อนเมนูและส่วน Workshops จากผู้ใช้ทั่วไป (Admin ยังเห็นและเข้าจัดการได้)',
+    id: 'products-services',
+    title: 'หมวดสินค้า & บริการ',
+    subtitle: 'เมนู "สินค้า & บริการ", ประกัน และตะกร้าสินค้า',
+    iconName: 'Sparkles',
+    items: [
+      {
+        key: 'wealthEnabled',
+        label: 'ประกันชีวิต & สุขภาพ AIA',
+        pathHint: '/wealth',
+        mode: 'hide',
+        description: 'ซ่อนเมนูและหน้าแผนประกันชีวิต/สุขภาพ AIA จากผู้ใช้ทั่วไป',
+      },
+      {
+        key: 'nonLifeEnabled',
+        label: 'ประกันวินาศภัย & ทรัพย์สิน',
+        pathHint: '/non-life',
+        mode: 'hide',
+        description: 'ซ่อนเมนู ลิงก์หน้าแรก และหน้าประกันวินาศภัยจากผู้ใช้ทั่วไป',
+      },
+      {
+        key: 'earthEnergyEnabled',
+        label: 'แร่ธาตุธรรมชาติ, รายการโปรด & ตะกร้าสินค้า',
+        pathHint: '/earth-energy, /account/cart',
+        mode: 'hide',
+        description: 'ซ่อนเมนูแร่ธาตุ ไอคอนตะกร้า/หัวใจ และหน้าสินค้าจากผู้ใช้ทั่วไป',
+      },
+    ],
   },
   {
-    key: 'toolsEnabled',
-    label: 'เครื่องมือคำนวณการเงิน & ภาษี',
-    pathHint: '/tools, /tax, /tools/retirement-budget',
-    mode: 'hide',
-    description:
-      'เมื่อปิด จะซ่อนเมนูเครื่องมือคำนวณและหน้าคำนวณทั้งหมดจากผู้ใช้ทั่วไป (Admin ยังเข้าทดสอบได้)',
-  },
-  {
-    key: 'nonLifeEnabled',
-    label: 'ประกันวินาศภัย & คุ้มครองทรัพย์สิน',
-    pathHint: '/non-life',
-    mode: 'hide',
-    description:
-      'เมื่อปิด จะซ่อนเมนูและหน้าประกันวินาศภัยจากผู้ใช้ทั่วไป (Admin ยังเข้าดูและจัดการแผนได้)',
-  },
-  {
-    key: 'journalEnabled',
-    label: 'วารสาร & บทความ',
-    pathHint: '/journal',
-    mode: 'hide',
-    description:
-      'เมื่อปิด จะซ่อนเมนูบทความและหน้าวารสารจากผู้ใช้ทั่วไป (Admin ยังเข้าอ่านและพรีวิวได้)',
+    id: 'main-pages',
+    title: 'หมวดกิจกรรม & หน้าหลักอื่น ๆ',
+    subtitle: 'เมนูเดี่ยวบนแถบนำทางหลัก (Workshops และ เกี่ยวกับเรา)',
+    iconName: 'Presentation',
+    items: [
+      {
+        key: 'workshopsEnabled',
+        label: 'Workshops & กิจกรรมเวิร์กชอป',
+        pathHint: '/workshops',
+        mode: 'hide',
+        description: 'ซ่อนเมนู ปุ่ม Hero และส่วน Workshops บนหน้าแรกจากผู้ใช้ทั่วไป',
+      },
+      {
+        key: 'aboutEnabled',
+        label: 'เกี่ยวกับเรา & นัดหมายสนทนา',
+        pathHint: '/about',
+        mode: 'hide',
+        description: 'ซ่อนเมนูและหน้าเกี่ยวกับเราจากผู้ใช้ทั่วไป',
+      },
+    ],
   },
 ];
+
+// Flat list derived from groups for FeatureGate lookups
+export const FEATURE_VISIBILITY_ITEMS = FEATURE_VISIBILITY_GROUPS.flatMap((g) => g.items);
 
 // Deep merge helper
 export function deepMerge(target, source) {

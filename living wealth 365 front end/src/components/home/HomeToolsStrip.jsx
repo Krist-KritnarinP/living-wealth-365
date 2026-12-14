@@ -29,7 +29,26 @@ export default function HomeToolsStrip({ plans = [] }) {
   const isAdmin = currentUser?.role === 'ADMIN';
   const lifeMapEnabled = Boolean(content?.features?.lifeMapEnabled);
   const toolsEnabled = content?.features?.toolsEnabled !== false;
-  const [activeTab, setActiveTab] = useState('retirement');
+  const retirementToolEnabled = content?.features?.retirementToolEnabled !== false;
+  const taxToolEnabled = content?.features?.taxToolEnabled !== false;
+  const wealthEnabled = content?.features?.wealthEnabled !== false;
+
+  const visibleTabs = useMemo(
+    () =>
+      TABS.filter((tab) => {
+        if (isAdmin) return true;
+        if (tab.id === 'retirement') return retirementToolEnabled;
+        if (tab.id === 'tax') return taxToolEnabled;
+        if (tab.id === 'finder') return wealthEnabled;
+        return true;
+      }),
+    [isAdmin, retirementToolEnabled, taxToolEnabled, wealthEnabled]
+  );
+
+  const [selectedTab, setSelectedTab] = useState('retirement');
+  const activeTab = visibleTabs.some((t) => t.id === selectedTab)
+    ? selectedTab
+    : visibleTabs[0]?.id || 'lifemap';
 
   // Lightweight state for instant 10-second micro previews
   const [retireExpense, setRetireExpense] = useState(35000);
@@ -97,9 +116,9 @@ export default function HomeToolsStrip({ plans = [] }) {
           </div>
 
           <SlidingGlassTabs
-            tabs={TABS}
+            tabs={visibleTabs}
             activeId={activeTab}
-            onChange={setActiveTab}
+            onChange={setSelectedTab}
             ariaLabel="เลือกเครื่องมือทดลองคำนวณสั้นๆ"
           />
         </div>
