@@ -72,3 +72,63 @@ test('Zero and negative inputs are safely handled', () => {
   assert.equal(result.taxPayable, 0);
   assert.equal(result.effectiveTaxRate, 0);
 });
+
+test('Progressive potentialSavings crosses brackets accurately and never exceeds taxPayable', () => {
+  // Default calculator scenario: 45k/mo + 90k bonus = 630k, sso 9k, life 30k
+  // Net taxable = 630k - 100k - 60k - 9k - 30k = 431,000 -> Tax = 20,600 (10% marginal)
+  // Room = 70,000 life + 94,500 annuity (15% of 630k) = 164,500
+  // New net taxable = 431,000 - 164,500 = 266,500 -> New tax = 116,500 * 5% = 5,825
+  // True savings = 20,600 - 5,825 = 14,775 (NOT 164,500 * 10% = 16,450)
+  const result = calculatePersonalTax({
+    monthlySalary: 45000,
+    bonus: 90000,
+    socialSecurity: 9000,
+    lifeInsurance: 30000,
+  });
+
+  assert.equal(result.taxPayable, 20600);
+  assert.equal(result.taxSavingsOpportunity.totalInsuranceRoom, 164500);
+  assert.equal(result.taxSavingsOpportunity.potentialSavings, 14775);
+  assert.ok(result.taxSavingsOpportunity.potentialSavings <= result.taxPayable);
+});
+
+test('Combined retirement cap enforces 500,000 THB across annuity + PVD/RMF while Thai ESG is separate', () => {
+  // Annual income 2,400,000 -> 15% annuity cap = 200k, 30% funds cap = 500k, 30% Thai ESG cap = 300k
+  // Life insurance already full at 100k
+  // Annuity 200k + PVD/RMF 450k -> Combined retirement must cap at 500k (annuity 200k + funds 300k)
+  // Thai ESG 300k is separate and allowed in full
+  const result = calculatePersonalTax({
+    monthlySalary: 200000,
+    lifeInsurance: 100000,
+    annuityInsurance: 200000,
+    providentFundAndRmf: 450000,
+    thaiEsg: 300000,
+    socialSecurity: 10500,
+  });
+
+  assert.equal(result.socialSecurity, 10500);
+  assert.equal(result.annuityInsurance, 200000);
+  assert.equal(result.providentFundAndRmf, 300000);
+  assert.equal(result.thaiEsg, 300000);
+  assert.equal(result.isRetirementCapReached, true);
+  assert.equal(result.taxSavingsOpportunity.annuityRoom, 0);
+});
+
+test('Annuity transfers to fill unused 100k life insurance cap + 2018+ child deduction + annualIncome fallback', () => {
+  // Life 40k + Annuity 260k on 2M income:
+  // 60k of annuity fills life cap to 100k, remaining 200k uses annuity cap -> total annuity = 260k
+  const result = calculatePersonalTax({
+    annualIncome: 2000000,
+    lifeInsurance: 40000,
+    annuityInsurance: 260000,
+    childrenCount: 1,
+    childrenBorn2018Count: 1,
+  });
+
+  assert.equal(result.annualIncome, 2000000);
+  assert.equal(result.annuityTransferredToLife, 60000);
+  assert.equal(result.annuityInsurance, 260000);
+  assert.equal(result.childrenDeduction, 90000); // 30k + 60k
+  assert.equal(result.taxSavingsOpportunity.lifeInsuranceRoom, 0);
+  assert.equal(result.taxSavingsOpportunity.annuityRoom, 0);
+});

@@ -4,14 +4,11 @@ import {
   ShieldCheck,
   Sparkles,
   ArrowRight,
-  Info,
-  ChevronDown,
   Percent,
   CheckCircle2,
   X,
-  FileText,
 } from 'lucide-react';
-import { calculatePersonalTax, TAX_BRACKETS } from '../../utils/taxCalculator';
+import { calculatePersonalTax, TAX_LIMITS } from '../../utils/taxCalculator';
 import LeadCaptureForm from '../forms/LeadCaptureForm';
 
 export default function TaxCalculator({ hideHeader = false }) {
@@ -23,13 +20,15 @@ export default function TaxCalculator({ hideHeader = false }) {
   // Family Deductions
   const [hasSpouse, setHasSpouse] = useState(false);
   const [childrenCount, setChildrenCount] = useState(0);
+  const [childrenBorn2018Count, setChildrenBorn2018Count] = useState(0);
   const [parentsCount, setParentsCount] = useState(0);
 
   // Savings & Insurance Deductions
-  const [socialSecurity, setSocialSecurity] = useState(9000);
+  const [socialSecurity, setSocialSecurity] = useState(TAX_LIMITS.SOCIAL_SECURITY_CAP);
   const [lifeInsurance, setLifeInsurance] = useState(30000);
   const [annuityInsurance, setAnnuityInsurance] = useState('');
   const [providentFundAndRmf, setProvidentFundAndRmf] = useState('');
+  const [thaiEsg, setThaiEsg] = useState('');
   const [homeLoanInterest, setHomeLoanInterest] = useState('');
 
   // Modal State for Consultation Request
@@ -61,11 +60,13 @@ export default function TaxCalculator({ hideHeader = false }) {
       otherIncome: Number(otherIncome) || 0,
       hasSpouse,
       childrenCount,
+      childrenBorn2018Count,
       parentsCount,
       socialSecurity: Number(socialSecurity) || 0,
       lifeInsurance: Number(lifeInsurance) || 0,
       annuityInsurance: Number(annuityInsurance) || 0,
       providentFundAndRmf: Number(providentFundAndRmf) || 0,
+      thaiEsg: Number(thaiEsg) || 0,
       homeLoanInterest: Number(homeLoanInterest) || 0,
     });
   }, [
@@ -74,11 +75,13 @@ export default function TaxCalculator({ hideHeader = false }) {
     otherIncome,
     hasSpouse,
     childrenCount,
+    childrenBorn2018Count,
     parentsCount,
     socialSecurity,
     lifeInsurance,
     annuityInsurance,
     providentFundAndRmf,
+    thaiEsg,
     homeLoanInterest,
   ]);
 
@@ -101,7 +104,7 @@ export default function TaxCalculator({ hideHeader = false }) {
             </div>
 
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-primary leading-tight">
-              โปรแกรมคำนวณภาษีบุคคลธรรมดา 2568 (ภ.ง.ด. 90/91)
+              โปรแกรมคำนวณภาษีบุคคลธรรมดา 2569–2570 (ภ.ง.ด. 90/91)
             </h2>
 
             <p className="text-sm sm:text-base text-base-content/75 leading-relaxed">
@@ -182,7 +185,7 @@ export default function TaxCalculator({ hideHeader = false }) {
 
             <div className="flex flex-col gap-1.5">
               <label className="text-xs font-bold text-base-content/85">
-                เงินได้อื่นๆ ทั้งปี เช่น ค่าคอมมิชชัน, ฟรีแลนซ์ (บาท)
+                เงินได้อื่นๆ ประเภท 40(2) ทั้งปี เช่น ค่าคอมมิชชัน, ค่านายหน้า (บาท)
               </label>
               <div className="relative">
                 <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-base-content/50">
@@ -199,6 +202,9 @@ export default function TaxCalculator({ hideHeader = false }) {
                   className="input input-bordered w-full pl-8 rounded-xl bg-base-100 font-bold text-sm"
                 />
               </div>
+              <span className="text-[11px] text-base-content/60">
+                คำนวณตามเกณฑ์หักค่าใช้จ่าย 40(1)–(2) (50% สูงสุด 100,000 บ.)
+              </span>
             </div>
 
             {/* Quick Monthly Presets */}
@@ -256,7 +262,7 @@ export default function TaxCalculator({ hideHeader = false }) {
               {/* บุตร */}
               <div className="flex items-center justify-between p-3 rounded-2xl bg-base-100 border border-base-300/60">
                 <div>
-                  <div className="text-xs font-bold text-primary">จำนวนบุตร (คนละ 30,000 บ.)</div>
+                  <div className="text-xs font-bold text-primary">บุตรคนแรก / เกิดก่อนปี 2561 (คนละ 30,000 บ.)</div>
                   <div className="text-[11px] text-base-content/60">
                     บุตรชอบด้วยกฎหมาย อายุไม่เกิน 25 ปีและกำลังศึกษา
                   </div>
@@ -275,6 +281,35 @@ export default function TaxCalculator({ hideHeader = false }) {
                   <button
                     type="button"
                     onClick={() => setChildrenCount(childrenCount + 1)}
+                    className="btn btn-xs btn-circle btn-primary font-bold text-white"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              {/* บุตรคนที่ 2 เป็นต้นไป เกิดตั้งแต่ปี 2561 */}
+              <div className="flex items-center justify-between p-3 rounded-2xl bg-base-100 border border-base-300/60">
+                <div>
+                  <div className="text-xs font-bold text-primary">บุตรคนที่ 2+ เกิดตั้งแต่ พ.ศ. 2561 (คนละ 60,000 บ.)</div>
+                  <div className="text-[11px] text-base-content/60">
+                    บุตรชอบด้วยกฎหมายคนที่ 2 เป็นต้นไปที่เกิดตั้งแต่ปี 2561
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setChildrenBorn2018Count(Math.max(0, childrenBorn2018Count - 1))}
+                    className="btn btn-xs btn-circle btn-ghost border border-base-300 font-bold"
+                  >
+                    -
+                  </button>
+                  <span className="w-6 text-center text-sm font-black text-primary">
+                    {childrenBorn2018Count}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setChildrenBorn2018Count(childrenBorn2018Count + 1)}
                     className="btn btn-xs btn-circle btn-primary font-bold text-white"
                   >
                     +
@@ -331,7 +366,7 @@ export default function TaxCalculator({ hideHeader = false }) {
               {/* ประกันสังคม */}
               <div className="flex flex-col gap-1.5">
                 <label className="text-xs font-bold text-base-content/85">
-                  ประกันสังคม (สูงสุด 9,000 บ.)
+                  ประกันสังคม ม.33 (สูงสุด 10,500 บ.)
                 </label>
                 <div className="relative">
                   <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-base-content/50">
@@ -340,15 +375,18 @@ export default function TaxCalculator({ hideHeader = false }) {
                   <input
                     type="number"
                     min="0"
-                    max="9000"
+                    max={TAX_LIMITS.SOCIAL_SECURITY_CAP}
                     step="500"
                     placeholder="0"
                     value={socialSecurity}
                     onFocus={(e) => e.target.select()}
-                    onChange={handleNumberInput(setSocialSecurity, 9000)}
+                    onChange={handleNumberInput(setSocialSecurity, TAX_LIMITS.SOCIAL_SECURITY_CAP)}
                     className="input input-bordered w-full pl-8 rounded-xl bg-base-100 font-bold text-sm"
                   />
                 </div>
+                <span className="text-[11px] text-base-content/60">
+                  เพดานใหม่ปี 2569–2571: สูงสุด 875 บ./เดือน (10,500 บ./ปี)
+                </span>
               </div>
 
               {/* ประกันชีวิตและสุขภาพทั่วไป */}
@@ -376,7 +414,7 @@ export default function TaxCalculator({ hideHeader = false }) {
                   />
                 </div>
                 <span className="text-[11px] text-base-content/60">
-                  ประกันสุขภาพเหมาจ่าย AIA, ประกันชีวิตคุ้มครองรายได้
+                  รวมประกันสุขภาพตัวเอง (สูงสุด 25,000 บ.) ไม่เกิน 100,000 บ.
                 </span>
               </div>
 
@@ -392,24 +430,24 @@ export default function TaxCalculator({ hideHeader = false }) {
                   <input
                     type="number"
                     min="0"
-                    max="200000"
+                    max="300000"
                     step="5000"
                     placeholder="0"
                     value={annuityInsurance}
                     onFocus={(e) => e.target.select()}
-                    onChange={handleNumberInput(setAnnuityInsurance, 200000)}
+                    onChange={handleNumberInput(setAnnuityInsurance, 300000)}
                     className="input input-bordered w-full pl-8 rounded-xl bg-base-100 font-bold text-sm"
                   />
                 </div>
                 <span className="text-[11px] text-base-content/60">
-                  ไม่เกิน 15% ของเงินได้ และอยู่ในเพดานเกษียณ 500,000 บ.
+                  ไม่เกิน 15% ของเงินได้ (โอนเติมก้อนประกันชีวิต 100,000 บ.แรกได้อัตโนมัติ)
                 </span>
               </div>
 
-              {/* กองทุนสำรองเลี้ยงชีพ / RMF / SSF / Thai ESG */}
+              {/* กองทุนสำรองเลี้ยงชีพ / กบข. / RMF */}
               <div className="flex flex-col gap-1.5">
                 <label className="text-xs font-bold text-base-content/85">
-                  กองทุน PVD / RMF / Thai ESG (บาท)
+                  กองทุนเกษียณ PVD / กบข. / RMF (บาท)
                 </label>
                 <div className="relative">
                   <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-base-content/50">
@@ -418,18 +456,51 @@ export default function TaxCalculator({ hideHeader = false }) {
                   <input
                     type="number"
                     min="0"
+                    max="500000"
                     step="5000"
                     placeholder="0"
                     value={providentFundAndRmf}
                     onFocus={(e) => e.target.select()}
-                    onChange={handleNumberInput(setProvidentFundAndRmf)}
+                    onChange={handleNumberInput(setProvidentFundAndRmf, 500000)}
                     className="input input-bordered w-full pl-8 rounded-xl bg-base-100 font-bold text-sm"
                   />
                 </div>
+                <span className="text-[11px] text-base-content/60">
+                  รวมกับประกันบำนาญไม่เกิน 500,000 บ.
+                  {taxResult.isRetirementCapReached && (
+                    <span className="text-warning font-bold"> • ถึงเพดาน 500,000 บ. แล้ว</span>
+                  )}
+                </span>
+              </div>
+
+              {/* กองทุน Thai ESG */}
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-bold text-base-content/85">
+                  กองทุน Thai ESG (สูงสุด 300,000 บ.)
+                </label>
+                <div className="relative">
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-base-content/50">
+                    ฿
+                  </span>
+                  <input
+                    type="number"
+                    min="0"
+                    max={TAX_LIMITS.THAI_ESG_CAP}
+                    step="5000"
+                    placeholder="0"
+                    value={thaiEsg}
+                    onFocus={(e) => e.target.select()}
+                    onChange={handleNumberInput(setThaiEsg, TAX_LIMITS.THAI_ESG_CAP)}
+                    className="input input-bordered w-full pl-8 rounded-xl bg-base-100 font-bold text-sm"
+                  />
+                </div>
+                <span className="text-[11px] text-base-content/60">
+                  ไม่เกิน 30% ของเงินได้ แยกเพดานอิสระจากกลุ่มเกษียณ 500,000 บ.
+                </span>
               </div>
 
               {/* ดอกเบี้ยบ้าน */}
-              <div className="flex flex-col gap-1.5 sm:col-span-2">
+              <div className="flex flex-col gap-1.5">
                 <label className="text-xs font-bold text-base-content/85">
                   ดอกเบี้ยเงินกู้ยืมเพื่อที่อยู่อาศัย (สูงสุด 100,000 บ.)
                 </label>
@@ -463,7 +534,7 @@ export default function TaxCalculator({ hideHeader = false }) {
             <div className="space-y-1">
               <span className="text-xs font-bold text-secondary uppercase tracking-wider flex items-center gap-1">
                 <Sparkles className="w-3.5 h-3.5" />
-                สรุปผลภาษีเงินได้สุทธิ 2568
+                สรุปผลภาษีเงินได้สุทธิ 2569–2570
               </span>
               <h3 className="text-xl sm:text-2xl font-black text-primary">
                 ภาษีที่คุณต้องชำระ
@@ -530,7 +601,7 @@ export default function TaxCalculator({ hideHeader = false }) {
                 <p className="text-xs text-base-content/85 leading-relaxed">
                   คุณยังมีโควตาลดหย่อนประกันชีวิต/บำนาญเหลืออีก{' '}
                   <span className="font-bold text-primary">
-                    ฿{formatNumber(taxResult.taxSavingsOpportunity.remainingLifeInsuranceRoom + taxResult.taxSavingsOpportunity.remainingAnnuityRoom)}
+                    ฿{formatNumber(taxResult.taxSavingsOpportunity.totalInsuranceRoom)}
                   </span>{' '}
                   บาท ซึ่งหากวางแผนเพิ่มจะช่วยคุณประหยัดเงินภาษีได้ทันทีสูงถึง:
                 </p>
@@ -560,7 +631,7 @@ export default function TaxCalculator({ hideHeader = false }) {
           <div className="zen-surface rounded-3xl p-6 border border-base-300 shadow-xs space-y-3">
             <h3 className="text-xs font-black uppercase tracking-wider text-base-content/70 flex items-center gap-1.5">
               <Percent className="w-3.5 h-3.5 text-primary" />
-              <span>ตารางอัตราภาษีแบบขั้นบันได 2568</span>
+              <span>ตารางอัตราภาษีแบบขั้นบันได 2569–2570</span>
             </h3>
 
             <div className="space-y-1.5 text-xs">

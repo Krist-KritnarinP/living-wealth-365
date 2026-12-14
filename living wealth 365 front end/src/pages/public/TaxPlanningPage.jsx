@@ -34,19 +34,19 @@ export default function TaxPlanningPage() {
           </li>
           <ChevronRight className="w-3.5 h-3.5 text-base-content/40 shrink-0" />
           <li className="font-bold text-primary" aria-current="page">
-            วางแผนและคำนวณภาษี 2568
+            วางแผนและคำนวณภาษี 2569–2570
           </li>
         </ol>
       </nav>
 
       {/* 🌟 1. HERO SECTION */}
-      <PageHeroSection pageKey="tax" alt="Tax Planning 2568" paddingClass="p-6 sm:p-10 lg:p-14" leftClassName="space-y-5">
+      <PageHeroSection pageKey="tax" alt="Tax Planning 2569-2570" paddingClass="p-6 sm:p-10 lg:p-14" leftClassName="space-y-5">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/25 text-primary text-xs sm:text-sm font-black tracking-wide shadow-xs">
               <Calculator className="w-4 h-4 text-secondary shrink-0" />
               <EditableText
                 fieldKey="pages.tax.badge"
                 label="ป้ายหัวข้อหน้าวางแผนภาษี"
-                fallback="วางแผนภาษี 2568 • สิทธิลดหย่อนและโครงสร้างการเงิน"
+                fallback="วางแผนภาษี 2569–2570 • สิทธิลดหย่อนและโครงสร้างการเงิน"
               />
             </div>
 

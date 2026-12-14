@@ -23,11 +23,10 @@ export default function TaxTeaser() {
 
   // Real-time calculation without extra deductions (baseline vs potential)
   const taxResult = useMemo(() => {
-    const annualIncome = monthlySalary * 12 + monthlySalary * bonusMonths;
-    // Calculate baseline with default standard deductions (self 60k + standard expenses 100k + social security 9k)
     return calculatePersonalTax({
-      annualIncome,
-      socialSecurity: 9000,
+      monthlySalary,
+      bonus: monthlySalary * bonusMonths,
+      socialSecurity: 10500,
       lifeInsurance: 0,
       annuityInsurance: 0,
       providentFundAndRmf: 0,
@@ -48,7 +47,7 @@ export default function TaxTeaser() {
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 border border-primary/25 text-primary text-xs sm:text-sm font-black tracking-wide shadow-xs">
               <Calculator className="w-4 h-4 text-secondary shrink-0" />
-              <span>โปรแกรมคำนวณภาษีเงินได้บุคคลธรรมดา 2568</span>
+              <span>โปรแกรมคำนวณภาษีเงินได้บุคคลธรรมดา 2569–2570</span>
             </div>
 
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-primary leading-tight">
@@ -138,7 +137,7 @@ export default function TaxTeaser() {
                 ผลการวิเคราะห์ภาษีเบื้องต้น
               </span>
               <span className="badge badge-sm badge-outline font-semibold">
-                ปีภาษี 2568
+                ปีภาษี 2569–2570
               </span>
             </div>
 
