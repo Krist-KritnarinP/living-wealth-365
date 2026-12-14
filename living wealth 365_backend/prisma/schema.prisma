@@ -98,6 +98,7 @@ model User {
   authEvents      AuthEventLog[]             // ประวัติการเข้า-ออกระบบ (90 วันตาม พ.ร.บ. คอมฯ)
   visitLogs       MemberVisitLog[]           // สรุปรอบการเข้าชมของสมาชิกที่ยินยอม (60 วัน)
   refreshTokens   RefreshToken[]             // Rotating Refresh Tokens สำหรับ HttpOnly Cookie
+  personalityAssessments PersonalityAssessment[] // ผลประเมินบุคลิกภาพ Big Five ที่สมาชิกยินยอมบันทึก
   
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
@@ -416,6 +417,7 @@ model DailyAnalyticsSummary {
   pageCountsJson       Json     @default("{}") // { "/wealth": 12, "/tax": 8 }
   sourcesJson          Json     @default("{}") // { "direct": 15, "google": 7 }
   devicesJson          Json     @default("{}") // { "mobile": 18, "desktop": 9 }
+  personalityStatsJson Json     @default("{}") // { "total": 5, "fast": 3, "deep": 2, "archetypes": { ... } }
   updatedAt            DateTime @updatedAt
 
   @@map("daily_analytics_summaries")
@@ -450,4 +452,25 @@ model RefreshToken {
   @@index([userId])
   @@index([expiresAt])
   @@map("refresh_tokens")
+}
+
+// 19. ผลประเมินบุคลิกภาพเชิงจิตวิทยา Big Five (OCEAN) ที่สมาชิกยินยอมบันทึกข้ามเครื่อง
+model PersonalityAssessment {
+  id              String   @id @default(uuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mode            String   @default("FAST") // FAST (10 ข้อ) | DEEP (50 ข้อ)
+  archetypeKey    String   // เช่น CALM_ARCHITECT, MINDFUL_EXPLORER
+  scoreO          Int      // Openness 0-100
+  scoreC          Int      // Conscientiousness 0-100
+  scoreE          Int      // Extraversion 0-100
+  scoreA          Int      // Agreeableness 0-100
+  scoreN          Int      // Emotional Sensitivity (Neuroticism) 0-100
+  consentAccepted Boolean  @default(true)
+  consentVersion  String   @default("PDPA-2562-v1")
+  createdAt       DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([archetypeKey])
+  @@map("personality_assessments")
 }

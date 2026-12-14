@@ -12,7 +12,9 @@ import {
   Tablet,
   Database,
   BarChart3,
+  Brain,
 } from 'lucide-react';
+import { ARCHETYPES } from '../../../data/personalityAssessment';
 import {
   ResponsiveContainer,
   AreaChart,
@@ -72,6 +74,7 @@ export default function BoardOverviewTab({
   const topPages = overview?.topPages || [];
   const sources = overview?.sources || [];
   const devices = overview?.devices || [];
+  const personalityInsights = overview?.personalityInsights || {};
   const storageHealth = overview?.storageHealth || {};
 
   const totalDeviceCount = devices.reduce((acc, d) => acc + d.count, 0) || 1;
@@ -427,6 +430,62 @@ export default function BoardOverviewTab({
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Personality Assessment Insights Card (Anonymous 100%) */}
+      <div className="zen-surface rounded-3xl p-6 border border-base-300/60 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="text-base font-extrabold text-primary flex items-center gap-2">
+              <Brain className="w-4 h-4 text-secondary" />
+              <span>ภาพรวมแบบประเมินบุคลิกภาพ (หน้า /wellbeing • Anonymous)</span>
+            </h3>
+            <p className="text-xs text-base-content/65">
+              ใช้ดูแนวโน้มบุคลิกภาพของผู้เข้าชมเว็บเพื่อวางแผนหัวข้อบทความและเวิร์กชอปให้ตรงกลุ่มเป้าหมาย
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="px-3 py-1 rounded-full bg-primary/10 text-primary font-bold">
+              ทำทั้งหมด {personalityInsights.totalCompleted || 0} ครั้ง
+            </span>
+            <span className="px-3 py-1 rounded-full bg-base-200 text-base-content/80 font-semibold">
+              Fast: {personalityInsights.fastCount || 0} • Deep: {personalityInsights.deepCount || 0}
+            </span>
+            <span className="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-700 [[data-theme=zen-dark]_&]:text-emerald-300 font-bold">
+              สมาชิกบันทึกผล: {personalityInsights.savedMemberCount || 0}
+            </span>
+          </div>
+        </div>
+
+        {(personalityInsights.topArchetypes || []).length === 0 ? (
+          <p className="text-xs text-base-content/60 py-3">
+            ยังไม่มีผู้ทำแบบประเมินบุคลิกภาพในช่วงเวลาที่เลือก
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {personalityInsights.topArchetypes.map((item) => {
+              const arch = ARCHETYPES[item.archetypeKey];
+              return (
+                <div
+                  key={item.archetypeKey}
+                  className="p-3.5 rounded-2xl bg-base-200/50 border border-base-300/50 flex items-center justify-between gap-3"
+                >
+                  <div className="min-w-0">
+                    <div className="text-xs font-extrabold text-primary truncate">
+                      {arch?.thaiTitle || item.archetypeKey}
+                    </div>
+                    <div className="text-[10px] text-base-content/60 truncate">
+                      {arch?.enSubtitle || ''}
+                    </div>
+                  </div>
+                  <span className="text-base font-black text-primary tabular-nums shrink-0">
+                    {item.count}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );

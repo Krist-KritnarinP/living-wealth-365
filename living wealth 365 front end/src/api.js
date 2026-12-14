@@ -106,6 +106,15 @@ export const adminInsightsApi = {
       .then((res) => res.data),
 };
 
+// 🧠 Big Five Personality Assessment APIs (Hybrid: Anonymous Stat + Member Cross-Device Save)
+export const personalityApi = {
+  recordAnonymousStat: (mode, archetypeKey) =>
+    api.post('/personality/anonymous-stat', { mode, archetypeKey }).catch(() => null),
+  getMyHistory: () => api.get('/personality/my').then((res) => res.data.assessments),
+  saveAssessment: (payload) => api.post('/personality/save', payload).then((res) => res.data),
+  deleteAssessment: (id) => api.delete(`/personality/${id}`).then((res) => res.data),
+};
+
 // 📋 Insurance Plans APIs (แผนประกันภัยและการเงิน)
 export const insurancePlansApi = {
   getAll: (params) => api.get('/insurance-plans', { params }).then((res) => res.data.plans),

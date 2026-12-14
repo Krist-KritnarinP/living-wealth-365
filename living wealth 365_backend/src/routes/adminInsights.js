@@ -88,6 +88,7 @@ adminInsightsRouter.get('/overview', async (req, res) => {
       authLogRows,
       visitLogRows,
       dailySummaryRows,
+      savedPersonalityCount,
     ] = await Promise.all([
       prisma.dailyAnalyticsSummary.findMany({
         where: { date: { gte: startKey } },
@@ -117,6 +118,7 @@ adminInsightsRouter.get('/overview', async (req, res) => {
       prisma.authEventLog.count(),
       prisma.memberVisitLog.count(),
       prisma.dailyAnalyticsSummary.count(),
+      prisma.personalityAssessment.count({ where: { createdAt: { gte: startDate } } }),
     ]);
 
     const summaryByDate = new Map(summaries.map((s) => [s.date, s]));
@@ -132,6 +134,10 @@ adminInsightsRouter.get('/overview', async (req, res) => {
     const pageCounts = {};
     const sourceCounts = {};
     const deviceCounts = {};
+    let personalityTotal = 0;
+    let personalityFast = 0;
+    let personalityDeep = 0;
+    const personalityArchetypes = {};
 
     const dailySeries = dateKeys.map((date) => {
       const row = summaryByDate.get(date);
@@ -147,6 +153,13 @@ adminInsightsRouter.get('/overview', async (req, res) => {
         mergeJsonCounters(pageCounts, row.pageCountsJson);
         mergeJsonCounters(sourceCounts, row.sourcesJson);
         mergeJsonCounters(deviceCounts, row.devicesJson);
+        const pStat = row.personalityStatsJson;
+        if (pStat && typeof pStat === 'object') {
+          personalityTotal += Number(pStat.total) || 0;
+          personalityFast += Number(pStat.fast) || 0;
+          personalityDeep += Number(pStat.deep) || 0;
+          mergeJsonCounters(personalityArchetypes, pStat.archetypes);
+        }
       }
       return {
         date,
@@ -234,6 +247,16 @@ adminInsightsRouter.get('/overview', async (req, res) => {
       topPages,
       sources,
       devices,
+      personalityInsights: {
+        totalCompleted: personalityTotal,
+        fastCount: personalityFast,
+        deepCount: personalityDeep,
+        savedMemberCount: savedPersonalityCount,
+        topArchetypes: Object.entries(personalityArchetypes)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 6)
+          .map(([archetypeKey, count]) => ({ archetypeKey, count })),
+      },
       storageHealth: {
         authEventLogsCount: authLogRows,
         memberVisitLogsCount: visitLogRows,
@@ -521,7 +544,7 @@ adminInsightsRouter.get('/members/:id/timeline', async (req, res) => {
       return res.status(404).json({ error: 'ไม่พบข้อมูลสมาชิก' });
     }
 
-    const [authEvents, visitLogs, leads, orders, retirementPlans, wishlistCount, cartCount] = await Promise.all([
+    const [authEvents, visitLogs, leads, orders, retirementPlans, wishlistCount, cartCount, personalityLogs] = await Promise.all([
       prisma.authEventLog.findMany({
         where: { userId: member.id },
         orderBy: { createdAt: 'desc' },
@@ -554,6 +577,12 @@ adminInsightsRouter.get('/members/:id/timeline', async (req, res) => {
       }),
       prisma.wishlist.count({ where: { userId: member.id } }),
       prisma.cartItem.count({ where: { userId: member.id } }),
+      prisma.personalityAssessment.findMany({
+        where: { userId: member.id },
+        orderBy: { createdAt: 'desc' },
+        take: 10,
+        select: { id: true, mode: true, archetypeKey: true, createdAt: true },
+      }),
     ]);
 
     // สรุป Interest Signals & เวลารวม
@@ -643,6 +672,13 @@ adminInsightsRouter.get('/members/:id/timeline', async (req, res) => {
         title: `คำสั่งจองสินค้า #${o.orderCode}`,
         detail: `ยอดรวม ฿${Number(o.totalAmount || 0).toLocaleString('th-TH')} • สถานะ: ${o.status}`,
         timestamp: o.createdAt,
+      })),
+      ...personalityLogs.map((p) => ({
+        id: `personality-${p.id}`,
+        category: 'TOOL',
+        title: `บันทึกผลประเมินบุคลิกภาพ (${p.mode === 'DEEP' ? 'แบบละเอียด 50 ข้อ' : 'Fast Screen 10 ข้อ'})`,
+        detail: `บุคลิกภาพหลัก: ${p.archetypeKey}`,
+        timestamp: p.createdAt,
       })),
     ].sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
 

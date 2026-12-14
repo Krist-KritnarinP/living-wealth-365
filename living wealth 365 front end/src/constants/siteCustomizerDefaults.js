@@ -17,6 +17,7 @@ export const DEFAULT_SITE_CONTENT = {
     toolsEnabled: true,
     retirementToolEnabled: true,
     taxToolEnabled: true,
+    personalityToolEnabled: true,
     // หมวดสินค้า & บริการ
     wealthEnabled: true,
     nonLifeEnabled: true,
@@ -223,6 +224,13 @@ export const FEATURE_VISIBILITY_GROUPS = [
         pathHint: '/tax',
         mode: 'hide',
         description: 'ซ่อนเมนู การ์ด และหน้าคำนวณภาษี 2568 จากผู้ใช้ทั่วไป',
+      },
+      {
+        key: 'personalityToolEnabled',
+        label: 'แบบประเมินบุคลิกภาพเชิงจิตวิทยา (Big Five)',
+        pathHint: '/wellbeing#personality',
+        mode: 'hide',
+        description: 'ซ่อนหรือเปิดส่วนแบบประเมินบุคลิกภาพบนหน้าสุขภาพและอายุวัฒนะอิสระจากเนื้อหาอื่น',
       },
     ],
   },

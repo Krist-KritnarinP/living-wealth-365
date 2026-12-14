@@ -113,7 +113,7 @@ describe('Site Customizer Configuration & Path Helpers', () => {
 
     // Every grouped feature item has a matching boolean key in DEFAULT_SITE_CONTENT.features
     assert.equal(FEATURE_VISIBILITY_GROUPS.length, 4);
-    assert.equal(FEATURE_VISIBILITY_ITEMS.length, 11);
+    assert.equal(FEATURE_VISIBILITY_ITEMS.length, 12);
     for (const item of FEATURE_VISIBILITY_ITEMS) {
       assert.equal(
         typeof DEFAULT_SITE_CONTENT.features[item.key],

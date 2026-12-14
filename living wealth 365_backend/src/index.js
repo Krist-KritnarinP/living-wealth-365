@@ -25,6 +25,7 @@ import { ordersRouter } from './routes/orders.js';
 import { activityLogsRouter } from './routes/activityLogs.js';
 import { analyticsRouter } from './routes/analytics.js';
 import { adminInsightsRouter } from './routes/adminInsights.js';
+import { personalityRouter } from './routes/personality.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
 dotenv.config();
@@ -96,6 +97,7 @@ app.use('/api/orders', ordersRouter);
 app.use('/api/activity-logs', activityLogsRouter);
 app.use('/api/analytics', analyticsRouter);
 app.use('/api/admin/insights', adminInsightsRouter);
+app.use('/api/personality', personalityRouter);
 
 // Global Error Handler
 app.use(errorHandler);

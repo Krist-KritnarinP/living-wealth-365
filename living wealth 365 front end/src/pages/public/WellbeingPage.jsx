@@ -14,13 +14,19 @@ import {
   Check,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useSiteCustomizer } from '../../context/SiteCustomizerContext';
+import { isFeatureEnabled } from '../../constants/siteCustomizerDefaults';
 import { ROUTES } from '../../constants/routes';
 import FramedImage from '../../components/common/FramedImage';
 import EditableText from '../../components/common/EditableText';
 import PageHeroSection from '../../components/common/PageHeroSection';
+import PersonalityAssessmentSection from '../../components/wellbeing/PersonalityAssessmentSection';
 
 export default function WellbeingPage() {
-  const { posts } = useAuth();
+  const { posts, currentUser } = useAuth();
+  const { content } = useSiteCustomizer();
+  const isAdmin = currentUser?.role === 'ADMIN';
+  const personalityEnabled = isFeatureEnabled(content, 'personalityToolEnabled');
   const wellbeingPosts = posts.filter(
     (p) => p.pillar === 'WELLBEING' || p.category?.includes('สุขภาพ') || p.tags?.includes('Longevity')
   );
@@ -78,9 +84,18 @@ export default function WellbeingPage() {
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
+              {(personalityEnabled || isAdmin) && (
+                <a
+                  href="#personality"
+                  className="btn btn-primary btn-md rounded-2xl font-bold px-6 shadow-xs gap-2"
+                >
+                  <span>ประเมินบุคลิกภาพเชิงจิตวิทยา</span>
+                  <ArrowRight className="w-4 h-4" />
+                </a>
+              )}
               <a
                 href="#sanctuary"
-                className="btn btn-primary btn-md rounded-2xl font-bold px-6 shadow-xs gap-2"
+                className="btn btn-outline btn-primary btn-md rounded-2xl font-bold px-6 gap-2"
               >
                 <EditableText
                   fieldKey="pages.wellbeing.cta1"
@@ -88,7 +103,6 @@ export default function WellbeingPage() {
                   fallback="เช็กลิสต์ Health Sanctuary"
                   maxLengthHint={28}
                 />
-                <ArrowRight className="w-4 h-4" />
               </a>
               <Link
                 to="/about#talk"
@@ -103,6 +117,20 @@ export default function WellbeingPage() {
               </Link>
             </div>
       </PageHeroSection>
+
+      {/* 1.5 PERSONALITY ASSESSMENT (Big Five OCEAN — Fast Screen & Deep Insight) */}
+      {(personalityEnabled || isAdmin) && (
+        <div className="space-y-3">
+          {!personalityEnabled && isAdmin && (
+            <div className="max-w-5xl mx-auto px-4 sm:px-8">
+              <div className="p-3 rounded-2xl bg-amber-500/15 border border-amber-500/35 text-xs font-bold text-amber-900 [[data-theme=zen-dark]_&]:text-amber-200">
+                ซ่อนจาก User อยู่ — แบบประเมินบุคลิกภาพถูกปิดจากผู้ใช้ทั่วไป (มองเห็นเฉพาะ Admin)
+              </div>
+            </div>
+          )}
+          <PersonalityAssessmentSection />
+        </div>
+      )}
 
       {/* 2. 4 PILLARS OF LONGEVITY */}
       <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16">

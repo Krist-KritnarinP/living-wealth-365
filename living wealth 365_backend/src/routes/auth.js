@@ -436,7 +436,7 @@ authRouter.put('/consent', authenticateUser, async (req, res) => {
  */
 authRouter.get('/export-my-data', authenticateUser, sensitiveActionLimiter, async (req, res) => {
   try {
-    const [leads, orders, retirementPlans, wishlists, authEvents] = await Promise.all([
+    const [leads, orders, retirementPlans, wishlists, authEvents, personalityAssessments] = await Promise.all([
       prisma.lead.findMany({
         where: { userId: req.user.id },
         select: { id: true, interest: true, preferredTime: true, status: true, createdAt: true },
@@ -476,6 +476,11 @@ authRouter.get('/export-my-data', authenticateUser, sensitiveActionLimiter, asyn
         orderBy: { createdAt: 'desc' },
         take: 30,
       }),
+      prisma.personalityAssessment.findMany({
+        where: { userId: req.user.id },
+        select: { id: true, mode: true, archetypeKey: true, scoreO: true, scoreC: true, scoreE: true, scoreA: true, scoreN: true, createdAt: true },
+        orderBy: { createdAt: 'desc' },
+      }),
     ]);
 
     return res.json({
@@ -485,6 +490,7 @@ authRouter.get('/export-my-data', authenticateUser, sensitiveActionLimiter, asyn
       leads,
       orders,
       retirementPlans,
+      personalityAssessments,
       wishlists: wishlists.map((w) => ({ product: w.product?.name, savedAt: w.createdAt })),
       recentAuthActivity: authEvents,
     });
@@ -524,6 +530,7 @@ authRouter.delete('/me', authenticateUser, sensitiveActionLimiter, async (req, r
 
     await prisma.$transaction([
       prisma.memberVisitLog.deleteMany({ where: { userId: fullUser.id } }),
+      prisma.personalityAssessment.deleteMany({ where: { userId: fullUser.id } }),
       prisma.cartItem.deleteMany({ where: { userId: fullUser.id } }),
       prisma.wishlist.deleteMany({ where: { userId: fullUser.id } }),
       prisma.refreshToken.deleteMany({ where: { userId: fullUser.id } }),
