@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import dotenv from 'dotenv';
+import cookieParser from 'cookie-parser';
 
 import path from 'path';
 import fs from 'fs';
@@ -22,6 +23,8 @@ import { siteConfigRouter } from './routes/siteConfig.js';
 import { cartRouter } from './routes/cart.js';
 import { ordersRouter } from './routes/orders.js';
 import { activityLogsRouter } from './routes/activityLogs.js';
+import { analyticsRouter } from './routes/analytics.js';
+import { adminInsightsRouter } from './routes/adminInsights.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
 dotenv.config();
@@ -67,7 +70,9 @@ app.use(
     credentials: true,
   })
 );
+app.use(cookieParser());
 app.use(express.json({ limit: '1mb' }));
+app.use(express.text({ type: 'text/plain', limit: '64kb' }));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 app.use(morgan('dev'));
 
@@ -89,6 +94,8 @@ app.use('/api/site-config', siteConfigRouter);
 app.use('/api/cart', cartRouter);
 app.use('/api/orders', ordersRouter);
 app.use('/api/activity-logs', activityLogsRouter);
+app.use('/api/analytics', analyticsRouter);
+app.use('/api/admin/insights', adminInsightsRouter);
 
 // Global Error Handler
 app.use(errorHandler);

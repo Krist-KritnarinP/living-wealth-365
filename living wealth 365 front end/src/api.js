@@ -7,9 +7,10 @@ const DEFAULT_API_BASE = import.meta.env.PROD
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || DEFAULT_API_BASE,
   timeout: 15000,
+  withCredentials: true, // รองรับ HttpOnly Secure Cookie
 });
 
-// Interceptor สำหรับใส่ JWT Token อัตโนมัติในทุก Request
+// Interceptor สำหรับใส่ JWT Token อัตโนมัติในทุก Request (Fallback เมื่อ 3rd-party cookie ถูกบล็อก)
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('lw365_token');
   if (token) {
@@ -18,10 +19,43 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Response interceptor: on 401 Unauthorized, reject immediately
+// Response interceptor: ต่ออายุ Token อัตโนมัติผ่าน HttpOnly Refresh Cookie เมื่อ Access Token หมดอายุ
+let refreshPromise = null;
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
+    const originalReq = error.config;
+    const isExpired =
+      error.response?.status === 401 &&
+      error.response?.data?.code === 'TOKEN_EXPIRED' &&
+      !originalReq?._retry &&
+      !String(originalReq?.url || '').includes('/auth/refresh');
+
+    if (isExpired) {
+      originalReq._retry = true;
+      try {
+        if (!refreshPromise) {
+          refreshPromise = api
+            .post('/auth/refresh')
+            .then((res) => {
+              if (res.data?.token) {
+                localStorage.setItem('lw365_token', res.data.token);
+              }
+              return res.data;
+            })
+            .finally(() => {
+              refreshPromise = null;
+            });
+        }
+        const refreshed = await refreshPromise;
+        if (refreshed?.token) {
+          originalReq.headers.Authorization = `Bearer ${refreshed.token}`;
+        }
+        return api(originalReq);
+      } catch (refreshErr) {
+        return Promise.reject(refreshErr);
+      }
+    }
     return Promise.reject(error);
   }
 );
@@ -36,10 +70,40 @@ export const fetchHealth = async () => {
 export const authApi = {
   register: (data) => api.post('/auth/register', data).then((res) => res.data),
   login: (data) => api.post('/auth/login', data).then((res) => res.data),
+  refresh: () => api.post('/auth/refresh').then((res) => res.data),
   demoSession: (targetRole) => api.post('/auth/demo-session', { targetRole }).then((res) => res.data),
   getMe: () => api.get('/auth/me').then((res) => res.data),
   updateProfile: (data) => api.patch('/auth/profile', data).then((res) => res.data),
+  updateConsent: (analyticsConsent) =>
+    api.put('/auth/consent', { analyticsConsent, consentVersion: 'PDPA-2562-v1' }).then((res) => res.data),
+  exportMyData: () => api.get('/auth/export-my-data').then((res) => res.data),
+  deleteMyAccount: (password) => api.delete('/auth/me', { data: { password } }).then((res) => res.data),
   logout: () => api.post('/auth/logout').then((res) => res.data),
+};
+
+// 📊 Lean Analytics & Admin Insights APIs (PDPA-Compliant)
+export const analyticsApi = {
+  collectUrl: () => `${api.defaults.baseURL}/analytics/collect`,
+  collect: (payload) => api.post('/analytics/collect', payload).catch(() => null),
+};
+
+export const adminInsightsApi = {
+  getOverview: (range = '30d') =>
+    api.get('/admin/insights/overview', { params: { range } }).then((res) => res.data),
+  getMembers: (params = {}) =>
+    api.get('/admin/insights/members', { params }).then((res) => res.data),
+  revealPii: (memberId, password, reason) =>
+    api.post(`/admin/insights/members/${memberId}/reveal-pii`, { password, reason }).then((res) => res.data),
+  toggleSuspend: (memberId, isSuspended) =>
+    api.patch(`/admin/insights/members/${memberId}/suspend`, { isSuspended }).then((res) => res.data),
+  getMemberTimeline: (memberId) =>
+    api.get(`/admin/insights/members/${memberId}/timeline`).then((res) => res.data),
+  getSecurityLogs: () =>
+    api.get('/admin/insights/security-logs').then((res) => res.data),
+  downloadBoardCsv: (range = '30d') =>
+    api
+      .get('/admin/insights/export-board-csv', { params: { range }, responseType: 'blob' })
+      .then((res) => res.data),
 };
 
 // 📋 Insurance Plans APIs (แผนประกันภัยและการเงิน)

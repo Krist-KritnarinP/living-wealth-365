@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { authenticateUser, requireAdmin, optionalUser } from '../middleware/auth.js';
 import { encrypt, decrypt } from '../lib/crypto.js';
+import { getBangkokDateKey } from '../lib/security.js';
 
 export const ordersRouter = Router();
 
@@ -127,6 +128,14 @@ ordersRouter.post('/', optionalUser, async (req, res) => {
           where: { userId: req.user.id },
         });
       }
+
+      // อัปเดตสถิติ Order รายวัน (Anonymous Aggregate)
+      const todayKey = getBangkokDateKey();
+      await tx.dailyAnalyticsSummary.upsert({
+        where: { date: todayKey },
+        create: { date: todayKey, newOrders: 1 },
+        update: { newOrders: { increment: 1 } },
+      });
 
       return order;
     });

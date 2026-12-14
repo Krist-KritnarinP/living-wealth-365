@@ -15,15 +15,16 @@ const getJwtSecret = () => {
   return secret;
 };
 
-const EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
+const EXPIRES_IN = process.env.JWT_EXPIRES_IN || '1h';
 
 /**
- * สร้าง JWT Token สำหรับผู้ใช้งาน
+ * สร้าง JWT Access Token สำหรับผู้ใช้งาน (อายุสั้น 1 ชม. คู่กับ Rotating Refresh Token 7 วัน)
  * @param {object} payload ข้อมูลที่จะบันทึกใน Token (เช่น { id, username, role })
+ * @param {string} [expiresIn] กำหนดอายุ token เองได้
  * @returns {string} Signed JWT Token
  */
-export function signToken(payload) {
-  return jwt.sign(payload, getJwtSecret(), { expiresIn: EXPIRES_IN });
+export function signToken(payload, expiresIn = EXPIRES_IN) {
+  return jwt.sign(payload, getJwtSecret(), { expiresIn });
 }
 
 /**

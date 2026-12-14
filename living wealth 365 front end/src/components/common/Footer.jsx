@@ -5,12 +5,14 @@ import BrandLogo from './BrandLogo';
 import { useSiteCustomizer } from '../../context/SiteCustomizerContext';
 import { isFeatureEnabled } from '../../constants/siteCustomizerDefaults';
 import { useAuth } from '../../context/AuthContext';
+import { useCookieConsent } from '../../context/CookieConsentContext';
 import EditableText from './EditableText';
 import { SeasonalFooterBanner } from './SeasonalAccents';
 
 export default function Footer() {
   const { content } = useSiteCustomizer();
   const { currentUser } = useAuth();
+  const { openPreferences } = useCookieConsent();
   const isAdmin = currentUser?.role === 'ADMIN';
   const lifeMapEnabled = isFeatureEnabled(content, 'lifeMapEnabled');
   const journalEnabled = isFeatureEnabled(content, 'journalEnabled');
@@ -303,6 +305,13 @@ export default function Footer() {
             {(wealthEnabled || isAdmin) && (
               <Link to={ROUTES.WEALTH} className="hover:text-primary transition-colors">วางแผนภาษี &amp; เกษียณ</Link>
             )}
+            <button
+              type="button"
+              onClick={openPreferences}
+              className="hover:text-primary transition-colors cursor-pointer underline-offset-2 hover:underline"
+            >
+              ตั้งค่าคุกกี้ (PDPA)
+            </button>
           </div>
         </div>
       </div>

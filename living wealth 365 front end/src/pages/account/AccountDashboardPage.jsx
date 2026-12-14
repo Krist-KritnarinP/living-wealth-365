@@ -1,16 +1,37 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { User, Calendar, Heart, FileText, Sparkles, Edit3, Check } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  User,
+  Calendar,
+  Heart,
+  FileText,
+  Sparkles,
+  Edit3,
+  ShieldCheck,
+  Download,
+  Trash2,
+  Cookie,
+  X,
+} from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
+import { useCookieConsent } from '../../context/CookieConsentContext';
+import { authApi } from '../../api';
 import { ROUTES } from '../../constants/routes';
 import DashboardLayout from '../../components/common/DashboardLayout';
 
 export default function AccountDashboardPage() {
-  const { currentUser, updateUser, wishlist, leads } = useAuth();
+  const { currentUser, updateUser, logout, wishlist, leads } = useAuth();
   const { t } = useLanguage();
   const { showToast } = useToast();
+  const { consent, openPreferences } = useCookieConsent();
+  const navigate = useNavigate();
+
+  const [exportingData, setExportingData] = useState(false);
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deletingAccount, setDeletingAccount] = useState(false);
 
   const [editing, setEditing] = useState(false);
   const [profile, setProfile] = useState({
@@ -50,6 +71,44 @@ export default function AccountDashboardPage() {
     });
     setEditing(false);
     showToast(t('saveSuccess'), 'success');
+  };
+
+  const handleDownloadMyData = async () => {
+    setExportingData(true);
+    try {
+      const payload = await authApi.exportMyData();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `living-wealth-365-my-data.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('ดาวน์โหลดสำเนาข้อมูลส่วนบุคคลเรียบร้อยแล้ว', 'success');
+    } catch (err) {
+      showToast(err.response?.data?.error || 'ไม่สามารถดาวน์โหลดข้อมูลได้', 'error');
+    } finally {
+      setExportingData(false);
+    }
+  };
+
+  const handleConfirmDeleteAccount = async (e) => {
+    e.preventDefault();
+    if (!deletePassword) return;
+    setDeletingAccount(true);
+    try {
+      await authApi.deleteMyAccount(deletePassword);
+      showToast('ลบบัญชีและทำให้ข้อมูลส่วนบุคคลไม่สามารถระบุตัวตนได้เรียบร้อยแล้ว', 'info');
+      setDeleteModalOpen(false);
+      await logout();
+      navigate(ROUTES.HOME);
+    } catch (err) {
+      showToast(err.response?.data?.error || 'ไม่สามารถลบบัญชีได้ กรุณาตรวจสอบรหัสผ่าน', 'error');
+    } finally {
+      setDeletingAccount(false);
+    }
   };
 
   return (
@@ -234,7 +293,144 @@ export default function AccountDashboardPage() {
             </Link>
           </div>
         </div>
+
+        {/* PDPA Privacy & Data Rights Card */}
+        <div className="zen-surface rounded-3xl p-6 sm:p-8 border border-base-300/60 shadow-xs space-y-5">
+          <div className="flex items-center gap-2.5 border-b border-base-300/50 pb-4">
+            <ShieldCheck className="w-5 h-5 text-primary" />
+            <div>
+              <h2 className="text-lg font-black text-primary">ความเป็นส่วนตัวและสิทธิ์ตาม PDPA</h2>
+              <p className="text-xs text-base-content/65">
+                จัดการความยินยอมคุกกี้ ดาวน์โหลดสำเนาข้อมูล หรือขอลบบัญชีของคุณได้ด้วยตนเองตลอดเวลา
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="p-4 rounded-2xl bg-base-200/50 border border-base-300/50 flex flex-col justify-between gap-3">
+              <div className="space-y-1">
+                <div className="text-xs font-extrabold text-primary flex items-center gap-1.5">
+                  <Cookie className="w-4 h-4 text-secondary" />
+                  <span>คุกกี้วิเคราะห์ (Analytics)</span>
+                </div>
+                <p className="text-xs text-base-content/70">
+                  สถานะปัจจุบัน:{' '}
+                  <strong className={consent.analytics ? 'text-emerald-600' : 'text-base-content/80'}>
+                    {consent.analytics ? 'อนุญาต' : 'เฉพาะที่จำเป็น'}
+                  </strong>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={openPreferences}
+                className="btn btn-outline btn-xs rounded-xl font-bold self-start"
+              >
+                เปลี่ยนการตั้งค่าคุกกี้
+              </button>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-base-200/50 border border-base-300/50 flex flex-col justify-between gap-3">
+              <div className="space-y-1">
+                <div className="text-xs font-extrabold text-primary flex items-center gap-1.5">
+                  <Download className="w-4 h-4 text-primary" />
+                  <span>สำเนาข้อมูลของฉัน (ม.31)</span>
+                </div>
+                <p className="text-xs text-base-content/70">
+                  ดาวน์โหลดข้อมูลโปรไฟล์ คำขอปรึกษา และคำสั่งซื้อเป็นไฟล์ JSON
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleDownloadMyData}
+                disabled={exportingData}
+                className="btn btn-outline btn-xs rounded-xl font-bold self-start"
+              >
+                {exportingData ? 'กำลังเตรียมไฟล์...' : 'ดาวน์โหลดข้อมูล (JSON)'}
+              </button>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-error/5 border border-error/20 flex flex-col justify-between gap-3">
+              <div className="space-y-1">
+                <div className="text-xs font-extrabold text-error flex items-center gap-1.5">
+                  <Trash2 className="w-4 h-4" />
+                  <span>ขอลบบัญชี (ม.33)</span>
+                </div>
+                <p className="text-xs text-base-content/70">
+                  ลบบัญชีและทำให้ข้อมูลส่วนบุคคลไม่สามารถระบุตัวตนได้ถาวร
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setDeletePassword('');
+                  setDeleteModalOpen(true);
+                }}
+                className="btn btn-outline btn-error btn-xs rounded-xl font-bold self-start"
+              >
+                ขอลบบัญชีของฉัน
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
+
+      {/* Delete Account Confirmation Modal */}
+      {deleteModalOpen && (
+        <div role="dialog" aria-modal="true" className="modal modal-open z-60 backdrop-blur-sm">
+          <div className="modal-box rounded-3xl liquid-glass-solid border border-error/30 shadow-2xl max-w-md p-6 space-y-4">
+            <div className="flex items-start justify-between gap-2 border-b border-base-300/60 pb-3">
+              <div>
+                <h3 className="text-base font-extrabold text-error">ยืนยันการลบบัญชีถาวร (PDPA)</h3>
+                <p className="text-xs text-base-content/65">
+                  ข้อมูลส่วนตัว (ชื่อ อีเมล เบอร์โทร วันเกิด) จะถูกลบและไม่สามารถกู้คืนได้
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDeleteModalOpen(false)}
+                className="btn btn-ghost btn-circle btn-xs"
+                aria-label="ปิดหน้าต่าง"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleConfirmDeleteAccount} className="space-y-4">
+              <div className="form-control">
+                <label className="label py-1">
+                  <span className="label-text text-xs font-bold">กรอกรหัสผ่านปัจจุบันเพื่อยืนยัน</span>
+                </label>
+                <input
+                  type="password"
+                  value={deletePassword}
+                  onChange={(e) => setDeletePassword(e.target.value)}
+                  className="input input-bordered input-sm rounded-xl bg-base-100"
+                  placeholder="รหัสผ่านของคุณ..."
+                  required
+                  autoFocus
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setDeleteModalOpen(false)}
+                  className="btn btn-ghost btn-sm rounded-xl font-bold"
+                >
+                  ยกเลิก
+                </button>
+                <button
+                  type="submit"
+                  disabled={deletingAccount || !deletePassword}
+                  className="btn btn-error btn-sm rounded-xl font-bold text-white"
+                >
+                  {deletingAccount ? 'กำลังลบ...' : 'ยืนยันลบบัญชีถาวร'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </DashboardLayout>
   );
 }

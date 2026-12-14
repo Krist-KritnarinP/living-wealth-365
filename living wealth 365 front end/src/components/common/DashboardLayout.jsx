@@ -20,6 +20,7 @@ import {
   History,
   ShoppingBag,
   Presentation,
+  BarChart3,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
@@ -122,6 +123,12 @@ export default function DashboardLayout({ children, type = 'customer' }) {
   ];
 
   const adminNav = [
+    {
+      title: language === 'th' ? 'ข้อมูลเชิงลึก & สมาชิก' : 'Insights & Members',
+      path: ROUTES.ADMIN_INSIGHTS,
+      icon: BarChart3,
+      count: null,
+    },
     {
       title: language === 'th' ? 'จัดการ Leads' : 'Leads Pipeline',
       path: ROUTES.ADMIN_DASHBOARD,

@@ -176,7 +176,14 @@ export function AuthProvider({ children }) {
 
   const register = async (userData) => {
     try {
-      const res = await authApi.register(userData);
+      let analyticsConsent = false;
+      try {
+        const storedConsent = JSON.parse(localStorage.getItem('lw365_cookie_consent_v1') || 'null');
+        analyticsConsent = Boolean(storedConsent?.analytics);
+      } catch {
+        // Ignore storage parse errors
+      }
+      const res = await authApi.register({ ...userData, analyticsConsent });
       if (res.token) {
         localStorage.setItem('lw365_token', res.token);
       }

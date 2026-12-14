@@ -72,10 +72,22 @@ model User {
   email       String     @unique // อีเมลสำหรับติดต่อและเข้าสู่ระบบ
   password    String     // รหัสผ่านเข้ารหัส bcrypt (มาตรฐานเริ่มต้น 8 ตัวอักษร)
   name        String     // ชื่อ-นามสกุล
-  phone       String?    // เบอร์โทรศัพท์ 9-10 หลัก
+  phone       String?    // เบอร์โทรศัพท์ 9-10 หลัก (รองรับ AES-256-GCM encryption)
   birthDate   DateTime?  // วันเกิด (สำหรับคำนวณหินมงคลประจำตัว)
   role        Role       @default(CUSTOMER)
-  
+
+  // Security, Login Tracking & PDPA Consent
+  lastLoginAt       DateTime?
+  lastActiveAt      DateTime?
+  loginCount        Int       @default(0)
+  failedLoginCount  Int       @default(0)
+  lockedUntil       DateTime?
+  isSuspended       Boolean   @default(false)
+  analyticsConsent  Boolean   @default(false)
+  consentVersion    String?   @default("PDPA-2562-v1")
+  consentUpdatedAt  DateTime?
+  deletedAt         DateTime? // Soft-delete / PDPA Anonymization
+
   // Relations
   leads           Lead[]                     // ประวัติการส่งฟอร์มขอคำปรึกษา
   posts           Post[]                     // บทความที่เขียน (สำหรับ Admin)
@@ -83,6 +95,9 @@ model User {
   cartItems       CartItem[]                 // ตะกร้าสินค้าที่ซิงก์ข้ามเครื่องตามบัญชี
   orders          Order[]                    // ประวัติคำสั่งซื้อและการจองสินค้า
   retirementPlans RetirementPlanSubmission[] // แผนงบประมาณหลังเกษียณที่ยินยอมบันทึกตาม PDPA
+  authEvents      AuthEventLog[]             // ประวัติการเข้า-ออกระบบ (90 วันตาม พ.ร.บ. คอมฯ)
+  visitLogs       MemberVisitLog[]           // สรุปรอบการเข้าชมของสมาชิกที่ยินยอม (60 วัน)
+  refreshTokens   RefreshToken[]             // Rotating Refresh Tokens สำหรับ HttpOnly Cookie
   
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
@@ -364,4 +379,75 @@ model ActivityLog {
   createdAt   DateTime @default(now())
 
   @@map("activity_logs")
+}
+
+// 15. ประวัติการเข้าสู่ระบบและเหตุการณ์ความปลอดภัย (เก็บ 90 วันตาม พ.ร.บ. คอมพิวเตอร์ฯ ม.26)
+model AuthEventLog {
+  id         String   @id @default(uuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  identifier String   @default("")
+  eventType  String   // REGISTER | LOGIN_SUCCESS | LOGIN_FAILED | LOGOUT | LOCKOUT | SUSPENDED_ATTEMPT | ACCOUNT_DELETED
+  ipHash     String   @default("") // SHA-256 + Rotating Salt (ไม่เก็บ IP จริงแบบ Plaintext)
+  deviceType String   @default("DESKTOP") // MOBILE | TABLET | DESKTOP
+  browser    String   @default("Unknown")
+  createdAt  DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([eventType, createdAt])
+  @@index([createdAt])
+  @@map("auth_event_logs")
+}
+
+// 16. สรุปสถิติการเข้าชมรายวันแบบ Lean (1 แถว/วัน — ~0.7 MB/ปี, ไม่มี PII)
+model DailyAnalyticsSummary {
+  date                 String   @id // YYYY-MM-DD (Asia/Bangkok)
+  totalPageViews       Int      @default(0) // รวม Cookieless Counter ทั้งหมด
+  guestVisits          Int      @default(0) // จำนวนรอบเข้าชมจาก Non-User
+  memberVisits         Int      @default(0) // จำนวนรอบเข้าชมจากสมาชิก
+  uniqueVisitors       Int      @default(0) // นับเฉพาะผู้ที่ยินยอม Analytics Cookie
+  totalDurationSeconds Int      @default(0) // เวลารวมทุกเซสชันที่ยินยอม
+  sessionCount         Int      @default(0) // จำนวนเซสชันที่รายงานเวลา
+  newRegistrations     Int      @default(0)
+  newLeads             Int      @default(0)
+  newOrders            Int      @default(0)
+  consentOptInCount    Int      @default(0)
+  consentTotalCount    Int      @default(0)
+  pageCountsJson       Json     @default("{}") // { "/wealth": 12, "/tax": 8 }
+  sourcesJson          Json     @default("{}") // { "direct": 15, "google": 7 }
+  devicesJson          Json     @default("{}") // { "mobile": 18, "desktop": 9 }
+  updatedAt            DateTime @updatedAt
+
+  @@map("daily_analytics_summaries")
+}
+
+// 17. สรุปรอบการเข้าชมของสมาชิกที่ยินยอม (1 แถว/รอบ, Auto-Prune 60 วัน, สูงสุด 50 รอบ/คน)
+model MemberVisitLog {
+  id              String   @id @default(uuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pathsJson       Json     @default("[]") // รายชื่อหน้าเพจที่เปิดดูในรอบนี้
+  toolsUsedJson   Json     @default("[]") // เครื่องมือที่ทดลองใช้ในรอบนี้
+  durationSeconds Int      @default(0)
+  deviceType      String   @default("DESKTOP")
+  visitedAt       DateTime @default(now())
+
+  @@index([userId, visitedAt])
+  @@index([visitedAt])
+  @@map("member_visit_logs")
+}
+
+// 18. Rotating Refresh Tokens สำหรับ HttpOnly Secure Cookie
+model RefreshToken {
+  id        String    @id @default(uuid())
+  tokenHash String    @unique // SHA-256 hash ของ refresh token (ไม่เก็บ plaintext)
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
 }

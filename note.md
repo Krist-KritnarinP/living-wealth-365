@@ -89,17 +89,17 @@
    - **Google OAuth 2.0**: การตั้งค่า Google Cloud Console, OAuth Consent Screen, Authorized Redirect URIs (`livingwealth365.com`), และ Account Linking กับบัญชีที่สมัครด้วยอีเมลเดิม
    - **Facebook Login**: ข้อจำกัดของ Meta App Review / Business Verification, Privacy Policy URL & Data Deletion Callback URL (บังคับโดย Meta), และกรณีผู้ใช้ Facebook ไม่มีอีเมลผูกไว้
 3. **Account Verification (การยืนยันตัวตน)**: ยืนยันอีเมลตอนสมัครสมาชิก (Email Verification) หรือ OTP/2FA ตามระดับความจำเป็นและประสบการณ์ใช้งานของกลุ่มเป้าหมายวัย 30–70 ปี
-4. **HttpOnly Secure Cookie Auth**: ยกระดับการเก็บ JWT จาก `localStorage` เป็น `HttpOnly Secure Cookie` + Refresh Token เพื่อลดความเสี่ยง XSS ในระดับ Production
+4. **HttpOnly Secure Cookie Auth** *(✅ Completed Dec 14, 2026)*: ยกระดับการเก็บ JWT เป็น `HttpOnly Secure Cookie` (`lw365_access` 1 ชม. + Rotating `lw365_refresh` 7 วันเก็บ SHA-256 hash ใน `refresh_tokens`) พร้อม Fallback Bearer สำหรับ Safari ITP และ Token Reuse Detection
 5. **Automated Order & Lead Notifications**: แจ้งเตือนอัตโนมัติเข้าอีเมล Admin (Resend ฟรี 3,000 ฉบับ/เดือน หรือ SMTP `Merp@livingwealth365.com`) และ/หรือ LINE Official Account ทันทีเมื่อมีลูกค้ากดจองสินค้า (`POST /api/orders`) หรือส่ง Lead (`POST /api/leads`)
 
 
 ---
 
-## Planned Milestone: Rev1 (Recorded Dec 10, 2026 — Pending Execution)
-1. **Admin Member & Board Insight Dashboard (PDPA-Compliant)**:
-   - **Executive / Board Summary (Aggregated Analytics)**: ยอดผู้เข้าชมเว็บทั้งหมด (Visits / Unique Sessions), สัดส่วนผู้สมัครสมาชิก vs ผู้เยี่ยมชมทั่วไป (Conversion Rate), ระยะเวลาเฉลี่ยบนเว็บ (Avg. Session Duration), หน้าที่เข้าชมสูงสุด, จำนวนครั้งที่เข้าใช้งาน
-   - **Member Directory & Activity (RBAC Admin-Only)**: รายชื่อสมาชิกที่สมัครเข้ามา, ข้อมูลเบื้องต้น (ชื่อ, อีเมล, วันที่สมัคร, จำนวนครั้งที่ล็อกอิน, ใช้งานล่าสุด, ระยะเวลาใช้งานรวม, หน้า/ฟีเจอร์ที่เข้าใช้)
-   - **PDPA Compliance Guardrails**: เพิ่ม Cookie Consent Banner + หน้า Privacy Policy แจ้งวัตถุประสงค์การเก็บสถิติการใช้งาน, แยก Anonymous Session สำหรับ Guest vs Member Activity สำหรับผู้สมัครที่ยินยอม, Mask ข้อมูลอ่อนไหว และจำกัดสิทธิ์เฉพาะ Admin
+## Planned Milestone: Rev1 (Recorded Dec 10, 2026 — ✅ All 3 Items Completed Dec 14, 2026)
+1. **Admin Member & Insight Dashboard (PDPA-Compliant + Lean Supabase + Max Security)** *(✅ Completed Dec 14, 2026)*:
+   - **Lean DB Architecture (<10 MB/ปี บน Supabase Free 500 MB)**: เพิ่ม 4 ตารางจิ๋ว (`auth_event_logs` เก็บ 90 วัน, `daily_analytics_summaries` 1 แถว/วัน, `member_visit_logs` 60 วัน/สูงสุด 50 แถว/คน, `refresh_tokens`) + เปิด Supabase RLS ครบ **18/18 ตาราง** (ตัด Active Now ออกตามคำสั่งเจ้าของเว็บ)
+   - **Admin Insight Hub (`/admin/insights`)**: 3 แท็บ (`ภาพรวม & กราฟ` Recharts + Funnel + Top Pages + Board-Safe Anonymized CSV Export, `ทำเนียบสมาชิก` พร้อม Server-Side PII Masking + Step-Up Password Reveal + Audit Log + Suspend/Unlock, `ความปลอดภัย & Audit` Auth Logs + Brute-Force Lockout + PII Access Trail) + สวิตช์ **โหมดปิดบังข้อมูลส่วนตัว (Privacy Mode)** + Slide-over **User Log Analysis Drawer** (Engagement Score + Interest Signals + Unified Timeline)
+   - **PDPA & Maximum Security**: Cookie Consent Banner (Opt-in, ตั้งค่าใหม่ได้จาก Footer/Account), AES-256-GCM เข้ารหัสเบอร์โทร/โน้ต, Daily Salted IP Hash, Brute-Force Lockout (5 ครั้ง/15 นาที), Auto-Retention Prune (60/90 วัน), และสิทธิ์ PDPA ฝั่งลูกค้าใน `/account` (ดาวน์โหลดข้อมูล ม.31 + ขอลบบัญชี Anonymize ม.33)
 2. **Thai-First Base Copy Standardization** *(✅ Completed Dec 14, 2026)*:
    - ปรับภาษา Base หลักทั้งเว็บให้เป็น **ภาษาไทยที่อ่านง่ายเป็นธรรมชาติ** (เหมาะกับกลุ่มวัย 30–70 ปี) ครบทุกหน้าสาธารณะ, Navbar (`เกี่ยวกับเรา`), Footer, `blogMeta.js`, และ `siteCustomizerDefaults.js`
    - คงภาษาอังกฤษเฉพาะคำที่ควรเป็นภาษาอังกฤษ (`Living Wealth 365`, `AIA`, `Healthspan`, `Lifespan`, `Unit Linked`, `Workshops`, `Life Map`, `PDPA`, `SiO₂`)

@@ -3,6 +3,7 @@ import { prisma } from '../lib/prisma.js';
 import { optionalUser, authenticateUser, requireAdmin } from '../middleware/auth.js';
 import { leadLimiter } from '../middleware/rateLimiter.js';
 import { encrypt, decryptFields } from '../lib/crypto.js';
+import { getBangkokDateKey } from '../lib/security.js';
 
 export const leadsRouter = Router();
 
@@ -31,6 +32,16 @@ leadsRouter.post('/', leadLimiter, optionalUser, async (req, res) => {
         status: 'NEW',
       },
     });
+
+    // อัปเดตสถิติ Lead รายวัน (Anonymous Aggregate)
+    const todayKey = getBangkokDateKey();
+    await prisma.dailyAnalyticsSummary
+      .upsert({
+        where: { date: todayKey },
+        create: { date: todayKey, newLeads: 1 },
+        update: { newLeads: { increment: 1 } },
+      })
+      .catch(() => {});
 
     res.status(201).json({
       message: 'ส่งคำขอคำปรึกษาเรียบร้อยแล้ว ทีมงานจะติดต่อกลับภายใน 24 ชั่วโมง',

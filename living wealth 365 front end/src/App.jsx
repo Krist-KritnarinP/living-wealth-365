@@ -6,6 +6,8 @@ import { LanguageProvider } from './context/LanguageContext';
 import { ToastProvider } from './context/ToastContext';
 import { SiteCustomizerProvider } from './context/SiteCustomizerContext';
 import { CartProvider } from './context/CartContext';
+import { CookieConsentProvider } from './context/CookieConsentContext';
+import { useAnalyticsTracker } from './hooks/useAnalyticsTracker';
 import { ROUTES } from './constants/routes';
 
 // Common Components
@@ -19,6 +21,7 @@ import VisualEditModal from './components/common/VisualEditModal';
 import AmbientBokeh from './components/common/AmbientBokeh';
 import SeasonalOverlay from './components/common/SeasonalOverlay';
 import CartDrawer from './components/common/CartDrawer';
+import CookieConsentBanner from './components/common/CookieConsentBanner';
 import { PageSkeleton, ArticleDetailSkeleton, DashboardSkeleton } from './components/common/Skeletons';
 
 // 🏛️ The 7 Content Pillar Pages
@@ -53,6 +56,7 @@ const AccountCartPage = lazyWithRetry(() => import('./pages/account/AccountCartP
 
 // Admin Pages
 const AdminDashboardPage = lazyWithRetry(() => import('./pages/admin/AdminDashboardPage'));
+const AdminInsightsPage = lazyWithRetry(() => import('./pages/admin/AdminInsightsPage'));
 const AdminSiteCustomizerPage = lazyWithRetry(() => import('./pages/admin/AdminSiteCustomizerPage'));
 const AdminInsurancePage = lazyWithRetry(() => import('./pages/admin/AdminInsurancePage'));
 const AdminBlogPage = lazyWithRetry(() => import('./pages/admin/AdminBlogPage'));
@@ -81,6 +85,7 @@ function ScrollToTop() {
 // Shell coordinator: Conditionally hides marketing Navbar & Footer inside CRM Dashboard
 function AppShell() {
   const location = useLocation();
+  useAnalyticsTracker();
   const isDashboard =
     location.pathname.startsWith('/account') ||
     location.pathname.startsWith('/admin');
@@ -190,6 +195,14 @@ function AppShell() {
             }
           />
           <Route
+            path={ROUTES.ADMIN_INSIGHTS}
+            element={
+              <ProtectedRoute requiredRole="ADMIN">
+                <AdminInsightsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path={ROUTES.ADMIN_CUSTOMIZER}
             element={
               <ProtectedRoute requiredRole="ADMIN">
@@ -244,8 +257,9 @@ function AppShell() {
         </Suspense>
       </main>
 
-      {/* Show marketing footer only on public pages */}
+      {/* Show marketing footer & PDPA cookie banner on public pages */}
       {!isDashboard && <Footer />}
+      <CookieConsentBanner />
 
       {/* Shopping Cart Slide-Over Drawer */}
       <CartDrawer />
@@ -265,14 +279,16 @@ export default function App() {
     <AuthProvider>
       <LanguageProvider>
         <ToastProvider>
-          <SiteCustomizerProvider>
-            <CartProvider>
-              <BrowserRouter>
-                <ScrollToTop />
-                <AppShell />
-              </BrowserRouter>
-            </CartProvider>
-          </SiteCustomizerProvider>
+          <CookieConsentProvider>
+            <SiteCustomizerProvider>
+              <CartProvider>
+                <BrowserRouter>
+                  <ScrollToTop />
+                  <AppShell />
+                </BrowserRouter>
+              </CartProvider>
+            </SiteCustomizerProvider>
+          </CookieConsentProvider>
         </ToastProvider>
       </LanguageProvider>
     </AuthProvider>

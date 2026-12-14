@@ -46,6 +46,7 @@ export const ROUTES = {
   // ⚙️ Admin CMS & Operations
   ADMIN: '/admin',
   ADMIN_DASHBOARD: '/admin/dashboard',
+  ADMIN_INSIGHTS: '/admin/insights',
   ADMIN_CUSTOMIZER: '/admin/customizer',
   ADMIN_INSURANCE: '/admin/cms/insurance',
   ADMIN_BLOG: '/admin/cms/blog',
