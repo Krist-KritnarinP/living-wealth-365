@@ -125,23 +125,38 @@ export function AuthProvider({ children }) {
         setProducts(fetchedProducts.value);
       }
 
-      // หากมี Token ล็อกอิน ดึงข้อมูล Leads & Wishlist ของผู้ใช้
+      // หากมี Token หรือแคช User เดิม ตรวจสอบเซสชันจริงกับ Backend เสมอ (รองรับทั้ง HttpOnly Cookie และ Bearer)
       const token = localStorage.getItem('lw365_token');
-      if (token) {
-        const [userRes, leadsRes, wishlistRes] = await Promise.allSettled([
-          authApi.getMe(),
-          leadsApi.getAll(),
-          wishlistApi.getAll(),
-        ]);
+      const cachedUser = localStorage.getItem('lw365_user');
+      if (token || cachedUser) {
+        const userRes = await authApi.getMe().then(
+          (value) => ({ status: 'fulfilled', value }),
+          (reason) => ({ status: 'rejected', reason })
+        );
 
         if (userRes.status === 'fulfilled' && userRes.value?.user) {
           setCurrentUser(userRes.value.user);
-        }
-        if (leadsRes.status === 'fulfilled' && Array.isArray(leadsRes.value)) {
-          setLeads(leadsRes.value);
-        }
-        if (wishlistRes.status === 'fulfilled' && wishlistRes.value?.productIds) {
-          setWishlist(wishlistRes.value.productIds);
+          const [leadsRes, wishlistRes] = await Promise.allSettled([
+            leadsApi.getAll(),
+            wishlistApi.getAll(),
+          ]);
+          if (leadsRes.status === 'fulfilled' && Array.isArray(leadsRes.value)) {
+            setLeads(leadsRes.value);
+          }
+          if (wishlistRes.status === 'fulfilled' && wishlistRes.value?.productIds) {
+            setWishlist(wishlistRes.value.productIds);
+          }
+        } else {
+          // หากเซสชันหมดอายุ/ไม่ถูกต้อง (401/403) ล้างสถานะ stale user ทันทีเพื่อป้องกันหน้า Admin/Member ค้าง
+          const status = userRes.reason?.response?.status;
+          if (status === 401 || status === 403) {
+            localStorage.removeItem('lw365_token');
+            localStorage.removeItem('lw365_user');
+            localStorage.removeItem('lw365_leads');
+            setCurrentUser(null);
+            setLeads([]);
+            setWishlist([]);
+          }
         }
       }
     } catch (err) {
