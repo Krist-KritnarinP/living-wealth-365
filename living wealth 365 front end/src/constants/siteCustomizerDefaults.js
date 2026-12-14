@@ -258,15 +258,15 @@ export const FEATURE_VISIBILITY_GROUPS = [
   {
     id: 'main-pages',
     title: 'หมวดกิจกรรม & หน้าหลักอื่น ๆ',
-    subtitle: 'เมนูเดี่ยวบนแถบนำทางหลัก (Workshops และ เกี่ยวกับเรา)',
+    subtitle: 'เมนูเดี่ยวบนแถบนำทางหลัก (เวิร์กชอป และ เกี่ยวกับเรา)',
     iconName: 'Presentation',
     items: [
       {
         key: 'workshopsEnabled',
-        label: 'Workshops & กิจกรรมเวิร์กชอป',
+        label: 'เวิร์กชอป & กิจกรรม',
         pathHint: '/workshops',
         mode: 'hide',
-        description: 'ซ่อนเมนู ปุ่ม Hero และส่วน Workshops บนหน้าแรกจากผู้ใช้ทั่วไป',
+        description: 'ซ่อนเมนู ปุ่ม Hero และส่วนเวิร์กชอปบนหน้าแรกจากผู้ใช้ทั่วไป',
       },
       {
         key: 'aboutEnabled',

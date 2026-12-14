@@ -152,7 +152,7 @@ export default function HomeEditorialOfferings({
                 <EditableText
                   fieldKey="home.offerings.workshops.title"
                   label="หัวข้อหมวดเวิร์กชอป"
-                  fallback="Workshops & ประสบการณ์ลงมือทำจริง"
+                  fallback="เวิร์กชอป & ประสบการณ์ลงมือทำจริง"
                 />
               </h3>
               <p className="text-sm sm:text-base text-base-content/80 leading-relaxed max-w-2xl">

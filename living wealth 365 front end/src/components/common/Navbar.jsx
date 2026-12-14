@@ -333,7 +333,7 @@ export default function Navbar() {
               }`}
             >
               <Presentation className="w-4 h-4 opacity-75 shrink-0" />
-              <span>Workshops</span>
+              <span>{language === 'th' ? 'เวิร์กชอป' : 'Workshops'}</span>
               {!workshopsEnabled && isAdmin && (
                 <span className="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 text-[9px] font-black">
                   ซ่อน
@@ -605,7 +605,7 @@ export default function Navbar() {
                   }`}
                 >
                   <Presentation className="w-4 h-4" />
-                  <span>Workshops</span>
+                  <span>{language === 'th' ? 'เวิร์กชอป' : 'Workshops'}</span>
                 </Link>
               )}
               {(aboutEnabled || isAdmin) && (
