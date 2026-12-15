@@ -4,7 +4,7 @@ import RetirementConsultForm from './RetirementConsultForm';
 
 const STATUS_BADGE = {
   SURPLUS: { label: 'มีเงินเหลือหลังหักรายจ่าย', cls: 'bg-emerald-400/20 text-emerald-100 border-emerald-300/35' },
-  DEFICIT: { label: 'มีส่วนต่างที่ควรวางแผนเพิ่มเติม', cls: 'bg-secondary/25 text-secondary border-secondary/45' },
+  DEFICIT: { label: 'มีส่วนต่างที่ควรวางแผนเพิ่มเติม', cls: 'bg-amber-300/20 text-amber-200 border-amber-300/45' },
   BALANCED: { label: 'รายรับและรายจ่ายสมดุล', cls: 'bg-white/15 text-white border-white/25' },
   EMPTY: { label: 'รอการกรอกข้อมูล', cls: 'bg-white/10 text-white/80 border-white/20' },
 };
@@ -30,7 +30,7 @@ export default function RetirementSummaryCard({
       <div className="rounded-3xl bg-[#023E8D] dark:bg-[#0D2444] text-white p-6 sm:p-8 shadow-xl border border-[#023E8D]/80 dark:border-primary/30 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="space-y-0.5">
-            <p className="text-xs font-bold uppercase tracking-wider text-secondary">
+            <p className="text-xs font-bold uppercase tracking-wider text-amber-300">
               สรุปผลการคำนวณ
             </p>
             <h2 className="text-lg sm:text-xl font-black text-white">
@@ -51,7 +51,7 @@ export default function RetirementSummaryCard({
           </div>
           <div className="space-y-1">
             <span className="text-xs sm:text-sm text-white/75 block">รายได้ต่อเดือน</span>
-            <div className="text-2xl sm:text-3xl font-black text-secondary tabular-nums tracking-tight">
+            <div className="text-2xl sm:text-3xl font-black text-amber-300 tabular-nums tracking-tight">
               {formatBaht(basicResult.monthlyIncome)}
             </div>
           </div>
@@ -61,7 +61,7 @@ export default function RetirementSummaryCard({
         <div className="space-y-3.5 pt-1">
           {[
             { label: 'รายจ่าย', amount: basicResult.totalMonthlyExpense, pct: basicResult.expenseBarPercent, barCls: 'bg-white', textCls: 'text-white' },
-            { label: 'รายได้', amount: basicResult.monthlyIncome, pct: basicResult.incomeBarPercent, barCls: 'bg-secondary', textCls: 'text-secondary' },
+            { label: 'รายได้', amount: basicResult.monthlyIncome, pct: basicResult.incomeBarPercent, barCls: 'bg-amber-300', textCls: 'text-amber-300' },
           ].map((bar) => (
             <div key={bar.label} className="space-y-1.5">
               <div className="flex items-center justify-between text-xs sm:text-sm">
@@ -77,7 +77,7 @@ export default function RetirementSummaryCard({
 
         {/* Net Gap Highlight */}
         <div className="border-t border-white/15 pt-5 space-y-1">
-          <span className="text-xs sm:text-sm text-secondary font-bold block">
+          <span className="text-xs sm:text-sm text-amber-300 font-bold block">
             ส่วนต่างรายรับและรายจ่าย
           </span>
           <div className="flex flex-wrap items-baseline gap-2">
@@ -86,7 +86,7 @@ export default function RetirementSummaryCard({
             </span>
             <span className="text-sm text-white/80 font-semibold">/ เดือน</span>
           </div>
-          <p className="text-xs sm:text-sm text-secondary/95 font-semibold tabular-nums">
+          <p className="text-xs sm:text-sm text-amber-200 font-semibold tabular-nums">
             คิดเป็น {formatBaht(basicResult.yearlyGap, { showSign: true })} ต่อปี
           </p>
         </div>
@@ -121,7 +121,7 @@ export default function RetirementSummaryCard({
         {mode === 'ADVANCED' && advancedResult && (
           <div className="border-t border-white/15 pt-5 space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-secondary">
+              <span className="text-xs font-bold uppercase tracking-wider text-amber-300">
                 สรุปแผนเกษียณเชิงลึก (อายุ {advancedResult.advancedInputs.retirementAge} ปี)
               </span>
               <span className="text-xs font-black px-2.5 py-0.5 rounded-full bg-white/15 text-white tabular-nums">
@@ -140,7 +140,7 @@ export default function RetirementSummaryCard({
               </div>
               <div className="rounded-2xl bg-white/10 p-3.5 space-y-0.5">
                 <span className="text-white/75 text-xs block">เงินก้อนที่ควรมี ณ วันเกษียณ</span>
-                <strong className="text-base sm:text-lg font-black text-secondary tabular-nums">
+                <strong className="text-base sm:text-lg font-black text-amber-300 tabular-nums">
                   {formatCompactBaht(advancedResult.requiredFund)}
                 </strong>
               </div>
@@ -156,7 +156,7 @@ export default function RetirementSummaryCard({
                 </span>
                 <strong
                   className={`text-base sm:text-lg font-black tabular-nums ${
-                    advancedResult.fundGap < 0 ? 'text-secondary' : 'text-emerald-300'
+                    advancedResult.fundGap < 0 ? 'text-amber-300' : 'text-emerald-300'
                   }`}
                 >
                   {formatCompactBaht(Math.abs(advancedResult.fundGap))}
@@ -165,9 +165,9 @@ export default function RetirementSummaryCard({
             </div>
 
             {advancedResult.additionalMonthlySavingsNeeded > 0 && (
-              <div className="rounded-2xl bg-secondary/20 border border-secondary/40 px-4 py-3 text-xs sm:text-sm text-white leading-relaxed">
+              <div className="rounded-2xl bg-amber-300/15 border border-amber-300/40 px-4 py-3 text-xs sm:text-sm text-white leading-relaxed">
                 เพื่อปิดช่องว่างเงินเกษียณ แนะนำวางแผนออมหรือลงทุนเพิ่มเติมประมาณ{' '}
-                <strong className="text-secondary font-black tabular-nums">
+                <strong className="text-amber-300 font-black tabular-nums">
                   {formatBaht(advancedResult.additionalMonthlySavingsNeeded)} / เดือน
                 </strong>{' '}
                 หรือปรับแผนผลตอบแทนและรายได้บำนาญหลังเกษียณ
