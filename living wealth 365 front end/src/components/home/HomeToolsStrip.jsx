@@ -24,7 +24,7 @@ const BUDGET_OPTIONS = [
   { id: 'HIGH', label: 'มากกว่า ฿3,500/ด.', min: 3500 },
 ];
 
-export default function HomeToolsStrip({ plans = [] }) {
+export default function HomeToolsStrip({ plans = [], embedded = false }) {
   const { currentUser } = useAuth();
   const { content } = useSiteCustomizer();
   const isAdmin = currentUser?.role === 'ADMIN';
@@ -90,7 +90,11 @@ export default function HomeToolsStrip({ plans = [] }) {
     <section
       id="lifemap"
       aria-labelledby="quick-tools-heading"
-      className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 scroll-mt-24"
+      className={
+        embedded
+          ? 'w-full pb-10 scroll-mt-24'
+          : 'w-full px-4 sm:px-8 lg:px-12 xl:px-16 scroll-mt-24'
+      }
     >
       <div className="w-full rounded-3xl zen-surface p-6 sm:p-8 lg:p-10 space-y-6">
         {/* Header + Apple Liquid Glass Segmented Control */}

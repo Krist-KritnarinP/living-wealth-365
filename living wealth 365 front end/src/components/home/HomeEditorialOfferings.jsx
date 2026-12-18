@@ -1,23 +1,24 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Presentation, ShieldCheck, Gem, Feather } from 'lucide-react';
+import { ArrowRight, ShieldCheck, Gem, Feather } from 'lucide-react';
 import { ROUTES } from '../../constants/routes';
 import FramedImage from '../common/FramedImage';
 import ProductCard from '../mutelu/ProductCard';
 import EditableText from '../common/EditableText';
+import HomeToolsStrip from './HomeToolsStrip';
 import { useAuth } from '../../context/AuthContext';
 import { isFeatureEnabled } from '../../constants/siteCustomizerDefaults';
 
 export default function HomeEditorialOfferings({
   posts = [],
   products = [],
+  plans = [],
   content,
   onSelectProduct,
 }) {
   const { currentUser } = useAuth();
   const isAdmin = currentUser?.role === 'ADMIN';
   const journalEnabled = isFeatureEnabled(content, 'journalEnabled');
-  const workshopsEnabled = isFeatureEnabled(content, 'workshopsEnabled');
   const wealthEnabled = isFeatureEnabled(content, 'wealthEnabled');
   const nonLifeEnabled = isFeatureEnabled(content, 'nonLifeEnabled');
   const earthEnergyEnabled = isFeatureEnabled(content, 'earthEnergyEnabled');
@@ -171,62 +172,8 @@ export default function HomeEditorialOfferings({
 
         {/* Offering A & B: Clean Alternating Open Editorial Split (No Hard 4-Box Bento) */}
         <div className="divide-y divide-base-300/60">
-          {/* 01: Workshops */}
-          {(workshopsEnabled || isAdmin) && (
-          <div className="pb-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
-            <div className="lg:col-span-7 space-y-3">
-              <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-secondary">
-                <Presentation className="w-4 h-4" aria-hidden="true" />
-                <EditableText
-                  fieldKey="home.offerings.workshops.badge"
-                  label="ป้ายหมวดเวิร์กชอป"
-                  fallback="เวิร์กชอปองค์กร & กลุ่มเล็ก"
-                />
-                {!workshopsEnabled && isAdmin && (
-                  <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 text-[10px] font-black">
-                    ซ่อนจาก User
-                  </span>
-                )}
-              </div>
-              <h3 className="editorial-display text-2xl sm:text-3xl font-bold text-primary">
-                <EditableText
-                  fieldKey="home.offerings.workshops.title"
-                  label="หัวข้อหมวดเวิร์กชอป"
-                  fallback="เวิร์กชอป & ประสบการณ์ลงมือทำจริง"
-                />
-              </h3>
-              <p className="text-sm sm:text-base text-base-content/80 leading-relaxed max-w-2xl">
-                <EditableText
-                  fieldKey="home.offerings.workshops.desc"
-                  label="คำอธิบายหมวดเวิร์กชอป"
-                  multiline
-                  fallback="กิจกรรมเชิงปฏิบัติการที่ผสานการออกแบบหินมงคล การดูแลสุขภาพใจ และการวางแผนชีวิต-การเงิน มีทั้งรูปแบบองค์กรและกลุ่มเล็ก พร้อมดูรายละเอียดกระบวนการและเสียงตอบรับจากผู้เข้าร่วมจริง"
-                />
-              </p>
-              <Link
-                to={ROUTES.WORKSHOPS}
-                className="inline-flex items-center gap-2 text-sm sm:text-base font-bold text-primary hover:text-secondary transition-colors pt-1"
-              >
-                <EditableText
-                  fieldKey="home.offerings.workshops.cta"
-                  label="ปุ่มดูเวิร์กชอป"
-                  fallback="ดูหลักสูตรเวิร์กชอปและรีวิว"
-                  maxLengthHint={30}
-                />
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </Link>
-            </div>
-
-            <div className="lg:col-span-5 rounded-3xl overflow-hidden aspect-16/10 bg-base-200/70">
-              <img
-                src="https://images.unsplash.com/photo-1552664730-d307ca884978?w=900&auto=format&fit=crop&q=80"
-                alt="บรรยากาศเวิร์กชอป Living Wealth 365"
-                loading="lazy"
-                className="w-full h-full object-cover"
-              />
-            </div>
-          </div>
-          )}
+          {/* 01: Quick Financial & Life Planning Tools (swapped with Workshops) */}
+          <HomeToolsStrip plans={plans} embedded />
 
           {/* 02: Wealth & AIA Protection */}
           {(wealthEnabled || nonLifeEnabled || isAdmin) && (

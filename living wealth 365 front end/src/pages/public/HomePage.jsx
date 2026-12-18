@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Compass, Presentation, CheckCircle2 } from 'lucide-react';
+import { Compass, Presentation, CheckCircle2, ArrowRight } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useSiteCustomizer } from '../../context/SiteCustomizerContext';
 import { isFeatureEnabled } from '../../constants/siteCustomizerDefaults';
@@ -10,7 +10,6 @@ import FramedImage from '../../components/common/FramedImage';
 import { SeasonalButtonCap } from '../../components/common/SeasonalAccents';
 import HeroLightMeshStage from '../../components/home/HeroLightMeshStage';
 import AdvisoryStepRows from '../../components/home/AdvisoryStepRows';
-import HomeToolsStrip from '../../components/home/HomeToolsStrip';
 import HomeEditorialOfferings from '../../components/home/HomeEditorialOfferings';
 import HomeSoftConnect from '../../components/home/HomeSoftConnect';
 
@@ -155,13 +154,76 @@ export default function HomePage() {
         </section>
       </HeroLightMeshStage>
 
-      {/* 2. COMPACT QUICK TOOLS STRIP WITH SLIDING LIQUID GLASS SWITCHER */}
-      <HomeToolsStrip plans={activePlans} />
+      {/* 2. WORKSHOPS SPOTLIGHT (Swapped to first section below Hero) */}
+      {(workshopsEnabled || isAdmin) && (
+        <section
+          aria-labelledby="home-workshops-spotlight"
+          className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 scroll-mt-24"
+        >
+          <div className="w-full rounded-3xl zen-surface p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+            <div className="lg:col-span-7 space-y-3">
+              <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-secondary">
+                <Presentation className="w-4 h-4" aria-hidden="true" />
+                <EditableText
+                  fieldKey="home.offerings.workshops.badge"
+                  label="ป้ายหมวดเวิร์กชอป"
+                  fallback="เวิร์กชอปองค์กร & กลุ่มเล็ก"
+                />
+                {!workshopsEnabled && isAdmin && (
+                  <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 text-[10px] font-black">
+                    ซ่อนจาก User
+                  </span>
+                )}
+              </div>
+              <h2
+                id="home-workshops-spotlight"
+                className="editorial-display text-2xl sm:text-3xl font-bold text-primary"
+              >
+                <EditableText
+                  fieldKey="home.offerings.workshops.title"
+                  label="หัวข้อหมวดเวิร์กชอป"
+                  fallback="เวิร์กชอป & ประสบการณ์ลงมือทำจริง"
+                />
+              </h2>
+              <p className="text-sm sm:text-base text-base-content/80 leading-relaxed max-w-2xl">
+                <EditableText
+                  fieldKey="home.offerings.workshops.desc"
+                  label="คำอธิบายหมวดเวิร์กชอป"
+                  multiline
+                  fallback="กิจกรรมเชิงปฏิบัติการที่ผสานการออกแบบหินมงคล การดูแลสุขภาพใจ และการวางแผนชีวิต-การเงิน มีทั้งรูปแบบองค์กรและกลุ่มเล็ก พร้อมดูรายละเอียดกระบวนการและเสียงตอบรับจากผู้เข้าร่วมจริง"
+                />
+              </p>
+              <Link
+                to={ROUTES.WORKSHOPS}
+                className="inline-flex items-center gap-2 text-sm sm:text-base font-bold text-primary hover:text-secondary transition-colors pt-1"
+              >
+                <EditableText
+                  fieldKey="home.offerings.workshops.cta"
+                  label="ปุ่มดูเวิร์กชอป"
+                  fallback="ดูหลักสูตรเวิร์กชอปและรีวิว"
+                  maxLengthHint={30}
+                />
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
+            </div>
 
-      {/* 3. SOFT EDITORIAL FLOW: Stories First -> Organic Discovery of Workshops, Wealth & Minerals */}
+            <div className="lg:col-span-5 rounded-2xl overflow-hidden aspect-16/10 bg-base-200/70">
+              <img
+                src="https://images.unsplash.com/photo-1552664730-d307ca884978?w=900&auto=format&fit=crop&q=80"
+                alt="บรรยากาศเวิร์กชอป Living Wealth 365"
+                loading="lazy"
+                className="w-full h-full object-cover"
+              />
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 3. SOFT EDITORIAL FLOW: Stories First -> Organic Discovery of Tools, Wealth & Minerals */}
       <HomeEditorialOfferings
         posts={posts}
         products={products}
+        plans={activePlans}
         content={content}
         onSelectProduct={handleSelectProduct}
       />
