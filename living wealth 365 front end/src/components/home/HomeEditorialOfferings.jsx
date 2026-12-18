@@ -59,7 +59,11 @@ export default function HomeEditorialOfferings({
     <div id="explore" className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 space-y-20 lg:space-y-24 scroll-mt-24">
       {/* 1. OPEN EDITORIAL ARTICLES (Free Knowledge First — Minimal Framing) */}
       {(journalEnabled || isAdmin) && (
-      <section aria-labelledby="home-journal-heading" className="w-full space-y-8">
+      <section
+        id="home-journal"
+        aria-labelledby="home-journal-heading"
+        className="home-scroll-stage w-full space-y-8 scroll-mt-24"
+      >
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-base-300/60 pb-5">
           <div className="space-y-1.5">
             <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-secondary">
@@ -151,9 +155,13 @@ export default function HomeEditorialOfferings({
       </section>
       )}
 
-      {/* 2. SOFT DISCOVERY OF OFFERINGS (Workshops -> Wealth/AIA -> Minerals) */}
-      <section aria-labelledby="home-offerings-heading" className="w-full space-y-12">
-        <div className="border-b border-base-300/60 pb-5 space-y-1">
+      {/* 2. SOFT DISCOVERY OF OFFERINGS (Tools -> Wealth/AIA -> Minerals) */}
+      <section
+        id="home-offerings"
+        aria-labelledby="home-offerings-heading"
+        className="w-full space-y-12 scroll-mt-24"
+      >
+        <div className="home-scroll-stage border-b border-base-300/60 pb-5 space-y-1">
           <span className="text-xs sm:text-sm font-bold text-secondary block">
             <EditableText
               fieldKey="home.offerings.badge"
@@ -173,11 +181,13 @@ export default function HomeEditorialOfferings({
         {/* Offering A & B: Clean Alternating Open Editorial Split (No Hard 4-Box Bento) */}
         <div className="divide-y divide-base-300/60">
           {/* 01: Quick Financial & Life Planning Tools (swapped with Workshops) */}
-          <HomeToolsStrip plans={plans} embedded />
+          <div className="home-scroll-stage">
+            <HomeToolsStrip plans={plans} embedded />
+          </div>
 
           {/* 02: Wealth & AIA Protection */}
           {(wealthEnabled || nonLifeEnabled || isAdmin) && (
-          <div className="py-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+          <div className="home-scroll-stage py-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
             <div className="lg:col-span-7 space-y-3 lg:order-2">
               <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-secondary">
                 <ShieldCheck className="w-4 h-4" aria-hidden="true" />
@@ -277,7 +287,7 @@ export default function HomeEditorialOfferings({
 
           {/* 03: Curated Minerals (Earth & Energy) */}
           {(earthEnergyEnabled || isAdmin) && (
-          <div className="pt-10 space-y-6">
+          <div className="home-scroll-stage pt-10 space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div className="space-y-1.5 max-w-2xl">
                 <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-secondary">

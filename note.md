@@ -106,3 +106,19 @@
 3. **Admin Feature Visibility Controls (Hide from Users, Visible to Admin)** *(✅ Completed Dec 14, 2026)*:
    - ครบทั้ง 6 ฟีเจอร์ใน **Admin → ปรับแต่งหน้าเว็บ (`SiteConfig`)**: `lifeMapEnabled` (SOON), `earthEnergyEnabled` (แร่ธาตุ/รายการโปรด/ตะกร้า), `workshopsEnabled`, `toolsEnabled`, `nonLifeEnabled`, `journalEnabled`
    - เมื่อปิด: ซ่อนจาก Navbar, Footer, หน้าแรก และบล็อกเข้า URL ตรงด้วย `<FeatureGate>` สำหรับ Guest/Customer แต่ **Admin ที่ล็อกอินยังเห็นและเข้าจัดการ/พรีวิวได้ปกติ** พร้อมป้าย `[ซ่อนจาก User]` และแถบแจ้งเตือนด้านบน
+
+
+---
+
+## Milestone Update (Dec 14–18, 2026)
+- **Big Five (OCEAN) Personality Assessment on `/wellbeing`**:
+  - Added dual-mode scientific assessment (10-item Fast Screen TIPI + 50-item Deep Insight IPIP-50) with Recharts RadarChart, explicit Non-Clinical Disclaimer, `personality_assessments` Supabase table (RLS **19/19 tables**), Admin Insights overview & User Timeline integration, and independent `personalityToolEnabled` visibility toggle.
+- **Thai Personal Income Tax Calculator Audit & 2569–2570 Update (`9ce34cc`)**:
+  - Updated Social Security Section 33 deduction cap to **10,500 THB/year** (2026–2028 / พ.ศ. 2569–2571 ceiling 17,500 THB × 5%).
+  - Fixed progressive bracket `potentialSavings`, enforced 500,000 THB combined retirement cap + unused annuity-to-life transfer, separated Thai ESG (`30%` max 300k), added 2nd+ child born 2018+ deduction (`60,000 THB`), and fixed `TaxCalculator.jsx` / `TaxTeaser.jsx`.
+- **Home Page Editorial UX, Live DB Workshops Slideshow & Scroll Choreography (Dec 18, 2026)**:
+  - Removed cursor-tracking shine & silk light-mesh lines from `HeroLightMeshStage.jsx` and `AdvisoryStepRows.jsx` (cleaner calm Hero).
+  - Updated Home Journal (`HomeEditorialOfferings.jsx`): slot 1 pinned to **latest uploaded article** (`createdAt desc`), slots 2–3 randomly suggested without duplicates.
+  - Swapped **Workshops Spotlight** (`HomeWorkshopsSpotlight.jsx`) into the first section below Hero with a live DB slideshow (`imageUrl` / `slides`), fit-to-frame poster display (`object-contain` + blurred backdrop), and click-to-detail navigation (`/workshops/:slug`); moved `HomeToolsStrip` into Offerings.
+  - Added desktop left-edge **Vertical Scroll Chapter Rail** (`HomeScrollRail.jsx` + pure helper `src/utils/homeChapters.js`, auto-synced with Admin visibility toggles, GPU `scaleY` progress fill, active chapter + `"ถัดไป ↓"` preview, click-to-jump) and zero-dependency **CSS Scroll-Driven Editorial Dissolve** (`.home-scroll-stage` / `.home-scroll-hero` via `animation-timeline: view()` + `@supports` + `IntersectionObserver` fallback + `prefers-reduced-motion`).
+  - Added unit tests (`tests/homeChapters.test.js` — **57/57 frontend tests passing**).

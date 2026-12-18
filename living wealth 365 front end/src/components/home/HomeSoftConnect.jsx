@@ -59,7 +59,7 @@ export default function HomeSoftConnect({
     <section
       id="talk-form"
       aria-labelledby="home-connect-heading"
-      className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 pb-8 scroll-mt-24"
+      className="home-scroll-stage w-full px-4 sm:px-8 lg:px-12 xl:px-16 pb-8 scroll-mt-24"
     >
       <div className="w-full zen-surface rounded-3xl p-6 sm:p-8 lg:p-10 space-y-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">

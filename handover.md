@@ -1520,3 +1520,24 @@ npm start     # Runs on http://localhost:5001 (Health check: /api/health)
 - **Supabase Security Hardening (RLS Enabled 14/14 Tables)**:
   - Enabled `ROW LEVEL SECURITY` on all 14 `public` tables in Supabase (`activity_logs`, `cart_items`, `insurance_plans`, `leads`, `order_items`, `orders`, `posts`, `products`, `retirement_plan_submissions`, `site_configs`, `users`, `wishlists`, `workshop_feedbacks`, `workshops`) to resolve `rls_disabled_in_public` and `sensitive_columns_exposed` alerts while Express + Prisma continues operating normally via `postgres` role.
 - **Verification**: `oxlint` 0 errors · `npm test` **45/45 passed** · `npm run build` passed · Real browser QA 4/4 PASS on `/admin/customizer`, `/admin/cms/products`, `/admin/cms/insurance`, `/admin/cms/workshops`.
+
+
+---
+
+## Milestone Update — Dec 14–18, 2026 (Admin Insights, Big Five Assessment, Tax 2569–2570 Audit & Home Editorial Scroll UX)
+- **Admin Insights & Maximum Security (Rev1 Completed)**:
+  - Owner-only `/admin/insights` (3 tabs: Overview/Charts, Member Directory with Server-Side PII Masking + Step-Up Reveal + Privacy Mode, Security & Audit Logs), HttpOnly Cookie + Rotating Refresh Token, AES-256-GCM encryption, Daily Salted IP Hash, PDPA Consent/Export/Anonymize, Supabase RLS enabled on all **19/19 tables**.
+  - Thai-first base copy across public pages and grouped Admin Feature Visibility Controls in `/admin/customizer`.
+- **Hybrid Big Five (OCEAN) Personality Assessment (`/wellbeing`)**:
+  - 10-item Fast Screen (TIPI) + 50-item Deep Insight (IPIP-50) with Recharts RadarChart, Non-Clinical Disclaimer, `personality_assessments` table + RLS, Admin Insights anonymized analytics, User Timeline integration, and `personalityToolEnabled` toggle.
+- **Thai Personal Income Tax Calculator Audit (2569–2570 Law) & Retirement Card Contrast**:
+  - Updated `src/utils/taxCalculator.js`, `TaxCalculator.jsx`, `TaxTeaser.jsx`, and `TaxPlanningPage.jsx` for 2569–2570 rules (Social Security Section 33 cap `10,500 THB`, progressive bracket `potentialSavings`, 500k combined retirement cap, Thai ESG separate 300k cap, 2nd+ child born 2018+ `60,000 THB`).
+  - Improved `RetirementSummaryCard.jsx` contrast on `#023E8D` navy card (switched maroon `secondary` text/bar accents to high-contrast `amber-300`/`amber-200`).
+- **Home Page UX & Zero-Dependency Scroll Choreography (Dec 18, 2026)**:
+  - **Calm Hero (`HeroLightMeshStage.jsx`, `AdvisoryStepRows.jsx`)**: Removed cursor-tracking specular shine, moving silk lines, and 3D hover tilt while preserving ambient sunlit bokeh.
+  - **Journal Highlight (`HomeEditorialOfferings.jsx`)**: Pinned leftmost card to latest published article (`createdAt desc`) and randomized the remaining 2 slots as non-duplicate suggested reads.
+  - **Workshops Spotlight Slideshow (`HomeWorkshopsSpotlight.jsx`)**: Swapped Workshops into the first slot below Hero (moved `HomeToolsStrip` into Offerings), streaming live DB workshops (`imageUrl` / `slides`) with auto-play, fit-to-frame poster viewport (`object-contain` + soft blurred backdrop), and click-to-detail (`/workshops/:slug`).
+  - **Left-Edge Scroll State Rail & Editorial Dissolve (`HomeScrollRail.jsx`, `src/utils/homeChapters.js`, `src/index.css`)**:
+    - Added desktop (`xl+`) fixed left-edge chapter progress rail (`w-[104px]` inside safe `xl:pl-14` gutter, zero overlap) with rAF GPU-composited `scaleY` progress fill, dynamic chapter syncing with Admin visibility toggles, click-to-jump navigation, and `"ถัดไป ↓"` upcoming-section preview.
+    - Added GPU-composited CSS Scroll-Driven Animations (`.home-scroll-stage`, `.home-scroll-hero` via `animation-timeline: view(block)` + `@supports ((animation-timeline: view()) and (animation-range: entry))`), lightweight `IntersectionObserver` fallback for older browsers, and instant `prefers-reduced-motion` override (zero extra npm dependencies).
+- **Verification**: `oxlint` 0 warnings / 0 errors · `npm test` **57/57 passed** (including `tests/homeChapters.test.js`) · `npm run build` passed (1.42s).

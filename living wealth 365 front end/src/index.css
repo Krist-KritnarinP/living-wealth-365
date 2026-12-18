@@ -474,12 +474,17 @@
   .btn,
   .hover-card-elevate,
   .hover-icon-spin,
-  .reveal-on-scroll {
+  .reveal-on-scroll,
+  .home-scroll-stage,
+  .home-scroll-hero {
     transition: none;
   }
-  .reveal-on-scroll {
+  .reveal-on-scroll,
+  .home-scroll-stage,
+  .home-scroll-hero {
     opacity: 1;
     transform: none;
+    animation: none;
   }
   .animate-pop-in,
   .animate-fade-in,
@@ -558,6 +563,65 @@ dialog:modal {
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
+}
+
+/* ✨ Home Page Soft Editorial Scroll Dissolve (GPU Compositor Only: transform + opacity) */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes home-editorial-dissolve {
+      entry 0% {
+        opacity: 0.14;
+        transform: translate3d(0, 34px, 0) scale(0.982);
+      }
+      entry 36%,
+      exit 58% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      exit 100% {
+        opacity: 0.2;
+        transform: translate3d(0, -20px, 0) scale(0.976);
+      }
+    }
+
+    @keyframes home-hero-recede {
+      exit 35% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      exit 100% {
+        opacity: 0.22;
+        transform: translate3d(0, -24px, 0) scale(0.972);
+      }
+    }
+
+    .home-scroll-stage {
+      animation: home-editorial-dissolve auto linear both;
+      animation-timeline: view(block);
+    }
+
+    .home-scroll-hero {
+      animation: home-hero-recede auto linear forwards;
+      animation-timeline: view(block);
+      animation-range: exit 35% exit 100%;
+    }
+  }
+
+  /* Graceful fallback for browsers without CSS Scroll-Driven Animations */
+  .home-scroll-stage[data-scroll-fallback='pending'] {
+    opacity: 0.18;
+    transform: translate3d(0, 26px, 0) scale(0.986);
+    transition:
+      opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .home-scroll-stage[data-scroll-fallback='visible'] {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition:
+      opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
 }
 
 /* Clean Print / Save-to-PDF Proposal Styling */

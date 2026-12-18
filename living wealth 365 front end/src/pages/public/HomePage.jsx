@@ -8,8 +8,10 @@ import { ROUTES } from '../../constants/routes';
 import EditableText from '../../components/common/EditableText';
 import FramedImage from '../../components/common/FramedImage';
 import { SeasonalButtonCap } from '../../components/common/SeasonalAccents';
+import { buildHomeChapters } from '../../utils/homeChapters';
 import HeroLightMeshStage from '../../components/home/HeroLightMeshStage';
 import AdvisoryStepRows from '../../components/home/AdvisoryStepRows';
+import HomeScrollRail from '../../components/home/HomeScrollRail';
 import HomeWorkshopsSpotlight from '../../components/home/HomeWorkshopsSpotlight';
 import HomeEditorialOfferings from '../../components/home/HomeEditorialOfferings';
 import HomeSoftConnect from '../../components/home/HomeSoftConnect';
@@ -19,9 +21,35 @@ export default function HomePage() {
   const { content } = useSiteCustomizer();
   const isAdmin = currentUser?.role === 'ADMIN';
   const workshopsEnabled = isFeatureEnabled(content, 'workshopsEnabled');
+  const journalEnabled = isFeatureEnabled(content, 'journalEnabled');
   const toolsEnabled = isFeatureEnabled(content, 'toolsEnabled');
+  const wealthEnabled = isFeatureEnabled(content, 'wealthEnabled');
+  const nonLifeEnabled = isFeatureEnabled(content, 'nonLifeEnabled');
+  const earthEnergyEnabled = isFeatureEnabled(content, 'earthEnergyEnabled');
   const [selectedItem, setSelectedItem] = useState(null);
   const [leadNotes, setLeadNotes] = useState('');
+
+  const homeChapters = useMemo(
+    () =>
+      buildHomeChapters({
+        isAdmin,
+        workshopsEnabled,
+        journalEnabled,
+        toolsEnabled,
+        wealthEnabled,
+        nonLifeEnabled,
+        earthEnergyEnabled,
+      }),
+    [
+      isAdmin,
+      workshopsEnabled,
+      journalEnabled,
+      toolsEnabled,
+      wealthEnabled,
+      nonLifeEnabled,
+      earthEnergyEnabled,
+    ]
+  );
 
   const activePlans = useMemo(
     () => insurancePlans.filter((p) => p.isActive !== false),
@@ -45,9 +73,13 @@ export default function HomePage() {
   };
 
   return (
-    <div className="w-full space-y-16 sm:space-y-20 lg:space-y-24 pb-8">
-      {/* 1. OPEN FULL-BLEED INTERACTIVE REFRACTIVE LIGHT MESH HERO */}
-      <HeroLightMeshStage className="pt-8 sm:pt-12 lg:pt-16 pb-10 sm:pb-14">
+    <div className="relative w-full xl:pl-14 space-y-16 sm:space-y-20 lg:space-y-24 pb-8">
+      {/* Desktop Left-Edge Scroll State & Progress Rail */}
+      <HomeScrollRail chapters={homeChapters} />
+
+      {/* 1. OPEN FULL-BLEED AMBIENT SUNLIT HERO */}
+      <div id="home-hero" className="home-scroll-hero scroll-mt-24">
+        <HeroLightMeshStage className="pt-8 sm:pt-12 lg:pt-16 pb-10 sm:pb-14">
         <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 xl:gap-12 items-center">
             {/* Left 7 Columns: Airy High-Contrast Editorial Headline & Single Clear Primary CTA */}
@@ -154,6 +186,7 @@ export default function HomePage() {
           </div>
         </section>
       </HeroLightMeshStage>
+      </div>
 
       {/* 2. WORKSHOPS SPOTLIGHT SLIDESHOW (Live DB Workshops -> Click to Detail) */}
       <HomeWorkshopsSpotlight workshopsEnabled={workshopsEnabled} isAdmin={isAdmin} />

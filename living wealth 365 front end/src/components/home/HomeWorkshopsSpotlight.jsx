@@ -89,8 +89,9 @@ export default function HomeWorkshopsSpotlight({ workshopsEnabled, isAdmin }) {
 
   return (
     <section
+      id="home-workshops"
       aria-labelledby="home-workshops-spotlight"
-      className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 scroll-mt-24"
+      className="home-scroll-stage w-full px-4 sm:px-8 lg:px-12 xl:px-16 scroll-mt-24"
     >
       <div className="w-full rounded-3xl zen-surface p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
         {/* Left 7 Cols: Editorial Copy */}
