@@ -146,21 +146,21 @@ export default function HomeScrollRail({ chapters = [] }) {
   return (
     <nav
       aria-label="นำทางหมวดหมู่หน้าแรก"
-      className="fixed left-3.5 top-1/2 -translate-y-1/2 z-30 hidden xl:flex flex-col items-center py-2.5 px-1.5 rounded-full bg-base-100/75 [[data-theme=zen-dark]_&]:bg-base-200/78 backdrop-blur-xl border border-white/75 [[data-theme=zen-dark]_&]:border-white/12 shadow-[0_8px_28px_rgba(2,62,141,0.10)] select-none"
+      className="fixed left-0 top-1/2 -translate-y-1/2 z-30 hidden xl:flex flex-col items-center py-2 px-1 rounded-r-2xl rounded-l-none border-l-0 bg-base-100/72 [[data-theme=zen-dark]_&]:bg-base-200/76 backdrop-blur-xl border border-white/75 [[data-theme=zen-dark]_&]:border-white/12 shadow-[0_6px_22px_rgba(2,62,141,0.09)] select-none"
     >
       {/* Icon Nodes + Central Flowing Progress Spine */}
-      <div className="relative flex flex-col items-center gap-2.5 py-0.5">
+      <div className="relative flex flex-col items-center gap-1.5 py-0.5">
         {/* Background Hairline Track */}
         <span
           aria-hidden="true"
-          className="absolute left-1/2 -translate-x-1/2 top-4 bottom-4 w-[2px] rounded-full bg-base-content/10 pointer-events-none"
+          className="absolute left-1/2 -translate-x-1/2 top-3 bottom-3 w-[1.5px] rounded-full bg-base-content/10 pointer-events-none"
         />
         {/* GPU-Composited Flowing Fill */}
         <span
           ref={progressBarRef}
           aria-hidden="true"
           style={{ transform: 'scaleY(0)' }}
-          className="absolute left-1/2 -translate-x-1/2 top-4 bottom-4 w-[2px] rounded-full bg-linear-to-b from-primary via-secondary to-primary origin-top will-change-transform pointer-events-none"
+          className="absolute left-1/2 -translate-x-1/2 top-3 bottom-3 w-[1.5px] rounded-full bg-linear-to-b from-primary via-secondary to-primary origin-top will-change-transform pointer-events-none"
         />
 
         {chapters.map((chapter, idx) => {
@@ -176,37 +176,37 @@ export default function HomeScrollRail({ chapters = [] }) {
               onClick={() => jumpTo(chapter.id)}
               aria-label={`${chapter.num} ${chapter.label}`}
               aria-current={isActive ? 'location' : undefined}
-              className="group relative z-10 flex items-center justify-center w-9 h-9 rounded-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="group relative z-10 flex items-center justify-center w-7 h-7 rounded-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               {/* Icon Circle Surface */}
               <span
-                className={`flex items-center justify-center w-8 h-8 rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`flex items-center justify-center w-6 h-6 rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   isActive
-                    ? 'bg-primary text-primary-content shadow-md shadow-primary/30 scale-110 ring-4 ring-primary/12'
+                    ? 'bg-primary text-primary-content shadow-sm shadow-primary/30 scale-110 ring-2 ring-primary/18'
                     : isNext
-                      ? 'bg-base-100 [[data-theme=zen-dark]_&]:bg-base-300 text-primary ring-1.5 ring-secondary/75 shadow-xs group-hover:scale-108 group-hover:bg-secondary/15'
+                      ? 'bg-base-100 [[data-theme=zen-dark]_&]:bg-base-300 text-primary ring-1 ring-secondary/80 group-hover:scale-108 group-hover:bg-secondary/15'
                       : isPassed
-                        ? 'bg-base-100/95 [[data-theme=zen-dark]_&]:bg-base-300/90 text-primary/75 border border-primary/20 group-hover:scale-105 group-hover:text-primary'
-                        : 'bg-base-100/85 [[data-theme=zen-dark]_&]:bg-base-300/75 text-base-content/45 border border-base-300/70 group-hover:scale-105 group-hover:text-primary group-hover:border-primary/30'
+                        ? 'bg-base-100/95 [[data-theme=zen-dark]_&]:bg-base-300/90 text-primary/70 border border-primary/20 group-hover:scale-105 group-hover:text-primary'
+                        : 'bg-base-100/80 [[data-theme=zen-dark]_&]:bg-base-300/70 text-base-content/40 border border-base-300/70 group-hover:scale-105 group-hover:text-primary group-hover:border-primary/30'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+                <Icon className="w-3 h-3" aria-hidden="true" />
               </span>
 
               {/* Floating Apple Glass Tooltip Pill (reveals cleanly on hover/focus) */}
               <span
                 role="tooltip"
-                className="pointer-events-none absolute left-full ml-3.5 whitespace-nowrap inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-base-100/92 [[data-theme=zen-dark]_&]:bg-base-200/95 backdrop-blur-xl border border-white/80 [[data-theme=zen-dark]_&]:border-white/15 shadow-lg text-xs opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                className="pointer-events-none absolute left-full ml-2.5 whitespace-nowrap inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-base-100/92 [[data-theme=zen-dark]_&]:bg-base-200/95 backdrop-blur-xl border border-white/80 [[data-theme=zen-dark]_&]:border-white/15 shadow-lg text-[11px] opacity-0 -translate-x-1.5 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
               >
                 <span className="font-bold text-secondary tabular-nums">{chapter.num}</span>
                 <span className="font-bold text-primary">{chapter.label}</span>
                 {isActive && (
-                  <span className="px-1.5 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-bold">
+                  <span className="px-1.5 py-0.5 rounded-full bg-primary/10 text-primary text-[9px] font-bold">
                     กำลังดู
                   </span>
                 )}
                 {isNext && (
-                  <span className="px-1.5 py-0.5 rounded-full bg-secondary/18 text-secondary text-[10px] font-bold">
+                  <span className="px-1.5 py-0.5 rounded-full bg-secondary/18 text-secondary text-[9px] font-bold">
                     ถัดไป ↓
                   </span>
                 )}
@@ -219,7 +219,7 @@ export default function HomeScrollRail({ chapters = [] }) {
       {/* Hairline Divider */}
       <span
         aria-hidden="true"
-        className="w-5 h-px bg-base-content/12 my-2"
+        className="w-4 h-px bg-base-content/12 my-1.5"
       />
 
       {/* Quick Next-Section / Back-to-Top Icon Trigger */}
@@ -227,23 +227,23 @@ export default function HomeScrollRail({ chapters = [] }) {
         type="button"
         onClick={() => jumpTo(nextChapter ? nextChapter.id : chapters[0].id)}
         aria-label={nextChapter ? `เลื่อนไปหมวดถัดไป: ${nextChapter.label}` : 'กลับขึ้นด้านบน'}
-        className="group relative flex items-center justify-center w-8 h-8 rounded-full bg-secondary/14 hover:bg-secondary text-secondary hover:text-secondary-content transition-colors duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="group relative flex items-center justify-center w-6 h-6 rounded-full bg-secondary/14 hover:bg-secondary text-secondary hover:text-secondary-content transition-colors duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         {nextChapter ? (
           <ChevronDown
-            className="w-4 h-4 transition-transform duration-200 group-hover:translate-y-0.5"
+            className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-y-0.5"
             aria-hidden="true"
           />
         ) : (
           <ChevronUp
-            className="w-4 h-4 transition-transform duration-200 group-hover:-translate-y-0.5"
+            className="w-3.5 h-3.5 transition-transform duration-200 group-hover:-translate-y-0.5"
             aria-hidden="true"
           />
         )}
 
         <span
           role="tooltip"
-          className="pointer-events-none absolute left-full ml-3.5 whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-base-100/92 [[data-theme=zen-dark]_&]:bg-base-200/95 backdrop-blur-xl border border-white/80 [[data-theme=zen-dark]_&]:border-white/15 shadow-lg text-xs opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          className="pointer-events-none absolute left-full ml-2.5 whitespace-nowrap inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-base-100/92 [[data-theme=zen-dark]_&]:bg-base-200/95 backdrop-blur-xl border border-white/80 [[data-theme=zen-dark]_&]:border-white/15 shadow-lg text-[11px] opacity-0 -translate-x-1.5 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
         >
           <span className="font-bold text-secondary">
             {nextChapter ? 'ถัดไป:' : 'ขึ้นบน:'}
