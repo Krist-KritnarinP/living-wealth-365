@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Calculator,
@@ -47,45 +47,13 @@ const ADVISORY_STEPS = [
 ];
 
 /**
- * AdvisoryStepRows — Adapted from beautifului.dev's Interactive Task Execution / Status Rows
- * with Apple Liquid Glass surface + subtle desktop-only 3D light-catch tilt
- * (tilt automatically disabled on touch/mobile & prefers-reduced-motion).
+ * AdvisoryStepRows — Interactive 3-step advisory guide card with calm glass surface.
  */
 export default function AdvisoryStepRows() {
   const [activeId, setActiveId] = useState('explore');
-  const cardRef = useRef(null);
-
-  const handlePointerMove = useCallback((e) => {
-    const el = cardRef.current;
-    if (!el || e.pointerType === 'touch') return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    const rect = el.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    const rotateY = (nx * 5).toFixed(2);
-    const rotateX = (-ny * 4).toFixed(2);
-    const mx = (((e.clientX - rect.left) / rect.width) * 100).toFixed(1);
-    const my = (((e.clientY - rect.top) / rect.height) * 100).toFixed(1);
-
-    el.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
-    el.style.setProperty('--mouse-x', `${mx}%`);
-    el.style.setProperty('--mouse-y', `${my}%`);
-  }, []);
-
-  const handlePointerLeave = useCallback(() => {
-    const el = cardRef.current;
-    if (!el) return;
-    el.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg)';
-  }, []);
 
   return (
-    <div
-      ref={cardRef}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-      className="zen-surface liquid-glass-interactive rounded-[2rem] p-5 sm:p-6 space-y-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-    >
+    <div className="zen-surface rounded-[2rem] p-5 sm:p-6 space-y-4">
       {/* Calm Header with Live Pulse Indicator (beautifului.dev inspired) */}
       <div className="flex items-center justify-between gap-3 pb-3 border-b border-base-300/50">
         <div className="flex items-center gap-2.5 min-w-0">
