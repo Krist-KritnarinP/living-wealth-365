@@ -11,13 +11,13 @@ export function buildHomeChapters({
   nonLifeEnabled = true,
   earthEnergyEnabled = true,
 } = {}) {
-  const chapters = [{ id: 'home-hero', num: '01', label: 'หน้าแรก' }];
+  const chapters = [{ id: 'home-hero', iconKey: 'hero', label: 'หน้าแรก' }];
 
   if (workshopsEnabled || isAdmin) {
-    chapters.push({ id: 'home-workshops', num: '02', label: 'เวิร์กชอป' });
+    chapters.push({ id: 'home-workshops', iconKey: 'workshops', label: 'เวิร์กชอป' });
   }
   if (journalEnabled || isAdmin) {
-    chapters.push({ id: 'home-journal', num: '03', label: 'บทความ' });
+    chapters.push({ id: 'home-journal', iconKey: 'journal', label: 'วารสาร & บทความ' });
   }
   if (
     toolsEnabled ||
@@ -26,10 +26,10 @@ export function buildHomeChapters({
     earthEnergyEnabled ||
     isAdmin
   ) {
-    chapters.push({ id: 'home-offerings', num: '04', label: 'บริการ' });
+    chapters.push({ id: 'home-offerings', iconKey: 'offerings', label: 'เครื่องมือ & บริการ' });
   }
 
-  chapters.push({ id: 'talk-form', num: '05', label: 'พูดคุย' });
+  chapters.push({ id: 'talk-form', iconKey: 'connect', label: 'พูดคุยกับทีมงาน' });
 
   return chapters.map((item, idx) => ({
     ...item,

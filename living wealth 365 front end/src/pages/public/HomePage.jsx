@@ -73,7 +73,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="relative w-full xl:pl-14 space-y-16 sm:space-y-20 lg:space-y-24 pb-8">
+    <div className="relative w-full xl:pl-6 space-y-16 sm:space-y-20 lg:space-y-24 pb-8">
       {/* Desktop Left-Edge Scroll State & Progress Rail */}
       <HomeScrollRail chapters={homeChapters} />
 

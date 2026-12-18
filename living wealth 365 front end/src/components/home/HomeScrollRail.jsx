@@ -1,20 +1,36 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp } from 'lucide-react';
+import {
+  Sparkles,
+  Presentation,
+  BookOpen,
+  Compass,
+  MessageCircle,
+  ChevronDown,
+  ChevronUp,
+} from 'lucide-react';
 import { resolveScrollRailState } from '../../utils/homeChapters';
 
+const CHAPTER_ICONS = {
+  hero: Sparkles,
+  workshops: Presentation,
+  journal: BookOpen,
+  offerings: Compass,
+  connect: MessageCircle,
+};
+
 /**
- * HomeScrollRail — Minimalist left-edge chapter progress rail for desktop (xl+).
- * - Updates continuous progress fill on the GPU compositor via rAF (zero per-pixel React re-renders).
- * - Shows current chapter + next upcoming section ("ถัดไป ↓") and supports click-to-jump.
- * - Also activates a lightweight IntersectionObserver fallback for `.home-scroll-stage`
- *   only when the browser does not support native CSS Scroll-Driven Animations.
+ * HomeScrollRail — Sleek Apple Liquid Glass vertical icon pill along the left edge (xl+).
+ * - Icon-only resting silhouette (48px wide, zero visual clutter) with floating glass tooltips on hover.
+ * - Continuous GPU-composited progress spine updated via rAF (zero per-pixel React re-renders).
+ * - Highlights current chapter + warm-gold preview ring on the next chapter + quick-next chevron.
+ * - Includes lightweight IntersectionObserver fallback for older browsers lacking CSS view().
  */
 export default function HomeScrollRail({ chapters = [] }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const progressBarRef = useRef(null);
   const activeIdxRef = useRef(0);
 
-  // Sync active chapter & smooth GPU progress bar on scroll
+  // Sync active chapter & smooth GPU progress spine on scroll
   useEffect(() => {
     if (chapters.length === 0) return undefined;
 
@@ -31,8 +47,7 @@ export default function HomeScrollRail({ chapters = [] }) {
         progressBarRef.current.style.transform = `scaleY(${progress.toFixed(4)})`;
       }
 
-      // Active section: last chapter whose top has crossed 38% of viewport height
-      const pivotY = window.innerHeight * 0.38;
+      const pivotY = window.innerHeight * 0.42;
       let nextIdx = 0;
       for (let i = 0; i < chapters.length; i += 1) {
         const el = document.getElementById(chapters[i].id);
@@ -42,7 +57,6 @@ export default function HomeScrollRail({ chapters = [] }) {
         }
       }
 
-      // Snap to last chapter once scrolled near the very bottom
       if (scrollY + window.innerHeight >= doc.scrollHeight - 40) {
         nextIdx = chapters.length - 1;
       }
@@ -89,7 +103,7 @@ export default function HomeScrollRail({ chapters = [] }) {
       const rect = el.getBoundingClientRect();
       el.setAttribute(
         'data-scroll-fallback',
-        rect.top < window.innerHeight * 0.9 ? 'visible' : 'pending'
+        rect.top < window.innerHeight * 0.85 ? 'visible' : 'pending'
       );
     });
 
@@ -102,7 +116,7 @@ export default function HomeScrollRail({ chapters = [] }) {
           );
         }
       },
-      { threshold: 0.12 }
+      { threshold: 0.14 }
     );
 
     nodes.forEach((el) => observer.observe(el));
@@ -129,43 +143,28 @@ export default function HomeScrollRail({ chapters = [] }) {
     });
   };
 
-  const handleNextOrTop = () => {
-    if (nextChapter) {
-      jumpTo(nextChapter.id);
-    } else {
-      jumpTo(chapters[0].id);
-    }
-  };
-
   return (
     <nav
-      aria-label="สารบัญการเลื่อนหน้าแรก"
-      className="fixed left-2.5 top-1/2 -translate-y-1/2 z-30 hidden xl:flex flex-col w-[104px] rounded-2xl bg-base-100/72 [[data-theme=zen-dark]_&]:bg-base-200/72 backdrop-blur-md border border-base-300/60 shadow-xs px-2.5 py-3 select-none"
+      aria-label="นำทางหมวดหมู่หน้าแรก"
+      className="fixed left-3.5 top-1/2 -translate-y-1/2 z-30 hidden xl:flex flex-col items-center py-2.5 px-1.5 rounded-full bg-base-100/75 [[data-theme=zen-dark]_&]:bg-base-200/78 backdrop-blur-xl border border-white/75 [[data-theme=zen-dark]_&]:border-white/12 shadow-[0_8px_28px_rgba(2,62,141,0.10)] select-none"
     >
-      {/* Chapter Counter */}
-      <div className="flex items-center justify-between text-[10px] font-bold tracking-wider text-base-content/55 pb-2 mb-2 border-b border-base-300/50 tabular-nums">
-        <span className="text-primary">
-          {String(safeIndex + 1).padStart(2, '0')}
-        </span>
-        <span>/ {String(chapters.length).padStart(2, '0')}</span>
-      </div>
-
-      {/* Chapters + Smooth Flowing Progress Rail */}
-      <div className="relative pl-3 space-y-2.5">
-        {/* Background Track */}
+      {/* Icon Nodes + Central Flowing Progress Spine */}
+      <div className="relative flex flex-col items-center gap-2.5 py-0.5">
+        {/* Background Hairline Track */}
         <span
           aria-hidden="true"
-          className="absolute left-[3px] top-1.5 bottom-1.5 w-[2px] rounded-full bg-base-content/12"
+          className="absolute left-1/2 -translate-x-1/2 top-4 bottom-4 w-[2px] rounded-full bg-base-content/10 pointer-events-none"
         />
         {/* GPU-Composited Flowing Fill */}
         <span
           ref={progressBarRef}
           aria-hidden="true"
           style={{ transform: 'scaleY(0)' }}
-          className="absolute left-[3px] top-1.5 bottom-1.5 w-[2px] rounded-full bg-linear-to-b from-primary via-secondary to-primary origin-top will-change-transform"
+          className="absolute left-1/2 -translate-x-1/2 top-4 bottom-4 w-[2px] rounded-full bg-linear-to-b from-primary via-secondary to-primary origin-top will-change-transform pointer-events-none"
         />
 
         {chapters.map((chapter, idx) => {
+          const Icon = CHAPTER_ICONS[chapter.iconKey] || Sparkles;
           const isActive = idx === safeIndex;
           const isNext = idx === safeIndex + 1;
           const isPassed = idx < safeIndex;
@@ -175,67 +174,83 @@ export default function HomeScrollRail({ chapters = [] }) {
               key={chapter.id}
               type="button"
               onClick={() => jumpTo(chapter.id)}
+              aria-label={`${chapter.num} ${chapter.label}`}
               aria-current={isActive ? 'location' : undefined}
-              className="group relative w-full text-left flex items-center gap-1.5 py-0.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md"
+              className="group relative z-10 flex items-center justify-center w-9 h-9 rounded-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              {/* Node Dot */}
+              {/* Icon Circle Surface */}
               <span
-                aria-hidden="true"
-                className={`absolute -left-3 rounded-full transition-all duration-300 ${
+                className={`flex items-center justify-center w-8 h-8 rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   isActive
-                    ? 'w-2 h-4 bg-primary shadow-xs ring-2 ring-primary/20'
-                    : isPassed
-                      ? 'w-2 h-2 bg-secondary'
-                      : isNext
-                        ? 'w-2 h-2 bg-primary/50 group-hover:bg-primary'
-                        : 'w-1.5 h-1.5 ml-[1px] bg-base-content/25 group-hover:bg-primary/60'
-                }`}
-              />
-
-              {/* Compact Label */}
-              <span
-                className={`text-[11px] leading-tight truncate transition-colors duration-200 ${
-                  isActive
-                    ? 'font-extrabold text-primary'
+                    ? 'bg-primary text-primary-content shadow-md shadow-primary/30 scale-110 ring-4 ring-primary/12'
                     : isNext
-                      ? 'font-semibold text-base-content/75 group-hover:text-primary'
-                      : 'font-medium text-base-content/50 group-hover:text-primary'
+                      ? 'bg-base-100 [[data-theme=zen-dark]_&]:bg-base-300 text-primary ring-1.5 ring-secondary/75 shadow-xs group-hover:scale-108 group-hover:bg-secondary/15'
+                      : isPassed
+                        ? 'bg-base-100/95 [[data-theme=zen-dark]_&]:bg-base-300/90 text-primary/75 border border-primary/20 group-hover:scale-105 group-hover:text-primary'
+                        : 'bg-base-100/85 [[data-theme=zen-dark]_&]:bg-base-300/75 text-base-content/45 border border-base-300/70 group-hover:scale-105 group-hover:text-primary group-hover:border-primary/30'
                 }`}
               >
-                {chapter.label}
+                <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+              </span>
+
+              {/* Floating Apple Glass Tooltip Pill (reveals cleanly on hover/focus) */}
+              <span
+                role="tooltip"
+                className="pointer-events-none absolute left-full ml-3.5 whitespace-nowrap inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-base-100/92 [[data-theme=zen-dark]_&]:bg-base-200/95 backdrop-blur-xl border border-white/80 [[data-theme=zen-dark]_&]:border-white/15 shadow-lg text-xs opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              >
+                <span className="font-bold text-secondary tabular-nums">{chapter.num}</span>
+                <span className="font-bold text-primary">{chapter.label}</span>
+                {isActive && (
+                  <span className="px-1.5 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-bold">
+                    กำลังดู
+                  </span>
+                )}
+                {isNext && (
+                  <span className="px-1.5 py-0.5 rounded-full bg-secondary/18 text-secondary text-[10px] font-bold">
+                    ถัดไป ↓
+                  </span>
+                )}
               </span>
             </button>
           );
         })}
       </div>
 
-      {/* Upcoming Next-Section Preview Button */}
+      {/* Hairline Divider */}
+      <span
+        aria-hidden="true"
+        className="w-5 h-px bg-base-content/12 my-2"
+      />
+
+      {/* Quick Next-Section / Back-to-Top Icon Trigger */}
       <button
         type="button"
-        onClick={handleNextOrTop}
-        className="mt-3 pt-2 border-t border-base-300/50 text-left group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md"
+        onClick={() => jumpTo(nextChapter ? nextChapter.id : chapters[0].id)}
+        aria-label={nextChapter ? `เลื่อนไปหมวดถัดไป: ${nextChapter.label}` : 'กลับขึ้นด้านบน'}
+        className="group relative flex items-center justify-center w-8 h-8 rounded-full bg-secondary/14 hover:bg-secondary text-secondary hover:text-secondary-content transition-colors duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
-        <span className="flex items-center gap-1 text-[10px] font-bold text-secondary">
-          {nextChapter ? (
-            <>
-              <span>ถัดไป</span>
-              <ArrowDown
-                className="w-3 h-3 transition-transform duration-200 group-hover:translate-y-0.5 shrink-0"
-                aria-hidden="true"
-              />
-            </>
-          ) : (
-            <>
-              <span>ขึ้นบน</span>
-              <ArrowUp
-                className="w-3 h-3 transition-transform duration-200 group-hover:-translate-y-0.5 shrink-0"
-                aria-hidden="true"
-              />
-            </>
-          )}
-        </span>
-        <span className="block text-[11px] font-bold text-primary truncate mt-0.5 group-hover:text-secondary transition-colors">
-          {nextChapter ? nextChapter.label : chapters[0].label}
+        {nextChapter ? (
+          <ChevronDown
+            className="w-4 h-4 transition-transform duration-200 group-hover:translate-y-0.5"
+            aria-hidden="true"
+          />
+        ) : (
+          <ChevronUp
+            className="w-4 h-4 transition-transform duration-200 group-hover:-translate-y-0.5"
+            aria-hidden="true"
+          />
+        )}
+
+        <span
+          role="tooltip"
+          className="pointer-events-none absolute left-full ml-3.5 whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-base-100/92 [[data-theme=zen-dark]_&]:bg-base-200/95 backdrop-blur-xl border border-white/80 [[data-theme=zen-dark]_&]:border-white/15 shadow-lg text-xs opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+        >
+          <span className="font-bold text-secondary">
+            {nextChapter ? 'ถัดไป:' : 'ขึ้นบน:'}
+          </span>
+          <span className="font-bold text-primary">
+            {nextChapter ? nextChapter.label : chapters[0].label}
+          </span>
         </span>
       </button>
     </nav>
