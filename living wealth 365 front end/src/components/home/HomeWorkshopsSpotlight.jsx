@@ -148,50 +148,62 @@ export default function HomeWorkshopsSpotlight({ workshopsEnabled, isAdmin }) {
           onFocus={() => setIsPaused(true)}
           onBlur={() => setIsPaused(false)}
         >
-          <div className="relative rounded-2xl overflow-hidden aspect-16/10 bg-base-200/70 shadow-sm border border-base-300/50 group">
+          <div className="relative rounded-2xl overflow-hidden bg-base-100/80 shadow-sm border border-base-300/60 group">
             <Link
               to={detailPath}
-              className="block w-full h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="block w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               aria-label={
                 activeWs
                   ? `ดูรายละเอียดเวิร์กชอป: ${activeWs.title}`
                   : 'ดูหลักสูตรเวิร์กชอปทั้งหมด'
               }
             >
-              <FramedImage
-                key={activeWs?.id || activeWs?.slug || safeIndex}
-                src={coverUrl}
-                alt={activeWs?.title || 'บรรยากาศเวิร์กชอป Living Wealth 365'}
-                className="w-full h-full transition-transform duration-500 group-hover:scale-103 animate-fade-in"
-              />
+              {/* Image viewport: always scales full workshop image to fit cleanly inside the frame */}
+              <div className="relative aspect-[4/3] w-full overflow-hidden bg-base-200/70 flex items-center justify-center">
+                <FramedImage
+                  key={`bg-${activeWs?.id || activeWs?.slug || safeIndex}`}
+                  src={coverUrl}
+                  alt=""
+                  aria-hidden="true"
+                  className="absolute inset-0 w-full h-full scale-110 blur-xl opacity-25 pointer-events-none"
+                  style={{ objectFit: 'cover' }}
+                />
+                <FramedImage
+                  key={activeWs?.id || activeWs?.slug || safeIndex}
+                  src={coverUrl}
+                  alt={activeWs?.title || 'บรรยากาศเวิร์กชอป Living Wealth 365'}
+                  className="relative z-10 max-w-full max-h-full w-full h-full p-2 animate-fade-in"
+                  style={{ objectFit: 'contain', transform: 'none' }}
+                />
+              </div>
 
-              {/* Subtle bottom scrim for readable workshop title & detail CTA */}
-              <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/80 via-black/45 to-transparent p-4 pt-10 text-white">
-                {activeWs && (
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
-                      {activeWs.trackLabel && (
-                        <span className="px-2 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-white">
-                          {activeWs.trackLabel}
-                        </span>
-                      )}
-                      {activeWs.duration && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/35 backdrop-blur-md text-white/90">
-                          <Clock className="w-3 h-3" aria-hidden="true" />
-                          {activeWs.duration}
-                        </span>
-                      )}
-                    </div>
-                    <h3 className="text-sm sm:text-base font-bold leading-snug line-clamp-2 text-white">
+              {/* Clean info footer below image (never covers poster text) */}
+              {activeWs && (
+                <div className="p-3.5 sm:p-4 bg-base-100/95 border-t border-base-300/50 space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+                    {activeWs.trackLabel && (
+                      <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary">
+                        {activeWs.trackLabel}
+                      </span>
+                    )}
+                    {activeWs.duration && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-base-200 text-base-content/75">
+                        <Clock className="w-3 h-3" aria-hidden="true" />
+                        {activeWs.duration}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <h3 className="text-sm sm:text-base font-bold leading-snug line-clamp-1 text-primary group-hover:text-secondary transition-colors">
                       {activeWs.title}
                     </h3>
-                    <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-300 group-hover:translate-x-0.5 transition-transform">
-                      <span>คลิกดูรายละเอียด</span>
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-secondary shrink-0 group-hover:translate-x-0.5 transition-transform">
+                      <span>ดูรายละเอียด</span>
                       <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                     </span>
                   </div>
-                )}
-              </div>
+                </div>
+              )}
             </Link>
 
             {/* Prev / Next Controls */}
@@ -201,7 +213,7 @@ export default function HomeWorkshopsSpotlight({ workshopsEnabled, isAdmin }) {
                   type="button"
                   onClick={goPrev}
                   aria-label="เวิร์กชอปก่อนหน้า"
-                  className="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-base-100/85 hover:bg-base-100 text-primary shadow-md flex items-center justify-center transition-colors cursor-pointer z-10"
+                  className="absolute left-2.5 top-[40%] -translate-y-1/2 w-8 h-8 rounded-full bg-base-100/90 hover:bg-base-100 text-primary shadow-md flex items-center justify-center transition-colors cursor-pointer z-20"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -209,11 +221,11 @@ export default function HomeWorkshopsSpotlight({ workshopsEnabled, isAdmin }) {
                   type="button"
                   onClick={goNext}
                   aria-label="เวิร์กชอปถัดไป"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-base-100/85 hover:bg-base-100 text-primary shadow-md flex items-center justify-center transition-colors cursor-pointer z-10"
+                  className="absolute right-2.5 top-[40%] -translate-y-1/2 w-8 h-8 rounded-full bg-base-100/90 hover:bg-base-100 text-primary shadow-md flex items-center justify-center transition-colors cursor-pointer z-20"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
-                <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-black/50 backdrop-blur-md text-white text-[11px] font-bold pointer-events-none">
+                <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-black/55 backdrop-blur-md text-white text-[11px] font-bold pointer-events-none z-20">
                   {safeIndex + 1} / {total}
                 </span>
               </>
