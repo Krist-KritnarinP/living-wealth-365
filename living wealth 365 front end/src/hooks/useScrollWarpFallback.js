@@ -19,18 +19,7 @@ export function useScrollWarpFallback(pathname, enabled = true) {
       CSS.supports('(animation-timeline: view()) and (animation-range: entry)');
     if (supportsNative) return undefined;
 
-    const nodes = Array.from(document.querySelectorAll(FALLBACK_SELECTOR)).filter(
-      (el) => !el.querySelector('[class*="sticky"], .modal-open, [role="dialog"]')
-    );
-    if (nodes.length === 0) return undefined;
-
-    nodes.forEach((el) => {
-      const rect = el.getBoundingClientRect();
-      el.setAttribute(
-        'data-scroll-fallback',
-        rect.top < window.innerHeight * 0.85 ? 'visible' : 'pending'
-      );
-    });
+    const observed = new Set();
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -44,11 +33,32 @@ export function useScrollWarpFallback(pathname, enabled = true) {
       { threshold: 0.12 }
     );
 
-    nodes.forEach((el) => observer.observe(el));
+    const scanAndObserve = () => {
+      const nodes = document.querySelectorAll(FALLBACK_SELECTOR);
+      for (const el of nodes) {
+        if (observed.has(el)) continue;
+        if (el.querySelector('[class*="sticky"], .modal-open, [role="dialog"]')) continue;
+        observed.add(el);
+        const rect = el.getBoundingClientRect();
+        el.setAttribute(
+          'data-scroll-fallback',
+          rect.top < window.innerHeight * 0.85 ? 'visible' : 'pending'
+        );
+        observer.observe(el);
+      }
+    };
+
+    scanAndObserve();
+
+    // Catch sections mounted asynchronously after React.lazy() / Suspense resolves
+    const mainEl = document.querySelector('main.public-warp-flow');
+    const mutationObserver = mainEl ? new MutationObserver(scanAndObserve) : null;
+    mutationObserver?.observe(mainEl, { childList: true, subtree: true });
 
     return () => {
+      mutationObserver?.disconnect();
       observer.disconnect();
-      nodes.forEach((el) => el.removeAttribute('data-scroll-fallback'));
+      observed.forEach((el) => el.removeAttribute('data-scroll-fallback'));
     };
   }, [pathname, enabled]);
 }

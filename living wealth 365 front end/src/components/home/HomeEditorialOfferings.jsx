@@ -19,9 +19,12 @@ export default function HomeEditorialOfferings({
   const { currentUser } = useAuth();
   const isAdmin = currentUser?.role === 'ADMIN';
   const journalEnabled = isFeatureEnabled(content, 'journalEnabled');
+  const toolsEnabled = isFeatureEnabled(content, 'toolsEnabled');
   const wealthEnabled = isFeatureEnabled(content, 'wealthEnabled');
   const nonLifeEnabled = isFeatureEnabled(content, 'nonLifeEnabled');
   const earthEnergyEnabled = isFeatureEnabled(content, 'earthEnergyEnabled');
+  const showOfferingsSection =
+    isAdmin || toolsEnabled || wealthEnabled || nonLifeEnabled || earthEnergyEnabled;
 
   // Keep one mount-time seed so the 2 suggested posts stay stable across re-renders
   // while picking fresh random suggestions on each Home page visit.
@@ -156,6 +159,7 @@ export default function HomeEditorialOfferings({
       )}
 
       {/* 2. SOFT DISCOVERY OF OFFERINGS (Tools -> Wealth/AIA -> Minerals) */}
+      {showOfferingsSection && (
       <section
         id="home-offerings"
         aria-labelledby="home-offerings-heading"
@@ -341,6 +345,7 @@ export default function HomeEditorialOfferings({
           )}
         </div>
       </section>
+      )}
     </div>
   );
 }
