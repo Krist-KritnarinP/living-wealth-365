@@ -8,7 +8,7 @@ export default function Footer() {
           </span>
           <span className="text-xs zen-muted hidden sm:inline">•</span>
           <span className="text-xs sm:text-sm zen-muted font-medium">
-            Financial & Insurance Advisor (มั่นคง • มั่งคั่ง • ยั่งยืน)
+            Life, Wealth &amp; Wellbeing (มั่นคง • มั่งคั่ง • ยั่งยืน)
           </span>
         </div>
         <div className="text-xs zen-muted">
