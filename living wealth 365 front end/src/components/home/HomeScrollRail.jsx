@@ -84,49 +84,6 @@ export default function HomeScrollRail({ chapters = [] }) {
     };
   }, [chapters]);
 
-  // Progressive fallback for older browsers without CSS `animation-timeline: view()`
-  useEffect(() => {
-    if (typeof window === 'undefined') return undefined;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion) return undefined;
-
-    const supportsNativeScrollDriven =
-      typeof CSS !== 'undefined' &&
-      typeof CSS.supports === 'function' &&
-      CSS.supports('(animation-timeline: view()) and (animation-range: entry)');
-    if (supportsNativeScrollDriven) return undefined;
-
-    const nodes = Array.from(document.querySelectorAll('.home-scroll-stage'));
-    if (nodes.length === 0) return undefined;
-
-    nodes.forEach((el) => {
-      const rect = el.getBoundingClientRect();
-      el.setAttribute(
-        'data-scroll-fallback',
-        rect.top < window.innerHeight * 0.85 ? 'visible' : 'pending'
-      );
-    });
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          entry.target.setAttribute(
-            'data-scroll-fallback',
-            entry.isIntersecting ? 'visible' : 'pending'
-          );
-        }
-      },
-      { threshold: 0.14 }
-    );
-
-    nodes.forEach((el) => observer.observe(el));
-
-    return () => {
-      observer.disconnect();
-      nodes.forEach((el) => el.removeAttribute('data-scroll-fallback'));
-    };
-  }, [chapters]);
-
   if (chapters.length < 2) return null;
 
   const { activeIndex: safeIndex, nextChapter } = resolveScrollRailState(chapters, {

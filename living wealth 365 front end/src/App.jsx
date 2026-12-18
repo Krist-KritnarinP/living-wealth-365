@@ -8,6 +8,7 @@ import { SiteCustomizerProvider } from './context/SiteCustomizerContext';
 import { CartProvider } from './context/CartContext';
 import { CookieConsentProvider } from './context/CookieConsentContext';
 import { useAnalyticsTracker } from './hooks/useAnalyticsTracker';
+import { useScrollWarpFallback } from './hooks/useScrollWarpFallback';
 import { ROUTES } from './constants/routes';
 
 // Common Components
@@ -89,6 +90,11 @@ function AppShell() {
   const isDashboard =
     location.pathname.startsWith('/account') ||
     location.pathname.startsWith('/admin');
+  const isAuthPage =
+    location.pathname === ROUTES.LOGIN || location.pathname === ROUTES.REGISTER;
+  const enablePublicWarp = !isDashboard && !isAuthPage;
+
+  useScrollWarpFallback(location.pathname, enablePublicWarp);
 
   return (
     <div className="min-h-screen w-full flex flex-col bg-base-100 text-base-content antialiased selection:bg-secondary/30 selection:text-secondary relative">
@@ -100,7 +106,9 @@ function AppShell() {
       {!isDashboard && <Navbar />}
 
       {/* Main Viewport Content */}
-      <main className="flex-1 w-full relative z-10">
+      <main
+        className={`flex-1 w-full relative z-10 ${enablePublicWarp ? 'public-warp-flow' : ''}`}
+      >
         <Suspense fallback={skeletonFor(location.pathname, isDashboard)}>
         <Routes>
           {/* 🏛️ 1. The 7 Pillar Public Routes */}
