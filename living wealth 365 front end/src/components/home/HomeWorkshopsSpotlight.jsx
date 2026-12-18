@@ -18,12 +18,14 @@ const FALLBACK_COVER =
 
 function getWorkshopCover(ws) {
   if (!ws) return FALLBACK_COVER;
-  if (typeof ws.coverImageUrl === 'string' && ws.coverImageUrl.trim()) {
-    return ws.coverImageUrl.trim();
+  if (typeof ws.imageUrl === 'string' && ws.imageUrl.trim()) {
+    return ws.imageUrl.trim();
   }
-  if (Array.isArray(ws.galleryImages) && ws.galleryImages.length > 0) {
-    const first = ws.galleryImages.find((u) => typeof u === 'string' && u.trim());
-    if (first) return first.trim();
+  if (Array.isArray(ws.slides) && ws.slides.length > 0) {
+    for (const item of ws.slides) {
+      const url = typeof item === 'string' ? item.trim() : item?.url?.trim();
+      if (url) return url;
+    }
   }
   return FALLBACK_COVER;
 }
