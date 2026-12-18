@@ -269,7 +269,7 @@ export default function StoneCalculator({ onSelectStone }) {
           'วันเสาร์',
         ];
         setSelectedDay(dayNames[dayIndex]);
-      } catch (err) {
+      } catch {
         // keep current default
       }
     }

@@ -7,10 +7,6 @@ import {
   Play,
   Pause,
   RotateCcw,
-  Feather,
-  Heart,
-  Compass,
-  CheckCircle2,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { ROUTES } from '../../constants/routes';

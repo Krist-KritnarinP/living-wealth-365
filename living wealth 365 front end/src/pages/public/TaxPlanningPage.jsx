@@ -2,12 +2,8 @@ import { Link } from 'react-router-dom';
 import {
   Calculator,
   ShieldCheck,
-  Coins,
   ArrowRight,
-  TrendingDown,
-  Sparkles,
   ChevronRight,
-  HelpCircle,
   Award,
 } from 'lucide-react';
 import TaxCalculator from '../../components/tax/TaxCalculator';

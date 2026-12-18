@@ -1,17 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import {
   Info,
   Heart,
-  Feather,
-  Sparkles,
-  ShieldCheck,
-  Compass,
   ArrowRight,
-  Phone,
-  Mail,
-  MapPin,
-  Clock,
   CheckCircle2,
 } from 'lucide-react';
 import LeadCaptureForm from '../../components/forms/LeadCaptureForm';

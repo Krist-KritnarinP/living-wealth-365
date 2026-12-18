@@ -61,7 +61,9 @@ export function CartProvider({ children }) {
   const [isSyncingCart, setIsSyncingCart] = useState(false);
 
   const cartItemsRef = useRef(cartItems);
-  cartItemsRef.current = cartItems;
+  useEffect(() => {
+    cartItemsRef.current = cartItems;
+  }, [cartItems]);
 
   // Sync cart with Supabase DB whenever user logs in / switches account / logs out
   useEffect(() => {

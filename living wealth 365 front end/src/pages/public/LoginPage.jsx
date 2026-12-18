@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { LogIn, User, Shield, Lock, Mail, ArrowRight, Loader2, AlertCircle } from 'lucide-react';
+import { LogIn, Lock, Mail, ArrowRight, Loader2, AlertCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { ROUTES } from '../../constants/routes';
+import { safeRedirect } from '../../utils/validation';
 
 export default function LoginPage() {
-  const { login, loginAsCustomer, loginAsAdmin } = useAuth();
+  const { login } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const redirectUrl = searchParams.get('redirect');
@@ -22,11 +23,8 @@ export default function LoginPage() {
 
     try {
       const res = await login({ identifier: identifier.trim(), password });
-      if (res?.user?.role === 'ADMIN') {
-        navigate(redirectUrl || ROUTES.ADMIN_DASHBOARD);
-      } else {
-        navigate(redirectUrl || ROUTES.ACCOUNT);
-      }
+      const defaultRoute = res?.user?.role === 'ADMIN' ? ROUTES.ADMIN_DASHBOARD : ROUTES.ACCOUNT;
+      navigate(safeRedirect(redirectUrl, defaultRoute));
     } catch (err) {
       console.error('Login error:', err);
       // หากรหัสผ่านผิดหรือไม่พบบัญชี ให้แจ้งเตือนอย่างชัดเจน
@@ -35,32 +33,6 @@ export default function LoginPage() {
         err.message ||
         'เข้าสู่ระบบไม่สำเร็จ ตรวจสอบอีเมลหรือชื่อผู้ใช้และรหัสผ่าน แล้วลองอีกครั้ง'
       );
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleQuickCustomer = async () => {
-    setLoading(true);
-    setErrorMessage('');
-    try {
-      await loginAsCustomer();
-      navigate(redirectUrl || ROUTES.ACCOUNT);
-    } catch (err) {
-      console.error('Quick customer login error:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleQuickAdmin = async () => {
-    setLoading(true);
-    setErrorMessage('');
-    try {
-      await loginAsAdmin();
-      navigate(redirectUrl || ROUTES.ADMIN_DASHBOARD);
-    } catch (err) {
-      console.error('Quick admin login error:', err);
     } finally {
       setLoading(false);
     }

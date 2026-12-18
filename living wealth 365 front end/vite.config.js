@@ -8,4 +8,16 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  build: {
+    rolldownOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return;
+          if (id.includes('react-router')) return 'vendor-router';
+          if (id.includes('/react-dom/') || id.includes('/react/')) return 'vendor-react';
+          if (id.includes('/axios/')) return 'vendor-http';
+        },
+      },
+    },
+  },
 })

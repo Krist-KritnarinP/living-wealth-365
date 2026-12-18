@@ -12,10 +12,6 @@ import {
   CheckCircle2,
   AlertCircle,
   FileText,
-  Copy,
-  Check,
-  X,
-  Smartphone,
   Trash2,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -25,6 +21,7 @@ import StatusBadge from '../../components/common/StatusBadge';
 import DashboardLayout from '../../components/common/DashboardLayout';
 import StorageUsageCard from '../../components/admin/StorageUsageCard';
 import AdminRetirementPlansSection from '../../components/admin/AdminRetirementPlansSection';
+import { LeadContactModal, LeadNoteModal } from '../../components/admin/leads/LeadModals';
 import SecurityConfirmModal from '../../components/common/SecurityConfirmModal';
 import SlidingGlassTabs from '../../components/common/SlidingGlassTabs';
 
@@ -38,7 +35,6 @@ export default function AdminDashboardPage() {
   const [selectedLeadForNote, setSelectedLeadForNote] = useState(null);
   const [selectedLeadForDelete, setSelectedLeadForDelete] = useState(null);
   const [selectedLeadForCall, setSelectedLeadForCall] = useState(null);
-  const [copiedPhone, setCopiedPhone] = useState(false);
   const [noteText, setNoteText] = useState('');
 
   // Handle ESC key to close open modals
@@ -47,7 +43,6 @@ export default function AdminDashboardPage() {
       if (e.key === 'Escape') {
         setSelectedLeadForNote(null);
         setSelectedLeadForCall(null);
-        setCopiedPhone(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -395,220 +390,23 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
-        {/* 📞 1. Custom Contact & Call Modal */}
-        {selectedLeadForCall && (
-          <div className="modal modal-open z-50">
-            <div className="modal-box rounded-3xl liquid-glass-solid shadow-2xl max-w-lg p-6 space-y-5 animate-pop-in">
-              {/* Header */}
-              <div className="flex items-start justify-between border-b border-base-300/60 pb-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0 inset-shadow-sm">
-                    <PhoneCall className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <h3 className="font-black text-lg text-primary">
-                      ติดต่อลูกค้า: {selectedLeadForCall.name}
-                    </h3>
-                    <p className="text-xs text-base-content/60 font-mono">
-                      รหัสคำขอ #{selectedLeadForCall.id}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedLeadForCall(null);
-                    setCopiedPhone(false);
-                  }}
-                  className="btn btn-ghost btn-circle btn-sm text-base-content/60 hover:text-base-content"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
+        <LeadContactModal
+          lead={selectedLeadForCall}
+          onClose={() => setSelectedLeadForCall(null)}
+          onStatusChange={handleStatusChange}
+          onOpenNote={handleOpenNoteModal}
+          onLeadUpdated={setSelectedLeadForCall}
+          showToast={showToast}
+        />
 
-              {/* Lead Details Card */}
-              <div className="bg-base-200/60 rounded-2xl p-4 border border-base-300/50 space-y-3">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-base-content/60 font-medium">สถานะปัจจุบัน:</span>
-                  <StatusBadge status={selectedLeadForCall.status} />
-                </div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-base-content/60 font-medium">เรื่องที่สนใจ / แผน:</span>
-                  <span className="font-bold text-primary text-right max-w-[65%] truncate">
-                    {selectedLeadForCall.interest}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-base-content/60 font-medium">ช่วงเวลาที่สะดวก:</span>
-                  <span className="font-semibold text-secondary flex items-center gap-1">
-                    <Clock className="w-3.5 h-3.5" />
-                    {selectedLeadForCall.preferredTime}
-                  </span>
-                </div>
-              </div>
-
-              {/* Phone Highlight & Copy Section */}
-              <div className="bg-primary/5 rounded-2xl p-5 border border-primary/20 space-y-3 text-center">
-                <div className="text-xs font-bold text-primary/70 uppercase tracking-wider">
-                  เบอร์โทรศัพท์ลูกค้า
-                </div>
-                <div className="text-2xl sm:text-3xl font-black text-primary font-mono tracking-wider">
-                  {selectedLeadForCall.phone}
-                </div>
-
-                <div className="flex items-center justify-center gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      navigator.clipboard.writeText(selectedLeadForCall.phone);
-                      setCopiedPhone(true);
-                      showToast('คัดลอกเบอร์โทรเรียบร้อยแล้ว', 'success');
-                      setTimeout(() => setCopiedPhone(false), 2500);
-                    }}
-                    className={`btn btn-sm rounded-xl font-bold gap-1.5 transition-all ${
-                      copiedPhone
-                        ? 'btn-success text-white'
-                        : 'btn-neutral'
-                    }`}
-                  >
-                    {copiedPhone ? (
-                      <>
-                        <Check className="w-4 h-4" />
-                        <span>คัดลอกแล้ว</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-4 h-4" />
-                        <span>คัดลอกเบอร์โทร</span>
-                      </>
-                    )}
-                  </button>
-
-                  <a
-                    href={`tel:${selectedLeadForCall.phone}`}
-                    onClick={() => {
-                      if (selectedLeadForCall.status === 'NEW') {
-                        handleStatusChange(selectedLeadForCall.id, 'CONTACTED');
-                      }
-                    }}
-                    className="btn btn-sm btn-primary rounded-xl font-bold gap-1.5 text-white shadow-xs"
-                    title="เปิดแอปโทรศัพท์บนเครื่อง"
-                  >
-                    <Smartphone className="w-4 h-4" />
-                    <span>โทรออก (tel:)</span>
-                  </a>
-                </div>
-              </div>
-
-              {/* Quick Actions: Update to Contacted & Open Note */}
-              <div className="pt-1 flex flex-col sm:flex-row gap-2">
-                {selectedLeadForCall.status === 'NEW' && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      handleStatusChange(selectedLeadForCall.id, 'CONTACTED');
-                      setSelectedLeadForCall({
-                        ...selectedLeadForCall,
-                        status: 'CONTACTED',
-                      });
-                      showToast('อัปเดตสถานะเป็น "กำลังคุยแผน" แล้ว', 'info');
-                    }}
-                    className="btn btn-sm btn-outline btn-info rounded-xl font-bold flex-1 gap-1.5"
-                  >
-                    <CheckCircle2 className="w-4 h-4" />
-                    <span>ปรับเป็น "กำลังคุยแผน"</span>
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    const currentLead = selectedLeadForCall;
-                    setSelectedLeadForCall(null);
-                    handleOpenNoteModal(currentLead);
-                  }}
-                  className="btn btn-sm btn-ghost border border-base-300 rounded-xl font-bold flex-1 gap-1.5"
-                >
-                  <MessageSquare className="w-4 h-4 text-secondary" />
-                  <span>จดบันทึกการคุย</span>
-                </button>
-              </div>
-
-              {/* Close Button */}
-              <div className="modal-action pt-0 mt-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedLeadForCall(null);
-                    setCopiedPhone(false);
-                  }}
-                  className="btn btn-sm btn-ghost w-full rounded-xl text-base-content/60"
-                >
-                  ปิดหน้าต่าง
-                </button>
-              </div>
-            </div>
-            <div
-              className="modal-backdrop bg-black/40 backdrop-blur-xs"
-              onClick={() => {
-                setSelectedLeadForCall(null);
-                setCopiedPhone(false);
-              }}
-            ></div>
-          </div>
-        )}
-
-        {/* 📝 2. Note Edit Modal */}
-        {selectedLeadForNote && (
-          <div className="modal modal-open z-50">
-            <div className="modal-box rounded-3xl liquid-glass-solid shadow-2xl max-w-lg p-6 space-y-4">
-              <div className="flex items-start justify-between border-b border-base-300/50 pb-3">
-                <div>
-                  <h3 className="font-black text-lg text-primary">
-                    บันทึกการติดต่อ: {selectedLeadForNote.name}
-                  </h3>
-                  <p className="text-xs text-base-content/60 mt-0.5">
-                    {selectedLeadForNote.interest} • เบอร์โทร: {selectedLeadForNote.phone}
-                  </p>
-                </div>
-              </div>
-
-              <div className="form-control">
-                <label className="label py-1">
-                  <span className="label-text text-xs font-bold text-base-content/70">
-                    ข้อความบันทึกของที่ปรึกษา:
-                  </span>
-                </label>
-                <textarea
-                  rows="4"
-                  value={noteText}
-                  onChange={(e) => setNoteText(e.target.value)}
-                  placeholder="เช่น โทรนัดหมายแล้ว ลูกค้าสะดวกคุยรายละเอียดประกันสุขภาพเสาร์นี้ 10:00 น. หรือ สนใจปรับวงเงินเป็น 5 ล้าน..."
-                  className="textarea textarea-bordered w-full rounded-2xl text-sm bg-base-100 shadow-xs focus:textarea-primary"
-                ></textarea>
-              </div>
-
-              <div className="modal-action pt-2">
-                <button
-                  onClick={() => setSelectedLeadForNote(null)}
-                  className="btn btn-sm btn-ghost rounded-xl font-semibold"
-                >
-                  {t('cancel')}
-                </button>
-                <button
-                  onClick={handleSaveNote}
-                  className="btn btn-sm btn-primary rounded-xl font-bold px-5 shadow-xs"
-                >
-                  {t('save')}
-                </button>
-              </div>
-            </div>
-            <div
-              className="modal-backdrop bg-black/40 backdrop-blur-xs"
-              onClick={() => setSelectedLeadForNote(null)}
-            ></div>
-          </div>
-        )}
+        <LeadNoteModal
+          lead={selectedLeadForNote}
+          noteText={noteText}
+          setNoteText={setNoteText}
+          onClose={() => setSelectedLeadForNote(null)}
+          onSave={handleSaveNote}
+          t={t}
+        />
 
         {/* 🔐 Security PIN Confirmation for Lead Deletion */}
         <SecurityConfirmModal

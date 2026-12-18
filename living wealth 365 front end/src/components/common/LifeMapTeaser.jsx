@@ -184,8 +184,6 @@ export default function LifeMapTeaser({ standalone = false }) {
     return `${coord.x.toFixed(1)},${coord.y.toFixed(1)}`;
   }).join(' ');
 
-  const activeIndex = activeDimId ? DIMENSIONS.findIndex((d) => d.id === activeDimId) : -1;
-  const activeCoord = activeIndex >= 0 ? getCoordinates(activeIndex, scores[activeDimId]) : null;
   const activeDim = DIMENSIONS.find((d) => d.id === activeDimId);
 
   return (

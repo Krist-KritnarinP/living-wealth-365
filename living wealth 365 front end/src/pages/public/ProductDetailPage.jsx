@@ -8,15 +8,12 @@ import {
   Send,
   Sparkles,
   Atom,
-  CheckCircle2,
   Calendar,
   Layers,
   ShieldCheck,
-  Compass,
   Plus,
   Minus,
   MessageCircle,
-  Share2,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';

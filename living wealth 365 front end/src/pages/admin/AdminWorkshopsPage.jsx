@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   Plus,
   Edit2,
@@ -126,7 +126,7 @@ export default function AdminWorkshopsPage() {
   const [quickFrameTarget, setQuickFrameTarget] = useState(null);
   const [quickFrameOpen, setQuickFrameOpen] = useState(false);
 
-  const loadAll = async () => {
+  const loadAll = useCallback(async () => {
     setLoading(true);
     try {
       const [wsList, fbList] = await Promise.all([
@@ -141,11 +141,11 @@ export default function AdminWorkshopsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [showToast]);
 
   useEffect(() => {
     loadAll();
-  }, []);
+  }, [loadAll]);
 
   const handleOpenAdd = () => {
     setEditingWorkshop(null);

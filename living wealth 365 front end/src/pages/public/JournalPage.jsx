@@ -3,14 +3,8 @@ import { Link, useSearchParams } from 'react-router-dom';
 import {
   Feather,
   Search,
-  Clock,
-  User,
-  Sparkles,
   ArrowRight,
-  Filter,
   BookOpen,
-  Compass,
-  Tag,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import FramedImage from '../../components/common/FramedImage';
@@ -21,7 +15,7 @@ import { BLOG_PILLARS, BLOG_MOOD_TYPES, getPostTypeLabel } from '../../constants
 
 export default function JournalPage() {
   const { posts, loading } = useAuth();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
 
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedPillar, setSelectedPillar] = useState(searchParams.get('pillar') || 'ALL');

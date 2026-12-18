@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import {
   ShieldAlert,
-  ShieldCheck,
   AlertTriangle,
   RotateCcw,
   CheckCircle2,
@@ -59,7 +58,6 @@ export default function SecurityConfirmModal({
 
   const isDelete = action === 'delete';
   const isStatus = action === 'status' || action === 'active';
-  const isEditAuth = !isDelete && !isStatus;
   const isMatch = inputPin.trim() === generatedPin;
 
   const handleConfirmClick = () => {

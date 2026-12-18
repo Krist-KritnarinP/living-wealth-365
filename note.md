@@ -1,7 +1,7 @@
 # Agent Inter-Communication & Shared Project Notes (note.md)
 
 ## Project Overview
-- **Project Name**: Living Wealth 365 (Financial & Insurance Advisor)
+- **Project Name**: Living Wealth 365 | Life, Wealth & Wellbeing
 - **Tagline**: มั่นคง • มั่งคั่ง • ยั่งยืน (Life, Wealth, Health, Freedom, Happiness, Forever)
 - **Brand Palette (CI Reference)**:
   - Security / Professionalism: Deep Blue `#023E8D`
@@ -120,5 +120,11 @@
   - Removed cursor-tracking shine & silk light-mesh lines from `HeroLightMeshStage.jsx` and `AdvisoryStepRows.jsx` (cleaner calm Hero).
   - Updated Home Journal (`HomeEditorialOfferings.jsx`): slot 1 pinned to **latest uploaded article** (`createdAt desc`), slots 2–3 randomly suggested without duplicates.
   - Swapped **Workshops Spotlight** (`HomeWorkshopsSpotlight.jsx`) into the first section below Hero with a live DB slideshow (`imageUrl` / `slides`), fit-to-frame poster display (`object-contain` + blurred backdrop), and click-to-detail navigation (`/workshops/:slug`); moved `HomeToolsStrip` into Offerings.
-  - Added desktop left-edge **Vertical Scroll Chapter Rail** (`HomeScrollRail.jsx` + pure helper `src/utils/homeChapters.js`, auto-synced with Admin visibility toggles, GPU `scaleY` progress fill, active chapter + `"ถัดไป ↓"` preview, click-to-jump) and zero-dependency **CSS Scroll-Driven Editorial Dissolve** (`.home-scroll-stage` / `.home-scroll-hero` via `animation-timeline: view()` + `@supports` + `IntersectionObserver` fallback + `prefers-reduced-motion`).
+  - Added desktop left-edge **Icon Scroll Chapter Rail** (`HomeScrollRail.jsx` + `src/utils/homeChapters.js`, flush-docked `left-0` Apple Liquid Glass pill, auto-synced with Admin visibility toggles, GPU `scaleY` progress spine) and site-wide **Editorial Warp-Dissolve** (`.public-warp-flow` + `useScrollWarpFallback.js` across all public pages with sticky/modal & reduced-motion guards).
   - Added unit tests (`tests/homeChapters.test.js` — **57/57 frontend tests passing**).
+- **SEO Metadata Refresh & Full Ponytail Cleanup / Performance Optimization (Dec 18, 2026)**:
+  - **SEO & Social Metadata (`index.html`)**: Updated `<title>`, `<meta name="description">`, Open Graph (`og:*`), and Twitter Card to `Living Wealth 365 | Life, Wealth & Wellbeing` + Thai description (`พื้นที่แห่งการเรียนรู้ วางแผน และสำรวจชีวิตในหลากหลายมิติ ทั้งการเงิน สุขภาพ ปัญญา และการใช้ชีวิตอย่างมีความหมาย`), 100% CSP-compliant with `vercel.json`.
+  - **Dead-Code Purge (-1,761 lines)**: Removed 17 unreachable legacy frontend files (`ContactSection`, `CoreValues`, `Footer`, `HeroSection`, `Navbar`, `PillarsSection`, `AnnouncementBar`, `CopyToLineSection`, `HandDrawnUnderline`, `HeroInteractiveFocus`, `HeroStatTiles`, `RevealOnScroll`, `TaxTeaser`, `content.js`, `BlogPage`, `LifeInsurancePage`, `MuteluPage`).
+  - **Security & Lint Fixes**: Wired `safeRedirect()` in `LoginPage.jsx` (closes open-redirect risk), removed dead quick-login handlers, added crash-safe `readStorage()` JSON guard in `AuthContext.jsx`, eliminated all `no-unused-vars` (`97 → 0`), `exhaustive-deps` (`4 → 0`), `react(purity)` (`3 → 0`), `react(refs)` (`1 → 0`), and `no-useless-catch` (`2 → 0`) warnings.
+  - **Bundle & Performance Optimization**: Converted 70 kB `constants/mockData.js` in `AuthContext.jsx` to lazy offline-only `import()`, and added Rolldown `manualChunks` (`vendor-react`, `vendor-router`, `vendor-http`) in `vite.config.js` — dropping initial `index.js` from **483.2 kB → 272.9 kB** (gzip `136.3 kB → 70.6 kB`) with **0 build warnings**.
+  - **Monolith Refactor (By Job)**: Split `AdminBlogPage.jsx` (767 → ~509L + `src/components/admin/blog/BlogFormModal.jsx`), `AdminDashboardPage.jsx` (627 → ~424L + `src/components/admin/leads/LeadModals.jsx`), and backend `src/routes/adminInsights.js` (863 → 14L index + `adminInsights/{helpers,overviewRoutes,membersRoutes,securityRoutes}.js`).

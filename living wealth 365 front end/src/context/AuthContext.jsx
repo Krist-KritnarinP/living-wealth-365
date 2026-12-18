@@ -7,7 +7,16 @@ import {
   productsApi,
   wishlistApi,
 } from '../api';
-import { INITIAL_PRODUCTS, INITIAL_POSTS, INITIAL_LEADS, INITIAL_INSURANCE_PLANS, MOCK_USERS } from '../constants/mockData';
+const loadMockData = () => import('../constants/mockData');
+
+function readStorage(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 const AuthContext = createContext(null);
 
@@ -18,36 +27,25 @@ export function AuthProvider({ children }) {
   });
 
   // Current user state (Guest by default, or loaded from localStorage)
-  const [currentUser, setCurrentUser] = useState(() => {
-    const saved = localStorage.getItem('lw365_user');
-    return saved ? JSON.parse(saved) : null;
-  });
+  const [currentUser, setCurrentUser] = useState(() => readStorage('lw365_user', null));
 
   // Data states (v3 cache key refreshes catalog cleanly with AIA PA & 6 categories)
   const [insurancePlans, setInsurancePlans] = useState(() => {
     localStorage.removeItem('lw365_plans');
     localStorage.removeItem('lw365_plans_v2');
-    const saved = localStorage.getItem('lw365_plans_v3');
-    return saved ? JSON.parse(saved) : (INITIAL_INSURANCE_PLANS || []);
+    return readStorage('lw365_plans_v3', []);
   });
   const [posts, setPosts] = useState(() => {
     localStorage.removeItem('lw365_posts');
     localStorage.removeItem('lw365_posts_v2');
-    const saved = localStorage.getItem('lw365_posts_v3');
-    return saved ? JSON.parse(saved) : INITIAL_POSTS;
+    return readStorage('lw365_posts_v3', []);
   });
-  const [products, setProducts] = useState(() => {
-    const saved = localStorage.getItem('lw365_products');
-    return saved ? JSON.parse(saved) : INITIAL_PRODUCTS;
-  });
+  const [products, setProducts] = useState(() => readStorage('lw365_products', []));
   const [leads, setLeads] = useState(() => {
     localStorage.removeItem('lw365_leads');
     return [];
   });
-  const [wishlist, setWishlist] = useState(() => {
-    const saved = localStorage.getItem('lw365_wishlist');
-    return saved ? JSON.parse(saved) : [];
-  });
+  const [wishlist, setWishlist] = useState(() => readStorage('lw365_wishlist', []));
 
   const [loading, setLoading] = useState(true);
 
@@ -125,6 +123,24 @@ export function AuthProvider({ children }) {
         setProducts(fetchedProducts.value);
       }
 
+      // Lazy offline fallback: only download 70kB mockData if live API fails on an empty cache
+      const needsFallback =
+        fetchedPlans.status !== 'fulfilled' ||
+        fetchedPosts.status !== 'fulfilled' ||
+        fetchedProducts.status !== 'fulfilled';
+      if (needsFallback) {
+        const mock = await loadMockData();
+        if (fetchedPlans.status !== 'fulfilled') {
+          setInsurancePlans((prev) => (prev.length ? prev : mock.INITIAL_INSURANCE_PLANS || []));
+        }
+        if (fetchedPosts.status !== 'fulfilled') {
+          setPosts((prev) => (prev.length ? prev : mock.INITIAL_POSTS || []));
+        }
+        if (fetchedProducts.status !== 'fulfilled') {
+          setProducts((prev) => (prev.length ? prev : mock.INITIAL_PRODUCTS || []));
+        }
+      }
+
       // หากมี Token หรือแคช User เดิม ตรวจสอบเซสชันจริงกับ Backend เสมอ (รองรับทั้ง HttpOnly Cookie และ Bearer)
       const token = localStorage.getItem('lw365_token');
       const cachedUser = localStorage.getItem('lw365_user');
@@ -176,38 +192,25 @@ export function AuthProvider({ children }) {
 
   // 🔐 Authentication Actions
   const login = async ({ identifier, password }) => {
-    try {
-      const res = await authApi.login({ identifier, password });
-      if (res.token) {
-        localStorage.setItem('lw365_token', res.token);
-      }
-      setCurrentUser(res.user);
-      await refreshData();
-      return res;
-    } catch (err) {
-      throw err;
+    const res = await authApi.login({ identifier, password });
+    if (res.token) {
+      localStorage.setItem('lw365_token', res.token);
     }
+    setCurrentUser(res.user);
+    await refreshData();
+    return res;
   };
 
   const register = async (userData) => {
-    try {
-      let analyticsConsent = false;
-      try {
-        const storedConsent = JSON.parse(localStorage.getItem('lw365_cookie_consent_v1') || 'null');
-        analyticsConsent = Boolean(storedConsent?.analytics);
-      } catch {
-        // Ignore storage parse errors
-      }
-      const res = await authApi.register({ ...userData, analyticsConsent });
-      if (res.token) {
-        localStorage.setItem('lw365_token', res.token);
-      }
-      setCurrentUser(res.user);
-      await refreshData();
-      return res;
-    } catch (err) {
-      throw err;
+    const storedConsent = readStorage('lw365_cookie_consent_v1', null);
+    const analyticsConsent = Boolean(storedConsent?.analytics);
+    const res = await authApi.register({ ...userData, analyticsConsent });
+    if (res.token) {
+      localStorage.setItem('lw365_token', res.token);
     }
+    setCurrentUser(res.user);
+    await refreshData();
+    return res;
   };
 
   const logout = async () => {
@@ -238,7 +241,7 @@ export function AuthProvider({ children }) {
       await refreshData();
       return res;
     } catch {
-      // Fallback
+      const { MOCK_USERS } = await loadMockData();
       setCurrentUser(customData ? { ...MOCK_USERS.customer, ...customData } : MOCK_USERS.customer);
     }
   };
@@ -255,7 +258,7 @@ export function AuthProvider({ children }) {
       await refreshData();
       return res;
     } catch {
-      // Fallback
+      const { MOCK_USERS } = await loadMockData();
       setCurrentUser(MOCK_USERS.admin);
     }
   };

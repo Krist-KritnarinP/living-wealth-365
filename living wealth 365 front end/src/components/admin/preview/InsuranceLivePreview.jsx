@@ -1,17 +1,11 @@
 import {
   ShieldCheck,
   CheckCircle2,
-  Calendar,
   FileText,
   Sparkles,
-  TrendingUp,
-  HeartPulse,
-  Clock,
-  ArrowRight,
   Download,
 } from 'lucide-react';
 import FramedImage from '../../common/FramedImage';
-import { getPlanInfographic } from '../../../utils/insuranceInfographic';
 
 /**
  * InsuranceLivePreview — Renders an insurance plan exactly as viewers see it on InsurancePlanDetailPage.
@@ -36,8 +30,6 @@ export default function InsuranceLivePreview({ plan = {} }) {
     } catch {}
     return String(plan.features).split('\n').filter(Boolean);
   })();
-
-  const infographic = getPlanInfographic(plan);
 
   return (
     <div className="w-full space-y-8 bg-base-100 p-4 sm:p-8 rounded-3xl border border-base-300">

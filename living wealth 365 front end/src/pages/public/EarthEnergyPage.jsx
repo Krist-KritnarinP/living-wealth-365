@@ -1,15 +1,5 @@
 import { useState } from 'react';
-import {
-  Sparkles,
-  Filter,
-  Gem,
-  Atom,
-  Compass,
-  BookOpen,
-  ArrowRight,
-  ShieldCheck,
-  CheckCircle2,
-} from 'lucide-react';
+import { Gem, ArrowRight } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import ProductCard from '../../components/mutelu/ProductCard';
 import StoneCalculator from '../../components/mutelu/StoneCalculator';

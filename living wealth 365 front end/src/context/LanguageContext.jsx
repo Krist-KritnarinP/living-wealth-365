@@ -194,7 +194,7 @@ export function LanguageProvider({ children }) {
 
   // Apply on mount if user had previously chosen 'en'
   useEffect(() => {
-    if (language === 'en') {
+    if (localStorage.getItem('lw365_lang') === 'en') {
       triggerGoogleTranslate('en');
     }
   }, []);

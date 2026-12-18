@@ -1,7 +1,5 @@
 import { Calendar, Clock, User, Feather, Sparkles } from 'lucide-react';
-import { resolveAssetUrl } from '../../../api';
 import FramedImage from '../../common/FramedImage';
-import { stripImageFrame } from '../../../utils/imageFrame';
 import { getPostTypeLabel } from '../../../constants/blogMeta';
 
 function renderInlineFormatting(text) {

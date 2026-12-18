@@ -1,17 +1,10 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   HardDrive,
-  Sparkles,
   ExternalLink,
   Search,
-  Filter,
-  CheckCircle2,
-  AlertTriangle,
   X,
-  FileText,
   Image as ImageIcon,
-  ArrowUpDown,
-  Maximize2,
   Trash2,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -31,13 +24,10 @@ export default function StorageUsageCard({ compact = false }) {
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [sortBy, setSortBy] = useState('size-desc'); // 'size-desc' | 'size-asc' | 'name'
-  const [updateTick, setUpdateTick] = useState(0);
   const [r2Stats, setR2Stats] = useState(null);
-  const [loadingR2, setLoadingR2] = useState(false);
 
   // 🔄 ดึงข้อมูลสถิติพื้นที่จริง 100% จาก Cloudflare R2 Bucket
   const fetchLiveR2Storage = useCallback(() => {
-    setLoadingR2(true);
     uploadApi
       .getStorageStats()
       .then((data) => {
@@ -47,9 +37,6 @@ export default function StorageUsageCard({ compact = false }) {
       })
       .catch((err) => {
         console.warn('[R2 Live Storage Fetch Notice]:', err.message);
-      })
-      .finally(() => {
-        setLoadingR2(false);
       });
   }, []);
 
@@ -60,7 +47,6 @@ export default function StorageUsageCard({ compact = false }) {
   // ⚡ Listen for real-time storage changes across the app
   useEffect(() => {
     const handleStorageUpdate = () => {
-      setUpdateTick((prev) => prev + 1);
       fetchLiveR2Storage();
     };
     window.addEventListener('lw365:storage_updated', handleStorageUpdate);
@@ -75,7 +61,7 @@ export default function StorageUsageCard({ compact = false }) {
       insurancePlans,
       siteContent: content,
     });
-  }, [posts, products, insurancePlans, content, updateTick]);
+  }, [posts, products, insurancePlans, content]);
 
   // 🌟 Effective Stats: ให้ความสำคัญกับข้อมูลจริงจาก Cloudflare R2 Bucket ก่อนเสมอ
   const effectiveStats = useMemo(() => {

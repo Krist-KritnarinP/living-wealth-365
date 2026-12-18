@@ -1,16 +1,5 @@
 import { Link } from 'react-router-dom';
-import {
-  Compass,
-  Sparkles,
-  ArrowRight,
-  Clock,
-  Heart,
-  Coins,
-  Brain,
-  Users,
-  CheckCircle2,
-  BookOpen,
-} from 'lucide-react';
+import { Compass, ArrowRight } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { getPostTypeLabel } from '../../constants/blogMeta';
 import { ROUTES } from '../../constants/routes';

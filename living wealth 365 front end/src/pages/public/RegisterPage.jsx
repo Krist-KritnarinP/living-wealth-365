@@ -17,7 +17,6 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
 import { ROUTES } from '../../constants/routes';
 import {
@@ -29,7 +28,6 @@ import {
 
 export default function RegisterPage() {
   const { register } = useAuth();
-  const { t } = useLanguage();
   const { showToast } = useToast();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();

@@ -1,18 +1,10 @@
 import { useState, useEffect, useMemo } from 'react';
 import {
-  History,
-  ShieldCheck,
   Search,
-  Filter,
   Trash2,
   Lock,
   Calendar,
-  User,
-  ArrowUpDown,
-  FileText,
-  ShieldAlert,
   AlertTriangle,
-  Sparkles,
   Download,
 } from 'lucide-react';
 import DashboardLayout from '../../components/common/DashboardLayout';

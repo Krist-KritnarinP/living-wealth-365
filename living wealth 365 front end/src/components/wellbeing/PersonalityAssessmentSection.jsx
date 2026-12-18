@@ -41,6 +41,16 @@ function readJsonStorage(storage, key) {
   }
 }
 
+function writeDraftStorage(mode, answers, currentIndex) {
+  const draft = { mode, answers, currentIndex, updatedAt: Date.now() };
+  try {
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+  } catch {
+    // Ignore storage error
+  }
+  return draft;
+}
+
 export default function PersonalityAssessmentSection() {
   const { currentUser } = useAuth();
   const { showToast } = useToast();
@@ -99,13 +109,7 @@ export default function PersonalityAssessmentSection() {
   const progressPct = Math.round(((currentIndex + 1) / questions.length) * 100);
 
   const persistDraft = (nextMode, nextAnswers, nextIndex) => {
-    const draft = { mode: nextMode, answers: nextAnswers, currentIndex: nextIndex, updatedAt: Date.now() };
-    try {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
-      setSavedDraft(draft);
-    } catch {
-      // Ignore storage error
-    }
+    setSavedDraft(writeDraftStorage(nextMode, nextAnswers, nextIndex));
   };
 
   const clearDraft = () => {

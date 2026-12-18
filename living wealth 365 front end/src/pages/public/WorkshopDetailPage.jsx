@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -28,8 +28,10 @@ import WorkshopPresentationModal from '../../components/workshops/WorkshopPresen
 
 export default function WorkshopDetailPage() {
   const { slug } = useParams();
-  const fallbackWorkshop =
-    WORKSHOPS_CATALOG.find((w) => w.slug === slug || w.id === slug) || null;
+  const fallbackWorkshop = useMemo(
+    () => WORKSHOPS_CATALOG.find((w) => w.slug === slug || w.id === slug) || null,
+    [slug]
+  );
 
   const [workshop, setWorkshop] = useState(fallbackWorkshop);
   const [loading, setLoading] = useState(!fallbackWorkshop);
@@ -60,7 +62,7 @@ export default function WorkshopDetailPage() {
     return () => {
       active = false;
     };
-  }, [slug]);
+  }, [slug, fallbackWorkshop]);
 
   const handleFeedbackCreated = (newFeedback) => {
     setWorkshop((prev) =>

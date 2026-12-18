@@ -1,4 +1,4 @@
-import { Heart, Sparkles, Send, Atom, ShoppingBag, Eye } from 'lucide-react';
+import { Heart, Sparkles, Send, Atom, ShoppingBag } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useToast } from '../../context/ToastContext';

@@ -1,5 +1,5 @@
 import { useSearchParams, Link } from 'react-router-dom';
-import { CheckCircle2, ArrowRight, Clock, ShieldCheck, FileText, Heart, User, Phone } from 'lucide-react';
+import { CheckCircle2, Clock, ShieldCheck, FileText, Heart, User, Phone } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { ROUTES } from '../../constants/routes';
 

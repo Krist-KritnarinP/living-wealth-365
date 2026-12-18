@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+const CURRENT_YEAR = new Date().getFullYear();
 import { Phone, Mail, MapPin, Compass, HeartHandshake, Sparkles, Feather } from 'lucide-react';
 import { ROUTES } from '../../constants/routes';
 import BrandLogo from './BrandLogo';
@@ -285,7 +286,7 @@ export default function Footer() {
             <EditableText
               fieldKey="footer.copyright"
               label="Footer ลิขสิทธิ์"
-              fallback={`© ${new Date().getFullYear()} Living Wealth 365 by ทีมงาน Living Wealth 365. All rights reserved.`}
+              fallback={`© ${CURRENT_YEAR} Living Wealth 365 by ทีมงาน Living Wealth 365. All rights reserved.`}
             />
           </p>
           <div className="flex items-center gap-6">

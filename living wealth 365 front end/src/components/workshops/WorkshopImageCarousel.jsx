@@ -1,6 +1,5 @@
 import { useState, useRef } from 'react';
 import { ChevronLeft, ChevronRight, Images } from 'lucide-react';
-import FramedImage from '../common/FramedImage';
 
 /**
  * Helper: build deduplicated gallery list from workshop.imageUrl + workshop.slides
