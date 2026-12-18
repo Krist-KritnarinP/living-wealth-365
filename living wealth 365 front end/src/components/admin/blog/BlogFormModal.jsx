@@ -169,19 +169,117 @@ export default function BlogFormModal({
                     type="text"
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                    placeholder="เช่น การวางแผนภาษี, สุขภาพระดับเซลล์"
+                    placeholder="เช่น Retirement Planning, การวางแผนภาษี"
                     className="input input-bordered w-full rounded-xl bg-base-100"
                   />
                 </div>
 
                 <div className="flex flex-col gap-1.5 w-full">
-                  <label className="text-xs font-bold text-base-content/80">แท็ก (Tags)</label>
+                  <label className="text-xs font-bold text-base-content/80">
+                    แท็กสำหรับค้นหา (Metadata — ไม่แสดงพืดหน้าบทความ)
+                  </label>
                   <input
                     type="text"
                     value={formData.tags}
                     onChange={(e) => setFormData({ ...formData, tags: e.target.value })}
-                    placeholder="เช่น #Tax #Longevity #Balance"
+                    placeholder="เช่น #RetirementPlanning #Tax #Longevity"
                     className="input input-bordered w-full rounded-xl bg-base-100"
+                  />
+                </div>
+              </div>
+
+              {/* Series & Episode Metadata (Publishing Guide V1.0 §01/§03) */}
+              <div className="p-4 rounded-2xl bg-base-200/50 border border-base-300/60 space-y-3">
+                <div className="text-xs font-black text-primary">ข้อมูลซีรีส์ &amp; หมายเลขตอน (ถ้ามี)</div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="flex flex-col gap-1">
+                    <label className="text-[11px] font-bold text-base-content/75">ชื่อซีรีส์ (Series)</label>
+                    <input
+                      type="text"
+                      value={formData.seriesName || ''}
+                      onChange={(e) => setFormData({ ...formData, seriesName: e.target.value })}
+                      placeholder="เช่น Retirement Planning Series"
+                      className="input input-sm input-bordered w-full rounded-xl bg-base-100"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label className="text-[11px] font-bold text-base-content/75">บท / Chapter</label>
+                    <input
+                      type="text"
+                      value={formData.chapter || ''}
+                      onChange={(e) => setFormData({ ...formData, chapter: e.target.value })}
+                      placeholder="เช่น Chapter 1 — เข้าใจชีวิตและการเกษียณ"
+                      className="input input-sm input-bordered w-full rounded-xl bg-base-100"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label className="text-[11px] font-bold text-base-content/75">รหัสตอนถาวร (EP01–EP36)</label>
+                    <input
+                      type="text"
+                      value={formData.episodeCode || ''}
+                      onChange={(e) => setFormData({ ...formData, episodeCode: e.target.value })}
+                      placeholder="เช่น EP07"
+                      className="input input-sm input-bordered w-full rounded-xl bg-base-100"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label className="text-[11px] font-bold text-base-content/75">ลำดับตอน (ตัวเลขสำหรับเรียง)</label>
+                    <input
+                      type="number"
+                      min="1"
+                      max="999"
+                      value={formData.episodeOrder ?? ''}
+                      onChange={(e) => setFormData({ ...formData, episodeOrder: e.target.value })}
+                      placeholder="เช่น 7"
+                      className="input input-sm input-bordered w-full rounded-xl bg-base-100"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Per-Article SEO & Cover Alt Text (Publishing Guide V1.0 §04/§05) */}
+              <div className="p-4 rounded-2xl bg-primary/5 border border-primary/15 space-y-3">
+                <div className="text-xs font-black text-primary">SEO, URL Slug &amp; Alt Text ภาพปก</div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="flex flex-col gap-1">
+                    <label className="text-[11px] font-bold text-base-content/75">URL Slug (/journal/...)</label>
+                    <input
+                      type="text"
+                      value={formData.slug || ''}
+                      onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
+                      placeholder="เว้นว่างเพื่อสร้างอัตโนมัติ เช่น inflation-silent-enemy"
+                      className="input input-sm input-bordered w-full rounded-xl bg-base-100 font-mono text-xs"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label className="text-[11px] font-bold text-base-content/75">คำอธิบายภาพปก (Alt Text)</label>
+                    <input
+                      type="text"
+                      value={formData.imageAlt || ''}
+                      onChange={(e) => setFormData({ ...formData, imageAlt: e.target.value })}
+                      placeholder="อธิบายสิ่งที่เห็นในภาพปกจริง"
+                      className="input input-sm input-bordered w-full rounded-xl bg-base-100"
+                    />
+                  </div>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label className="text-[11px] font-bold text-base-content/75">SEO Title (ถ้าต่างจาก H1)</label>
+                  <input
+                    type="text"
+                    value={formData.seoTitle || ''}
+                    onChange={(e) => setFormData({ ...formData, seoTitle: e.target.value })}
+                    placeholder="ชื่อเรื่องสำหรับผลค้นหา Google"
+                    className="input input-sm input-bordered w-full rounded-xl bg-base-100"
+                  />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label className="text-[11px] font-bold text-base-content/75">Meta Description</label>
+                  <textarea
+                    rows={2}
+                    value={formData.metaDescription || ''}
+                    onChange={(e) => setFormData({ ...formData, metaDescription: e.target.value })}
+                    placeholder="คำอธิบายสั้น 120–160 ตัวอักษรสำหรับ Google Search"
+                    className="textarea textarea-sm textarea-bordered w-full rounded-xl bg-base-100 leading-relaxed"
                   />
                 </div>
               </div>

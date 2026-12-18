@@ -24,6 +24,16 @@ const basePostSchema = z.object({
   readTime: z.string().trim().max(50).optional().default('5 นาที'),
   tags: z.string().trim().max(300).nullable().optional(),
   published: z.boolean().optional().default(true),
+  seriesName: z.string().trim().max(150).nullable().optional(),
+  chapter: z.string().trim().max(200).nullable().optional(),
+  episodeCode: z.string().trim().max(30).nullable().optional(),
+  episodeOrder: z.preprocess(
+    (v) => (v === '' || v === null || v === undefined ? null : Number(v)),
+    z.number().int().min(1).max(999).nullable().optional()
+  ),
+  seoTitle: z.string().trim().max(255).nullable().optional(),
+  metaDescription: z.string().trim().max(500).nullable().optional(),
+  imageAlt: z.string().trim().max(300).nullable().optional(),
 });
 
 const createPostSchema = basePostSchema.superRefine((data, ctx) => {
@@ -53,13 +63,14 @@ const updatePostSchema = basePostSchema.partial().superRefine((data, ctx) => {
 postsRouter.get('/', optionalUser, async (req, res) => {
   try {
     const isAdmin = req.user?.role === 'ADMIN';
-    const { pillar, postType, category } = req.query;
+    const { pillar, postType, category, seriesName } = req.query;
 
     const where = {
       ...(isAdmin ? {} : { published: true }),
       ...(pillar ? { pillar } : {}),
       ...(postType ? { postType } : {}),
       ...(category && category !== 'ทั้งหมด' ? { category } : {}),
+      ...(seriesName ? { seriesName } : {}),
     };
 
     const posts = await prisma.post.findMany({
@@ -142,6 +153,13 @@ postsRouter.post('/', authenticateUser, requireAdmin, async (req, res) => {
         readTime: data.readTime,
         tags: data.tags ?? null,
         published: data.published,
+        seriesName: data.seriesName || null,
+        chapter: data.chapter || null,
+        episodeCode: data.episodeCode || null,
+        episodeOrder: data.episodeOrder ?? null,
+        seoTitle: data.seoTitle || null,
+        metaDescription: data.metaDescription || null,
+        imageAlt: data.imageAlt || null,
         authorId: req.user.id,
       },
     });
@@ -190,6 +208,13 @@ postsRouter.patch('/:id', authenticateUser, requireAdmin, async (req, res) => {
         ...(data.readTime !== undefined ? { readTime: data.readTime } : {}),
         ...(data.tags !== undefined ? { tags: data.tags } : {}),
         ...(data.published !== undefined ? { published: data.published } : {}),
+        ...(data.seriesName !== undefined ? { seriesName: data.seriesName || null } : {}),
+        ...(data.chapter !== undefined ? { chapter: data.chapter || null } : {}),
+        ...(data.episodeCode !== undefined ? { episodeCode: data.episodeCode || null } : {}),
+        ...(data.episodeOrder !== undefined ? { episodeOrder: data.episodeOrder ?? null } : {}),
+        ...(data.seoTitle !== undefined ? { seoTitle: data.seoTitle || null } : {}),
+        ...(data.metaDescription !== undefined ? { metaDescription: data.metaDescription || null } : {}),
+        ...(data.imageAlt !== undefined ? { imageAlt: data.imageAlt || null } : {}),
       },
     });
 

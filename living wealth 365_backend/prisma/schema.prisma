@@ -138,10 +138,19 @@ model Post {
   pillar      ContentPillar @default(JOURNAL) // 🏛️ จัดอยู่ใน 7 เสาหลัก
   postType    PostType      @default(ARTICLE) // ✍️ บทความ / บันทึกความคิดทีมงาน Living Wealth 365 / เรื่องราวการเดินทางทีมงาน Living Wealth 365
   authorName  String        @default("ทีมงาน Living Wealth 365") // 👤 ผู้เขียน: ทีมงาน Living Wealth 365, ทีมงาน Living Wealth 365, หรือ ทีมงาน Living Wealth 365
-  readTime    String?       @default("5 นาที")
-  tags        String?       // #Tax, #Longevity, #Mindfulness
-  published   Boolean       @default(false)
-  
+  readTime        String?       @default("5 นาที")
+  tags            String?       // Metadata/search tags (#Tax, #Longevity) — kept off public body clutter
+  published       Boolean       @default(false)
+
+  // Publishing Guide V1.0 — Series, Chapter & Per-Article SEO
+  seriesName      String?       // e.g. "Retirement Planning Series"
+  chapter         String?       // e.g. "Chapter 1 — เข้าใจชีวิตและการเกษียณ"
+  episodeCode     String?       // Permanent reference code: EP01..EP36
+  episodeOrder    Int?          // Numeric sort order within series (1..36)
+  seoTitle        String?       @db.VarChar(255)
+  metaDescription String?       @db.Text
+  imageAlt        String?       @db.VarChar(300)
+
   // ลิงก์ไปยัง User ในระบบ
   authorId    String
   author      User          @relation(fields: [authorId], references: [id])

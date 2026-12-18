@@ -12,14 +12,18 @@ import { ArticleGridSkeleton } from '../../components/common/Skeletons';
 import SlidingGlassTabs from '../../components/common/SlidingGlassTabs';
 import EditableText from '../../components/common/EditableText';
 import { BLOG_PILLARS, BLOG_MOOD_TYPES, getPostTypeLabel } from '../../constants/blogMeta';
+import { formatEpisodeCode, sortSeriesPosts } from '../../utils/blogSeries';
 
 export default function JournalPage() {
   const { posts, loading } = useAuth();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedPillar, setSelectedPillar] = useState(searchParams.get('pillar') || 'ALL');
   const [selectedType, setSelectedType] = useState('ALL');
+  const selectedSeries = searchParams.get('series') || 'ALL';
+
+  const seriesList = [...new Set(posts.filter((p) => p.published && p.seriesName).map((p) => p.seriesName))];
 
   const pillars = [
     { id: 'ALL', label: 'ทั้งหมด' },
@@ -31,17 +35,28 @@ export default function JournalPage() {
     ...BLOG_MOOD_TYPES,
   ];
 
-  const filteredPosts = posts.filter((post) => {
+  const matchedPosts = posts.filter((post) => {
     if (!post.published) return false;
     const matchesPillar = selectedPillar === 'ALL' || post.pillar === selectedPillar;
     const matchesType = selectedType === 'ALL' || post.postType === selectedType;
+    const matchesSeries = selectedSeries === 'ALL' || post.seriesName === selectedSeries;
     const searchLower = searchTerm.toLowerCase();
     const matchesSearch =
       post.title.toLowerCase().includes(searchLower) ||
       (post.excerpt && post.excerpt.toLowerCase().includes(searchLower)) ||
-      (post.tags && post.tags.toLowerCase().includes(searchLower));
-    return matchesPillar && matchesType && matchesSearch;
+      (post.tags && post.tags.toLowerCase().includes(searchLower)) ||
+      (post.episodeCode && post.episodeCode.toLowerCase().includes(searchLower));
+    return matchesPillar && matchesType && matchesSeries && matchesSearch;
   });
+
+  const filteredPosts = selectedSeries !== 'ALL' ? sortSeriesPosts(matchedPosts) : matchedPosts;
+
+  const handleSelectSeries = (series) => {
+    const next = new URLSearchParams(searchParams);
+    if (series === 'ALL') next.delete('series');
+    else next.set('series', series);
+    setSearchParams(next, { replace: true });
+  };
 
   return (
     <div className="w-full space-y-12 py-8">
@@ -86,6 +101,35 @@ export default function JournalPage() {
             />
           </div>
         </div>
+        {/* Series Filter Rail (Publishing Guide V1.0 §01/§04) */}
+        {seriesList.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <span className="text-xs sm:text-sm font-bold text-base-content/75 whitespace-nowrap shrink-0">
+              ซีรีส์บทความ:
+            </span>
+            <button
+              type="button"
+              onClick={() => handleSelectSeries('ALL')}
+              className={`btn btn-xs rounded-full font-bold ${
+                selectedSeries === 'ALL' ? 'btn-primary' : 'btn-ghost border border-base-300/60'
+              }`}
+            >
+              ทุกบทความ
+            </button>
+            {seriesList.map((series) => (
+              <button
+                key={series}
+                type="button"
+                onClick={() => handleSelectSeries(series)}
+                className={`btn btn-xs rounded-full font-bold ${
+                  selectedSeries === series ? 'btn-secondary' : 'btn-ghost border border-base-300/60'
+                }`}
+              >
+                {series}
+              </button>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* 2. DUAL SINGLE-ROW GLIDING FILTER RAILS (PILLARS & TYPES) */}
@@ -121,6 +165,35 @@ export default function JournalPage() {
             />
           </div>
         </div>
+        {/* Series Filter Rail (Publishing Guide V1.0 §01/§04) */}
+        {seriesList.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <span className="text-xs sm:text-sm font-bold text-base-content/75 whitespace-nowrap shrink-0">
+              ซีรีส์บทความ:
+            </span>
+            <button
+              type="button"
+              onClick={() => handleSelectSeries('ALL')}
+              className={`btn btn-xs rounded-full font-bold ${
+                selectedSeries === 'ALL' ? 'btn-primary' : 'btn-ghost border border-base-300/60'
+              }`}
+            >
+              ทุกบทความ
+            </button>
+            {seriesList.map((series) => (
+              <button
+                key={series}
+                type="button"
+                onClick={() => handleSelectSeries(series)}
+                className={`btn btn-xs rounded-full font-bold ${
+                  selectedSeries === series ? 'btn-secondary' : 'btn-ghost border border-base-300/60'
+                }`}
+              >
+                {series}
+              </button>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* 3. POSTS GRID */}
@@ -136,6 +209,7 @@ export default function JournalPage() {
               onClick={() => {
                 setSelectedPillar('ALL');
                 setSelectedType('ALL');
+                handleSelectSeries('ALL');
                 setSearchTerm('');
               }}
               className="btn btn-secondary btn-sm rounded-xl font-bold"
@@ -161,6 +235,11 @@ export default function JournalPage() {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                    {formatEpisodeCode(post) && (
+                      <span className="badge badge-sm badge-outline border-secondary/50 text-secondary font-black">
+                        {formatEpisodeCode(post)}
+                      </span>
+                    )}
                     <span className="badge badge-sm badge-primary font-bold">
                       {post.pillar || post.category}
                     </span>
@@ -179,12 +258,6 @@ export default function JournalPage() {
                   <p className="text-xs sm:text-sm text-base-content/75 line-clamp-3 leading-relaxed">
                     {post.excerpt}
                   </p>
-
-                  {post.tags && (
-                    <div className="text-[11px] font-medium text-secondary/80 line-clamp-1">
-                      {post.tags}
-                    </div>
-                  )}
                 </div>
 
                 <div className="pt-4 mt-4 border-t border-base-300/40 flex items-center justify-between text-xs font-semibold text-secondary">
@@ -194,6 +267,35 @@ export default function JournalPage() {
                   </span>
                 </div>
               </Link>
+            ))}
+          </div>
+        )}
+        {/* Series Filter Rail (Publishing Guide V1.0 §01/§04) */}
+        {seriesList.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <span className="text-xs sm:text-sm font-bold text-base-content/75 whitespace-nowrap shrink-0">
+              ซีรีส์บทความ:
+            </span>
+            <button
+              type="button"
+              onClick={() => handleSelectSeries('ALL')}
+              className={`btn btn-xs rounded-full font-bold ${
+                selectedSeries === 'ALL' ? 'btn-primary' : 'btn-ghost border border-base-300/60'
+              }`}
+            >
+              ทุกบทความ
+            </button>
+            {seriesList.map((series) => (
+              <button
+                key={series}
+                type="button"
+                onClick={() => handleSelectSeries(series)}
+                className={`btn btn-xs rounded-full font-bold ${
+                  selectedSeries === series ? 'btn-secondary' : 'btn-ghost border border-base-300/60'
+                }`}
+              >
+                {series}
+              </button>
             ))}
           </div>
         )}

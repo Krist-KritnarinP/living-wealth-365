@@ -1,6 +1,11 @@
-import { Calendar, Clock, User, Feather, Sparkles } from 'lucide-react';
+import { Calendar, Clock, User, Feather, Sparkles, Layers } from 'lucide-react';
 import FramedImage from '../../common/FramedImage';
 import { getPostTypeLabel } from '../../../constants/blogMeta';
+import {
+  SERIES_TAGLINE,
+  formatEpisodeCode,
+  parseArticleBlocks,
+} from '../../../utils/blogSeries';
 
 function renderInlineFormatting(text) {
   if (!text || typeof text !== 'string') return text;
@@ -57,6 +62,19 @@ export default function BlogLivePreview({ post = {} }) {
 
         {/* Header Statement */}
         <div className="space-y-4">
+          {(post.seriesName || formatEpisodeCode(post)) && (
+            <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-secondary">
+              <Layers className="w-3.5 h-3.5 shrink-0" />
+              {post.seriesName && <span>{post.seriesName}</span>}
+              {formatEpisodeCode(post) && (
+                <span className="px-2 py-0.5 rounded-full bg-secondary/15 border border-secondary/30 font-extrabold">
+                  {formatEpisodeCode(post)}
+                </span>
+              )}
+              {post.chapter && <span className="text-base-content/65">• {post.chapter}</span>}
+            </div>
+          )}
+
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 border border-primary/25 text-primary text-xs font-black shadow-xs">
             <Feather className="w-3.5 h-3.5 text-secondary shrink-0" />
             <span>PILLAR: {pillar}</span>
@@ -115,62 +133,72 @@ export default function BlogLivePreview({ post = {} }) {
         {/* Article Body */}
         <div className="zen-surface rounded-3xl p-6 sm:p-10 border border-base-300/60 shadow-xs space-y-6 text-base text-base-content/85 leading-relaxed">
           <div className="prose max-w-none space-y-4">
-            {content.split('\n\n').map((paragraph, idx) => {
-              const trimmed = paragraph.trim();
-              const imgMatch = trimmed.match(/^!\[([^\]]*)\]\((https?:\/\/[^\s)]+|\/[^\s)]+)\)$/);
-              if (imgMatch) {
+            {parseArticleBlocks(content).map((block, idx) => {
+              if (block.type === 'image') {
                 return (
                   <figure key={idx} className="my-5 rounded-2xl overflow-hidden border border-base-300/70 bg-base-200/30 shadow-sm">
                     <img
-                      src={imgMatch[2]}
-                      alt={imgMatch[1] || title}
+                      src={block.src}
+                      alt={block.alt || post.imageAlt || title}
                       className="w-full h-auto object-contain mx-auto"
                     />
                   </figure>
                 );
               }
-              if (paragraph.startsWith('### ')) {
+              if (block.type === 'h2') {
                 return (
-                  <h3 key={idx} className="text-xl sm:text-2xl font-black text-primary pt-3">
-                    {paragraph.replace('### ', '')}
+                  <h2 key={idx} className="text-xl sm:text-2xl font-black text-primary pt-3">
+                    {renderInlineFormatting(block.text)}
+                  </h2>
+                );
+              }
+              if (block.type === 'h3') {
+                return (
+                  <h3 key={idx} className="text-lg sm:text-xl font-bold text-primary pt-2">
+                    {renderInlineFormatting(block.text)}
                   </h3>
                 );
               }
-              if (paragraph.startsWith('#### ')) {
+              if (block.type === 'h4') {
                 return (
-                  <h4 key={idx} className="text-lg font-bold text-secondary pt-2">
-                    {paragraph.replace('#### ', '')}
+                  <h4 key={idx} className="text-base sm:text-lg font-bold text-secondary pt-2">
+                    {renderInlineFormatting(block.text)}
                   </h4>
                 );
               }
-              if (paragraph.startsWith('- ')) {
+              if (block.type === 'ul') {
                 return (
                   <ul key={idx} className="space-y-1.5 pl-4 list-disc">
-                    {paragraph.split('\n').map((item, iIdx) => (
+                    {block.items.map((item, iIdx) => (
                       <li key={iIdx} className="text-sm sm:text-base">
-                        {renderInlineFormatting(item.replace('- ', ''))}
+                        {renderInlineFormatting(item)}
                       </li>
                     ))}
                   </ul>
                 );
               }
-              if (paragraph.startsWith('> ')) {
+              if (block.type === 'blockquote') {
                 return (
                   <blockquote
                     key={idx}
-                    className="p-4 rounded-xl border-l-4 border-secondary bg-secondary/10 text-sm sm:text-base italic"
+                    className="p-4 rounded-xl border-l-4 border-secondary bg-secondary/10 text-sm sm:text-base italic whitespace-pre-line"
                   >
-                    {renderInlineFormatting(paragraph.replace('> ', ''))}
+                    {renderInlineFormatting(block.text)}
                   </blockquote>
                 );
               }
               return (
-                <p key={idx} className="leading-relaxed">
-                  {renderInlineFormatting(paragraph)}
+                <p key={idx} className="leading-relaxed whitespace-pre-line">
+                  {renderInlineFormatting(block.text)}
                 </p>
               );
             })}
           </div>
+          {!content.includes(SERIES_TAGLINE) && (
+            <p className="pt-4 border-t border-base-300/50 text-center text-sm font-bold italic text-primary/80">
+              {SERIES_TAGLINE}
+            </p>
+          )}
         </div>
 
         {/* Author Sign-off Box */}

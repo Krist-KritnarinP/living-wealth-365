@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Trash2, Eye, EyeOff, Edit2, Move } from 'lucide-react';
+import { Plus, Trash2, Eye, EyeOff, Edit2, Move, Copy } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
@@ -38,7 +38,8 @@ export default function AdminBlogPage() {
 
   const [formData, setFormData] = useState({
     title: '',
-    category: 'การวางแผนภาษี',
+    slug: '',
+    category: 'Retirement Planning',
     pillar: 'WEALTH',
     postType: 'ARTICLE',
     authorName: 'ทีมงาน Living Wealth 365',
@@ -47,13 +48,21 @@ export default function AdminBlogPage() {
     content: '',
     imageUrl: '',
     readTime: '5 นาที',
+    seriesName: '',
+    chapter: '',
+    episodeCode: '',
+    episodeOrder: '',
+    seoTitle: '',
+    metaDescription: '',
+    imageAlt: '',
   });
 
   const handleOpenAdd = () => {
     setEditingPost(null);
     setFormData({
       title: '',
-      category: 'การวางแผนภาษี',
+      slug: '',
+      category: 'Retirement Planning',
       pillar: 'WEALTH',
       postType: 'ARTICLE',
       authorName: 'ทีมงาน Living Wealth 365',
@@ -62,6 +71,13 @@ export default function AdminBlogPage() {
       content: '',
       imageUrl: '',
       readTime: '5 นาที',
+      seriesName: '',
+      chapter: '',
+      episodeCode: '',
+      episodeOrder: '',
+      seoTitle: '',
+      metaDescription: '',
+      imageAlt: '',
     });
     setModalTab('form');
     setModalOpen(true);
@@ -226,7 +242,8 @@ export default function AdminBlogPage() {
       setEditingPost(pendingTarget);
       setFormData({
         title: pendingTarget.title || '',
-        category: pendingTarget.category || 'การวางแผนภาษี',
+        slug: pendingTarget.slug || '',
+        category: pendingTarget.category || 'Retirement Planning',
         pillar: normalizeBlogPillar(pendingTarget.pillar),
         postType: pendingTarget.postType || 'ARTICLE',
         authorName: pendingTarget.authorName || (typeof pendingTarget.author === 'string' ? pendingTarget.author : 'ทีมงาน Living Wealth 365'),
@@ -235,6 +252,13 @@ export default function AdminBlogPage() {
         content: pendingTarget.content || '',
         imageUrl: pendingTarget.imageUrl || '',
         readTime: pendingTarget.readTime || '5 นาที',
+        seriesName: pendingTarget.seriesName || '',
+        chapter: pendingTarget.chapter || '',
+        episodeCode: pendingTarget.episodeCode || '',
+        episodeOrder: pendingTarget.episodeOrder ?? '',
+        seoTitle: pendingTarget.seoTitle || '',
+        metaDescription: pendingTarget.metaDescription || '',
+        imageAlt: pendingTarget.imageAlt || '',
       });
       logActivity({
         actionType: 'UPDATE_AUTH',
@@ -314,12 +338,30 @@ export default function AdminBlogPage() {
                           className="w-full h-full"
                         />
                       </div>
-                      <div>
-                        <div className="font-bold text-primary max-w-sm truncate">
-                          {post.title}
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          {post.episodeCode && (
+                            <span className="px-1.5 py-0.5 rounded-md bg-secondary/15 text-secondary text-[10px] font-black shrink-0">
+                              {post.episodeCode}
+                            </span>
+                          )}
+                          <div className="font-bold text-primary max-w-sm truncate">
+                            {post.title}
+                          </div>
                         </div>
-                        <div className="text-xs text-base-content/50 font-mono">
-                          /journal/{post.slug}
+                        <div className="flex items-center gap-1.5 text-xs text-base-content/55 font-mono">
+                          <span className="truncate max-w-[260px]">/journal/{post.slug}</span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              navigator.clipboard.writeText(`${window.location.origin}/journal/${post.slug}`);
+                              showToast('คัดลอก URL บทความแล้ว', 'success');
+                            }}
+                            className="btn btn-ghost btn-xs px-1 h-5 min-h-0 text-base-content/55 hover:text-primary"
+                            title="คัดลอก URL จริงสำหรับจดลงทะเบียนบทความ"
+                          >
+                            <Copy className="w-3 h-3" />
+                          </button>
                         </div>
                       </div>
                     </div>

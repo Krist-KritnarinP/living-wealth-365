@@ -1,11 +1,17 @@
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, Clock, User, Share2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Clock, User, Share2, Layers } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { ROUTES } from '../../constants/routes';
 import { getPostTypeLabel } from '../../constants/blogMeta';
 import { resolveAssetUrl } from '../../api';
 import { stripImageFrame } from '../../utils/imageFrame';
+import {
+  SERIES_TAGLINE,
+  formatEpisodeCode,
+  getSeriesNavigation,
+  parseArticleBlocks,
+} from '../../utils/blogSeries';
 import LeadCaptureForm from '../../components/forms/LeadCaptureForm';
 import RelatedToolBanner from '../../components/tools/RelatedToolBanner';
 import { ArticleDetailSkeleton } from '../../components/common/Skeletons';
@@ -32,35 +38,75 @@ export default function BlogDetailPage() {
   const { posts, loading } = useAuth();
   const { showToast } = useToast();
 
-  const match = posts.find((p) => p.slug === slug);
-  if (!match && loading) return <ArticleDetailSkeleton />;
-  const post = match || posts[0];
+  const post = posts.find((p) => p.slug === slug) || null;
+  if (!post && loading) return <ArticleDetailSkeleton />;
 
   if (!post) {
     return (
-      <div className="w-full text-center py-20">
-        <p className="text-lg">ไม่พบบทความที่คุณค้นหา</p>
-        <Link to={ROUTES.BLOG} className="btn btn-primary mt-4">
-          กลับสู่หน้ารวมบทความ
+      <div className="w-full text-center py-20 space-y-4">
+        <title>ไม่พบบทความ | Living Wealth 365</title>
+        <p className="text-lg font-bold text-primary">ไม่พบบทความที่คุณค้นหา</p>
+        <Link to={ROUTES.JOURNAL} className="btn btn-primary rounded-full px-6">
+          กลับสู่หน้ารวมวารสารและบทความ
         </Link>
       </div>
     );
   }
 
+  const epCode = formatEpisodeCode(post);
+  const seriesNav = getSeriesNavigation(posts, post);
+  const blocks = parseArticleBlocks(post.content || '');
+  const hasClosingTagline = (post.content || '').includes(SERIES_TAGLINE);
+  const pageTitle = post.seoTitle ? `${post.seoTitle} | Living Wealth 365` : `${post.title} | Living Wealth 365`;
+  const metaDesc =
+    post.metaDescription ||
+    post.excerpt ||
+    'พื้นที่แห่งการเรียนรู้ วางแผน และสำรวจชีวิตในหลากหลายมิติ ทั้งการเงิน สุขภาพ ปัญญา และการใช้ชีวิตอย่างมีความหมาย';
+
   return (
     <div className="w-full space-y-12 lg:space-y-16 py-8">
+      <title>{pageTitle}</title>
+      <meta name="description" content={metaDesc} />
+
       <article className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 max-w-4xl mx-auto space-y-8">
         {/* Back Link */}
-        <Link
-          to={ROUTES.JOURNAL}
-          className="inline-flex items-center gap-2 text-sm font-bold text-primary hover:text-secondary transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>กลับไปหน้าวารสาร & บันทึกความคิดทีมงาน Living Wealth 365</span>
-        </Link>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Link
+            to={seriesNav ? seriesNav.seriesUrl : ROUTES.JOURNAL}
+            className="inline-flex items-center gap-2 text-sm font-bold text-primary hover:text-secondary transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>
+              {seriesNav
+                ? `กลับสู่หน้ารวม ${seriesNav.seriesName}`
+                : 'กลับไปหน้าวารสาร & บทความ Living Wealth 365'}
+            </span>
+          </Link>
+          {seriesNav && (
+            <span className="text-xs font-bold text-base-content/60 tabular-nums">
+              ตอนที่ {seriesNav.index + 1} / {seriesNav.total}
+            </span>
+          )}
+        </div>
 
         {/* Title & Metadata */}
         <div className="space-y-4">
+          {/* Series & Episode Line above H1 (Publishing Guide V1.0 §03) */}
+          {(post.seriesName || epCode) && (
+            <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-bold text-secondary">
+              <Layers className="w-4 h-4 shrink-0" />
+              {post.seriesName && <span>{post.seriesName}</span>}
+              {epCode && (
+                <span className="px-2.5 py-0.5 rounded-full bg-secondary/15 text-secondary border border-secondary/30 font-extrabold">
+                  {epCode}
+                </span>
+              )}
+              {post.chapter && (
+                <span className="text-base-content/65 font-semibold">• {post.chapter}</span>
+              )}
+            </div>
+          )}
+
           <div className="flex flex-wrap items-center gap-2">
             <span className="badge badge-primary text-xs font-bold px-3 py-1">
               {post.pillar || post.category}
@@ -81,12 +127,6 @@ export default function BlogDetailPage() {
             {post.title}
           </h1>
 
-          {post.tags && (
-            <div className="text-xs font-semibold text-secondary">
-              {post.tags}
-            </div>
-          )}
-
           <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm text-base-content/70 border-y border-base-300 py-3">
             <span className="flex items-center gap-1.5 font-semibold text-primary">
               <User className="w-4 h-4 text-secondary" />
@@ -98,7 +138,7 @@ export default function BlogDetailPage() {
             <span>•</span>
             <span className="flex items-center gap-1.5">
               <Clock className="w-4 h-4" />
-              เวลาอ่าน {post.readTime || '3 นาที'}
+              เวลาอ่าน {post.readTime || '5 นาที'}
             </span>
             <span>•</span>
             <span>
@@ -122,7 +162,7 @@ export default function BlogDetailPage() {
               stripImageFrame(post.imageUrl),
               'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=1200&auto=format&fit=crop&q=80'
             )}
-            alt={post.title}
+            alt={post.imageAlt || post.title}
             className="w-full max-h-195 object-contain"
             onError={(e) => {
               e.currentTarget.src =
@@ -132,68 +172,135 @@ export default function BlogDetailPage() {
         </div>
 
         {/* Excerpt Box */}
-        <div className="p-6 rounded-2xl bg-primary/5 border border-primary/20 text-base sm:text-lg font-medium text-base-content/85 leading-relaxed italic">
-          "{post.excerpt}"
-        </div>
+        {post.excerpt && (
+          <div className="p-6 rounded-2xl bg-primary/5 border border-primary/20 text-base sm:text-lg font-medium text-base-content/85 leading-relaxed italic">
+            "{post.excerpt}"
+          </div>
+        )}
 
-        {/* Article Body */}
+        {/* Article Body (H2/H3/H4/Lists/Quotes/Images) */}
         <div className="zen-surface rounded-3xl p-6 sm:p-10 border border-base-300/60 shadow-xs space-y-6 text-base sm:text-lg text-base-content/85 leading-relaxed">
           <div className="prose max-w-none space-y-6">
-            {post.content.split('\n\n').map((paragraph, idx) => {
-              const trimmed = paragraph.trim();
-              const imgMatch = trimmed.match(/^!\[([^\]]*)\]\((https?:\/\/[^\s)]+|\/[^\s)]+)\)$/);
-              if (imgMatch) {
+            {blocks.map((block, idx) => {
+              if (block.type === 'image') {
                 return (
-                  <figure key={idx} className="my-6 rounded-2xl overflow-hidden border border-base-300/70 bg-base-200/30 shadow-sm">
+                  <figure
+                    key={idx}
+                    className="my-6 rounded-2xl overflow-hidden border border-base-300/70 bg-base-200/30 shadow-sm"
+                  >
                     <img
-                      src={resolveAssetUrl(imgMatch[2])}
-                      alt={imgMatch[1] || post.title}
+                      src={resolveAssetUrl(block.src)}
+                      alt={block.alt || post.imageAlt || post.title}
                       loading="lazy"
                       className="w-full h-auto object-contain mx-auto"
                     />
+                    {block.alt && (
+                      <figcaption className="px-4 py-2 text-xs text-base-content/65 text-center border-t border-base-300/40">
+                        {block.alt}
+                      </figcaption>
+                    )}
                   </figure>
                 );
               }
-              if (paragraph.startsWith('### ')) {
+              if (block.type === 'h2') {
                 return (
-                  <h3 key={idx} className="text-xl sm:text-2xl font-black text-primary pt-4">
-                    {paragraph.replace('### ', '')}
+                  <h2 key={idx} className="text-xl sm:text-2xl font-black text-primary pt-4 leading-snug">
+                    {renderInlineFormatting(block.text)}
+                  </h2>
+                );
+              }
+              if (block.type === 'h3') {
+                return (
+                  <h3 key={idx} className="text-lg sm:text-xl font-bold text-primary pt-3 leading-snug">
+                    {renderInlineFormatting(block.text)}
                   </h3>
                 );
               }
-              if (paragraph.startsWith('#### ')) {
+              if (block.type === 'h4') {
                 return (
-                  <h4 key={idx} className="text-lg sm:text-xl font-bold text-secondary pt-2">
-                    {paragraph.replace('#### ', '')}
+                  <h4 key={idx} className="text-base sm:text-lg font-bold text-secondary pt-2">
+                    {renderInlineFormatting(block.text)}
                   </h4>
                 );
               }
-              if (paragraph.startsWith('- ')) {
+              if (block.type === 'ul') {
                 return (
-                  <ul key={idx} className="space-y-2 pl-4 list-disc">
-                    {paragraph.split('\n').map((item, iIdx) => (
-                      <li key={iIdx} className="text-base">
-                        {renderInlineFormatting(item.replace('- ', ''))}
+                  <ul key={idx} className="space-y-2 pl-5 list-disc">
+                    {block.items.map((item, iIdx) => (
+                      <li key={iIdx} className="text-base leading-relaxed">
+                        {renderInlineFormatting(item)}
                       </li>
                     ))}
                   </ul>
                 );
               }
-              if (paragraph.startsWith('> ')) {
+              if (block.type === 'blockquote') {
                 return (
-                  <blockquote key={idx} className="p-4 rounded-xl border-l-4 border-secondary bg-secondary/10 text-base italic">
-                    {renderInlineFormatting(paragraph.replace('> ', ''))}
+                  <blockquote
+                    key={idx}
+                    className="p-4 sm:p-5 rounded-xl border-l-4 border-secondary bg-secondary/10 text-base italic whitespace-pre-line"
+                  >
+                    {renderInlineFormatting(block.text)}
                   </blockquote>
                 );
               }
               return (
-                <p key={idx} className="leading-relaxed">
-                  {renderInlineFormatting(paragraph)}
+                <p key={idx} className="leading-relaxed whitespace-pre-line">
+                  {renderInlineFormatting(block.text)}
                 </p>
               );
             })}
           </div>
+
+          {/* Closing Brand Tagline (Publishing Guide V1.0 §03) */}
+          {!hasClosingTagline && (
+            <div className="pt-6 mt-6 border-t border-base-300/50 text-center">
+              <p className="text-sm sm:text-base font-bold italic text-primary/80 tracking-wide">
+                {SERIES_TAGLINE}
+              </p>
+            </div>
+          )}
         </div>
+
+        {/* Series Prev / Next Episode Navigation (Publishing Guide V1.0 §04) */}
+        {seriesNav && (seriesNav.prev || seriesNav.next) && (
+          <nav
+            aria-label="นำทางตอนในซีรีส์"
+            className="grid grid-cols-1 sm:grid-cols-2 gap-4"
+          >
+            {seriesNav.prev ? (
+              <Link
+                to={`/journal/${seriesNav.prev.slug}`}
+                className="p-4 sm:p-5 rounded-2xl zen-surface border border-base-300/60 hover:border-primary/50 transition-all group flex flex-col gap-1"
+              >
+                <span className="text-xs font-bold text-base-content/60 inline-flex items-center gap-1">
+                  <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
+                  ตอนก่อนหน้า ({formatEpisodeCode(seriesNav.prev)})
+                </span>
+                <span className="text-sm sm:text-base font-bold text-primary group-hover:text-secondary line-clamp-2">
+                  {seriesNav.prev.title}
+                </span>
+              </Link>
+            ) : (
+              <div className="hidden sm:block" />
+            )}
+
+            {seriesNav.next && (
+              <Link
+                to={`/journal/${seriesNav.next.slug}`}
+                className="p-4 sm:p-5 rounded-2xl zen-surface border border-base-300/60 hover:border-primary/50 transition-all group flex flex-col gap-1 sm:items-end sm:text-right"
+              >
+                <span className="text-xs font-bold text-secondary inline-flex items-center gap-1">
+                  ตอนถัดไป ({formatEpisodeCode(seriesNav.next)})
+                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                </span>
+                <span className="text-sm sm:text-base font-bold text-primary group-hover:text-secondary line-clamp-2">
+                  {seriesNav.next.title}
+                </span>
+              </Link>
+            )}
+          </nav>
+        )}
 
         {/* Action Share & CTA */}
         <div className="p-6 rounded-2xl zen-surface border border-base-300 flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -201,19 +308,26 @@ export default function BlogDetailPage() {
             <Share2 className="w-4 h-4 text-secondary" />
             <span>แบ่งปันความรู้นี้ให้เพื่อนและคนที่คุณรัก</span>
           </div>
-          <button
-            onClick={() => {
-              if (navigator.share) {
-                navigator.share({ title: post.title, url: window.location.href });
-              } else {
-                navigator.clipboard.writeText(window.location.href);
-                showToast('คัดลอกลิงก์บทความเรียบร้อยแล้ว!', 'success');
-              }
-            }}
-            className="btn btn-outline btn-sm rounded-xl font-bold"
-          >
-            แชร์บทความ
-          </button>
+          <div className="flex items-center gap-2">
+            {seriesNav && (
+              <Link to={seriesNav.seriesUrl} className="btn btn-ghost btn-sm rounded-xl font-bold">
+                ดูครบทุกตอนในซีรีส์
+              </Link>
+            )}
+            <button
+              onClick={() => {
+                if (navigator.share) {
+                  navigator.share({ title: post.title, url: window.location.href });
+                } else {
+                  navigator.clipboard.writeText(window.location.href);
+                  showToast('คัดลอกลิงก์บทความเรียบร้อยแล้ว', 'success');
+                }
+              }}
+              className="btn btn-outline btn-sm rounded-xl font-bold"
+            >
+              แชร์บทความ
+            </button>
+          </div>
         </div>
       </article>
 
