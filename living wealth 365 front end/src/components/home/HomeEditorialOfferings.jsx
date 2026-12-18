@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Presentation, ShieldCheck, Gem, Feather } from 'lucide-react';
 import { ROUTES } from '../../constants/routes';
@@ -21,7 +22,36 @@ export default function HomeEditorialOfferings({
   const nonLifeEnabled = isFeatureEnabled(content, 'nonLifeEnabled');
   const earthEnergyEnabled = isFeatureEnabled(content, 'earthEnergyEnabled');
 
-  const featuredPosts = posts.filter((p) => p.published).slice(0, 3);
+  // Keep one mount-time seed so the 2 suggested posts stay stable across re-renders
+  // while picking fresh random suggestions on each Home page visit.
+  const [randomSeed] = useState(() => Math.floor(Math.random() * 2147483647) || 1);
+
+  const featuredPosts = useMemo(() => {
+    const published = posts
+      .filter((p) => p.published)
+      .sort((a, b) => {
+        const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+        const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+        return timeB - timeA;
+      });
+
+    if (published.length <= 1) return published;
+
+    const [latest, ...rest] = published;
+    const pool = [...rest];
+    let seed = randomSeed;
+    const nextRand = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+
+    for (let i = pool.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(nextRand() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+
+    return [latest, ...pool.slice(0, 2)];
+  }, [posts, randomSeed]);
   const curatedProducts = products.filter((p) => p.isActive).slice(0, 3);
 
   return (
@@ -73,19 +103,28 @@ export default function HomeEditorialOfferings({
           </p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {featuredPosts.map((post) => (
+            {featuredPosts.map((post, idx) => (
               <Link
                 key={post.id || post.slug}
                 to={`/journal/${post.slug}`}
                 className="group flex flex-col justify-between gap-4 min-w-0"
               >
                 <div className="space-y-3.5">
-                  <div className="aspect-16/10 w-full overflow-hidden rounded-2xl bg-base-200/70">
+                  <div className="relative aspect-16/10 w-full overflow-hidden rounded-2xl bg-base-200/70">
                     <FramedImage
                       src={post.imageUrl}
                       alt={post.title}
                       className="w-full h-full transition-transform duration-500 group-hover:scale-103"
                     />
+                    <span
+                      className={`absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold shadow-xs backdrop-blur-md ${
+                        idx === 0
+                          ? 'bg-primary text-primary-content'
+                          : 'bg-base-100/90 text-primary border border-base-300/60'
+                      }`}
+                    >
+                      {idx === 0 ? 'บทความล่าสุด' : 'แนะนำให้อ่าน'}
+                    </span>
                   </div>
                   <div className="space-y-1.5">
                     <span className="text-xs font-semibold text-base-content/60 block">
