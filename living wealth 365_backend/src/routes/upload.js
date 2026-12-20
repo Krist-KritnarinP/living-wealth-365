@@ -6,6 +6,7 @@ import { authenticateUser, requireAdmin } from '../middleware/auth.js';
 import {
   uploadToR2,
   deleteFromR2,
+  extractR2Key,
   getR2StorageUsage,
   isR2Configured,
   R2_BUCKET_NAME,
@@ -209,14 +210,19 @@ uploadRouter.delete(
   async (req, res) => {
     try {
       const { filename } = req.params;
-      const sanitizedFilename = path.basename(filename);
+      const r2Key = extractR2Key(filename);
+      const localBasename = path.basename(r2Key || filename);
 
-      if (isR2Configured) {
-        await deleteFromR2(sanitizedFilename);
+      if (!r2Key) {
+        return res.status(400).json({ error: 'ชื่อไฟล์ไม่ถูกต้อง' });
       }
 
-      // ตรวจสอบและลบจาก local disk ด้วยหากมี
-      const localFilePath = path.join(uploadsDir, sanitizedFilename);
+      if (isR2Configured) {
+        await deleteFromR2(r2Key);
+      }
+
+      // ตรวจสอบและลบจาก local disk ด้วยหากมี (จำกัดเฉพาะไฟล์ระดับบนใน uploadsDir)
+      const localFilePath = path.join(uploadsDir, localBasename);
       if (fs.existsSync(localFilePath)) {
         try {
           fs.unlinkSync(localFilePath);
@@ -227,7 +233,7 @@ uploadRouter.delete(
 
       return res.json({
         message: 'ลบไฟล์ออกจากระบบสำเร็จเรียบร้อย',
-        filename: sanitizedFilename,
+        filename: r2Key,
       });
     } catch (error) {
       console.error('[Delete File Error]:', error);

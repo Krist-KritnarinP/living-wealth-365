@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { uploadApi, authApi, resolveAssetUrl } from '../../api';
 import { compressImage } from '../../utils/imageCompressor';
+import { stripImageFrame } from '../../utils/imageFrame';
 import {
   recordUploadedMedia,
   removeStoredMedia,
@@ -39,11 +40,13 @@ export default function FileUploadZone({
   const [dragActive, setDragActive] = useState(false);
 
   const fileInputRef = useRef(null);
+  // Track only files newly uploaded in this unsaved form session so cancelling never breaks live DB images
+  const sessionUploadsRef = useRef(new Set());
 
   const isPdf = accept === 'pdf';
   const acceptedTypes = isPdf
     ? '.pdf,application/pdf'
-    : 'image/png,image/jpeg,image/jpg,image/webp,image/gif,image/svg+xml';
+    : 'image/png,image/jpeg,image/jpg,image/webp,image/gif';
 
   const handleFile = async (file) => {
     if (!file) return;
@@ -112,19 +115,21 @@ export default function FileUploadZone({
 
       // Update parent with the uploaded file URL and record size in storage tracker
       if (res && res.url) {
-        // 🗑️ หากเป็นการอัปโหลดทับไฟล์เดิมบน Cloudflare R2 ให้ลบไฟล์เก่าออกจาก R2 อัตโนมัติเพื่อคืนพื้นที่
-        const previousUrl = value;
+        const previousClean = stripImageFrame(value);
+        // Clean up only if the previous image was an unsaved temporary upload from this same session
         if (
-          previousUrl &&
-          previousUrl !== res.url &&
-          (previousUrl.includes('r2.dev') || previousUrl.includes('/uploads/'))
+          previousClean &&
+          previousClean !== res.url &&
+          sessionUploadsRef.current.has(previousClean)
         ) {
+          sessionUploadsRef.current.delete(previousClean);
           uploadApi
-            .deleteFile(previousUrl)
-            .then(() => removeStoredMedia(previousUrl))
-            .catch((delErr) => console.warn('[Auto Delete Old R2 Image Notice]:', delErr.message));
+            .deleteFile(previousClean)
+            .then(() => removeStoredMedia(previousClean))
+            .catch((delErr) => console.warn('[Auto Delete Temp R2 Image Notice]:', delErr.message));
         }
 
+        sessionUploadsRef.current.add(res.url);
         const uploadedSize = res.size || uploadTarget.size || Math.round(file.size * 0.25);
         recordUploadedMedia(res.url, uploadedSize, file.size);
         onChange(res.url);
@@ -176,16 +181,14 @@ export default function FileUploadZone({
   };
 
   const handleClear = () => {
-    // 🗑️ หากกดลบรูป และไฟล์เดิมอยู่บน Cloudflare R2 ให้สั่งลบไฟล์ออกจาก R2 ทันทีเพื่อคืนพื้นที่
-    const currentUrl = value;
-    if (
-      currentUrl &&
-      (currentUrl.includes('r2.dev') || currentUrl.includes('/uploads/'))
-    ) {
+    // Only delete from R2 immediately if it was an unsaved temp upload from this session (preserves saved DB images on Cancel)
+    const currentClean = stripImageFrame(value);
+    if (currentClean && sessionUploadsRef.current.has(currentClean)) {
+      sessionUploadsRef.current.delete(currentClean);
       uploadApi
-        .deleteFile(currentUrl)
-        .then(() => removeStoredMedia(currentUrl))
-        .catch((delErr) => console.warn('[Delete R2 File on Clear Notice]:', delErr.message));
+        .deleteFile(currentClean)
+        .then(() => removeStoredMedia(currentClean))
+        .catch((delErr) => console.warn('[Delete Temp R2 File on Clear Notice]:', delErr.message));
     }
     onChange('');
     setErrorMessage('');
@@ -194,7 +197,10 @@ export default function FileUploadZone({
     }
   };
 
-  const resolvedUrl = resolveAssetUrl(value);
+  const cleanValue = stripImageFrame(value);
+  const displayFilename = cleanValue ? cleanValue.split('?')[0].split('/').pop() : '';
+  const isWebpFile = cleanValue ? cleanValue.split('?')[0].toLowerCase().endsWith('.webp') : false;
+  const resolvedUrl = resolveAssetUrl(cleanValue);
 
   return (
     <div className="flex flex-col gap-1.5 w-full">
@@ -310,13 +316,13 @@ export default function FileUploadZone({
 
             <div className="overflow-hidden min-w-0">
               <p className="text-xs font-bold text-base-content truncate">
-                {value.split('/').pop() || (isPdf ? 'ไฟล์เอกสาร PDF' : 'รูปภาพที่เลือก')}
+                {displayFilename || (isPdf ? 'ไฟล์เอกสาร PDF' : 'รูปภาพที่เลือก')}
               </p>
               <div className="flex items-center gap-1.5 mt-1 flex-wrap">
                 <span className="badge badge-xs font-black badge-neutral text-base-100 text-[10px] px-2 py-1">
-                  📦 {formatBytes(getAssetSize(value))}
+                  📦 {formatBytes(getAssetSize(cleanValue))}
                 </span>
-                {value.endsWith('.webp') && (
+                {isWebpFile && (
                   <span className="badge badge-xs badge-secondary text-white text-[9px] font-bold">
                     WebP
                   </span>

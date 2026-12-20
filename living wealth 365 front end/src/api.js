@@ -204,9 +204,19 @@ export const uploadApi = {
   },
   deleteFile: (filenameOrUrl) => {
     if (!filenameOrUrl) return Promise.resolve();
-    // ดึงชื่อไฟล์จาก URL (เช่น https://pub-...r2.dev/xyz.webp -> xyz.webp)
-    const filename = filenameOrUrl.split('#')[0].split('/').pop().split('?')[0];
-    return api.delete(`/upload/${filename}`).then((res) => res.data);
+    // Preserve R2 subfolder key (e.g. retirement-series/LW365_RP_EP01.webp) while stripping #lwframe and ?query
+    const cleaned = String(filenameOrUrl).split('#')[0].split('?')[0].trim();
+    let key = cleaned;
+    if (/^https?:\/\//i.test(cleaned)) {
+      try {
+        key = new URL(cleaned).pathname.replace(/^\/+/, '');
+      } catch {
+        key = cleaned.split('/').pop();
+      }
+    } else {
+      key = cleaned.replace(/^\/+uploads\/+/, '').replace(/^\/+/, '');
+    }
+    return api.delete(`/upload/${encodeURIComponent(key)}`).then((res) => res.data);
   },
   getStorageStats: () => api.get('/upload/storage').then((res) => res.data),
 };

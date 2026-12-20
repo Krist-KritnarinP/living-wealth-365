@@ -87,6 +87,29 @@ export async function deleteFromR2(filename) {
 }
 
 /**
+ * Extract safe R2 object key (preserving subfolder prefix like retirement-series/foo.webp).
+ * Rejects path traversal segments.
+ */
+export function extractR2Key(raw) {
+  if (!raw || typeof raw !== 'string') return '';
+  const cleaned = raw.split('#')[0].split('?')[0].trim();
+  if (!cleaned) return '';
+  let key = cleaned;
+  if (/^https?:\/\//i.test(cleaned)) {
+    if (!cleaned.includes('r2.dev') && !cleaned.includes(R2_PUBLIC_DOMAIN)) return '';
+    try {
+      key = new URL(cleaned).pathname.replace(/^\/+/, '');
+    } catch {
+      return '';
+    }
+  } else {
+    key = cleaned.replace(/^\/+/, '');
+  }
+  const safeSegments = key.split('/').filter((seg) => seg && seg !== '.' && seg !== '..');
+  return safeSegments.join('/');
+}
+
+/**
  * Extract R2 object keys from one or more URLs and delete them safely.
  * @param {Array<string|null|undefined>} urls
  */
@@ -94,10 +117,7 @@ export async function deleteR2Urls(urls = []) {
   if (!isR2Configured || !r2Client) return;
   const uniqueKeys = new Set();
   for (const raw of urls) {
-    if (!raw || typeof raw !== 'string') continue;
-    if (!raw.includes('r2.dev') && !raw.includes(R2_PUBLIC_DOMAIN)) continue;
-    const cleanPath = raw.split('?')[0].split('#')[0];
-    const key = cleanPath.split('/').pop();
+    const key = extractR2Key(raw);
     if (key) uniqueKeys.add(key);
   }
   await Promise.all([...uniqueKeys].map((key) => deleteFromR2(key)));
