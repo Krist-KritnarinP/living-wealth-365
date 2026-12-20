@@ -48,11 +48,11 @@ export default function PdpaConsentGate({ open, currentMode, onSelectMode, onClo
       <div className="zen-surface bg-base-100 rounded-3xl border border-base-300/70 max-h-[90vh] overflow-y-auto shadow-2xl">
         {/* Header */}
         <div className="bg-[#023E8D] dark:bg-[#0D2444] text-white px-6 py-5 sm:px-8 sm:py-6 flex items-start gap-4 border-b border-white/10">
-          <div className="w-12 h-12 rounded-2xl bg-secondary/20 border border-secondary/40 text-secondary flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-amber-300/20 border border-amber-300/40 text-amber-300 flex items-center justify-center shrink-0">
             <ShieldCheck className="w-6 h-6" aria-hidden="true" />
           </div>
           <div className="space-y-1">
-            <p className="text-xs font-bold tracking-wider uppercase text-secondary">
+            <p className="text-xs font-bold tracking-wider uppercase text-amber-300">
               การคุ้มครองข้อมูลส่วนบุคคล ({PDPA_CONSENT_VERSION})
             </p>
             <h1 id="pdpa-consent-title" className="text-lg sm:text-xl font-black leading-snug">

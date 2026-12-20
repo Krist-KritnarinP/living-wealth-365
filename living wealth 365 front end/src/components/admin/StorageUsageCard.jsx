@@ -136,8 +136,7 @@ export default function StorageUsageCard({ compact = false }) {
     try {
       await uploadApi.deleteFile(asset.url);
       removeStoredMedia(asset.url);
-      setUpdateTick((prev) => prev + 1);
-      fetchLiveR2Storage();
+      await fetchLiveR2Storage();
       showToast(`ลบไฟล์ "${asset.title}" ออกจาก Cloudflare R2 เรียบร้อยแล้ว`, 'info');
     } catch (err) {
       console.error('Failed to delete asset from R2', err);

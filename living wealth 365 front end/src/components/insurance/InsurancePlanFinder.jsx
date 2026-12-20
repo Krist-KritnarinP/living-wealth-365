@@ -19,6 +19,7 @@ import {
   Eye,
 } from 'lucide-react';
 import FramedImage from '../common/FramedImage';
+import { resolveAssetUrl } from '../../api';
 import {
   GENDER_OPTIONS,
   AGE_BANDS,
