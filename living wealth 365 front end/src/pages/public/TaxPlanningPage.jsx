@@ -30,7 +30,7 @@ export default function TaxPlanningPage() {
           </li>
           <ChevronRight className="w-3.5 h-3.5 text-base-content/40 shrink-0" />
           <li className="font-bold text-primary" aria-current="page">
-            วางแผนและคำนวณภาษี 2569–2570
+            วางแผนและคำนวณภาษี
           </li>
         </ol>
       </nav>
@@ -42,7 +42,7 @@ export default function TaxPlanningPage() {
               <EditableText
                 fieldKey="pages.tax.badge"
                 label="ป้ายหัวข้อหน้าวางแผนภาษี"
-                fallback="วางแผนภาษี 2569–2570 • สิทธิลดหย่อนและโครงสร้างการเงิน"
+                fallback="วางแผนภาษี • สิทธิลดหย่อนและโครงสร้างการเงิน"
               />
             </div>
 

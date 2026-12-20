@@ -25,7 +25,7 @@ export const FINANCIAL_TOOLS = [
     episode: 'TAX',
     status: 'LIVE',
     category: 'TAX',
-    title: 'คำนวณภาษีเงินได้บุคคลธรรมดา 2568',
+    title: 'คำนวณภาษีเงินได้บุคคลธรรมดา',
     englishTitle: 'Personal Tax Calculator',
     description:
       'ประเมินฐานภาษีสุทธิ คำนวณสิทธิลดหย่อนประกันชีวิต สุขภาพ บำนาญ และกองทุนลดหย่อนภาษีประจำปี',

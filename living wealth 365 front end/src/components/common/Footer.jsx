@@ -192,7 +192,7 @@ export default function Footer() {
                     className="hover:text-primary transition-colors flex items-center gap-1.5"
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                    <span>เครื่องคำนวณและวางแผนภาษี 2569</span>
+                    <span>เครื่องคำนวณและวางแผนภาษี</span>
                     {!taxToolEnabled && isAdmin && (
                       <span className="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 text-[9px] font-black">
                         ซ่อน

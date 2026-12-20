@@ -92,7 +92,7 @@ export default function TaxCalculator({ hideHeader = false }) {
             </div>
 
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-primary leading-tight">
-              โปรแกรมคำนวณภาษีบุคคลธรรมดา 2569–2570 (ภ.ง.ด. 90/91)
+              โปรแกรมคำนวณภาษีบุคคลธรรมดา (ภ.ง.ด. 90/91)
             </h2>
 
             <p className="text-sm sm:text-base text-base-content/75 leading-relaxed">
@@ -178,7 +178,7 @@ export default function TaxCalculator({ hideHeader = false }) {
 
             <LeadCaptureForm
               defaultInterest="วางแผนภาษีและลดหย่อนภาษีบุคคลธรรมดา"
-              defaultNotes={`[ผลคำนวณภาษี 2569–2570] เงินได้รวม ฿${formatNumber(taxResult.annualIncome)} | เงินได้สุทธิ ฿${formatNumber(taxResult.netTaxableIncome)} | ภาษีที่ต้องชำระ ฿${formatNumber(taxResult.taxPayable)} (ฐานภาษี ${taxResult.marginalTaxRate}%)${taxResult.taxSavingsOpportunity.potentialSavings > 0 ? ` | โอกาสประหยัดภาษีเพิ่ม ฿${formatNumber(taxResult.taxSavingsOpportunity.potentialSavings)}` : ''}`}
+              defaultNotes={`[ผลคำนวณภาษี] เงินได้รวม ฿${formatNumber(taxResult.annualIncome)} | เงินได้สุทธิ ฿${formatNumber(taxResult.netTaxableIncome)} | ภาษีที่ต้องชำระ ฿${formatNumber(taxResult.taxPayable)} (ฐานภาษี ${taxResult.marginalTaxRate}%)${taxResult.taxSavingsOpportunity.potentialSavings > 0 ? ` | โอกาสประหยัดภาษีเพิ่ม ฿${formatNumber(taxResult.taxSavingsOpportunity.potentialSavings)}` : ''}`}
               title=""
               subtitle="กรอกชื่อและเบอร์โทรศัพท์ เพื่อให้ที่ปรึกษาจัดทำตารางเปรียบเทียบแผนภาษีส่งให้ทาง LINE หรือติดต่อกลับ"
               onSuccess={() => setShowConsultModal(false)}

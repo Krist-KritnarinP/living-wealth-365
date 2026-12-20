@@ -70,7 +70,7 @@ export default function HomeToolsStrip({ embedded = false }) {
 
           <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-content text-xs sm:text-sm font-bold shadow-xs self-start lg:self-auto shrink-0">
             <Calculator className="w-4 h-4" aria-hidden="true" />
-            <span>คำนวณภาษี 2569</span>
+            <span>คำนวณภาษี</span>
           </span>
         </div>
 

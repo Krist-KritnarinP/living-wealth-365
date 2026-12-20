@@ -15,6 +15,6 @@ export const SUBPAGE_HERO_SLOTS = [
   { key: 'about', label: 'About Us (เกี่ยวกับเรา)', route: ROUTES.ABOUT },
   { key: 'workshops', label: 'Workshops (เวิร์กชอป)', route: ROUTES.WORKSHOPS },
   { key: 'nonLife', label: 'ประกันวินาศภัย', route: ROUTES.NON_LIFE },
-  { key: 'tax', label: 'คำนวณภาษี 2569', route: ROUTES.TAX },
+  { key: 'tax', label: 'คำนวณภาษี', route: ROUTES.TAX },
   { key: 'tools', label: 'ศูนย์รวมเครื่องมือ', route: ROUTES.TOOLS },
 ];

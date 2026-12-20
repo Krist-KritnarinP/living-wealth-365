@@ -7,7 +7,7 @@ export default function TaxSummaryPanel({ taxResult, formatNumber, onOpenConsult
         <div className="space-y-1">
           <span className="text-xs font-bold text-secondary uppercase tracking-wider flex items-center gap-1">
             <Sparkles className="w-3.5 h-3.5" />
-            สรุปผลภาษีเงินได้สุทธิ 2569–2570
+            สรุปผลภาษีเงินได้สุทธิ
           </span>
           <h3 className="text-xl sm:text-2xl font-black text-primary">
             ภาษีที่คุณต้องชำระ
@@ -100,7 +100,7 @@ export default function TaxSummaryPanel({ taxResult, formatNumber, onOpenConsult
       <div className="zen-surface rounded-3xl p-6 border border-base-300 shadow-xs space-y-3">
         <h3 className="text-xs font-black uppercase tracking-wider text-base-content/70 flex items-center gap-1.5">
           <Percent className="w-3.5 h-3.5 text-primary" />
-          <span>ตารางอัตราภาษีแบบขั้นบันได 2569–2570</span>
+          <span>ตารางอัตราภาษีแบบขั้นบันได</span>
         </h3>
 
         <div className="space-y-1.5 text-xs">

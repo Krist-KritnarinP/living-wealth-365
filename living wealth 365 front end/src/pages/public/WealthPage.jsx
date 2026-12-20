@@ -182,7 +182,7 @@ export default function WealthPage() {
                 className="btn btn-md btn-outline border-base-300 rounded-2xl font-bold px-5 gap-2 text-base-content/80 hover:text-primary hover:border-primary transition-all"
               >
                 <Calculator className="w-4 h-4 shrink-0 text-secondary" />
-                <span>คำนวณภาษี 2568</span>
+                <span>คำนวณภาษี</span>
                 <ArrowRight className="w-3.5 h-3.5 shrink-0 opacity-60" />
               </Link>
 
