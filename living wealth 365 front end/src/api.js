@@ -216,7 +216,7 @@ export const uploadApi = {
     } else {
       key = cleaned.replace(/^\/+uploads\/+/, '').replace(/^\/+/, '');
     }
-    return api.delete(`/upload/${encodeURIComponent(key)}`).then((res) => res.data);
+    return api.delete('/upload', { params: { key } }).then((res) => res.data);
   },
   getStorageStats: () => api.get('/upload/storage').then((res) => res.data),
 };

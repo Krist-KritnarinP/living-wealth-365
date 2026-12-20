@@ -12,6 +12,7 @@ export default function LeadCaptureForm({
   selection = null,
   title = 'นัดหมายปรึกษาเบื้องต้น',
   subtitle = 'กรอกข้อมูลเพื่อให้ที่ปรึกษาการเงินติดต่อกลับและวิเคราะห์แผนเฉพาะบุคคล',
+  onSuccess = null,
 }) {
   const { currentUser, addLead } = useAuth();
   const { showToast } = useToast();
@@ -27,6 +28,8 @@ export default function LeadCaptureForm({
   });
 
   const [phoneError, setPhoneError] = useState('');
+  const [nameError, setNameError] = useState('');
+  const [consentAccepted, setConsentAccepted] = useState(false);
   const [loading, setLoading] = useState(false);
 
   // Sync selection prop if passed
@@ -73,8 +76,16 @@ export default function LeadCaptureForm({
     setFormData((prev) => ({ ...prev, interest: defaultInterest }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+
+    const trimmedName = formData.name.trim();
+    if (trimmedName.length < 2) {
+      setNameError('กรุณาระบุชื่อ-นามสกุลอย่างน้อย 2 ตัวอักษร');
+      showToast('กรุณาระบุชื่อ-นามสกุลอย่างน้อย 2 ตัวอักษร', 'warning');
+      return;
+    }
+    setNameError('');
 
     // 1. ตรวจสอบเบอร์โทรศัพท์ (9-10 หลัก)
     if (!validPhone(formData.phone)) {
@@ -83,27 +94,43 @@ export default function LeadCaptureForm({
       return;
     }
 
+    if (!consentAccepted) {
+      showToast('กรุณาติ๊กยินยอมให้ทีมงานติดต่อกลับตามนโยบาย PDPA ก่อนส่งคำขอ', 'warning');
+      return;
+    }
+
     setLoading(true);
+    try {
+      const cleanPhone = normalizePhone(formData.phone);
+      const newLead = await addLead({
+        name: trimmedName,
+        phone: cleanPhone,
+        interest: formData.interest,
+        preferredTime: formData.preferredTime,
+        notes: formData.notes.trim(),
+        selection: selectedItem,
+      });
 
-    const cleanPhone = normalizePhone(formData.phone);
-    const newLead = addLead({
-      name: formData.name.trim(),
-      phone: cleanPhone,
-      interest: formData.interest,
-      preferredTime: formData.preferredTime,
-      notes: formData.notes.trim(),
-      selection: selectedItem,
-    });
-
-    setTimeout(() => {
-      setLoading(false);
-      showToast('ส่งคำขอรับคำปรึกษาแล้ว', 'success');
-      navigate(
-        `${ROUTES.THANK_YOU}?leadId=${encodeURIComponent(newLead.id)}&interest=${encodeURIComponent(
-          formData.interest
-        )}&name=${encodeURIComponent(formData.name)}&phone=${encodeURIComponent(cleanPhone)}`
+      showToast('ส่งคำขอรับคำปรึกษาเรียบร้อยแล้ว', 'success');
+      if (typeof onSuccess === 'function') {
+        onSuccess(newLead);
+      }
+      navigate(ROUTES.THANK_YOU, {
+        state: {
+          leadId: newLead?.id || '',
+          interest: formData.interest,
+          name: trimmedName,
+          phone: cleanPhone,
+        },
+      });
+    } catch (err) {
+      showToast(
+        err?.response?.data?.error || 'ไม่สามารถส่งคำขอได้ในขณะนี้ กรุณาลองใหม่อีกครั้ง',
+        'error'
       );
-    }, 300);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -175,9 +202,19 @@ export default function LeadCaptureForm({
                 required
                 placeholder="เช่น สมชาย ใจดี"
                 value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="input input-bordered w-full rounded-xl bg-base-100 focus:input-primary text-base"
+                onChange={(e) => {
+                  setFormData({ ...formData, name: e.target.value });
+                  if (nameError) setNameError('');
+                }}
+                className={`input input-bordered w-full rounded-xl bg-base-100 focus:input-primary text-base ${
+                  nameError ? 'input-error' : ''
+                }`}
               />
+              {nameError && (
+                <span className="text-[11px] text-error font-medium mt-1">
+                  {nameError}
+                </span>
+              )}
             </div>
 
             {/* Phone */}
@@ -284,6 +321,20 @@ export default function LeadCaptureForm({
               className="textarea textarea-bordered w-full rounded-xl bg-base-100 focus:textarea-primary text-base"
             ></textarea>
           </div>
+
+          {/* PDPA Consent */}
+          <label className="flex items-start gap-2.5 p-3 rounded-xl bg-base-200/50 border border-base-300/60 cursor-pointer text-xs text-base-content/80 leading-relaxed">
+            <input
+              type="checkbox"
+              checked={consentAccepted}
+              onChange={(e) => setConsentAccepted(e.target.checked)}
+              className="checkbox checkbox-primary checkbox-sm mt-0.5 shrink-0"
+              required
+            />
+            <span>
+              ข้าพเจ้ายินยอมให้ <strong>Living Wealth 365</strong> จัดเก็บและใช้ข้อมูลติดต่อข้างต้นเพื่อติดต่อกลับและให้คำปรึกษาตามวัตถุประสงค์นี้เท่านั้น ตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล (PDPA)
+            </span>
+          </label>
 
           {/* Submit Button */}
           <div className="pt-2">

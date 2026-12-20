@@ -29,13 +29,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap"
       rel="stylesheet"
     />
 
-    <!-- 🛡️ Early Bootstrap: Theme Sync, React DOM Safety Patch & Google Translate Init -->
+    <!-- 🛡️ Early Bootstrap: Theme Sync & React DOM Safety Patch (Google Translate loads on-demand when EN is toggled) -->
     <script src="/init.js"></script>
-    <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async defer></script>
   </head>
   <body>
     <div id="google_translate_element" style="display:none;"></div>
@@ -53,11 +52,15 @@
         transition: opacity .45s ease, visibility .45s ease;
       }
       html[data-theme="zen-dark"] #lw-splash { --bg: #101820; --ink: #8AB8FF; --muted: #93A3B8; --track: #26333F; }
-      #lw-splash .lw-dark, html[data-theme="zen-dark"] #lw-splash .lw-light { display: none; }
-      html[data-theme="zen-dark"] #lw-splash .lw-dark { display: block; }
       #lw-splash.is-done { opacity: 0; visibility: hidden; }
       #lw-splash .lw-mark { position: relative; width: 132px; height: 132px; display: grid; place-items: center; }
-      #lw-splash .lw-mark img { width: 84px; height: 84px; object-fit: contain; border-radius: 22px; }
+      #lw-splash .lw-mark .lw-logo {
+        width: 84px; height: 84px; border-radius: 22px;
+        background: url('/logo-icon-light.webp') center / contain no-repeat;
+      }
+      html[data-theme="zen-dark"] #lw-splash .lw-mark .lw-logo {
+        background-image: url('/logo-icon-dark.webp');
+      }
       #lw-splash svg { position: absolute; inset: 0; animation: lw-spin 2.4s linear infinite; }
       #lw-splash .lw-word { text-align: center; line-height: 1.15; }
       #lw-splash .lw-word b { display: block; color: var(--ink); font-size: 22px; font-weight: 800; letter-spacing: -.01em; }
@@ -76,8 +79,7 @@
           <circle cx="66" cy="66" r="60" fill="none" stroke="var(--track)" stroke-width="2" />
           <circle cx="66" cy="66" r="60" fill="none" stroke="var(--gold)" stroke-width="3" stroke-linecap="round" stroke-dasharray="90 287" />
         </svg>
-        <img class="lw-light" src="/logo-icon-light.png" alt="" />
-        <img class="lw-dark" src="/logo-icon-dark.png" alt="" />
+        <div class="lw-logo" aria-hidden="true"></div>
       </div>
       <div class="lw-word">
         <b>Living Wealth 365</b>

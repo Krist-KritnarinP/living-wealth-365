@@ -8,7 +8,7 @@ export const productsRouter = Router();
 
 const isValidMediaUrl = (url) => {
   if (!url) return true;
-  return /^(https?:\/\/|\/)/i.test(url.trim());
+  return /^(https?:\/\/|\/(?!\/))/i.test(url.trim());
 };
 
 const baseProductSchema = z.object({
@@ -115,6 +115,11 @@ productsRouter.get('/', optionalUser, async (req, res) => {
       return res.json({ products: enriched });
     }
 
+    if (!req.user) {
+      res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+    } else {
+      res.setHeader('Cache-Control', 'private, no-store');
+    }
     res.json({ products });
   } catch (error) {
     console.error('[Get Products Error]:', error);
@@ -132,6 +137,11 @@ productsRouter.get('/:id', optionalUser, async (req, res) => {
     const product = await prisma.product.findUnique({ where: { id } });
     if (!product || (!product.isActive && req.user?.role !== 'ADMIN')) {
       return res.status(404).json({ error: 'ไม่พบสินค้าที่ต้องการ' });
+    }
+    if (!req.user) {
+      res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+    } else {
+      res.setHeader('Cache-Control', 'private, no-store');
     }
     res.json({ product });
   } catch (error) {

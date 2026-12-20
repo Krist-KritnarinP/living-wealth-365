@@ -112,10 +112,6 @@ export function parseDeviceInfo(userAgent = '') {
  * ดึง IP ของผู้ร้องขออย่างปลอดภัย (รองรับ Reverse Proxy Render/Cloudflare)
  */
 export function getClientIp(req) {
-  const forwarded = req.headers['x-forwarded-for'];
-  if (typeof forwarded === 'string' && forwarded.length > 0) {
-    return forwarded.split(',')[0].trim();
-  }
   return req.ip || req.socket?.remoteAddress || '';
 }
 
@@ -175,9 +171,7 @@ export async function maybePruneExpiredData(prisma) {
       prisma.authEventLog.deleteMany({ where: { createdAt: { lt: authCutoff } } }),
       prisma.memberVisitLog.deleteMany({ where: { visitedAt: { lt: visitCutoff } } }),
       prisma.refreshToken.deleteMany({
-        where: {
-          OR: [{ expiresAt: { lt: tokenCutoff } }, { revokedAt: { not: null } }],
-        },
+        where: { expiresAt: { lt: tokenCutoff } },
       }),
     ]);
   } catch (err) {

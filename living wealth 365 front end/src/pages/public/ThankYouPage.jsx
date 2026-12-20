@@ -1,19 +1,21 @@
-import { useSearchParams, Link } from 'react-router-dom';
+import { useSearchParams, useLocation, Link } from 'react-router-dom';
 import { CheckCircle2, Clock, ShieldCheck, FileText, Heart, User, Phone } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { ROUTES } from '../../constants/routes';
 
 export default function ThankYouPage() {
   const [searchParams] = useSearchParams();
-  const leadId = searchParams.get('leadId') || 'LEAD-999';
+  const location = useLocation();
+  const navState = location.state || {};
+  const leadId = navState.leadId || searchParams.get('leadId') || 'LW365-REF';
   const { currentUser, leads } = useAuth();
 
-  // ดึงข้อมูล Lead จริงจาก Context หากมี
+  // ดึงข้อมูล Lead จริงจาก Context หรือ Router state (ไม่ดึง PII จาก URL query)
   const currentLead = leads.find((l) => l.id === leadId);
 
-  const interest = currentLead?.interest || searchParams.get('interest') || 'บริการและการวางแผน';
-  const customerName = currentLead?.name || searchParams.get('name') || currentUser?.name || '';
-  const customerPhone = currentLead?.phone || searchParams.get('phone') || '';
+  const interest = currentLead?.interest || navState.interest || searchParams.get('interest') || 'บริการและการวางแผน';
+  const customerName = currentLead?.name || navState.name || currentUser?.name || '';
+  const customerPhone = currentLead?.phone || navState.phone || '';
 
   return (
     <div className="w-full min-h-[75vh] flex items-center justify-center px-4 sm:px-8 py-16">
@@ -26,10 +28,10 @@ export default function ThankYouPage() {
           <CheckCircle2 className="w-10 h-10 sm:w-12 sm:h-12" />
         </div>
 
-        {/* Meta Pixel simulation tag */}
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold">
+        {/* Verified Receipt Badge */}
+        <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold">
           <ShieldCheck className="w-3.5 h-3.5 text-secondary" />
-          <span>Conversion Tracking Pixel: Event 'Lead' Logged (Ref: {leadId})</span>
+          <span>บันทึกคำขอเข้าระบบอย่างปลอดภัยแล้ว (PDPA Encrypted)</span>
         </div>
 
         <div className="space-y-2">

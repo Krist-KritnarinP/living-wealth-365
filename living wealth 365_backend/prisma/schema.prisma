@@ -103,6 +103,7 @@ model User {
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
 
+  @@index([role, deletedAt, createdAt])
   @@map("users")
 }
 
@@ -123,6 +124,9 @@ model Lead {
   createdAt     DateTime   @default(now())
   updatedAt     DateTime   @updatedAt
 
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([createdAt])
   @@map("leads")
 }
 
@@ -158,6 +162,9 @@ model Post {
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
 
+  @@index([published, createdAt])
+  @@index([pillar, published])
+  @@index([seriesName, episodeOrder])
   @@map("posts")
 }
 
@@ -186,6 +193,7 @@ model Product {
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
 
+  @@index([isActive, createdAt])
   @@map("products")
 }
 
@@ -227,6 +235,7 @@ model InsurancePlan {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
+  @@index([isActive, sortOrder, createdAt])
   @@map("insurance_plans")
 }
 
@@ -260,6 +269,7 @@ model Workshop {
   createdAt   DateTime           @default(now())
   updatedAt   DateTime           @updatedAt
 
+  @@index([isActive, sortOrder, createdAt])
   @@map("workshops")
 }
 
@@ -277,6 +287,7 @@ model WorkshopFeedback {
   createdAt  DateTime  @default(now())
   updatedAt  DateTime  @updatedAt
 
+  @@index([workshopId, isApproved, createdAt])
   @@map("workshop_feedbacks")
 }
 
@@ -307,6 +318,9 @@ model RetirementPlanSubmission {
   createdAt       DateTime   @default(now())
   updatedAt       DateTime   @updatedAt
 
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([createdAt])
   @@map("retirement_plan_submissions")
 }
 
@@ -335,6 +349,7 @@ model CartItem {
   updatedAt DateTime @updatedAt
 
   @@unique([userId, productId])
+  @@index([productId])
   @@map("cart_items")
 }
 
@@ -355,6 +370,9 @@ model Order {
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([createdAt])
   @@map("orders")
 }
 
@@ -371,6 +389,8 @@ model OrderItem {
 
   createdAt   DateTime @default(now())
 
+  @@index([orderId])
+  @@index([productId])
   @@map("order_items")
 }
 
@@ -388,6 +408,8 @@ model ActivityLog {
 
   createdAt   DateTime @default(now())
 
+  @@index([actionType, createdAt])
+  @@index([createdAt])
   @@map("activity_logs")
 }
 

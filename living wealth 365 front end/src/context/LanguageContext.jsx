@@ -147,9 +147,25 @@ export const TRANSLATIONS = {
   },
 };
 
+// Lazy-load Google Translate script only when user switches to EN (saves ~250KB+ on default Thai loads)
+function ensureGoogleTranslateScript() {
+  if (typeof document === 'undefined') return;
+  if (document.getElementById('lw-google-translate-script')) return;
+  const script = document.createElement('script');
+  script.id = 'lw-google-translate-script';
+  script.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+  script.async = true;
+  script.defer = true;
+  document.head.appendChild(script);
+}
+
 // Helper to apply Google Translate programmatically
 function triggerGoogleTranslate(targetLang) {
   if (typeof window === 'undefined') return;
+
+  if (targetLang === 'en') {
+    ensureGoogleTranslateScript();
+  }
 
   const hostname = window.location.hostname;
   if (targetLang === 'en') {

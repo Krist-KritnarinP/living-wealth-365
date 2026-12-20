@@ -27,6 +27,7 @@ function SplashReplay() {
       >
         <iframe
           title="Splash preview"
+          sandbox=""
           className="w-full h-full"
           srcDoc={splashDoc(theme)}
         />
@@ -40,6 +41,7 @@ function SplashReplay() {
 
 // Clone the live splash markup from index.html into an isolated frame.
 function splashDoc(theme) {
+  const safeTheme = theme === 'zen-dark' ? 'zen-dark' : 'zen-light';
   const style = [...document.querySelectorAll('style')].find((s) => s.textContent.includes('#lw-splash'));
   const markup = `
     <div id="lw-splash">
@@ -48,13 +50,12 @@ function splashDoc(theme) {
           <circle cx="66" cy="66" r="60" fill="none" stroke="var(--track)" stroke-width="2" />
           <circle cx="66" cy="66" r="60" fill="none" stroke="var(--gold)" stroke-width="3" stroke-linecap="round" stroke-dasharray="90 287" />
         </svg>
-        <img class="lw-light" src="/logo-icon-light.png" alt="" />
-        <img class="lw-dark" src="/logo-icon-dark.png" alt="" />
+        <img src="${safeTheme === 'zen-dark' ? '/logo-icon-dark.webp' : '/logo-icon-light.webp'}" alt="" width="76" height="76" />
       </div>
       <div class="lw-word"><b>Living Wealth 365</b><span>A Life Well Planned. A Life Well Lived.</span></div>
       <div class="lw-bar"><i></i></div>
     </div>`;
-  return `<!doctype html><html data-theme="${theme || 'zen-light'}"><head>
+  return `<!doctype html><html data-theme="${safeTheme}"><head>
     <style>${style ? style.textContent : ''}</style></head><body>${markup}</body></html>`;
 }
 

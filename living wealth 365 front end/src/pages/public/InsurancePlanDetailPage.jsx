@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -20,20 +20,46 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { ROUTES } from '../../constants/routes';
-import { resolveAssetUrl } from '../../api';
+import { insurancePlansApi, resolveAssetUrl } from '../../api';
 import { getPlanInfographic } from '../../utils/insuranceInfographic';
 import LeadCaptureForm from '../../components/forms/LeadCaptureForm';
 
 export default function InsurancePlanDetailPage() {
   const { slug } = useParams();
   const navigate = useNavigate();
-  const { insurancePlans } = useAuth();
+  const { insurancePlans, loading } = useAuth();
   const [showInlinePdf, setShowInlinePdf] = useState(false);
+  const [fetchedPlan, setFetchedPlan] = useState(null);
+  const [fetchingDetail, setFetchingDetail] = useState(false);
 
-  const plan = useMemo(
-    () => insurancePlans.find((p) => p.slug === slug || p.id === slug),
+  const cachedPlan = useMemo(
+    () => insurancePlans.find((p) => p.slug === slug || p.id === slug) || null,
     [insurancePlans, slug]
   );
+
+  useEffect(() => {
+    if (!slug || cachedPlan) return undefined;
+    let cancelled = false;
+    setFetchingDetail(true);
+    insurancePlansApi
+      .getBySlug(slug)
+      .then((data) => {
+        if (!cancelled && data) setFetchedPlan(data);
+      })
+      .catch(() => {
+        if (!cancelled) setFetchedPlan(null);
+      })
+      .finally(() => {
+        if (!cancelled) setFetchingDetail(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [slug, cachedPlan]);
+
+  const plan =
+    cachedPlan ||
+    (fetchedPlan && (fetchedPlan.slug === slug || fetchedPlan.id === slug) ? fetchedPlan : null);
 
   const featuresList = useMemo(() => {
     if (!plan?.features) return [];
@@ -47,6 +73,17 @@ export default function InsurancePlanDetailPage() {
   }, [plan]);
 
   const infographic = useMemo(() => getPlanInfographic(plan), [plan]);
+
+  if (!plan && (loading || fetchingDetail)) {
+    return (
+      <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 py-16">
+        <div className="zen-surface rounded-4xl border border-base-300/60 p-8 animate-pulse space-y-6">
+          <div className="h-8 w-64 rounded-xl bg-base-300/60" />
+          <div className="h-56 w-full rounded-3xl bg-base-300/50" />
+        </div>
+      </div>
+    );
+  }
 
   if (!plan) {
     return (
@@ -125,6 +162,12 @@ export default function InsurancePlanDetailPage() {
       ];
 
   const resolvedPdfUrl = plan.brochureUrl ? resolveAssetUrl(plan.brochureUrl) : null;
+  const isSafeInlinePdf = Boolean(
+    resolvedPdfUrl &&
+      !resolvedPdfUrl.includes('aia.co.th') &&
+      /^(https:\/\/|\/(?!\/))/i.test(resolvedPdfUrl) &&
+      /\.pdf(\?|#|$)/i.test(resolvedPdfUrl)
+  );
 
   return (
     <div className="w-full space-y-12 lg:space-y-16 py-6 sm:py-10">
@@ -452,7 +495,7 @@ export default function InsurancePlanDetailPage() {
                         : 'เปิดอ่าน & ดาวน์โหลดโบรชัวร์ AIA (PDF)'}
                     </span>
                   </a>
-                  {!resolvedPdfUrl.includes('aia.co.th') && (
+                  {isSafeInlinePdf && (
                     <button
                       type="button"
                       onClick={() => setShowInlinePdf((prev) => !prev)}
@@ -465,12 +508,13 @@ export default function InsurancePlanDetailPage() {
                 </div>
               )}
 
-              {resolvedPdfUrl && !resolvedPdfUrl.includes('aia.co.th') && showInlinePdf && (
+              {isSafeInlinePdf && showInlinePdf && (
                 <div className="pt-3">
                   <div className="w-full h-130 rounded-2xl overflow-hidden border border-base-300 bg-base-100">
                     <iframe
                       title={`AIA Brochure - ${plan.name}`}
                       src={resolvedPdfUrl}
+                      referrerPolicy="no-referrer"
                       className="w-full h-full"
                     />
                   </div>

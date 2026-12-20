@@ -1,19 +1,24 @@
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
+import { encrypt } from '../src/lib/crypto.js';
 
 const prisma = new PrismaClient();
 
 async function main() {
+  if (process.env.NODE_ENV === 'production' && process.env.ALLOW_PROD_SEED !== 'true') {
+    throw new Error('Refusing to run seed.js in production environment');
+  }
   console.log('🌱 Starting Living Wealth 365 Comprehensive Database Seeding...');
 
   // 1. Seed Users (Admin, Curators ทีมงาน Living Wealth 365, Customer)
-  const hashedAdminPassword = await bcrypt.hash('Admin1234!', 10);
-  const hashedCustomerPassword = await bcrypt.hash('Customer1234!', 10);
+  const adminRawPw = process.env.SEED_ADMIN_PASSWORD || 'Admin1234!';
+  const customerRawPw = process.env.SEED_CUSTOMER_PASSWORD || 'Customer1234!';
+  const hashedAdminPassword = await bcrypt.hash(adminRawPw, 10);
+  const hashedCustomerPassword = await bcrypt.hash(customerRawPw, 10);
 
   const admin = await prisma.user.upsert({
     where: { username: 'admin_lw' },
     update: {
-      password: hashedAdminPassword,
       role: 'ADMIN',
     },
     create: {
@@ -21,7 +26,7 @@ async function main() {
       email: 'admin@livingwealth365.com',
       password: hashedAdminPassword,
       name: 'กฤษณรินทร์ (System Administrator)',
-      phone: '081-999-8888',
+      phone: encrypt('081-999-8888'),
       role: 'ADMIN',
     },
   });
@@ -31,7 +36,6 @@ async function main() {
     update: {
       name: 'ทีมงาน Living Wealth 365 (นักวางแผนชีวิตและการเงิน)',
       email: 'admin-a@livingwealth365.com',
-      password: hashedAdminPassword,
       role: 'ADMIN',
     },
     create: {
@@ -39,7 +43,7 @@ async function main() {
       email: 'admin-a@livingwealth365.com',
       password: hashedAdminPassword,
       name: 'ทีมงาน Living Wealth 365 (นักวางแผนชีวิตและการเงิน)',
-      phone: '082-111-2222',
+      phone: encrypt('082-111-2222'),
       role: 'ADMIN',
     },
   });
@@ -49,7 +53,6 @@ async function main() {
     update: {
       name: 'ทีมงาน Living Wealth 365 (ผู้คัดสรรพลังงานธรรมชาติและวิถีชีวิต)',
       email: 'admin-b@livingwealth365.com',
-      password: hashedAdminPassword,
       role: 'ADMIN',
     },
     create: {
@@ -57,7 +60,7 @@ async function main() {
       email: 'admin-b@livingwealth365.com',
       password: hashedAdminPassword,
       name: 'ทีมงาน Living Wealth 365 (ผู้คัดสรรพลังงานธรรมชาติและวิถีชีวิต)',
-      phone: '083-333-4444',
+      phone: encrypt('083-333-4444'),
       role: 'ADMIN',
     },
   });

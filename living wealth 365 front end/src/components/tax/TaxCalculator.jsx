@@ -270,7 +270,11 @@ export default function TaxCalculator({ hideHeader = false }) {
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => setChildrenCount(Math.max(0, childrenCount - 1))}
+                    onClick={() => {
+                      const next = Math.max(0, childrenCount - 1);
+                      setChildrenCount(next);
+                      if (next === 0) setChildrenBorn2018Count(0);
+                    }}
                     className="btn btn-xs btn-circle btn-ghost border border-base-300 font-bold"
                   >
                     -
@@ -309,8 +313,10 @@ export default function TaxCalculator({ hideHeader = false }) {
                   </span>
                   <button
                     type="button"
+                    disabled={childrenCount === 0}
                     onClick={() => setChildrenBorn2018Count(childrenBorn2018Count + 1)}
-                    className="btn btn-xs btn-circle btn-primary font-bold text-white"
+                    className="btn btn-xs btn-circle btn-primary font-bold text-white disabled:opacity-40"
+                    title={childrenCount === 0 ? 'กรุณาระบุบุตรคนแรกก่อน' : undefined}
                   >
                     +
                   </button>
@@ -544,13 +550,13 @@ export default function TaxCalculator({ hideHeader = false }) {
             {/* Total Tax Display Hero */}
             <div className="p-6 rounded-2xl bg-primary text-white shadow-lg space-y-2 relative overflow-hidden">
               <div className="text-xs font-medium text-white/80">ภาษีเงินได้บุคคลธรรมดาสุทธิ:</div>
-              <div className="text-3xl sm:text-4xl font-black text-secondary tracking-tight">
+              <div className="text-3xl sm:text-4xl font-black text-amber-300 tracking-tight">
                 ฿{formatNumber(taxResult.taxPayable)}{' '}
-                <span className="text-sm font-normal text-white/70">บาท/ปี</span>
+                <span className="text-sm font-normal text-white/80">บาท/ปี</span>
               </div>
-              <div className="pt-2 flex items-center justify-between text-xs text-white/80 border-t border-white/10">
+              <div className="pt-2 flex items-center justify-between text-xs text-white/85 border-t border-white/15">
                 <span>ฐานภาษีสูงสุด (Marginal Rate):</span>
-                <span className="font-bold text-secondary text-sm">
+                <span className="font-bold text-amber-300 text-sm">
                   {taxResult.marginalTaxRate}%
                 </span>
               </div>
@@ -692,8 +698,10 @@ export default function TaxCalculator({ hideHeader = false }) {
 
             <LeadCaptureForm
               defaultInterest="วางแผนภาษีและลดหย่อนภาษีบุคคลธรรมดา"
+              defaultNotes={`[ผลคำนวณภาษี 2569–2570] เงินได้รวม ฿${formatNumber(taxResult.annualIncome)} | เงินได้สุทธิ ฿${formatNumber(taxResult.netTaxableIncome)} | ภาษีที่ต้องชำระ ฿${formatNumber(taxResult.taxPayable)} (ฐานภาษี ${taxResult.marginalTaxRate}%)${taxResult.taxSavingsOpportunity.potentialSavings > 0 ? ` | โอกาสประหยัดภาษีเพิ่ม ฿${formatNumber(taxResult.taxSavingsOpportunity.potentialSavings)}` : ''}`}
               title=""
               subtitle="กรอกชื่อและเบอร์โทรศัพท์ เพื่อให้ที่ปรึกษาจัดทำตารางเปรียบเทียบแผนภาษีส่งให้ทาง LINE หรือติดต่อกลับ"
+              onSuccess={() => setShowConsultModal(false)}
             />
           </div>
           <div

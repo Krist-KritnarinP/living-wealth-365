@@ -570,19 +570,17 @@ dialog::backdrop {
   overscroll-behavior: contain;
 }
 
-/* ✨ Global Public Editorial Warp-Dissolve Scroll Choreography (GPU Compositor Only) */
+/* ✨ Global Public Editorial Warp-Dissolve Scroll Choreography (Pure GPU Compositor: transform + opacity only) */
 @media screen and (prefers-reduced-motion: no-preference) {
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     @keyframes editorial-warp-in {
       from {
         opacity: 0;
-        transform: translate3d(0, 76px, 0) scale(0.92);
-        filter: blur(9px);
+        transform: translate3d(0, 64px, 0) scale(0.94);
       }
       to {
         opacity: 1;
         transform: translate3d(0, 0, 0) scale(1);
-        filter: blur(0px);
       }
     }
 
@@ -590,12 +588,10 @@ dialog::backdrop {
       from {
         opacity: 1;
         transform: translate3d(0, 0, 0) scale(1);
-        filter: blur(0px);
       }
       to {
         opacity: 0;
-        transform: translate3d(0, -56px, 0) scale(0.9);
-        filter: blur(9px);
+        transform: translate3d(0, -48px, 0) scale(0.93);
       }
     }
 
@@ -604,12 +600,10 @@ dialog::backdrop {
       10% {
         opacity: 1;
         transform: translate3d(0, 0, 0) scale(1);
-        filter: blur(0px);
       }
       100% {
         opacity: 0;
-        transform: translate3d(0, -64px, 0) scale(0.9);
-        filter: blur(10px);
+        transform: translate3d(0, -56px, 0) scale(0.93);
       }
     }
 
@@ -639,21 +633,17 @@ dialog::backdrop {
   /* Graceful fallback for browsers without CSS Scroll-Driven Animations */
   [data-scroll-fallback='pending'] {
     opacity: 0;
-    transform: translate3d(0, 56px, 0) scale(0.94);
-    filter: blur(6px);
+    transform: translate3d(0, 48px, 0) scale(0.95);
     transition:
-      opacity 600ms cubic-bezier(0.22, 1, 0.36, 1),
-      transform 600ms cubic-bezier(0.22, 1, 0.36, 1),
-      filter 600ms cubic-bezier(0.22, 1, 0.36, 1);
+      opacity 550ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 550ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   [data-scroll-fallback='visible'] {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
-    filter: blur(0px);
     transition:
-      opacity 600ms cubic-bezier(0.22, 1, 0.36, 1),
-      transform 600ms cubic-bezier(0.22, 1, 0.36, 1),
-      filter 600ms cubic-bezier(0.22, 1, 0.36, 1);
+      opacity 550ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 550ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 

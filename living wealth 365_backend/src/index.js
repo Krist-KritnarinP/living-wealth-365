@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import dotenv from 'dotenv';
 import cookieParser from 'cookie-parser';
+import rateLimit from 'express-rate-limit';
 
 import path from 'path';
 import fs from 'fs';
@@ -48,11 +49,12 @@ app.use(
     crossOriginResourcePolicy: { policy: 'cross-origin' },
   })
 );
+const isProd = process.env.NODE_ENV === 'production';
 const allowedOrigins = new Set([
   'https://livingwealth365.com',
   'https://www.livingwealth365.com',
   'https://livingwealth365.vercel.app',
-  'http://localhost:5173',
+  ...(!isProd ? ['http://localhost:5173'] : []),
   ...(process.env.CORS_ORIGIN
     ? process.env.CORS_ORIGIN.split(',').map((o) => o.trim()).filter(Boolean)
     : []),
@@ -73,12 +75,50 @@ app.use(
 );
 app.use(cookieParser());
 app.use(express.json({ limit: '1mb' }));
-app.use(express.text({ type: 'text/plain', limit: '64kb' }));
-app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 app.use(morgan('dev'));
 
-// 📂 Static File Serving (Uploads: Images & PDFs)
-app.use('/uploads', express.static(uploadsDir));
+// 🛡️ CSRF Defense-in-Depth for SameSite=None Cookie-Authenticated Mutations
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+app.use('/api', (req, res, next) => {
+  if (SAFE_METHODS.has(req.method)) return next();
+  const hasAuthCookie = Boolean(req.cookies?.lw365_access || req.cookies?.lw365_refresh);
+  if (!hasAuthCookie) return next();
+
+  const origin = req.headers.origin;
+  const secFetchSite = req.headers['sec-fetch-site'];
+  if (origin && !allowedOrigins.has(origin)) {
+    return res.status(403).json({ error: 'Cross-site request blocked by CSRF policy' });
+  }
+  if (!origin && secFetchSite === 'cross-site') {
+    return res.status(403).json({ error: 'Cross-site request blocked by CSRF policy' });
+  }
+  return next();
+});
+
+// 🛡️ Baseline Global API Rate Limiter (250 req / 15 min per IP)
+app.use(
+  '/api',
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 250,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error: 'มีการร้องขอมากเกินไป กรุณารอสักครู่แล้วลองใหม่' },
+  })
+);
+
+// 📂 Static File Serving (Uploads fallback — force attachment on PDF/non-images to prevent Stored XSS)
+app.use(
+  '/uploads',
+  express.static(uploadsDir, {
+    setHeaders: (res, filePath) => {
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      if (!/\.(jpe?g|png|webp|gif)$/i.test(filePath)) {
+        res.setHeader('Content-Disposition', 'attachment');
+      }
+    },
+  })
+);
 
 // 🚀 API Routes
 app.use('/api/health', healthRouter);
@@ -95,7 +135,7 @@ app.use('/api/site-config', siteConfigRouter);
 app.use('/api/cart', cartRouter);
 app.use('/api/orders', ordersRouter);
 app.use('/api/activity-logs', activityLogsRouter);
-app.use('/api/analytics', analyticsRouter);
+app.use('/api/analytics', express.text({ type: 'text/plain', limit: '64kb' }), analyticsRouter);
 app.use('/api/admin/insights', adminInsightsRouter);
 app.use('/api/personality', personalityRouter);
 

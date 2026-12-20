@@ -19,9 +19,16 @@ export default function JournalPage() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedPillar, setSelectedPillar] = useState(searchParams.get('pillar') || 'ALL');
+  const selectedPillar = searchParams.get('pillar') || 'ALL';
   const [selectedType, setSelectedType] = useState('ALL');
   const selectedSeries = searchParams.get('series') || 'ALL';
+
+  const handleSelectPillar = (pillar) => {
+    const next = new URLSearchParams(searchParams);
+    if (pillar === 'ALL') next.delete('pillar');
+    else next.set('pillar', pillar);
+    setSearchParams(next, { replace: true });
+  };
 
   const seriesList = [...new Set(posts.filter((p) => p.published && p.seriesName).map((p) => p.seriesName))];
 
@@ -101,35 +108,6 @@ export default function JournalPage() {
             />
           </div>
         </div>
-        {/* Series Filter Rail (Publishing Guide V1.0 §01/§04) */}
-        {seriesList.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            <span className="text-xs sm:text-sm font-bold text-base-content/75 whitespace-nowrap shrink-0">
-              ซีรีส์บทความ:
-            </span>
-            <button
-              type="button"
-              onClick={() => handleSelectSeries('ALL')}
-              className={`btn btn-xs rounded-full font-bold ${
-                selectedSeries === 'ALL' ? 'btn-primary' : 'btn-ghost border border-base-300/60'
-              }`}
-            >
-              ทุกบทความ
-            </button>
-            {seriesList.map((series) => (
-              <button
-                key={series}
-                type="button"
-                onClick={() => handleSelectSeries(series)}
-                className={`btn btn-xs rounded-full font-bold ${
-                  selectedSeries === series ? 'btn-secondary' : 'btn-ghost border border-base-300/60'
-                }`}
-              >
-                {series}
-              </button>
-            ))}
-          </div>
-        )}
       </section>
 
       {/* 2. DUAL SINGLE-ROW GLIDING FILTER RAILS (PILLARS & TYPES) */}
@@ -143,7 +121,7 @@ export default function JournalPage() {
             <SlidingGlassTabs
               tabs={pillars}
               activeId={selectedPillar}
-              onChange={setSelectedPillar}
+              onChange={handleSelectPillar}
               ariaLabel="กรองบทความตามเสาหลัก"
             />
           </div>
@@ -207,10 +185,9 @@ export default function JournalPage() {
             <p className="text-sm zen-muted">ลองปรับเปลี่ยนคำค้นหา หรือเลือกดูทุกหมวดหมู่</p>
             <button
               onClick={() => {
-                setSelectedPillar('ALL');
                 setSelectedType('ALL');
-                handleSelectSeries('ALL');
                 setSearchTerm('');
+                setSearchParams({}, { replace: true });
               }}
               className="btn btn-secondary btn-sm rounded-xl font-bold"
             >
@@ -267,35 +244,6 @@ export default function JournalPage() {
                   </span>
                 </div>
               </Link>
-            ))}
-          </div>
-        )}
-        {/* Series Filter Rail (Publishing Guide V1.0 §01/§04) */}
-        {seriesList.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            <span className="text-xs sm:text-sm font-bold text-base-content/75 whitespace-nowrap shrink-0">
-              ซีรีส์บทความ:
-            </span>
-            <button
-              type="button"
-              onClick={() => handleSelectSeries('ALL')}
-              className={`btn btn-xs rounded-full font-bold ${
-                selectedSeries === 'ALL' ? 'btn-primary' : 'btn-ghost border border-base-300/60'
-              }`}
-            >
-              ทุกบทความ
-            </button>
-            {seriesList.map((series) => (
-              <button
-                key={series}
-                type="button"
-                onClick={() => handleSelectSeries(series)}
-                className={`btn btn-xs rounded-full font-bold ${
-                  selectedSeries === series ? 'btn-secondary' : 'btn-ghost border border-base-300/60'
-                }`}
-              >
-                {series}
-              </button>
             ))}
           </div>
         )}

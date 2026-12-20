@@ -10,7 +10,7 @@ import PageHeroSection from '../../components/common/PageHeroSection';
 
 export default function LifePage() {
   const { posts } = useAuth();
-  const lifePosts = posts.filter((p) => p.pillar === 'LIFE' || p.category?.includes('ชีวิต'));
+  const lifePosts = posts.filter((p) => p.published && (p.pillar === 'LIFE' || p.category?.includes('ชีวิต')));
 
   return (
     <div className="w-full space-y-16 lg:space-y-24 py-8">

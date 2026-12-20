@@ -13,6 +13,10 @@ export default function FramedImage({
   className = 'w-full h-full',
   fallback = DEFAULT_FALLBACK,
   style = {},
+  loading = 'lazy',
+  decoding = 'async',
+  fetchPriority,
+  ...rest
 }) {
   const cleanSrc = stripImageFrame(src);
   const frameStyle = getImageFrameStyle(src);
@@ -21,6 +25,9 @@ export default function FramedImage({
     <img
       src={resolveAssetUrl(cleanSrc, fallback)}
       alt={alt}
+      loading={loading}
+      decoding={decoding}
+      fetchPriority={fetchPriority}
       className={className}
       style={{ ...frameStyle, ...style }}
       onError={(e) => {
@@ -28,6 +35,7 @@ export default function FramedImage({
           e.currentTarget.src = fallback;
         }
       }}
+      {...rest}
     />
   );
 }

@@ -3,11 +3,13 @@ import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { authenticateUser, requireAdmin, optionalUser } from '../middleware/auth.js';
 
+import { deleteR2Urls } from '../lib/r2.js';
+
 export const insurancePlansRouter = Router();
 
 const isValidMediaUrl = (url) => {
   if (!url) return true;
-  return /^(https?:\/\/|\/)/i.test(url.trim());
+  return /^(https?:\/\/|\/(?!\/))/i.test(url.trim());
 };
 
 const createInsurancePlanSchema = z.object({
@@ -50,6 +52,11 @@ insurancePlansRouter.get('/', optionalUser, async (req, res) => {
       orderBy: [{ sortOrder: 'asc' }, { createdAt: 'desc' }],
     });
 
+    if (!req.user) {
+      res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+    } else {
+      res.setHeader('Cache-Control', 'private, no-store');
+    }
     res.json({ plans });
   } catch (error) {
     console.error('[Get Insurance Plans Error]:', error);
@@ -78,6 +85,11 @@ insurancePlansRouter.get('/:slug', optionalUser, async (req, res) => {
       return res.status(403).json({ error: 'แผนประกันนี้ยังไม่เปิดให้บริการ' });
     }
 
+    if (!req.user) {
+      res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+    } else {
+      res.setHeader('Cache-Control', 'private, no-store');
+    }
     res.json({ plan });
   } catch (error) {
     console.error('[Get Insurance Plan Detail Error]:', error);
@@ -150,12 +162,16 @@ insurancePlansRouter.patch('/:id', authenticateUser, requireAdmin, async (req, r
     }
 
     const data = parsed.data;
-    let planSlug = data.slug;
-    if (planSlug) {
-      planSlug = planSlug.toLowerCase().replace(/[^a-z0-9ก-๙]+/g, '-').replace(/^-|-$/g, '');
-      const existing = await prisma.insurancePlan.findUnique({ where: { slug: planSlug } });
-      if (existing && existing.id !== id) {
-        planSlug = `${planSlug}-${Date.now().toString().slice(-4)}`;
+    let planSlug;
+    if (typeof data.slug === 'string' && data.slug.trim().length > 0) {
+      planSlug = data.slug.trim().toLowerCase().replace(/[^a-z0-9ก-๙]+/g, '-').replace(/^-|-$/g, '');
+      if (planSlug) {
+        const existing = await prisma.insurancePlan.findUnique({ where: { slug: planSlug } });
+        if (existing && existing.id !== id) {
+          planSlug = `${planSlug}-${Date.now().toString().slice(-4)}`;
+        }
+      } else {
+        planSlug = undefined;
       }
     }
 
@@ -201,7 +217,8 @@ insurancePlansRouter.patch('/:id', authenticateUser, requireAdmin, async (req, r
 insurancePlansRouter.delete('/:id', authenticateUser, requireAdmin, async (req, res) => {
   try {
     const { id } = req.params;
-    await prisma.insurancePlan.delete({ where: { id } });
+    const deleted = await prisma.insurancePlan.delete({ where: { id } });
+    await deleteR2Urls([deleted.imageUrl, deleted.brochureUrl]);
     res.json({ message: 'ลบแผนประกันเรียบร้อยแล้ว' });
   } catch (error) {
     console.error('[Delete Insurance Plan Error]:', error);

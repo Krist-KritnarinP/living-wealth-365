@@ -34,7 +34,11 @@ export function mergeJsonCounters(target, source) {
 }
 
 export function escapeCsvCell(val) {
-  const s = String(val ?? "");
+  let s = String(val ?? "");
+  // Neutralize spreadsheet formula injection (=, +, -, @, tab, CR)
+  if (/^[=+\-@\t\r]/.test(s)) {
+    s = `'${s}`;
+  }
   if (s.includes(",") || s.includes('"') || s.includes("\n")) {
     return `"${s.replace(/"/g, '""')}"`;
   }

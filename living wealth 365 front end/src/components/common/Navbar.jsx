@@ -143,7 +143,7 @@ export default function Navbar() {
           hiddenForUser: !retirementToolEnabled,
         },
         {
-          label: language === 'th' ? 'คำนวณภาษี 2568' : 'Tax Calculator 2025',
+          label: language === 'th' ? 'คำนวณภาษี 2569' : 'Tax Calculator 2026',
           desc: language === 'th' ? 'ประเมินฐานภาษีบุคคลธรรมดาและสิทธิลดหย่อนประจำปี' : 'Personal income tax & deduction estimator',
           path: ROUTES.TAX,
           icon: Calculator,

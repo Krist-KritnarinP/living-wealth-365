@@ -35,6 +35,16 @@ const toSlug = (text) =>
 
 const ensureArray = (val) => (Array.isArray(val) ? val : []);
 
+const isValidMediaUrl = (url) => {
+  if (!url) return true;
+  return typeof url === 'string' && /^(https?:\/\/|\/(?!\/))/i.test(url.trim());
+};
+
+const sanitizeSlides = (slides) =>
+  ensureArray(slides)
+    .map((s) => (typeof s === 'string' ? s.trim() : ''))
+    .filter((s) => s && isValidMediaUrl(s));
+
 /**
  * 1. GET /api/workshops
  * ดึงรายการเวิร์กชอปทั้งหมด (Public เห็นเฉพาะที่ isActive: true, Admin เห็นทั้งหมด)
@@ -63,6 +73,11 @@ workshopsRouter.get('/', optionalUser, async (req, res) => {
         ? workshops.filter((w) => ensureArray(w.audiences).includes(String(audience).toUpperCase()))
         : workshops;
 
+    if (!req.user) {
+      res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+    } else {
+      res.setHeader('Cache-Control', 'private, no-store');
+    }
     res.json({ workshops: filtered });
   } catch (error) {
     console.error('[Get Workshops Error]:', error);
@@ -92,6 +107,11 @@ workshopsRouter.get('/feedbacks', optionalUser, async (req, res) => {
       orderBy: { createdAt: 'desc' },
     });
 
+    if (!req.user) {
+      res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+    } else {
+      res.setHeader('Cache-Control', 'private, no-store');
+    }
     res.json({ feedbacks });
   } catch (error) {
     console.error('[Get Workshop Feedbacks Error]:', error);
@@ -215,6 +235,11 @@ workshopsRouter.get('/:slug', optionalUser, async (req, res) => {
       return res.status(403).json({ error: 'หลักสูตรนี้ยังไม่เปิดเผยแพร่' });
     }
 
+    if (!req.user) {
+      res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+    } else {
+      res.setHeader('Cache-Control', 'private, no-store');
+    }
     res.json({ workshop });
   } catch (error) {
     console.error('[Get Workshop Detail Error]:', error);
@@ -255,6 +280,9 @@ workshopsRouter.post('/', authenticateUser, requireAdmin, async (req, res) => {
     if (!title || !String(title).trim()) {
       return res.status(400).json({ error: 'กรุณาระบุชื่อหลักสูตรเวิร์กชอป' });
     }
+    if (imageUrl && !isValidMediaUrl(String(imageUrl))) {
+      return res.status(400).json({ error: 'URL รูปภาพไม่ถูกต้อง (ต้องขึ้นต้นด้วย http://, https:// หรือ /)' });
+    }
 
     const normalizedTrack = String(track).toUpperCase();
     const workshop = await prisma.workshop.create({
@@ -277,7 +305,7 @@ workshopsRouter.post('/', authenticateUser, requireAdmin, async (req, res) => {
         agenda: ensureArray(agenda),
         takeaways: takeaways ? String(takeaways).trim() : null,
         credits: ensureArray(credits),
-        slides: ensureArray(slides),
+        slides: sanitizeSlides(slides),
         isActive: Boolean(isActive),
         sortOrder: Number.isFinite(Number(sortOrder)) ? parseInt(sortOrder, 10) : 0,
       },
@@ -319,7 +347,13 @@ workshopsRouter.patch('/:id', authenticateUser, requireAdmin, async (req, res) =
     if (body.groupSize !== undefined) data.groupSize = String(body.groupSize).trim();
     if (body.format !== undefined) data.format = String(body.format).trim();
     if (body.facilitator !== undefined) data.facilitator = String(body.facilitator).trim();
-    if (body.imageUrl !== undefined) data.imageUrl = body.imageUrl ? String(body.imageUrl).trim() : null;
+    if (body.imageUrl !== undefined) {
+      const nextImg = body.imageUrl ? String(body.imageUrl).trim() : null;
+      if (nextImg && !isValidMediaUrl(nextImg)) {
+        return res.status(400).json({ error: 'URL รูปภาพไม่ถูกต้อง (ต้องขึ้นต้นด้วย http://, https:// หรือ /)' });
+      }
+      data.imageUrl = nextImg;
+    }
     if (body.painPoints !== undefined) data.painPoints = ensureArray(body.painPoints);
     if (body.whatAndHow !== undefined) data.whatAndHow = ensureArray(body.whatAndHow);
     if (body.outcomes !== undefined) data.outcomes = ensureArray(body.outcomes);
@@ -327,7 +361,7 @@ workshopsRouter.patch('/:id', authenticateUser, requireAdmin, async (req, res) =
     if (body.agenda !== undefined) data.agenda = ensureArray(body.agenda);
     if (body.takeaways !== undefined) data.takeaways = body.takeaways ? String(body.takeaways).trim() : null;
     if (body.credits !== undefined) data.credits = ensureArray(body.credits);
-    if (body.slides !== undefined) data.slides = ensureArray(body.slides);
+    if (body.slides !== undefined) data.slides = sanitizeSlides(body.slides);
     if (body.isActive !== undefined) data.isActive = Boolean(body.isActive);
     if (body.sortOrder !== undefined) data.sortOrder = parseInt(body.sortOrder, 10) || 0;
 

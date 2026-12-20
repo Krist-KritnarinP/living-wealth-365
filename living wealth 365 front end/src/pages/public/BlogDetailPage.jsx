@@ -1,10 +1,11 @@
+import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Clock, User, Share2, Layers } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { ROUTES } from '../../constants/routes';
 import { getPostTypeLabel } from '../../constants/blogMeta';
-import { resolveAssetUrl } from '../../api';
+import { postsApi, resolveAssetUrl } from '../../api';
 import { stripImageFrame } from '../../utils/imageFrame';
 import {
   SERIES_TAGLINE,
@@ -38,8 +39,37 @@ export default function BlogDetailPage() {
   const { posts, loading } = useAuth();
   const { showToast } = useToast();
 
-  const post = posts.find((p) => p.slug === slug) || null;
-  if (!post && loading) return <ArticleDetailSkeleton />;
+  const cachedPost = posts.find((p) => p.slug === slug) || null;
+  const [fullPost, setFullPost] = useState(null);
+  const [fetchingDetail, setFetchingDetail] = useState(false);
+
+  const hasCachedContent = Boolean(cachedPost?.content);
+  const activeFullPost = fullPost && fullPost.slug === slug ? fullPost : null;
+
+  useEffect(() => {
+    if (!slug || hasCachedContent) return undefined;
+    let cancelled = false;
+    setFetchingDetail(true);
+    postsApi
+      .getBySlug(slug)
+      .then((data) => {
+        if (!cancelled && data) setFullPost(data);
+      })
+      .catch(() => {
+        if (!cancelled) setFullPost(null);
+      })
+      .finally(() => {
+        if (!cancelled) setFetchingDetail(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [slug, hasCachedContent]);
+
+  const post = activeFullPost || cachedPost;
+  if ((!post && (loading || fetchingDetail)) || (post && !post.content && fetchingDetail)) {
+    return <ArticleDetailSkeleton />;
+  }
 
   if (!post) {
     return (
@@ -163,6 +193,9 @@ export default function BlogDetailPage() {
               'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=1200&auto=format&fit=crop&q=80'
             )}
             alt={post.imageAlt || post.title}
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
             className="w-full max-h-195 object-contain"
             onError={(e) => {
               e.currentTarget.src =
@@ -317,9 +350,9 @@ export default function BlogDetailPage() {
             <button
               onClick={() => {
                 if (navigator.share) {
-                  navigator.share({ title: post.title, url: window.location.href });
+                  navigator.share({ title: post.title, url: window.location.href }).catch(() => {});
                 } else {
-                  navigator.clipboard.writeText(window.location.href);
+                  navigator.clipboard?.writeText(window.location.href).catch(() => {});
                   showToast('คัดลอกลิงก์บทความเรียบร้อยแล้ว', 'success');
                 }
               }}

@@ -2,16 +2,27 @@ import crypto from 'crypto';
 
 const PREFIX = 'enc:v1:';
 
+function deriveKey(rawKey) {
+  if (typeof rawKey === 'string' && rawKey.length === 64 && /^[0-9a-fA-F]+$/.test(rawKey)) {
+    return Buffer.from(rawKey, 'hex');
+  }
+  return crypto.createHash('sha256').update(String(rawKey)).digest();
+}
+
 function getEncryptionKey() {
   const configuredKey = process.env.ENCRYPTION_KEY || process.env.JWT_SECRET;
   if (!configuredKey && process.env.NODE_ENV === 'production') {
     throw new Error('[Security Error] ENCRYPTION_KEY or JWT_SECRET is required in production');
   }
-  const envKey = configuredKey || 'lw365-default-secret-dev-key-32b!';
-  if (typeof envKey === 'string' && envKey.length === 64 && /^[0-9a-fA-F]+$/.test(envKey)) {
-    return Buffer.from(envKey, 'hex');
+  return deriveKey(configuredKey || 'lw365-default-secret-dev-key-32b!');
+}
+
+function getDecryptionKeys() {
+  const keys = [getEncryptionKey()];
+  if (process.env.LEGACY_ENCRYPTION_KEY) {
+    keys.push(deriveKey(process.env.LEGACY_ENCRYPTION_KEY));
   }
-  return crypto.createHash('sha256').update(String(envKey)).digest();
+  return keys;
 }
 
 /**
@@ -36,7 +47,7 @@ export function encrypt(text) {
     return `${PREFIX}${iv.toString('hex')}:${authTag.toString('hex')}:${encrypted}`;
   } catch (err) {
     console.error('[Encryption Error]:', err.message);
-    return str;
+    throw err;
   }
 }
 
@@ -56,16 +67,22 @@ export function decrypt(text) {
     if (parts.length !== 3) return str;
 
     const [ivHex, authTagHex, cipherHex] = parts;
-    const key = getEncryptionKey();
     const iv = Buffer.from(ivHex, 'hex');
     const authTag = Buffer.from(authTagHex, 'hex');
 
-    const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv);
-    decipher.setAuthTag(authTag);
-
-    let decrypted = decipher.update(cipherHex, 'hex', 'utf8');
-    decrypted += decipher.final('utf8');
-    return decrypted;
+    let lastErr = null;
+    for (const key of getDecryptionKeys()) {
+      try {
+        const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv);
+        decipher.setAuthTag(authTag);
+        let decrypted = decipher.update(cipherHex, 'hex', 'utf8');
+        decrypted += decipher.final('utf8');
+        return decrypted;
+      } catch (err) {
+        lastErr = err;
+      }
+    }
+    throw lastErr || new Error('Decryption failed');
   } catch (err) {
     console.warn('[Decryption Warning]: ไม่สามารถถอดรหัสข้อมูลได้ (อาจเป็นข้อมูลที่ถูกแก้ไขหรือ Key ไม่ตรงกัน):', err.message);
     return str;

@@ -17,7 +17,9 @@ import PageHeroSection from '../../components/common/PageHeroSection';
 export default function InnerLifePage() {
   const { posts } = useAuth();
   const innerPosts = posts.filter(
-    (p) => p.pillar === 'INNER_LIFE' || p.category?.includes('โลกภายใน') || p.category?.includes('สมาธิ')
+    (p) =>
+      p.published &&
+      (p.pillar === 'INNER_LIFE' || p.category?.includes('โลกภายใน') || p.category?.includes('สมาธิ'))
   );
 
   // Mindfulness Timer State (Seconds)
@@ -26,16 +28,18 @@ export default function InnerLifePage() {
   const [isTimerRunning, setIsTimerRunning] = useState(false);
 
   useEffect(() => {
-    let interval = null;
-    if (isTimerRunning && secondsRemaining > 0) {
-      interval = setInterval(() => {
-        setSecondsRemaining((prev) => prev - 1);
-      }, 1000);
-    } else if (secondsRemaining === 0) {
-      setIsTimerRunning(false);
-    }
+    if (!isTimerRunning) return undefined;
+    const interval = setInterval(() => {
+      setSecondsRemaining((prev) => {
+        if (prev <= 1) {
+          setIsTimerRunning(false);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
     return () => clearInterval(interval);
-  }, [isTimerRunning, secondsRemaining]);
+  }, [isTimerRunning]);
 
   const selectDuration = (sec) => {
     setIsTimerRunning(false);
@@ -107,7 +111,7 @@ export default function InnerLifePage() {
                 <ArrowRight className="w-4 h-4" />
               </a>
               <Link
-                to="/journal?filter=inner"
+                to="/journal?pillar=INNER_LIFE"
                 className="btn btn-secondary btn-outline btn-md rounded-2xl font-bold px-6 gap-2"
               >
                 <span>อ่านบันทึกโลกภายใน</span>

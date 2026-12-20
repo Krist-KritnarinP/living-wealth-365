@@ -8,14 +8,14 @@ export default function BrandLogo({
   const { theme } = useAuth();
   const isDark = theme === 'zen-dark';
 
-  // Choose appropriate logo asset based on theme and collapsed state
+  // Choose appropriate WebP logo asset based on theme and collapsed state
   const logoSrc = collapsed
     ? isDark
-      ? '/logo-icon-dark.png'
-      : '/logo-icon-light.png'
+      ? '/logo-icon-dark.webp'
+      : '/logo-icon-light.webp'
     : isDark
-    ? '/logo-dark.png'
-    : '/logo-light.png';
+    ? '/logo-dark.webp'
+    : '/logo-light.webp';
 
   // Size mappings
   let sizeClasses = 'h-9 w-auto';
@@ -31,10 +31,16 @@ export default function BrandLogo({
     <img
       src={logoSrc}
       alt="Living Wealth 365 Logo"
+      width={collapsed ? 168 : 360}
+      height={collapsed ? 168 : 130}
+      decoding="async"
       className={`${sizeClasses} object-contain transition-all duration-300 ${className}`}
       onError={(e) => {
-        // Fallback to light logo if anything fails
-        e.target.src = '/logo-light.png';
+        // Fallback to PNG if WebP fails on legacy browser
+        if (!e.currentTarget.dataset.fallback) {
+          e.currentTarget.dataset.fallback = '1';
+          e.currentTarget.src = collapsed ? '/logo-icon-light.png' : '/logo-light.png';
+        }
       }}
     />
   );

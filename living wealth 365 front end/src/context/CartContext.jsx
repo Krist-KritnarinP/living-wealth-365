@@ -61,6 +61,7 @@ export function CartProvider({ children }) {
   const [isSyncingCart, setIsSyncingCart] = useState(false);
 
   const cartItemsRef = useRef(cartItems);
+  const prevUserIdRef = useRef(userId);
   useEffect(() => {
     cartItemsRef.current = cartItems;
   }, [cartItems]);
@@ -71,10 +72,13 @@ export function CartProvider({ children }) {
 
     if (!userId) {
       setCartItems(readGuestCart());
+      prevUserIdRef.current = null;
       return () => {
         active = false;
       };
     }
+
+    prevUserIdRef.current = userId;
 
     const syncUserCart = async () => {
       setIsSyncingCart(true);
@@ -106,9 +110,9 @@ export function CartProvider({ children }) {
     };
   }, [userId]);
 
-  // Persist guest cart to localStorage only when logged out
+  // Persist guest cart to localStorage only when already logged out (avoid writing previous user's items on logout transition)
   useEffect(() => {
-    if (!userId) {
+    if (!userId && prevUserIdRef.current === null) {
       writeGuestCart(cartItems);
     }
   }, [cartItems, userId]);

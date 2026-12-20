@@ -183,11 +183,12 @@ authRouter.post('/register', authLimiter, async (req, res) => {
  */
 authRouter.post('/login', authLimiter, async (req, res) => {
   try {
-    const { identifier, email, username, password } = req.body;
-    const loginKey = (identifier || email || username || '').trim().toLowerCase();
+    const { identifier, email, username, password } = req.body ?? {};
+    const rawId = identifier ?? email ?? username ?? '';
+    const loginKey = typeof rawId === 'string' ? rawId.trim().toLowerCase() : '';
 
-    if (!loginKey || !password) {
-      return res.status(400).json({ error: 'กรุณากรอก Username/อีเมล และรหัสผ่าน' });
+    if (!loginKey || loginKey.length > 200 || typeof password !== 'string' || !password || password.length > 128) {
+      return res.status(400).json({ error: 'กรุณากรอก Username/อีเมล และรหัสผ่านให้ถูกต้อง' });
     }
 
     const user = await prisma.user.findFirst({
@@ -220,16 +221,22 @@ authRouter.post('/login', authLimiter, async (req, res) => {
 
     const isPasswordValid = await bcrypt.compare(password, user.password);
     if (!isPasswordValid) {
-      const nextFailCount = (user.failedLoginCount || 0) + 1;
-      const shouldLock = nextFailCount >= MAX_FAILED_ATTEMPTS;
-
-      await prisma.user.update({
+      const bumped = await prisma.user.update({
         where: { id: user.id },
-        data: {
-          failedLoginCount: shouldLock ? 0 : nextFailCount,
-          lockedUntil: shouldLock ? new Date(now.getTime() + LOCKOUT_MINUTES * 60 * 1000) : null,
-        },
+        data: { failedLoginCount: { increment: 1 } },
+        select: { failedLoginCount: true },
       });
+      const shouldLock = bumped.failedLoginCount >= MAX_FAILED_ATTEMPTS;
+
+      if (shouldLock) {
+        await prisma.user.update({
+          where: { id: user.id },
+          data: {
+            failedLoginCount: 0,
+            lockedUntil: new Date(now.getTime() + LOCKOUT_MINUTES * 60 * 1000),
+          },
+        });
+      }
 
       await recordAuthEvent(req, {
         userId: user.id,
@@ -309,8 +316,19 @@ authRouter.post('/refresh', authLimiter, async (req, res) => {
       return res.status(401).json({ error: 'เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่' });
     }
 
-    // หมุน Refresh Token ใหม่ (Revoke ตัวเก่า + ออกตัวใหม่)
-    await prisma.refreshToken.update({ where: { id: stored.id }, data: { revokedAt: new Date() } });
+    // หมุน Refresh Token ใหม่แบบ Atomic (ป้องกัน race condition จากการยิง /refresh พร้อมกัน)
+    const claimed = await prisma.refreshToken.updateMany({
+      where: { id: stored.id, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+    if (claimed.count === 0) {
+      await prisma.refreshToken.updateMany({
+        where: { userId: stored.userId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+      clearAuthCookies(res);
+      return res.status(401).json({ error: 'เซสชันไม่ถูกต้อง กรุณาเข้าสู่ระบบใหม่' });
+    }
     const { accessToken } = await issueSessionTokens(res, stored.user);
 
     return res.json({
@@ -531,9 +549,30 @@ authRouter.delete('/me', authenticateUser, sensitiveActionLimiter, async (req, r
     await prisma.$transaction([
       prisma.memberVisitLog.deleteMany({ where: { userId: fullUser.id } }),
       prisma.personalityAssessment.deleteMany({ where: { userId: fullUser.id } }),
+      prisma.retirementPlanSubmission.deleteMany({ where: { userId: fullUser.id } }),
       prisma.cartItem.deleteMany({ where: { userId: fullUser.id } }),
       prisma.wishlist.deleteMany({ where: { userId: fullUser.id } }),
       prisma.refreshToken.deleteMany({ where: { userId: fullUser.id } }),
+      prisma.lead.updateMany({
+        where: { userId: fullUser.id },
+        data: {
+          name: 'ผู้ใช้ที่ขอลบบัญชี',
+          phone: '',
+          notes: null,
+        },
+      }),
+      prisma.order.updateMany({
+        where: { userId: fullUser.id },
+        data: {
+          customerName: 'ผู้ใช้ที่ขอลบบัญชี',
+          customerPhone: '',
+          notes: null,
+        },
+      }),
+      prisma.authEventLog.updateMany({
+        where: { userId: fullUser.id },
+        data: { identifier: `deleted_${shortId}` },
+      }),
       prisma.user.update({
         where: { id: fullUser.id },
         data: {

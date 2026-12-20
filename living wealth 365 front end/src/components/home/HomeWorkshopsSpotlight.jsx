@@ -32,10 +32,15 @@ function getWorkshopCover(ws) {
 
 export default function HomeWorkshopsSpotlight({ workshopsEnabled, isAdmin }) {
   const [workshops, setWorkshops] = useState([]);
+  const [loadingWorkshops, setLoadingWorkshops] = useState(true);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
+    if (!workshopsEnabled && !isAdmin) {
+      setLoadingWorkshops(false);
+      return undefined;
+    }
     let active = true;
     const loadWorkshops = async () => {
       try {
@@ -47,13 +52,15 @@ export default function HomeWorkshopsSpotlight({ workshopsEnabled, isAdmin }) {
         setWorkshops(list);
       } catch {
         if (active) setWorkshops([]);
+      } finally {
+        if (active) setLoadingWorkshops(false);
       }
     };
     loadWorkshops();
     return () => {
       active = false;
     };
-  }, []);
+  }, [workshopsEnabled, isAdmin]);
 
   const total = workshops.length;
   const safeIndex = total > 0 ? activeIndex % total : 0;
@@ -159,27 +166,28 @@ export default function HomeWorkshopsSpotlight({ workshopsEnabled, isAdmin }) {
                   : 'ดูหลักสูตรเวิร์กชอปทั้งหมด'
               }
             >
-              {/* Image viewport: always scales full workshop image to fit cleanly inside the frame */}
-              <div className="relative aspect-[4/3] w-full overflow-hidden bg-base-200/70 flex items-center justify-center">
-                <FramedImage
-                  key={`bg-${activeWs?.id || activeWs?.slug || safeIndex}`}
-                  src={coverUrl}
-                  alt=""
-                  aria-hidden="true"
-                  className="absolute inset-0 w-full h-full scale-110 blur-xl opacity-25 pointer-events-none"
-                  style={{ objectFit: 'cover' }}
-                />
-                <FramedImage
-                  key={activeWs?.id || activeWs?.slug || safeIndex}
-                  src={coverUrl}
-                  alt={activeWs?.title || 'บรรยากาศเวิร์กชอป Living Wealth 365'}
-                  className="relative z-10 max-w-full max-h-full w-full h-full p-2 animate-fade-in"
-                  style={{ objectFit: 'contain', transform: 'none' }}
-                />
+              {/* Image viewport: fixed aspect-4/3 skeleton while loading to eliminate CLS & Unsplash flash */}
+              <div className="relative aspect-[4/3] w-full overflow-hidden bg-linear-to-br from-primary/6 via-base-200/70 to-secondary/8 flex items-center justify-center">
+                {loadingWorkshops ? (
+                  <div className="w-full h-full lw-skel" aria-hidden="true" />
+                ) : (
+                  <FramedImage
+                    key={activeWs?.id || activeWs?.slug || safeIndex}
+                    src={coverUrl}
+                    alt={activeWs?.title || 'บรรยากาศเวิร์กชอป Living Wealth 365'}
+                    className="relative z-10 max-w-full max-h-full w-full h-full p-2 animate-fade-in"
+                    style={{ objectFit: 'contain', transform: 'none' }}
+                  />
+                )}
               </div>
 
               {/* Clean info footer below image (never covers poster text) */}
-              {activeWs && (
+              {loadingWorkshops ? (
+                <div className="p-3.5 sm:p-4 bg-base-100/95 border-t border-base-300/50 space-y-2">
+                  <div className="h-4 w-1/3 rounded-full lw-skel" />
+                  <div className="h-5 w-3/4 rounded-lg lw-skel" />
+                </div>
+              ) : activeWs ? (
                 <div className="p-3.5 sm:p-4 bg-base-100/95 border-t border-base-300/50 space-y-1.5">
                   <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
                     {activeWs.trackLabel && (
@@ -204,7 +212,7 @@ export default function HomeWorkshopsSpotlight({ workshopsEnabled, isAdmin }) {
                     </span>
                   </div>
                 </div>
-              )}
+              ) : null}
             </Link>
 
             {/* Prev / Next Controls */}

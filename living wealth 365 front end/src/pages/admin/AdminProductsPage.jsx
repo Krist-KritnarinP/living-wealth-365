@@ -131,16 +131,21 @@ export default function AdminProductsPage() {
     setQuickFrameOpen(true);
   };
 
-  const handleSaveQuickFrame = (framedUrl) => {
+  const handleSaveQuickFrame = async (framedUrl) => {
     if (!quickFrameTarget) return;
-    updateProduct(quickFrameTarget.id, { imageUrl: framedUrl });
-    logActivity({
-      actionType: 'UPDATE',
-      entityType: 'PRODUCT',
-      targetTitle: quickFrameTarget.name,
-      details: 'ปรับแต่งเฟรมและจุดโฟกัสภาพสินค้าแบบด่วน',
-    });
-    showToast(`อัปเดตเฟรมภาพสินค้า "${quickFrameTarget.name}" สำเร็จ`, 'success');
+    try {
+      await updateProduct(quickFrameTarget.id, { imageUrl: framedUrl });
+      logActivity({
+        actionType: 'UPDATE',
+        entityType: 'PRODUCT',
+        targetTitle: quickFrameTarget.name,
+        details: 'ปรับแต่งเฟรมและจุดโฟกัสภาพสินค้าแบบด่วน',
+      });
+      showToast(`อัปเดตเฟรมภาพสินค้า "${quickFrameTarget.name}" สำเร็จ`, 'success');
+      await refreshInventoryAndOrders();
+    } catch (err) {
+      showToast(extractApiError(err, 'ไม่สามารถอัปเดตเฟรมภาพสินค้าได้'), 'error');
+    }
   };
 
   // 🔐 Step 1: Trigger Security PIN BEFORE Toggling Active
@@ -233,12 +238,16 @@ export default function AdminProductsPage() {
       setFormErrors({});
       setFormData({
         name: '',
-        category: 'ดึงดูดทรัพย์ & โชคลาภ',
+        category: 'อำนาจ & ความมั่งคั่ง',
         price: '1,990',
+        stock: 10,
+        stoneType: '',
+        aspect: 'SCIENCE',
+        chakra: '',
+        mineralFormula: '',
         description: '',
         imageUrl: '',
-        dayMatch: 'ทุกวันเกิด',
-        element: 'ธาตุทอง',
+        dayOfWeek: 'วันพฤหัสบดี, วันจันทร์',
       });
       setEditingProduct(null);
       setModalOpen(false);
@@ -275,6 +284,7 @@ export default function AdminProductsPage() {
         );
         setSecurityModalOpen(false);
         setPendingTarget(null);
+        await refreshInventoryAndOrders();
       } catch (err) {
         showToast(extractApiError(err, 'ไม่สามารถเปลี่ยนสถานะสินค้าได้'), 'error');
       }
@@ -317,6 +327,7 @@ export default function AdminProductsPage() {
         showToast(t('deleteSuccess'), 'info');
         setSecurityModalOpen(false);
         setPendingTarget(null);
+        await refreshInventoryAndOrders();
       } catch (err) {
         showToast(extractApiError(err, 'ไม่สามารถลบสินค้าได้ กรุณาลองใหม่อีกครั้ง'), 'error');
       }

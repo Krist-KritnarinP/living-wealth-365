@@ -176,6 +176,8 @@ export default function HomePage() {
                   <FramedImage
                     src={heroImageUrl}
                     alt="Living Wealth 365"
+                    loading="eager"
+                    fetchPriority="high"
                     className="w-full h-full block"
                   />
                 </div>

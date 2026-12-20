@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   Brain,
   Zap,
@@ -64,6 +64,9 @@ export default function PersonalityAssessmentSection() {
   const [report, setReport] = useState(null);
   const [isSaved, setIsSaved] = useState(false);
   const [saving, setSaving] = useState(false);
+  const restoredPendingRef = useRef(false);
+  const advanceTimerRef = useRef(null);
+  const isAdvancingRef = useRef(false);
 
   // Saved cross-device history for logged-in members
   const [history, setHistory] = useState([]);
@@ -92,10 +95,18 @@ export default function PersonalityAssessmentSection() {
     fetchHistory();
   }, [fetchHistory]);
 
-  // ถ้า Guest ทำผลค้างไว้แล้วเพิ่งไปล็อกอินกลับมา ให้เปิด Report เดิมพร้อมปุ่มบันทึกทันที
   useEffect(() => {
+    return () => {
+      if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
+    };
+  }, []);
+
+  // ถ้า Guest ทำผลค้างไว้แล้วเพิ่งไปล็อกอินกลับมา ให้เปิด Report เดิมพร้อมปุ่มบันทึกทันที (ทำเพียงครั้งเดียวตอน mount/login)
+  useEffect(() => {
+    if (restoredPendingRef.current || !currentUser?.id) return;
     const pending = readJsonStorage(sessionStorage, LAST_RESULT_KEY);
-    if (pending && currentUser?.id && stage === 'INTRO' && !report) {
+    if (pending && stage === 'INTRO' && !report) {
+      restoredPendingRef.current = true;
       const rebuilt = buildPersonalityReport(pending);
       setReport(rebuilt);
       setMode(pending.mode || 'FAST');
@@ -122,6 +133,13 @@ export default function PersonalityAssessmentSection() {
   };
 
   const startAssessment = (selectedMode) => {
+    if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
+    isAdvancingRef.current = false;
+    try {
+      sessionStorage.removeItem(LAST_RESULT_KEY);
+    } catch {
+      // Ignore
+    }
     setMode(selectedMode);
     setAnswers({});
     setCurrentIndex(0);
@@ -166,13 +184,19 @@ export default function PersonalityAssessmentSection() {
   };
 
   const handleSelectOption = (value) => {
-    if (!currentQuestion) return;
+    if (!currentQuestion || isAdvancingRef.current) return;
+    isAdvancingRef.current = true;
+    if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
+
     const nextAnswers = { ...answers, [currentQuestion.id]: value };
     setAnswers(nextAnswers);
 
     const nextIdx = currentIndex + 1;
     if (nextIdx >= questions.length) {
-      setTimeout(() => finishAssessment(mode, nextAnswers), 180);
+      advanceTimerRef.current = setTimeout(() => {
+        isAdvancingRef.current = false;
+        finishAssessment(mode, nextAnswers);
+      }, 180);
       return;
     }
 
@@ -182,7 +206,8 @@ export default function PersonalityAssessmentSection() {
     if (mode === 'DEEP') {
       const milestone = CHAPTER_MILESTONES.find((m) => m.afterIndex === nextIdx);
       if (milestone) {
-        setTimeout(() => {
+        advanceTimerRef.current = setTimeout(() => {
+          isAdvancingRef.current = false;
           setCurrentIndex(nextIdx);
           setActiveMilestone(milestone);
           setStage('MILESTONE');
@@ -192,7 +217,8 @@ export default function PersonalityAssessmentSection() {
     }
 
     // Smooth auto-advance after 200ms
-    setTimeout(() => {
+    advanceTimerRef.current = setTimeout(() => {
+      isAdvancingRef.current = false;
       setCurrentIndex(nextIdx);
     }, 200);
   };
@@ -541,6 +567,8 @@ export default function PersonalityAssessmentSection() {
               <button
                 type="button"
                 onClick={() => {
+                  if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
+                  isAdvancingRef.current = false;
                   if (currentIndex === 0) setStage('INTRO');
                   else setCurrentIndex((i) => Math.max(0, i - 1));
                 }}
@@ -610,6 +638,11 @@ export default function PersonalityAssessmentSection() {
             onSaveToAccount={handleSaveToAccount}
             onStartDeepMode={() => startAssessment('DEEP')}
             onRetake={() => {
+              try {
+                sessionStorage.removeItem(LAST_RESULT_KEY);
+              } catch {
+                // Ignore
+              }
               setReport(null);
               setStage('INTRO');
             }}

@@ -281,7 +281,7 @@ export default function HomeEditorialOfferings({
                   <span className="text-xs sm:text-sm text-base-content/75 font-normal">รถ บ้าน เดินทาง &amp; ธุรกิจ</span>
                 </li>
                 <li className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                  <span>วางแผนลดหย่อนภาษี 2568</span>
+                  <span>วางแผนลดหย่อนภาษี 2569</span>
                   <span className="text-xs sm:text-sm text-base-content/75 font-normal">จัดสรรสิทธิอย่างคุ้มค่า</span>
                 </li>
               </ul>

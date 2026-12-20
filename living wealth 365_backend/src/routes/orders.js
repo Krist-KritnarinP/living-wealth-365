@@ -1,7 +1,9 @@
 import { Router } from 'express';
+import crypto from 'crypto';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { authenticateUser, requireAdmin, optionalUser } from '../middleware/auth.js';
+import { leadLimiter } from '../middleware/rateLimiter.js';
 import { encrypt, decrypt } from '../lib/crypto.js';
 import { getBangkokDateKey } from '../lib/security.js';
 
@@ -29,7 +31,7 @@ const updateStatusSchema = z.object({
 
 function generateOrderCode() {
   const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-  const randPart = Math.random().toString(36).slice(2, 6).toUpperCase();
+  const randPart = crypto.randomBytes(3).toString('hex').toUpperCase();
   return `LW365-${datePart}-${randPart}`;
 }
 
@@ -52,7 +54,7 @@ const HOLDS_STOCK = new Set(['RESERVED', 'SOLD']);
  * 1. POST /api/orders
  * สร้างคำสั่งซื้อ/การจองสินค้า (ตัดสต็อกแบบ Atomic transaction + ล้างตะกร้าอัตโนมัติ)
  */
-ordersRouter.post('/', optionalUser, async (req, res) => {
+ordersRouter.post('/', leadLimiter, optionalUser, async (req, res) => {
   try {
     const parsed = createOrderSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -210,11 +212,29 @@ ordersRouter.patch('/:id/status', authenticateUser, requireAdmin, async (req, re
         throw Object.assign(new Error('ไม่พบคำสั่งซื้อที่ต้องการ'), { statusCode: 404 });
       }
 
+      if (existing.status === nextStatus && notes === undefined) {
+        return existing;
+      }
+
+      // Optimistic lock on current status so concurrent CANCELLED/RETURNED clicks cannot double-restock
+      const claimed = await tx.order.updateMany({
+        where: { id, status: existing.status },
+        data: {
+          status: nextStatus,
+          ...(notes !== undefined ? { notes: notes ? encrypt(notes) : null } : {}),
+        },
+      });
+      if (claimed.count === 0) {
+        throw Object.assign(
+          new Error('สถานะคำสั่งซื้อนี้เพิ่งถูกเปลี่ยนแปลง กรุณารีเฟรชและลองใหม่อีกครั้ง'),
+          { statusCode: 409 }
+        );
+      }
+
       const wasHolding = HOLDS_STOCK.has(existing.status);
       const willHold = HOLDS_STOCK.has(nextStatus);
 
       if (wasHolding && !willHold) {
-        // Restock items on CANCELLED or RETURNED
         for (const item of existing.items) {
           if (!item.productId) continue;
           await tx.product.updateMany({
@@ -223,7 +243,6 @@ ordersRouter.patch('/:id/status', authenticateUser, requireAdmin, async (req, re
           });
         }
       } else if (!wasHolding && willHold) {
-        // Re-deduct stock if reviving a CANCELLED/RETURNED order
         for (const item of existing.items) {
           if (!item.productId) continue;
           const deducted = await tx.product.updateMany({
@@ -239,12 +258,8 @@ ordersRouter.patch('/:id/status', authenticateUser, requireAdmin, async (req, re
         }
       }
 
-      return tx.order.update({
+      return tx.order.findUnique({
         where: { id },
-        data: {
-          status: nextStatus,
-          ...(notes !== undefined ? { notes: notes ? encrypt(notes) : null } : {}),
-        },
         include: {
           items: true,
           user: { select: { id: true, name: true, email: true } },

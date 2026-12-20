@@ -43,9 +43,9 @@ export default function PdpaConsentGate({ open, currentMode, onSelectMode, onClo
       aria-labelledby="pdpa-consent-title"
       aria-describedby="pdpa-consent-desc"
       onClose={handleDialogClose}
-      className="m-auto w-[calc(100vw-1.5rem)] max-w-2xl rounded-3xl p-0 bg-transparent text-base-content backdrop:bg-neutral/60 backdrop:backdrop-blur-xs open:animate-fade-in"
+      className="m-auto w-[calc(100vw-1.5rem)] max-w-2xl max-h-[90vh] rounded-3xl p-0 bg-transparent text-base-content backdrop:bg-neutral/60 backdrop:backdrop-blur-xs open:animate-fade-in"
     >
-      <div className="zen-surface bg-base-100 rounded-3xl border border-base-300/70 overflow-hidden shadow-2xl">
+      <div className="zen-surface bg-base-100 rounded-3xl border border-base-300/70 max-h-[90vh] overflow-y-auto shadow-2xl">
         {/* Header */}
         <div className="bg-[#023E8D] dark:bg-[#0D2444] text-white px-6 py-5 sm:px-8 sm:py-6 flex items-start gap-4 border-b border-white/10">
           <div className="w-12 h-12 rounded-2xl bg-secondary/20 border border-secondary/40 text-secondary flex items-center justify-center shrink-0">

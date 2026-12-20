@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { optionalUser, authenticateUser, requireAdmin } from '../middleware/auth.js';
 import { leadLimiter } from '../middleware/rateLimiter.js';
@@ -8,6 +9,30 @@ import { getBangkokDateKey } from '../lib/security.js';
 export const leadsRouter = Router();
 
 const LEAD_PII_FIELDS = ['phone', 'notes'];
+const VALID_LEAD_STATUSES = ['NEW', 'CONTACTED', 'CLOSED', 'CANCELLED'];
+
+const createLeadSchema = z.object({
+  name: z.string().trim().min(2, 'กรุณาระบุชื่ออย่างน้อย 2 ตัวอักษร').max(120),
+  phone: z
+    .string()
+    .trim()
+    .min(9, 'กรุณากรอกเบอร์โทรศัพท์ที่ถูกต้อง (9–15 หลัก)')
+    .max(25)
+    .refine((v) => v.replace(/\D/g, '').length >= 9, 'กรุณากรอกเบอร์โทรศัพท์อย่างน้อย 9 หลัก'),
+  interest: z.string().trim().min(1, 'กรุณาระบุหัวข้อหรือบริการที่สนใจ').max(200),
+  preferredTime: z.string().trim().max(120).nullable().optional(),
+  notes: z.string().trim().max(2000).nullable().optional(),
+});
+
+const updateLeadSchema = z.object({
+  status: z
+    .string()
+    .trim()
+    .transform((v) => v.toUpperCase())
+    .refine((v) => VALID_LEAD_STATUSES.includes(v), 'สถานะคำขอไม่ถูกต้อง')
+    .optional(),
+  notes: z.string().max(4000).nullable().optional(),
+});
 
 /**
  * 1. POST /api/leads
@@ -15,19 +40,19 @@ const LEAD_PII_FIELDS = ['phone', 'notes'];
  */
 leadsRouter.post('/', leadLimiter, optionalUser, async (req, res) => {
   try {
-    const { name, phone, interest, preferredTime, notes } = req.body;
-
-    if (!name || !phone || !interest) {
-      return res.status(400).json({ error: 'กรุณากรอกชื่อ, เบอร์โทรศัพท์ และบริการที่สนใจ' });
+    const parsed = createLeadSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: parsed.error.issues[0]?.message || 'กรุณากรอกชื่อ, เบอร์โทรศัพท์ และบริการที่สนใจ' });
     }
+    const { name, phone, interest, preferredTime, notes } = parsed.data;
 
     const newLead = await prisma.lead.create({
       data: {
-        name: name.trim(),
-        phone: encrypt(phone.trim()),
-        interest: interest.trim(),
-        preferredTime: preferredTime ? preferredTime.trim() : null,
-        notes: notes ? encrypt(notes.trim()) : null,
+        name,
+        phone: encrypt(phone),
+        interest,
+        preferredTime: preferredTime || null,
+        notes: notes ? encrypt(notes) : null,
         userId: req.user?.id || null,
         status: 'NEW',
       },
@@ -64,7 +89,11 @@ leadsRouter.get('/', authenticateUser, async (req, res) => {
     const { status } = req.query;
 
     if (req.user.role === 'ADMIN') {
-      const whereClause = status ? { status: status.toUpperCase() } : {};
+      const normalizedStatus = status ? String(status).trim().toUpperCase() : '';
+      if (normalizedStatus && !VALID_LEAD_STATUSES.includes(normalizedStatus)) {
+        return res.status(400).json({ error: 'สถานะคำขอไม่ถูกต้อง' });
+      }
+      const whereClause = normalizedStatus ? { status: normalizedStatus } : {};
       const leads = await prisma.lead.findMany({
         where: whereClause,
         orderBy: { createdAt: 'desc' },
@@ -96,12 +125,16 @@ leadsRouter.get('/', authenticateUser, async (req, res) => {
 leadsRouter.patch('/:id', authenticateUser, requireAdmin, async (req, res) => {
   try {
     const { id } = req.params;
-    const { status, notes } = req.body;
+    const parsed = updateLeadSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: parsed.error.issues[0]?.message || 'ข้อมูลอัปเดตไม่ถูกต้อง' });
+    }
+    const { status, notes } = parsed.data;
 
     const updatedLead = await prisma.lead.update({
       where: { id },
       data: {
-        status: status ? status.toUpperCase() : undefined,
+        status,
         notes: notes !== undefined ? (notes ? encrypt(notes) : null) : undefined,
       },
     });

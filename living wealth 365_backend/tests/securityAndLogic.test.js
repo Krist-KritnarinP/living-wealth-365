@@ -1,0 +1,133 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import { z } from 'zod';
+
+// Configure deterministic isolated test keys before importing crypto/r2/jwt modules
+const PRIMARY_TEST_KEY = crypto.randomBytes(32).toString('hex');
+const LEGACY_TEST_KEY = crypto.randomBytes(32).toString('hex');
+process.env.ENCRYPTION_KEY = PRIMARY_TEST_KEY;
+process.env.LEGACY_ENCRYPTION_KEY = LEGACY_TEST_KEY;
+process.env.JWT_SECRET = 'unit-test-jwt-secret-32-chars-minimum-value';
+process.env.R2_PUBLIC_DOMAIN = 'https://pub-test-bucket.r2.dev';
+
+const { encrypt, decrypt } = await import('../src/lib/crypto.js');
+const { signToken, verifyToken } = await import('../src/lib/jwt.js');
+const { errorHandler } = await import('../src/middleware/errorHandler.js');
+const { extractR2Key } = await import('../src/lib/r2.js');
+const { detectMagicMime } = await import('../src/routes/upload.js');
+const { escapeCsvCell } = await import('../src/routes/adminInsights/helpers.js');
+
+test('crypto: AES-256-GCM encrypt/decrypt round-trip', () => {
+  const secret = '0812345678';
+  const cipher = encrypt(secret);
+  assert.ok(cipher.startsWith('enc:v1:'), 'ciphertext should carry version prefix');
+  assert.notEqual(cipher, secret);
+  assert.equal(decrypt(cipher), secret);
+});
+
+test('crypto: decrypt supports LEGACY_ENCRYPTION_KEY fallback for zero-downtime rotation', () => {
+  // Encrypt a payload with the legacy key directly (matching crypto.js hex format)
+  const key = Buffer.from(LEGACY_TEST_KEY, 'hex');
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+  let enc = cipher.update('0891112222', 'utf8', 'hex');
+  enc += cipher.final('hex');
+  const tag = cipher.getAuthTag();
+  const legacyCiphertext = `enc:v1:${iv.toString('hex')}:${tag.toString('hex')}:${enc}`;
+
+  assert.equal(decrypt(legacyCiphertext), '0891112222');
+});
+
+test('crypto: encrypt fails closed in production when keys are missing', () => {
+  const prevEnc = process.env.ENCRYPTION_KEY;
+  const prevJwt = process.env.JWT_SECRET;
+  const prevEnv = process.env.NODE_ENV;
+  delete process.env.ENCRYPTION_KEY;
+  delete process.env.JWT_SECRET;
+  process.env.NODE_ENV = 'production';
+  try {
+    assert.throws(() => encrypt('0812345678'));
+  } finally {
+    process.env.ENCRYPTION_KEY = prevEnc;
+    process.env.JWT_SECRET = prevJwt;
+    process.env.NODE_ENV = prevEnv;
+  }
+});
+
+test('jwt: enforces HS256 and rejects alg=none forged tokens', () => {
+  const token = signToken({ userId: 'u-1', role: 'ADMIN' });
+  const decoded = verifyToken(token);
+  assert.equal(decoded.userId, 'u-1');
+  assert.equal(decoded.role, 'ADMIN');
+
+  const header = Buffer.from(JSON.stringify({ alg: 'none', typ: 'JWT' })).toString('base64url');
+  const payload = Buffer.from(JSON.stringify({ userId: 'u-1', role: 'ADMIN' })).toString('base64url');
+  const forged = `${header}.${payload}.`;
+  assert.throws(() => verifyToken(forged));
+});
+
+test('errorHandler: handles Zod v4 ZodError cleanly without crashing', () => {
+  const schema = z.object({ phone: z.string().min(9, 'เบอร์โทรสั้นเกินไป') });
+  let zodErr;
+  try {
+    schema.parse({ phone: '123' });
+  } catch (e) {
+    zodErr = e;
+  }
+
+  let statusCode = null;
+  let body = null;
+  const mockRes = {
+    status(code) {
+      statusCode = code;
+      return this;
+    },
+    json(payload) {
+      body = payload;
+      return this;
+    },
+  };
+
+  errorHandler(zodErr, {}, mockRes, () => {});
+  assert.equal(statusCode, 400);
+  assert.equal(body.errors[0].path, 'phone');
+  assert.equal(body.errors[0].message, 'เบอร์โทรสั้นเกินไป');
+});
+
+test('r2 extractR2Key: accepts exact configured origin & subfolder keys, rejects spoofed hosts & traversal', () => {
+  assert.equal(
+    extractR2Key('https://pub-test-bucket.r2.dev/retirement-series/LW365_RP_EP01.webp#lwframe=fit:cover;x:50;y:0;zoom:1'),
+    'retirement-series/LW365_RP_EP01.webp'
+  );
+  assert.equal(
+    extractR2Key('https://pub-test-bucket.r2.dev.evil.com/secret.webp'),
+    ''
+  );
+  assert.equal(
+    extractR2Key('retirement-series/../etc/passwd'),
+    ''
+  );
+});
+
+test('upload detectMagicMime: verifies genuine image/PDF signatures and rejects spoofed HTML', () => {
+  const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01]);
+  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d]);
+  const webp = Buffer.from('52494646240000005745425056503820', 'hex');
+  const pdf = Buffer.from('%PDF-1.7\n1 0 obj', 'utf8');
+  const htmlDisguised = Buffer.from('<html><script>alert(1)</script></html>', 'utf8');
+
+  assert.equal(detectMagicMime(jpeg), 'image/jpeg');
+  assert.equal(detectMagicMime(png), 'image/png');
+  assert.equal(detectMagicMime(webp), 'image/webp');
+  assert.equal(detectMagicMime(pdf), 'application/pdf');
+  assert.equal(detectMagicMime(htmlDisguised), null);
+});
+
+test('adminInsights escapeCsvCell: neutralizes Excel formula injection', () => {
+  assert.equal(escapeCsvCell('=CMD("calc")'), '"\'=CMD(""calc"")"');
+  assert.equal(escapeCsvCell('+1+2'), "'+1+2");
+  assert.equal(escapeCsvCell('-SUM(A1:A5)'), "'-SUM(A1:A5)");
+  assert.equal(escapeCsvCell('@HYPERLINK("http://evil")'), '"\'@HYPERLINK(""http://evil"")"');
+  assert.equal(escapeCsvCell('2026-12-20'), '2026-12-20');
+});

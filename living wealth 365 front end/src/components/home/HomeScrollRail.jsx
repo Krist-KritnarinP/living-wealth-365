@@ -30,9 +30,11 @@ export default function HomeScrollRail({ chapters = [] }) {
   const progressBarRef = useRef(null);
   const activeIdxRef = useRef(0);
 
-  // Sync active chapter & smooth GPU progress spine on scroll
+  // Sync active chapter & smooth GPU progress spine on scroll (xl+ desktop only; read-before-write to avoid forced reflow)
   useEffect(() => {
     if (chapters.length === 0) return undefined;
+    const mq = window.matchMedia('(min-width: 1280px)');
+    if (!mq.matches) return undefined;
 
     let rafId = null;
 
@@ -40,14 +42,13 @@ export default function HomeScrollRail({ chapters = [] }) {
       rafId = null;
       const doc = document.documentElement;
       const scrollY = window.scrollY || doc.scrollTop || 0;
-      const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+      const winH = window.innerHeight;
+      const docH = doc.scrollHeight;
+      const maxScroll = Math.max(1, docH - winH);
       const progress = Math.max(0, Math.min(1, scrollY / maxScroll));
 
-      if (progressBarRef.current) {
-        progressBarRef.current.style.transform = `scaleY(${progress.toFixed(4)})`;
-      }
-
-      const pivotY = window.innerHeight * 0.42;
+      // Batch all DOM reads BEFORE any style writes
+      const pivotY = winH * 0.42;
       let nextIdx = 0;
       for (let i = 0; i < chapters.length; i += 1) {
         const el = document.getElementById(chapters[i].id);
@@ -57,8 +58,13 @@ export default function HomeScrollRail({ chapters = [] }) {
         }
       }
 
-      if (scrollY + window.innerHeight >= doc.scrollHeight - 40) {
+      if (scrollY + winH >= docH - 40) {
         nextIdx = chapters.length - 1;
+      }
+
+      // Single GPU-composited write after all reads complete
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleY(${progress.toFixed(4)})`;
       }
 
       if (nextIdx !== activeIdxRef.current) {

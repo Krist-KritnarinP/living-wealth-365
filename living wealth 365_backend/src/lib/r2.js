@@ -56,6 +56,7 @@ export async function uploadToR2({ buffer, filename, mimetype }) {
     Key: filename,
     Body: buffer,
     ContentType: mimetype,
+    CacheControl: 'public, max-age=31536000, immutable',
   });
 
   await r2Client.send(command);
@@ -96,17 +97,20 @@ export function extractR2Key(raw) {
   if (!cleaned) return '';
   let key = cleaned;
   if (/^https?:\/\//i.test(cleaned)) {
-    if (!cleaned.includes('r2.dev') && !cleaned.includes(R2_PUBLIC_DOMAIN)) return '';
     try {
-      key = new URL(cleaned).pathname.replace(/^\/+/, '');
+      const parsed = new URL(cleaned);
+      const allowedOrigin = new URL(R2_PUBLIC_DOMAIN).origin;
+      if (parsed.origin !== allowedOrigin && !parsed.hostname.endsWith('.r2.dev')) return '';
+      key = parsed.pathname.replace(/^\/+/, '');
     } catch {
       return '';
     }
   } else {
     key = cleaned.replace(/^\/+/, '');
   }
-  const safeSegments = key.split('/').filter((seg) => seg && seg !== '.' && seg !== '..');
-  return safeSegments.join('/');
+  const segments = key.split('/').filter(Boolean);
+  if (segments.some((seg) => seg === '.' || seg === '..')) return '';
+  return segments.join('/');
 }
 
 /**
@@ -138,13 +142,18 @@ export async function getR2StorageUsage() {
   }
 
   try {
-    const command = new ListObjectsV2Command({
-      Bucket: R2_BUCKET_NAME,
-      MaxKeys: 1000,
-    });
-
-    const response = await r2Client.send(command);
-    const contents = response.Contents || [];
+    const contents = [];
+    let continuationToken;
+    do {
+      const command = new ListObjectsV2Command({
+        Bucket: R2_BUCKET_NAME,
+        MaxKeys: 1000,
+        ...(continuationToken ? { ContinuationToken: continuationToken } : {}),
+      });
+      const response = await r2Client.send(command);
+      if (Array.isArray(response.Contents)) contents.push(...response.Contents);
+      continuationToken = response.IsTruncated ? response.NextContinuationToken : undefined;
+    } while (continuationToken);
 
     const totalBytes = contents.reduce((sum, item) => sum + (item.Size || 0), 0);
     const objects = contents.map((item) => ({

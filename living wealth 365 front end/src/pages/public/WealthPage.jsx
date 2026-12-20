@@ -102,7 +102,9 @@ export default function WealthPage() {
     { id: 'INVESTMENT_LINKED', label: 'Unit Linked', count: lifePlans.filter((p) => p.category === 'INVESTMENT_LINKED').length },
   ];
 
-  const wealthPosts = posts.filter((p) => p.pillar === 'WEALTH' || p.category?.includes('การเงิน') || p.category?.includes('ภาษี'));
+  const wealthPosts = posts.filter(
+    (p) => p.published && (p.pillar === 'WEALTH' || p.category?.includes('การเงิน') || p.category?.includes('ภาษี'))
+  );
 
   return (
     <div className="w-full space-y-16 lg:space-y-24 py-8">

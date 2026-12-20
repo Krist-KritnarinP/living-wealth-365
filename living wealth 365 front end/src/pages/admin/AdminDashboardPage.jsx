@@ -53,6 +53,7 @@ export default function AdminDashboardPage() {
   const newLeads = leads.filter((l) => l.status === 'NEW').length;
   const contactedLeads = leads.filter((l) => l.status === 'CONTACTED').length;
   const closedLeads = leads.filter((l) => l.status === 'CLOSED').length;
+  const cancelledLeads = leads.filter((l) => l.status === 'CANCELLED').length;
 
   const filteredLeads = leads.filter((l) => {
     const matchesStatus = filterStatus === 'ALL' || l.status === filterStatus;
@@ -68,17 +69,24 @@ export default function AdminDashboardPage() {
     setNoteText(lead.notes || '');
   };
 
-  const handleSaveNote = () => {
-    if (selectedLeadForNote) {
-      updateLeadStatus(selectedLeadForNote.id, undefined, noteText);
+  const handleSaveNote = async () => {
+    if (!selectedLeadForNote) return;
+    try {
+      await updateLeadStatus(selectedLeadForNote.id, undefined, noteText);
       showToast(t('saveSuccess'), 'success');
       setSelectedLeadForNote(null);
+    } catch (err) {
+      showToast(err.response?.data?.error || 'ไม่สามารถบันทึกโน้ตได้ กรุณาลองใหม่', 'error');
     }
   };
 
-  const handleStatusChange = (leadId, newStatus) => {
-    updateLeadStatus(leadId, newStatus);
-    showToast(t('statusUpdated'), 'info');
+  const handleStatusChange = async (leadId, newStatus) => {
+    try {
+      await updateLeadStatus(leadId, newStatus);
+      showToast(t('statusUpdated'), 'info');
+    } catch (err) {
+      showToast(err.response?.data?.error || 'ไม่สามารถเปลี่ยนสถานะได้ กรุณาลองใหม่', 'error');
+    }
   };
 
   const handleDeleteLeadConfirm = async () => {
@@ -216,6 +224,7 @@ export default function AdminDashboardPage() {
                 { id: 'NEW', label: t('statusNew'), count: newLeads },
                 { id: 'CONTACTED', label: t('statusContacted'), count: contactedLeads },
                 { id: 'CLOSED', label: t('statusClosed'), count: closedLeads },
+                { id: 'CANCELLED', label: t('statusCancelled'), count: cancelledLeads },
               ]}
               activeId={filterStatus}
               onChange={setFilterStatus}
@@ -364,7 +373,6 @@ export default function AdminDashboardPage() {
                             type="button"
                             onClick={() => {
                               setSelectedLeadForCall(lead);
-                              setCopiedPhone(false);
                             }}
                             className="btn btn-sm btn-outline btn-primary rounded-xl font-bold gap-1.5 shadow-xs whitespace-nowrap cursor-pointer hover:scale-105 transition-transform"
                             title="คลิกเพื่อเปิดข้อมูลติดต่อและจัดการโทรหาลูกค้า"

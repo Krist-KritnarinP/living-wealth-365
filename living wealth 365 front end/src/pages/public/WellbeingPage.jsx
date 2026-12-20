@@ -16,7 +16,7 @@ export default function WellbeingPage() {
   const personalityEnabled = isFeatureEnabled(content, 'personalityToolEnabled');
 
   const wellbeingPosts = posts.filter(
-    (p) => p.pillar === 'WELLBEING' || p.category?.includes('สุขภาพ') || p.tags?.includes('Longevity')
+    (p) => p.published && (p.pillar === 'WELLBEING' || p.category?.includes('สุขภาพ') || p.tags?.includes('Longevity'))
   );
 
   return (

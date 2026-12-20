@@ -114,7 +114,7 @@ export default function LoginPage() {
         <div className="text-center text-xs text-base-content/70 pt-2 border-t border-base-300">
           ยังไม่มีบัญชีสมาชิก?{' '}
           <Link
-            to={ROUTES.REGISTER}
+            to={redirectUrl ? `${ROUTES.REGISTER}?redirect=${encodeURIComponent(redirectUrl)}` : ROUTES.REGISTER}
             className="font-bold text-primary hover:underline"
           >
             สมัครสมาชิกใหม่

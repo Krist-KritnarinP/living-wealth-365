@@ -236,7 +236,12 @@ export default function AdminWorkshopsPage() {
       if (editingWorkshop) {
         const updated = await workshopsApi.update(editingWorkshop.id, payload);
         setWorkshops((prev) => prev.map((w) => (w.id === updated.id ? updated : w)));
-        logActivity('UPDATE_WORKSHOP', `${isDraft ? 'บันทึกร่าง' : 'แก้ไขและเผยแพร่'}หลักสูตรเวิร์กชอป: ${updated.title}`);
+        logActivity({
+          actionType: 'UPDATE',
+          entityType: 'WORKSHOP',
+          targetTitle: updated.title,
+          details: `${isDraft ? 'บันทึกร่าง' : 'แก้ไขและเผยแพร่'}หลักสูตรเวิร์กชอป: ${updated.title}`,
+        });
         showToast(
           isDraft ? 'บันทึกร่างเวิร์กชอปเรียบร้อยแล้ว' : 'บันทึกและเผยแพร่เวิร์กชอปเรียบร้อยแล้ว',
           'success'
@@ -244,7 +249,12 @@ export default function AdminWorkshopsPage() {
       } else {
         const created = await workshopsApi.create(payload);
         setWorkshops((prev) => [created, ...prev]);
-        logActivity('CREATE_WORKSHOP', `${isDraft ? 'สร้างฉบับร่าง' : 'สร้างและเผยแพร่'}หลักสูตรเวิร์กชอปใหม่: ${created.title}`);
+        logActivity({
+          actionType: 'CREATE',
+          entityType: 'WORKSHOP',
+          targetTitle: created.title,
+          details: `${isDraft ? 'สร้างฉบับร่าง' : 'สร้างและเผยแพร่'}หลักสูตรเวิร์กชอปใหม่: ${created.title}`,
+        });
         showToast(
           isDraft ? 'บันทึกร่างเวิร์กชอปเรียบร้อยแล้ว (ยังไม่แสดงบนหน้าเว็บ)' : 'สร้างและเผยแพร่หลักสูตรเวิร์กชอปใหม่เรียบร้อยแล้ว',
           'success'
@@ -333,7 +343,12 @@ export default function AdminWorkshopsPage() {
         await workshopsApi.delete(item.id);
         setWorkshops((prev) => prev.filter((w) => w.id !== item.id));
         setFeedbacks((prev) => prev.filter((f) => f.workshopId !== item.id));
-        logActivity('DELETE_WORKSHOP', `ลบหลักสูตรเวิร์กชอป: ${item.title}`);
+        logActivity({
+          actionType: 'DELETE',
+          entityType: 'WORKSHOP',
+          targetTitle: item.title,
+          details: `ลบหลักสูตรเวิร์กชอป: ${item.title}`,
+        });
         showToast('ลบหลักสูตรเวิร์กชอปเรียบร้อยแล้ว', 'info');
       } catch {
         showToast('ไม่สามารถลบหลักสูตรได้', 'error');

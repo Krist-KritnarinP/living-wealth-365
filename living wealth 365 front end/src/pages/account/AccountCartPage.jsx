@@ -18,7 +18,7 @@ import { resolveAssetUrl } from '../../api';
 import DashboardLayout from '../../components/common/DashboardLayout';
 
 export default function AccountCartPage() {
-  const { currentUser, addLead } = useAuth();
+  const { currentUser, addLead, refreshData } = useAuth();
   const {
     cartItems,
     cartCount,
@@ -46,43 +46,59 @@ export default function AccountCartPage() {
 
   const handleCheckoutWithAdvisor = async () => {
     if (cartItems.length === 0 || isSubmittingOrder) return;
-    setIsSubmittingOrder(true);
-
-    const itemSummary = cartItems
-      .map((i) => `${i.name} (x${i.quantity})`)
-      .join(', ');
-    const summaryText = buildOrderSummary();
-    const orderTotal = cartTotal;
-    const orderCount = cartCount;
-
-    const orderResult = await submitOrder({
-      customerName: currentUser?.name || 'ลูกค้าสมาชิก',
-      customerPhone: currentUser?.phone || '0000000000',
-      notes: summaryText,
-    });
-
-    if (!orderResult?.success) {
-      setIsSubmittingOrder(false);
-      showToast(orderResult?.error || 'ไม่สามารถจองสินค้าได้ กรุณาตรวจสอบสต็อกคงเหลือ', 'error');
+    if (!currentUser?.phone || currentUser.phone.replace(/\D/g, '').length < 9) {
+      showToast('กรุณากรอกเบอร์โทรศัพท์ในหน้าโปรไฟล์ก่อนยืนยันคำสั่งจอง เพื่อให้ทีมงานติดต่อกลับได้', 'warning');
+      navigate(ROUTES.ACCOUNT);
       return;
     }
 
-    const orderCode = orderResult.order?.orderCode || '';
-    const newLead = await addLead({
-      name: currentUser?.name || 'ลูกค้าสมาชิก',
-      phone: currentUser?.phone || '0000000000',
-      interest: `จองสินค้า ${orderCode}: ${itemSummary} (รวม ฿${orderTotal.toLocaleString()})`,
-      preferredTime: 'ช่วงบ่าย (13:00 - 17:00)',
-      notes: `${orderCode ? `รหัสคำสั่งจอง: ${orderCode}\n` : ''}${summaryText}`,
-    });
+    setIsSubmittingOrder(true);
+    try {
+      const itemSummary = cartItems
+        .map((i) => `${i.name} (x${i.quantity})`)
+        .join(', ');
+      const summaryText = buildOrderSummary();
+      const orderTotal = cartTotal;
+      const orderCount = cartCount;
 
-    setIsSubmittingOrder(false);
-    showToast(`จองสินค้าสำเร็จ (${orderCode || 'RESERVED'}) ล็อกสต็อกและแจ้งทีมงานแล้ว`, 'success');
-    navigate(
-      `${ROUTES.THANK_YOU}?leadId=${newLead?.id || orderResult.order?.id || ''}&interest=${encodeURIComponent(
-        `คำสั่งจอง ${orderCode} • ${orderCount} รายการ (฿${orderTotal.toLocaleString()})`
-      )}`
-    );
+      const orderResult = await submitOrder({
+        customerName: currentUser.name || currentUser.username || 'ลูกค้าสมาชิก',
+        customerPhone: currentUser.phone,
+        notes: summaryText,
+      });
+
+      if (!orderResult?.success) {
+        showToast(orderResult?.error || 'ไม่สามารถจองสินค้าได้ กรุณาตรวจสอบสต็อกคงเหลือ', 'error');
+        return;
+      }
+
+      const orderCode = orderResult.order?.orderCode || '';
+      let newLead = null;
+      try {
+        newLead = await addLead({
+          name: currentUser.name || currentUser.username || 'ลูกค้าสมาชิก',
+          phone: currentUser.phone,
+          interest: `จองสินค้า ${orderCode}: ${itemSummary} (รวม ฿${orderTotal.toLocaleString()})`,
+          preferredTime: 'ช่วงบ่าย (13:00 - 17:00)',
+          notes: `${orderCode ? `รหัสคำสั่งจอง: ${orderCode}\n` : ''}${summaryText}`,
+        });
+      } catch {
+        // Order is already persisted & stock locked; continue even if lead log fails
+      }
+
+      refreshData();
+      showToast(`จองสินค้าสำเร็จ (${orderCode || 'RESERVED'}) ล็อกสต็อกและแจ้งทีมงานแล้ว`, 'success');
+      navigate(ROUTES.THANK_YOU, {
+        state: {
+          leadId: newLead?.id || orderResult.order?.id || '',
+          interest: `คำสั่งจอง ${orderCode} • ${orderCount} รายการ (฿${orderTotal.toLocaleString()})`,
+          name: currentUser.name || '',
+          phone: currentUser.phone,
+        },
+      });
+    } finally {
+      setIsSubmittingOrder(false);
+    }
   };
 
   const handleSendToLine = async () => {
@@ -249,10 +265,11 @@ export default function AccountCartPage() {
                 <button
                   type="button"
                   onClick={handleCheckoutWithAdvisor}
+                  disabled={isSubmittingOrder}
                   className="btn btn-primary w-full rounded-xl font-bold gap-2 shadow-sm"
                 >
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>ยืนยันคำสั่งซื้อให้ที่ปรึกษาติดต่อกลับ</span>
+                  <span>{isSubmittingOrder ? 'กำลังบันทึกคำสั่งจอง...' : 'ยืนยันคำสั่งซื้อให้ที่ปรึกษาติดต่อกลับ'}</span>
                 </button>
 
                 <button

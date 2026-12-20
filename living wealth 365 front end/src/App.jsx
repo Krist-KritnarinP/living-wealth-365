@@ -1,11 +1,11 @@
 import { useEffect, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { lazyWithRetry } from './utils/lazyWithRetry';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { LanguageProvider } from './context/LanguageContext';
 import { ToastProvider } from './context/ToastContext';
-import { SiteCustomizerProvider } from './context/SiteCustomizerContext';
-import { CartProvider } from './context/CartContext';
+import { SiteCustomizerProvider, useSiteCustomizer } from './context/SiteCustomizerContext';
+import { CartProvider, useCart } from './context/CartContext';
 import { CookieConsentProvider } from './context/CookieConsentContext';
 import { useAnalyticsTracker } from './hooks/useAnalyticsTracker';
 import { useScrollWarpFallback } from './hooks/useScrollWarpFallback';
@@ -17,13 +17,14 @@ import Footer from './components/common/Footer';
 import RoleSwitcher from './components/common/RoleSwitcher';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import FeatureGate from './components/common/FeatureGate';
-import VisualEditBar from './components/common/VisualEditBar';
-import VisualEditModal from './components/common/VisualEditModal';
 import AmbientBokeh from './components/common/AmbientBokeh';
-import SeasonalOverlay from './components/common/SeasonalOverlay';
-import CartDrawer from './components/common/CartDrawer';
 import CookieConsentBanner from './components/common/CookieConsentBanner';
 import { PageSkeleton, ArticleDetailSkeleton, DashboardSkeleton } from './components/common/Skeletons';
+
+const VisualEditBar = lazyWithRetry(() => import('./components/common/VisualEditBar'));
+const VisualEditModal = lazyWithRetry(() => import('./components/common/VisualEditModal'));
+const SeasonalOverlay = lazyWithRetry(() => import('./components/common/SeasonalOverlay'));
+const CartDrawer = lazyWithRetry(() => import('./components/common/CartDrawer'));
 
 // 🏛️ The 7 Content Pillar Pages
 import HomePage from './pages/public/HomePage';
@@ -86,7 +87,13 @@ function ScrollToTop() {
 // Shell coordinator: Conditionally hides marketing Navbar & Footer inside CRM Dashboard
 function AppShell() {
   const location = useLocation();
+  const { currentUser } = useAuth();
+  const { content } = useSiteCustomizer();
+  const { isCartOpen } = useCart();
   useAnalyticsTracker();
+  const isAdmin = currentUser?.role === 'ADMIN';
+  const seasonalTheme = content?.seasonal?.theme;
+  const hasSeasonalOverlay = Boolean(seasonalTheme && seasonalTheme !== 'NONE');
   const isDashboard =
     location.pathname.startsWith('/account') ||
     location.pathname.startsWith('/admin');
@@ -100,7 +107,11 @@ function AppShell() {
     <div className="min-h-screen w-full flex flex-col bg-base-100 text-base-content antialiased selection:bg-secondary/30 selection:text-secondary relative">
       {/* Unified Apple Liquid Glass Ambient Bokeh across Public, Customer Account & Admin */}
       <AmbientBokeh />
-      {!isDashboard && <SeasonalOverlay />}
+      {!isDashboard && hasSeasonalOverlay && (
+        <Suspense fallback={null}>
+          <SeasonalOverlay />
+        </Suspense>
+      )}
 
       {/* Show marketing navbar only on public pages */}
       {!isDashboard && <Navbar />}
@@ -269,12 +280,20 @@ function AppShell() {
       {!isDashboard && <Footer />}
       <CookieConsentBanner />
 
-      {/* Shopping Cart Slide-Over Drawer */}
-      <CartDrawer />
+      {/* Shopping Cart Slide-Over Drawer (lazy-loaded on first open) */}
+      {isCartOpen && (
+        <Suspense fallback={null}>
+          <CartDrawer />
+        </Suspense>
+      )}
 
-      {/* Floating Visual Customizer Toolbar & Modal for Admin */}
-      <VisualEditBar />
-      <VisualEditModal />
+      {/* Floating Visual Customizer Toolbar & Modal (lazy-loaded for Admin only) */}
+      {isAdmin && (
+        <Suspense fallback={null}>
+          <VisualEditBar />
+          <VisualEditModal />
+        </Suspense>
+      )}
 
       {/* Floating Demo Role Switcher Toolbar */}
       <RoleSwitcher />

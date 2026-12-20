@@ -21,17 +21,41 @@ if (!fs.existsSync(uploadsDir)) {
 }
 
 // ตรวจสอบประเภทไฟล์ที่รองรับ (รูปภาพและ PDF - ไม่อนุญาต SVG เพื่อป้องกัน Stored XSS)
-const fileFilter = (req, file, cb) => {
-  const allowedMimeTypes = [
-    'image/jpeg',
-    'image/jpg',
-    'image/png',
-    'image/webp',
-    'image/gif',
-    'application/pdf',
-  ];
+const MIME_TO_EXT = {
+  'image/jpeg': '.jpg',
+  'image/jpg': '.jpg',
+  'image/png': '.png',
+  'image/webp': '.webp',
+  'image/gif': '.gif',
+  'application/pdf': '.pdf',
+};
 
-  if (allowedMimeTypes.includes(file.mimetype.toLowerCase())) {
+export function detectMagicMime(buffer) {
+  if (!buffer || buffer.length < 12) return null;
+  if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) return 'image/jpeg';
+  if (
+    buffer[0] === 0x89 &&
+    buffer[1] === 0x50 &&
+    buffer[2] === 0x4e &&
+    buffer[3] === 0x47 &&
+    buffer[4] === 0x0d &&
+    buffer[5] === 0x0a &&
+    buffer[6] === 0x1a &&
+    buffer[7] === 0x0a
+  ) {
+    return 'image/png';
+  }
+  if (buffer.slice(0, 4).toString('ascii') === 'RIFF' && buffer.slice(8, 12).toString('ascii') === 'WEBP') {
+    return 'image/webp';
+  }
+  const head6 = buffer.slice(0, 6).toString('ascii');
+  if (head6 === 'GIF87a' || head6 === 'GIF89a') return 'image/gif';
+  if (buffer.slice(0, 5).toString('ascii') === '%PDF-') return 'application/pdf';
+  return null;
+}
+
+const fileFilter = (req, file, cb) => {
+  if (MIME_TO_EXT[String(file.mimetype || '').toLowerCase()]) {
     cb(null, true);
   } else {
     cb(
@@ -52,13 +76,14 @@ const storage = isR2Configured
         cb(null, uploadsDir);
       },
       filename: (req, file, cb) => {
-        const ext = path.extname(file.originalname).toLowerCase();
+        const safeExt = MIME_TO_EXT[String(file.mimetype || '').toLowerCase()] || '.bin';
+        const rawExt = path.extname(file.originalname);
         const baseName = path
-          .basename(file.originalname, ext)
+          .basename(file.originalname, rawExt)
           .replace(/[^a-zA-Z0-9_\u0E00-\u0E7F-]/g, '_')
           .slice(0, 40);
         const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e6)}`;
-        cb(null, `${baseName}-${uniqueSuffix}${ext}`);
+        cb(null, `${baseName}-${uniqueSuffix}${safeExt}`);
       },
     });
 
@@ -146,20 +171,42 @@ uploadRouter.post(
         return res.status(400).json({ error: 'ไม่พบไฟล์ที่ต้องการอัปโหลด' });
       }
 
-      const ext = path.extname(req.file.originalname).toLowerCase();
+      // Verify actual magic bytes to block spoofed MIME / disguised HTML or SVG uploads
+      const headerBuf = req.file.buffer
+        ? req.file.buffer.subarray(0, 16)
+        : (() => {
+            const fd = fs.openSync(req.file.path, 'r');
+            const buf = Buffer.alloc(16);
+            try {
+              fs.readSync(fd, buf, 0, 16, 0);
+            } finally {
+              fs.closeSync(fd);
+            }
+            return buf;
+          })();
+      const detectedMime = detectMagicMime(headerBuf);
+      if (!detectedMime) {
+        if (req.file.path && fs.existsSync(req.file.path)) {
+          fs.unlinkSync(req.file.path);
+        }
+        return res.status(400).json({ error: 'เนื้อหาไฟล์ไม่ตรงกับประเภทรูปภาพหรือ PDF ที่อนุญาต' });
+      }
+
+      const safeExt = MIME_TO_EXT[detectedMime];
+      const rawExt = path.extname(req.file.originalname);
       const baseName = path
-        .basename(req.file.originalname, ext)
+        .basename(req.file.originalname, rawExt)
         .replace(/[^a-zA-Z0-9_\u0E00-\u0E7F-]/g, '_')
         .slice(0, 40);
       const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e6)}`;
-      const filename = `${baseName}-${uniqueSuffix}${ext}`;
+      const filename = `${baseName}-${uniqueSuffix}${safeExt}`;
 
       // ☁️ หากเปิดใช้ Cloudflare R2 ให้ส่ง Buffer ขึ้น R2 โดยตรง
       if (isR2Configured) {
         const r2Result = await uploadToR2({
           buffer: req.file.buffer,
           filename,
-          mimetype: req.file.mimetype,
+          mimetype: detectedMime,
         });
 
         return res.status(201).json({
@@ -168,7 +215,7 @@ uploadRouter.post(
           relativeUrl: r2Result.url,
           filename,
           originalname: req.file.originalname,
-          mimetype: req.file.mimetype,
+          mimetype: detectedMime,
           size: req.file.size,
           storage: 'CLOUDFLARE_R2',
           isR2: true,
@@ -199,47 +246,45 @@ uploadRouter.post(
   }
 );
 
-/**
- * DELETE /api/upload/:filename
- * ลบไฟล์ออกจาก Cloudflare R2 หรือ Local Storage
- */
-uploadRouter.delete(
-  '/:filename',
-  authenticateUser,
-  requireAdmin,
-  async (req, res) => {
-    try {
-      const { filename } = req.params;
-      const r2Key = extractR2Key(filename);
-      const localBasename = path.basename(r2Key || filename);
+async function handleDeleteUpload(req, res) {
+  try {
+    const rawKey = req.query.key || req.params.filename || '';
+    const r2Key = extractR2Key(String(rawKey));
+    const localBasename = path.basename(r2Key || String(rawKey));
 
-      if (!r2Key) {
-        return res.status(400).json({ error: 'ชื่อไฟล์ไม่ถูกต้อง' });
-      }
-
-      if (isR2Configured) {
-        await deleteFromR2(r2Key);
-      }
-
-      // ตรวจสอบและลบจาก local disk ด้วยหากมี (จำกัดเฉพาะไฟล์ระดับบนใน uploadsDir)
-      const localFilePath = path.join(uploadsDir, localBasename);
-      if (fs.existsSync(localFilePath)) {
-        try {
-          fs.unlinkSync(localFilePath);
-        } catch (unlinkErr) {
-          console.warn('[Local File Delete Warning]:', unlinkErr.message);
-        }
-      }
-
-      return res.json({
-        message: 'ลบไฟล์ออกจากระบบสำเร็จเรียบร้อย',
-        filename: r2Key,
-      });
-    } catch (error) {
-      console.error('[Delete File Error]:', error);
-      res.status(500).json({ error: 'เกิดข้อผิดพลาดในการลบไฟล์' });
+    if (!r2Key) {
+      return res.status(400).json({ error: 'ชื่อไฟล์ไม่ถูกต้อง' });
     }
+
+    if (isR2Configured) {
+      await deleteFromR2(r2Key);
+    }
+
+    // ตรวจสอบและลบจาก local disk ด้วยหากมี (จำกัดเฉพาะไฟล์ระดับบนใน uploadsDir)
+    const localFilePath = path.join(uploadsDir, localBasename);
+    if (fs.existsSync(localFilePath)) {
+      try {
+        fs.unlinkSync(localFilePath);
+      } catch (unlinkErr) {
+        console.warn('[Local File Delete Warning]:', unlinkErr.message);
+      }
+    }
+
+    return res.json({
+      message: 'ลบไฟล์ออกจากระบบสำเร็จเรียบร้อย',
+      filename: r2Key,
+    });
+  } catch (error) {
+    console.error('[Delete File Error]:', error);
+    return res.status(500).json({ error: 'เกิดข้อผิดพลาดในการลบไฟล์' });
   }
-);
+}
+
+/**
+ * DELETE /api/upload?key=retirement-series/foo.webp (Proxy-safe for subfolder keys)
+ * DELETE /api/upload/:filename
+ */
+uploadRouter.delete('/', authenticateUser, requireAdmin, handleDeleteUpload);
+uploadRouter.delete('/:filename', authenticateUser, requireAdmin, handleDeleteUpload);
 
 export { uploadRouter };

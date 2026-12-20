@@ -2,7 +2,7 @@
 export const DEFAULT_SITE_CONTENT = {
   // 0. Seasonal Festive Theme ('NONE' | 'CHRISTMAS' | 'CHINESE_NEW_YEAR')
   seasonal: {
-    theme: 'CHRISTMAS',
+    theme: 'NONE',
     showParticles: true,
     showAccents: true,
   },
@@ -87,8 +87,8 @@ export const DEFAULT_SITE_CONTENT = {
     learning: {
       badge: 'เส้นทางที่ 2',
       title: 'การเงินและการเรียนรู้',
-      desc: 'โครงสร้างการเงิน 4 เสาหลัก การคำนวณและวางแผนภาษี 2568 และแนวทางการดูแลจิตใจอย่างเป็นระบบ',
-      point1: 'การเงิน: แผนประกันสุขภาพและวางแผนภาษี 2568',
+      desc: 'โครงสร้างการเงิน 4 เสาหลัก การคำนวณและวางแผนภาษี 2569 และแนวทางการดูแลจิตใจอย่างเป็นระบบ',
+      point1: 'การเงิน: แผนประกันสุขภาพและวางแผนภาษี 2569',
       point2: 'โลกภายใน: การฝึกสติและความสงบภายใน',
       point3: 'วารสาร: บันทึกความคิดของ ทีมงาน Living Wealth 365',
       btnText: 'สำรวจเส้นทางความรู้',
@@ -220,10 +220,10 @@ export const FEATURE_VISIBILITY_GROUPS = [
       },
       {
         key: 'taxToolEnabled',
-        label: 'คำนวณภาษี 2568',
+        label: 'คำนวณภาษี 2569',
         pathHint: '/tax',
         mode: 'hide',
-        description: 'ซ่อนเมนู การ์ด และหน้าคำนวณภาษี 2568 จากผู้ใช้ทั่วไป',
+        description: 'ซ่อนเมนู การ์ด และหน้าคำนวณภาษี 2569 จากผู้ใช้ทั่วไป',
       },
       {
         key: 'personalityToolEnabled',
@@ -297,19 +297,22 @@ export function isFeatureEnabled(content, key) {
   return DEFAULT_SITE_CONTENT.features[key] !== false;
 }
 
-// Deep merge helper
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+// Deep merge helper (prototype-pollution safe)
 export function deepMerge(target, source) {
   const output = { ...target };
   if (isObject(target) && isObject(source)) {
     Object.keys(source).forEach((key) => {
+      if (UNSAFE_KEYS.has(key)) return;
       if (isObject(source[key])) {
-        if (!(key in target)) {
-          Object.assign(output, { [key]: source[key] });
+        if (!Object.prototype.hasOwnProperty.call(target, key)) {
+          output[key] = deepMerge({}, source[key]);
         } else {
           output[key] = deepMerge(target[key], source[key]);
         }
       } else {
-        Object.assign(output, { [key]: source[key] });
+        output[key] = source[key];
       }
     });
   }
@@ -335,6 +338,7 @@ export function getByPath(obj, path, fallback = '') {
 // Deep set helper returning a cloned updated object
 export function setByPath(obj, path, value) {
   const parts = path.split('.');
+  if (parts.some((p) => UNSAFE_KEYS.has(p))) return obj || {};
   const clone = JSON.parse(JSON.stringify(obj || {}));
   let curr = clone;
   for (let i = 0; i < parts.length - 1; i++) {
@@ -352,6 +356,7 @@ export function setByPath(obj, path, value) {
 export function deleteByPath(obj, path) {
   if (!obj || !path) return obj || {};
   const parts = path.split('.');
+  if (parts.some((p) => UNSAFE_KEYS.has(p))) return obj;
   const clone = JSON.parse(JSON.stringify(obj));
   let curr = clone;
   for (let i = 0; i < parts.length - 1; i++) {

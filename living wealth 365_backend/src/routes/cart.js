@@ -100,26 +100,27 @@ cartRouter.post('/merge', authenticateUser, async (req, res) => {
       });
       const existingMap = new Map(existingRows.map((r) => [r.productId, r.quantity]));
 
+      const mergedQty = new Map();
       for (const item of incoming) {
         const available = stockMap.get(item.productId);
         if (available === undefined || available <= 0) continue;
-        const nextQty = Math.min(available, (existingMap.get(item.productId) || 0) + item.quantity);
-        if (nextQty <= 0) continue;
+        const base = mergedQty.has(item.productId)
+          ? mergedQty.get(item.productId)
+          : existingMap.get(item.productId) || 0;
+        const nextQty = Math.min(available, base + item.quantity);
+        if (nextQty > 0) mergedQty.set(item.productId, nextQty);
+      }
 
-        await prisma.cartItem.upsert({
-          where: {
-            userId_productId: { userId: req.user.id, productId: item.productId },
-          },
-          create: {
-            userId: req.user.id,
-            productId: item.productId,
-            quantity: nextQty,
-          },
-          update: {
-            quantity: nextQty,
-          },
-        });
-        existingMap.set(item.productId, nextQty);
+      if (mergedQty.size > 0) {
+        await prisma.$transaction(
+          [...mergedQty.entries()].map(([productId, quantity]) =>
+            prisma.cartItem.upsert({
+              where: { userId_productId: { userId: req.user.id, productId } },
+              create: { userId: req.user.id, productId, quantity },
+              update: { quantity },
+            })
+          )
+        );
       }
     }
 

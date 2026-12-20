@@ -80,10 +80,21 @@ activityLogsRouter.post('/', authenticateUser, requireAdmin, async (req, res) =>
  * 3. DELETE /api/activity-logs
  * ล้างประวัติการทำงานทั้งหมดในฐานข้อมูล (Admin only)
  */
+const PROTECTED_AUDIT_ACTIONS = ['VIEW_PII', 'EXPORT_DATA', 'SUSPEND_USER'];
+
 activityLogsRouter.delete('/', authenticateUser, requireAdmin, async (_req, res) => {
   try {
-    await prisma.activityLog.deleteMany({});
-    return res.json({ message: 'ล้างประวัติการทำงานทั้งหมดสำเร็จ', logs: [] });
+    await prisma.activityLog.deleteMany({
+      where: { actionType: { notIn: PROTECTED_AUDIT_ACTIONS } },
+    });
+    const remaining = await prisma.activityLog.findMany({
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+    });
+    return res.json({
+      message: 'ล้างประวัติการทำงานทั่วไปสำเร็จ (คงบันทึกตรวจสอบสิทธิ์ PDPA ไว้ตามกฎหมาย)',
+      logs: remaining.map(formatLog),
+    });
   } catch (error) {
     console.error('❌ [DELETE /api/activity-logs] Error:', error);
     return res.status(500).json({ error: 'ไม่สามารถล้างประวัติการทำงานได้' });

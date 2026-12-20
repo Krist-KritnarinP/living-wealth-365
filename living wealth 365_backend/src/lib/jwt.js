@@ -24,7 +24,7 @@ const EXPIRES_IN = process.env.JWT_EXPIRES_IN || '1h';
  * @returns {string} Signed JWT Token
  */
 export function signToken(payload, expiresIn = EXPIRES_IN) {
-  return jwt.sign(payload, getJwtSecret(), { expiresIn });
+  return jwt.sign(payload, getJwtSecret(), { algorithm: 'HS256', expiresIn });
 }
 
 /**
@@ -33,5 +33,5 @@ export function signToken(payload, expiresIn = EXPIRES_IN) {
  * @returns {object} Decoded payload
  */
 export function verifyToken(token) {
-  return jwt.verify(token, getJwtSecret());
+  return jwt.verify(token, getJwtSecret(), { algorithms: ['HS256'] });
 }

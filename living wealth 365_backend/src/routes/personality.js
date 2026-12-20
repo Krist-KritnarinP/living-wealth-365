@@ -29,7 +29,7 @@ const saveSchema = z.object({
     N: z.number().int().min(0).max(100),
   }),
   consentAccepted: z.literal(true, {
-    errorMap: () => ({ message: 'กรุณายืนยันความยินยอมตาม PDPA ก่อนบันทึกผลประเมิน' }),
+    error: 'กรุณายืนยันความยินยอมตาม PDPA ก่อนบันทึกผลประเมิน',
   }),
 });
 

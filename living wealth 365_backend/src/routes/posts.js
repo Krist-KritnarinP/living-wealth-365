@@ -8,8 +8,11 @@ export const postsRouter = Router();
 
 const isValidMediaUrl = (url) => {
   if (!url) return true;
-  return /^(https?:\/\/|\/)/i.test(url.trim());
+  return /^(https?:\/\/|\/(?!\/))/i.test(url.trim());
 };
+
+const VALID_PILLARS = new Set(['LIFE', 'WEALTH', 'WELLBEING', 'INNER_LIFE', 'EARTH_ENERGY', 'JOURNAL', 'ABOUT']);
+const VALID_POST_TYPES = new Set(['ARTICLE', 'TOPS_NOTES', 'JOURNEY', 'EXPLORING']);
 
 const basePostSchema = z.object({
   title: z.string().trim().min(2, 'กรุณาระบุหัวข้อบทความอย่างน้อย 2 ตัวอักษร').max(300),
@@ -63,7 +66,14 @@ const updatePostSchema = basePostSchema.partial().superRefine((data, ctx) => {
 postsRouter.get('/', optionalUser, async (req, res) => {
   try {
     const isAdmin = req.user?.role === 'ADMIN';
-    const { pillar, postType, category, seriesName } = req.query;
+    const { pillar, postType, category, seriesName, includeContent } = req.query;
+
+    if (pillar && !VALID_PILLARS.has(String(pillar))) {
+      return res.status(400).json({ error: 'ค่า pillar ไม่ถูกต้อง' });
+    }
+    if (postType && !VALID_POST_TYPES.has(String(postType))) {
+      return res.status(400).json({ error: 'ค่า postType ไม่ถูกต้อง' });
+    }
 
     const where = {
       ...(isAdmin ? {} : { published: true }),
@@ -73,15 +83,44 @@ postsRouter.get('/', optionalUser, async (req, res) => {
       ...(seriesName ? { seriesName } : {}),
     };
 
+    const withContent = includeContent === 'true' || includeContent === '1';
+
     const posts = await prisma.post.findMany({
       where,
       orderBy: { createdAt: 'desc' },
-      include: {
+      select: {
+        id: true,
+        title: true,
+        slug: true,
+        ...(withContent ? { content: true } : {}),
+        excerpt: true,
+        imageUrl: true,
+        category: true,
+        pillar: true,
+        postType: true,
+        authorName: true,
+        readTime: true,
+        tags: true,
+        published: true,
+        seriesName: true,
+        chapter: true,
+        episodeCode: true,
+        episodeOrder: true,
+        seoTitle: true,
+        metaDescription: true,
+        imageAlt: true,
+        createdAt: true,
+        updatedAt: true,
         author: {
           select: { name: true, username: true },
         },
       },
     });
+
+    res.set(
+      'Cache-Control',
+      isAdmin ? 'private, no-store' : 'public, max-age=60, stale-while-revalidate=300'
+    );
     res.json({ posts });
   } catch (error) {
     console.error('[Get Posts Error]:', error);
@@ -184,12 +223,16 @@ postsRouter.patch('/:id', authenticateUser, requireAdmin, async (req, res) => {
     }
 
     const data = parsed.data;
-    let postSlug = data.slug;
-    if (postSlug) {
-      postSlug = postSlug.toLowerCase().replace(/[^a-z0-9ก-๙]+/g, '-').replace(/^-|-$/g, '');
-      const existing = await prisma.post.findUnique({ where: { slug: postSlug } });
-      if (existing && existing.id !== id) {
-        postSlug = `${postSlug}-${Date.now().toString().slice(-4)}`;
+    let postSlug;
+    if (typeof data.slug === 'string' && data.slug.trim().length > 0) {
+      postSlug = data.slug.trim().toLowerCase().replace(/[^a-z0-9ก-๙]+/g, '-').replace(/^-|-$/g, '');
+      if (postSlug) {
+        const existing = await prisma.post.findUnique({ where: { slug: postSlug } });
+        if (existing && existing.id !== id) {
+          postSlug = `${postSlug}-${Date.now().toString().slice(-4)}`;
+        }
+      } else {
+        postSlug = undefined;
       }
     }
 

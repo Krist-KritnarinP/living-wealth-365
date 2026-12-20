@@ -62,7 +62,13 @@ export function useAnalyticsTracker() {
 
   const isAdmin = currentUser?.role === 'ADMIN';
 
+  const consentRef = useRef(consent.analytics);
+  useEffect(() => {
+    consentRef.current = consent.analytics;
+  }, [consent.analytics]);
+
   // 1. บันทึก Pageview แบบ Cookieless ทุกครั้งที่เปลี่ยนหน้า (ยกเว้นหน้า Admin)
+  // แยกจาก consent.analytics เพื่อไม่ให้ยิงซ้ำเมื่อผู้ใช้กดเปลี่ยนการตั้งค่าคุกกี้บนหน้าเดิม
   useEffect(() => {
     const path = location.pathname;
     if (isAdmin || path.startsWith('/admin')) return;
@@ -76,14 +82,14 @@ export function useAnalyticsTracker() {
       source: source || undefined,
     });
 
-    if (consent.analytics) {
+    if (consentRef.current) {
       if (!visitPathsRef.current.includes(path)) {
         visitPathsRef.current = [...visitPathsRef.current.slice(-19), path];
       }
       const tool = detectToolFromPath(path);
       if (tool) visitToolsRef.current.add(tool);
     }
-  }, [location.pathname, consent.analytics, isAdmin]);
+  }, [location.pathname, isAdmin]);
 
   // 2. นับเวลาเฉพาะตอนแท็บเปิดอยู่ และส่งสรุป 1 ครั้งตอนออกจากเว็บ (เฉพาะผู้ที่ยินยอม Analytics)
   useEffect(() => {
@@ -100,6 +106,7 @@ export function useAnalyticsTracker() {
         accumulatedMsRef.current += Math.max(0, Date.now() - visibleStartRef.current);
       }
       const durationSeconds = Math.min(7200, Math.round(accumulatedMsRef.current / 1000));
+      accumulatedMsRef.current = 0;
       if (durationSeconds < 2 && visitPathsRef.current.length === 0) return;
 
       let isNewToday = false;

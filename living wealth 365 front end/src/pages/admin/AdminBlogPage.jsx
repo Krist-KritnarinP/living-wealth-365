@@ -3,6 +3,7 @@ import { Plus, Trash2, Eye, EyeOff, Edit2, Move, Copy } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
+import { postsApi } from '../../api';
 import DashboardLayout from '../../components/common/DashboardLayout';
 import FramedImage from '../../components/common/FramedImage';
 import SecurityConfirmModal from '../../components/common/SecurityConfirmModal';
@@ -89,16 +90,20 @@ export default function AdminBlogPage() {
     setQuickFrameOpen(true);
   };
 
-  const handleSaveQuickFrame = (framedUrl) => {
+  const handleSaveQuickFrame = async (framedUrl) => {
     if (!quickFrameTarget) return;
-    updatePost(quickFrameTarget.id, { imageUrl: framedUrl });
-    logActivity({
-      actionType: 'UPDATE',
-      entityType: 'ARTICLE',
-      targetTitle: quickFrameTarget.title,
-      details: 'ปรับแต่งเฟรมและจุดโฟกัสภาพปกบทความแบบด่วน',
-    });
-    showToast(`อัปเดตเฟรมภาพปกบทความ "${quickFrameTarget.title}" สำเร็จ`, 'success');
+    try {
+      await updatePost(quickFrameTarget.id, { imageUrl: framedUrl });
+      logActivity({
+        actionType: 'UPDATE',
+        entityType: 'ARTICLE',
+        targetTitle: quickFrameTarget.title,
+        details: 'ปรับแต่งเฟรมและจุดโฟกัสภาพปกบทความแบบด่วน',
+      });
+      showToast(`อัปเดตเฟรมภาพปกบทความ "${quickFrameTarget.title}" สำเร็จ`, 'success');
+    } catch (err) {
+      showToast(extractApiError(err, 'ไม่สามารถอัปเดตเฟรมภาพปกได้'), 'error');
+    }
   };
 
   // 🔐 Step 1: Trigger Security PIN BEFORE Toggling Publish/Active
@@ -191,15 +196,23 @@ export default function AdminBlogPage() {
       setFormErrors({});
       setFormData({
         title: '',
-        category: 'วางแผนภาษี',
+        slug: '',
+        category: 'Retirement Planning',
         pillar: 'WEALTH',
         postType: 'ARTICLE',
+        authorName: 'ทีมงาน Living Wealth 365',
+        tags: '',
         excerpt: '',
         content: '',
         imageUrl: '',
         readTime: '5 นาที',
-        authorName: 'ทีมงาน Living Wealth 365',
-        tags: '',
+        seriesName: '',
+        chapter: '',
+        episodeCode: '',
+        episodeOrder: '',
+        seoTitle: '',
+        metaDescription: '',
+        imageAlt: '',
       });
       setEditingPost(null);
       setModalOpen(false);
@@ -239,38 +252,48 @@ export default function AdminBlogPage() {
         showToast(extractApiError(err, 'ไม่สามารถเปลี่ยนสถานะบทความได้'), 'error');
       }
     } else if (securityAction === 'edit_auth') {
-      setEditingPost(pendingTarget);
+      let targetPost = pendingTarget;
+      if (!targetPost.content && targetPost.slug) {
+        try {
+          const fetched = await postsApi.getBySlug(targetPost.slug);
+          if (fetched) targetPost = { ...targetPost, ...fetched };
+        } catch (err) {
+          showToast(extractApiError(err, 'ไม่สามารถโหลดเนื้อหาบทความฉบับเต็มได้'), 'error');
+          return;
+        }
+      }
+      setEditingPost(targetPost);
       setFormData({
-        title: pendingTarget.title || '',
-        slug: pendingTarget.slug || '',
-        category: pendingTarget.category || 'Retirement Planning',
-        pillar: normalizeBlogPillar(pendingTarget.pillar),
-        postType: pendingTarget.postType || 'ARTICLE',
-        authorName: pendingTarget.authorName || (typeof pendingTarget.author === 'string' ? pendingTarget.author : 'ทีมงาน Living Wealth 365'),
-        tags: pendingTarget.tags || '',
-        excerpt: pendingTarget.excerpt || '',
-        content: pendingTarget.content || '',
-        imageUrl: pendingTarget.imageUrl || '',
-        readTime: pendingTarget.readTime || '5 นาที',
-        seriesName: pendingTarget.seriesName || '',
-        chapter: pendingTarget.chapter || '',
-        episodeCode: pendingTarget.episodeCode || '',
-        episodeOrder: pendingTarget.episodeOrder ?? '',
-        seoTitle: pendingTarget.seoTitle || '',
-        metaDescription: pendingTarget.metaDescription || '',
-        imageAlt: pendingTarget.imageAlt || '',
+        title: targetPost.title || '',
+        slug: targetPost.slug || '',
+        category: targetPost.category || 'Retirement Planning',
+        pillar: normalizeBlogPillar(targetPost.pillar),
+        postType: targetPost.postType || 'ARTICLE',
+        authorName: targetPost.authorName || (typeof targetPost.author === 'string' ? targetPost.author : 'ทีมงาน Living Wealth 365'),
+        tags: targetPost.tags || '',
+        excerpt: targetPost.excerpt || '',
+        content: targetPost.content || '',
+        imageUrl: targetPost.imageUrl || '',
+        readTime: targetPost.readTime || '5 นาที',
+        seriesName: targetPost.seriesName || '',
+        chapter: targetPost.chapter || '',
+        episodeCode: targetPost.episodeCode || '',
+        episodeOrder: targetPost.episodeOrder ?? '',
+        seoTitle: targetPost.seoTitle || '',
+        metaDescription: targetPost.metaDescription || '',
+        imageAlt: targetPost.imageAlt || '',
       });
       logActivity({
         actionType: 'UPDATE_AUTH',
         entityType: 'ARTICLE',
-        targetTitle: pendingTarget.title,
+        targetTitle: targetPost.title,
         details: `ยืนยันรหัส PIN (${pin}) สำเร็จ เข้าสู่หน้าจอแก้ไขบทความ`,
         securityPin: pin,
       });
       setSecurityModalOpen(false);
       setModalTab('form');
       setModalOpen(true);
-      showToast(`รหัสถูกต้อง! เปิดสิทธิ์แก้ไขบทความ "${pendingTarget.title}"`, 'success');
+      showToast(`รหัสถูกต้อง! เปิดสิทธิ์แก้ไขบทความ "${targetPost.title}"`, 'success');
     } else if (securityAction === 'delete') {
       try {
         await deletePost(pendingTarget.id);

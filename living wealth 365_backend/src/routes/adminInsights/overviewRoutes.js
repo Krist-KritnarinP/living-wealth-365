@@ -18,10 +18,10 @@ overviewRouter.get('/overview', async (req, res) => {
     const days = RANGE_DAYS[rangeKey];
     const dateKeys = getDateWindowKeys(days);
     const startKey = dateKeys[0];
-    const startDate = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+    const startDate = new Date(`${startKey}T00:00:00+07:00`);
 
     // ช่วงก่อนหน้าเพื่อเปรียบเทียบ % การเติบโต
-    const prevStartDate = new Date(Date.now() - days * 2 * 24 * 60 * 60 * 1000);
+    const prevStartDate = new Date(startDate.getTime() - days * 24 * 60 * 60 * 1000);
     const prevStartKey = getBangkokDateKey(prevStartDate);
 
     const [
@@ -129,8 +129,9 @@ overviewRouter.get('/overview', async (req, res) => {
     const baselineVisitors = Math.max(uniqueVisitors, totalTrackedVisits, totalPageViews > 0 ? 1 : 0);
     const signupConversionRate =
       baselineVisitors > 0 ? Number(((newMembersInRange / baselineVisitors) * 100).toFixed(1)) : 0;
+    // Note: retirementPlanSubmission also creates a linked Lead row, so leadsInRange already includes retirement plan requests
     const leadConversionRate =
-      baselineVisitors > 0 ? Number((((leadsInRange + retirementPlansInRange) / baselineVisitors) * 100).toFixed(1)) : 0;
+      baselineVisitors > 0 ? Number(((leadsInRange / baselineVisitors) * 100).toFixed(1)) : 0;
     const avgSessionDurationSeconds =
       sessionCount > 0 ? Math.round(totalDurationSeconds / sessionCount) : 0;
     const consentOptInRate =
@@ -169,7 +170,7 @@ overviewRouter.get('/overview', async (req, res) => {
       { step: 'เข้าชมเว็บไซต์ (Page Views)', value: totalPageViews },
       { step: 'สำรวจบริการ / เครื่องมือ', value: toolAndServiceViews },
       { step: 'สมัครสมาชิกใหม่', value: newMembersInRange },
-      { step: 'ส่ง Lead / แผนเกษียณ / จองสินค้า', value: leadsInRange + retirementPlansInRange + ordersInRange },
+      { step: 'ส่ง Lead / แผนเกษียณ / จองสินค้า', value: leadsInRange + ordersInRange },
     ];
 
     return res.json({

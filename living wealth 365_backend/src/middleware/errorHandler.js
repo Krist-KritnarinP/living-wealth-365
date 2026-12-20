@@ -5,8 +5,8 @@ export function errorHandler(err, _req, res, _next) {
     return res.status(400).json({
       success: false,
       message: 'Validation failed',
-      errors: err.errors.map((e) => ({
-        path: e.path.join('.'),
+      errors: (err.issues || err.errors || []).map((e) => ({
+        path: Array.isArray(e.path) ? e.path.join('.') : '',
         message: e.message,
       })),
     });

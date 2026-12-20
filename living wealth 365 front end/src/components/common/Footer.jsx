@@ -192,7 +192,7 @@ export default function Footer() {
                     className="hover:text-primary transition-colors flex items-center gap-1.5"
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                    <span>เครื่องคำนวณและวางแผนภาษี 2568</span>
+                    <span>เครื่องคำนวณและวางแผนภาษี 2569</span>
                     {!taxToolEnabled && isAdmin && (
                       <span className="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 text-[9px] font-black">
                         ซ่อน
@@ -267,15 +267,17 @@ export default function Footer() {
                   fallback="Living Wealth Studio & Advisory, Bangkok"
                 />
               </div>
-              <div className="pt-2">
-                <Link
-                  to="/about#talk"
-                  className="btn btn-primary btn-md w-full rounded-full font-bold gap-2 shadow-xs"
-                >
-                  <HeartHandshake className="w-4 h-4 shrink-0" />
-                  <span>นัดหมายปรึกษา {content?.brand?.teamName || 'ทีมงาน Living Wealth 365'}</span>
-                </Link>
-              </div>
+              {(aboutEnabled || isAdmin) && (
+                <div className="pt-2">
+                  <Link
+                    to="/about#talk"
+                    className="btn btn-primary btn-md w-full rounded-full font-bold gap-2 shadow-xs"
+                  >
+                    <HeartHandshake className="w-4 h-4 shrink-0" />
+                    <span>นัดหมายปรึกษา {content?.brand?.teamName || 'ทีมงาน Living Wealth 365'}</span>
+                  </Link>
+                </div>
+              )}
             </div>
           </div>
         </div>

@@ -112,16 +112,20 @@ export default function AdminInsurancePage() {
     setQuickFrameOpen(true);
   };
 
-  const handleSaveQuickFrame = (framedUrl) => {
+  const handleSaveQuickFrame = async (framedUrl) => {
     if (!quickFrameTarget) return;
-    updateInsurancePlan(quickFrameTarget.id, { imageUrl: framedUrl });
-    logActivity({
-      actionType: 'UPDATE',
-      entityType: 'INSURANCE',
-      targetTitle: quickFrameTarget.name,
-      details: 'ปรับแต่งเฟรมและจุดโฟกัสภาพปกแผนประกันแบบด่วน',
-    });
-    showToast(`อัปเดตเฟรมภาพปกแผนประกัน "${quickFrameTarget.name}" สำเร็จ`, 'success');
+    try {
+      await updateInsurancePlan(quickFrameTarget.id, { imageUrl: framedUrl });
+      logActivity({
+        actionType: 'UPDATE',
+        entityType: 'INSURANCE',
+        targetTitle: quickFrameTarget.name,
+        details: 'ปรับแต่งเฟรมและจุดโฟกัสภาพปกแผนประกันแบบด่วน',
+      });
+      showToast(`อัปเดตเฟรมภาพปกแผนประกัน "${quickFrameTarget.name}" สำเร็จ`, 'success');
+    } catch (err) {
+      showToast(extractApiError(err, 'ไม่สามารถอัปเดตเฟรมภาพปกแผนประกันได้'), 'error');
+    }
   };
 
   // 🔐 Step 1: Trigger Security PIN BEFORE Toggling Active

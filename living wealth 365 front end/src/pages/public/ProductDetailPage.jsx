@@ -1,5 +1,5 @@
-import { useState, useMemo } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useState, useMemo, useEffect } from 'react';
+import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
 import {
   Gem,
   ArrowLeft,
@@ -19,7 +19,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useToast } from '../../context/ToastContext';
 import { ROUTES } from '../../constants/routes';
-import { resolveAssetUrl } from '../../api';
+import { productsApi, resolveAssetUrl } from '../../api';
 import { flyToCart } from '../../utils/flyToCart';
 import FramedImage from '../../components/common/FramedImage';
 import LeadCaptureForm from '../../components/forms/LeadCaptureForm';
@@ -27,17 +27,47 @@ import LeadCaptureForm from '../../components/forms/LeadCaptureForm';
 export default function ProductDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { products, wishlist, toggleWishlist, currentUser } = useAuth();
+  const location = useLocation();
+  const { products, loading, wishlist, toggleWishlist, currentUser } = useAuth();
   const { addToCart } = useCart();
   const { showToast } = useToast();
 
   const [quantity, setQuantity] = useState(1);
   const [showConsultModal, setShowConsultModal] = useState(false);
+  const [fetchedProduct, setFetchedProduct] = useState(null);
+  const [fetchingDetail, setFetchingDetail] = useState(false);
+
+  // Reset quantity when navigating between products
+  useEffect(() => {
+    setQuantity(1);
+  }, [id]);
 
   // Find product by id (or slug match)
-  const product = useMemo(() => {
-    return products.find((p) => String(p.id) === String(id) || p.slug === id);
+  const cachedProduct = useMemo(() => {
+    return products.find((p) => String(p.id) === String(id) || p.slug === id) || null;
   }, [products, id]);
+
+  useEffect(() => {
+    if (!id || cachedProduct) return undefined;
+    let cancelled = false;
+    setFetchingDetail(true);
+    productsApi
+      .getById(id)
+      .then((data) => {
+        if (!cancelled && data) setFetchedProduct(data);
+      })
+      .catch(() => {
+        if (!cancelled) setFetchedProduct(null);
+      })
+      .finally(() => {
+        if (!cancelled) setFetchingDetail(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [id, cachedProduct]);
+
+  const product = cachedProduct || (fetchedProduct && String(fetchedProduct.id) === String(id) ? fetchedProduct : null);
 
   const isWishlisted = product ? wishlist.includes(product.id) : false;
 
@@ -50,10 +80,15 @@ export default function ProductDetailPage() {
     toggleWishlist(product.id);
   };
 
-  const handleAddToCart = (e) => {
+  const handleAddToCart = async (e) => {
     if (!product) return;
     const buttonEl = e.currentTarget;
     const imageEl = document.getElementById('product-hero-image');
+
+    const res = await addToCart(product, quantity, { openDrawer: false });
+    if (res && res.success === false) {
+      return;
+    }
 
     // Trigger Fly-to-Cart animation from button/image to Navbar cart icon
     flyToCart({
@@ -65,8 +100,6 @@ export default function ProductDetailPage() {
       },
     });
 
-    // Add to cart without opening drawer
-    addToCart(product, quantity, { openDrawer: false });
     showToast(`เพิ่ม "${product.name}" (${quantity} ชิ้น) ลงในตะกร้าแล้ว`, 'success');
   };
 
@@ -85,6 +118,23 @@ export default function ProductDetailPage() {
       .filter((p) => p.id !== product.id && (p.category === product.category || p.aspect === product.aspect))
       .slice(0, 4);
   }, [products, product]);
+
+  if (!product && (loading || fetchingDetail)) {
+    return (
+      <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 py-16">
+        <div className="zen-surface rounded-4xl border border-base-300/60 p-8 animate-pulse space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div className="lg:col-span-6 aspect-square rounded-3xl bg-base-300/60" />
+            <div className="lg:col-span-6 space-y-4">
+              <div className="h-6 w-40 rounded-full bg-base-300/60" />
+              <div className="h-10 w-3/4 rounded-xl bg-base-300/60" />
+              <div className="h-24 w-full rounded-2xl bg-base-300/50" />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (!product) {
     return (

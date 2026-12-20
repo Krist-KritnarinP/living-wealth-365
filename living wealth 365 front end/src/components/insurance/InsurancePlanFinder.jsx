@@ -599,7 +599,7 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote, onOpen
 
                           {plan.brochureUrl && (
                             <a
-                              href={plan.brochureUrl}
+                              href={resolveAssetUrl(plan.brochureUrl)}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="btn btn-ghost btn-sm rounded-xl text-secondary font-bold gap-1 px-3"

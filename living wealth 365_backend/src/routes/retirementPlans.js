@@ -12,9 +12,7 @@ const SUBMISSION_PII_FIELDS = ['phone', 'lineId', 'notes'];
 
 const createSubmissionSchema = z.object({
   consentAccepted: z.literal(true, {
-    errorMap: () => ({
-      message: 'จำเป็นต้องให้ความยินยอมตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล (PDPA) ก่อนบันทึกข้อมูล',
-    }),
+    error: 'จำเป็นต้องให้ความยินยอมตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล (PDPA) ก่อนบันทึกข้อมูล',
   }),
   consentVersion: z.string().trim().max(40).optional().default('PDPA-2562-v1'),
   name: z.string().trim().min(2, 'กรุณาระบุชื่อ-นามสกุลอย่างน้อย 2 ตัวอักษร').max(100),

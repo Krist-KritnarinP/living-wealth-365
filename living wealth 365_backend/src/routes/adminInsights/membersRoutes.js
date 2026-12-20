@@ -70,35 +70,25 @@ membersRouter.get('/members', async (req, res) => {
         createdAt: u.createdAt,
         activityStatus,
         counts: u._count,
-        // ใช้สำหรับกรองฝั่ง server เท่านั้น (ไม่ส่งกลับให้ client)
-        _searchEmail: u.email.toLowerCase(),
-        _searchPhone: (decryptField(u.phone) || '').replace(/\D/g, ''),
       };
     });
 
+    // PDPA: search non-PII fields only (name/username) so masked email/phone cannot be brute-forced without Step-Up Audit Log
     const filtered = enriched.filter((m) => {
       if (statusFilter !== 'ALL' && m.activityStatus !== statusFilter) return false;
       if (leadFilter === 'WITH_LEAD' && m.counts.leads === 0) return false;
       if (leadFilter === 'NO_LEAD' && m.counts.leads > 0) return false;
       if (q) {
-        const cleanQDigits = q.replace(/\D/g, '');
         const hitName = m.name.toLowerCase().includes(q);
         const hitUser = m.username.toLowerCase().includes(q);
-        const hitEmail = m._searchEmail.includes(q);
-        const hitPhone = cleanQDigits.length >= 3 && m._searchPhone.includes(cleanQDigits);
-        if (!hitName && !hitUser && !hitEmail && !hitPhone) return false;
+        if (!hitName && !hitUser) return false;
       }
       return true;
     });
 
     const total = filtered.length;
     const startIdx = (page - 1) * limit;
-    const members = filtered.slice(startIdx, startIdx + limit).map((item) => {
-      const { _searchEmail, _searchPhone, ...safeMember } = item;
-      void _searchEmail;
-      void _searchPhone;
-      return safeMember;
-    });
+    const members = filtered.slice(startIdx, startIdx + limit);
 
     const summary = {
       totalCustomers: enriched.length,

@@ -90,12 +90,43 @@ export function AuthProvider({ children }) {
     try {
       setLoading(true);
 
-      // ดึงข้อมูลสาธารณะ (Plans, Posts, Products) จาก API
-      const [fetchedPlans, fetchedPosts, fetchedProducts] = await Promise.allSettled([
-        insurancePlansApi.getAll(),
-        postsApi.getAll(),
-        productsApi.getAll(),
-      ]);
+      // 1. หากมี Token หรือแคช User เดิม ตรวจสอบเซสชันจริงและต่ออายุ Token ก่อนดึง Catalog
+      // เพื่อให้ Admin เห็นฉบับร่างทันทีแม้ Access Token เพิ่งหมดอายุ
+      let authenticatedUser = null;
+      const token = localStorage.getItem('lw365_token');
+      const cachedUser = localStorage.getItem('lw365_user');
+      if (token || cachedUser) {
+        const userRes = await authApi.getMe().then(
+          (value) => ({ status: 'fulfilled', value }),
+          (reason) => ({ status: 'rejected', reason })
+        );
+
+        if (userRes.status === 'fulfilled' && userRes.value?.user) {
+          authenticatedUser = userRes.value.user;
+          setCurrentUser(authenticatedUser);
+        } else {
+          // หากเซสชันหมดอายุ/ไม่ถูกต้อง (401/403) ล้างสถานะ stale user ทันทีเพื่อป้องกันหน้า Admin/Member ค้าง
+          const status = userRes.reason?.response?.status;
+          if (status === 401 || status === 403) {
+            localStorage.removeItem('lw365_token');
+            localStorage.removeItem('lw365_user');
+            localStorage.removeItem('lw365_leads');
+            setCurrentUser(null);
+            setLeads([]);
+            setWishlist([]);
+          }
+        }
+      }
+
+      // 2. ดึงข้อมูลสาธารณะ (Plans, Posts, Products) + ข้อมูลส่วนตัว (Leads, Wishlist) แบบขนาน
+      const [fetchedPlans, fetchedPosts, fetchedProducts, leadsRes, wishlistRes] =
+        await Promise.allSettled([
+          insurancePlansApi.getAll(),
+          postsApi.getAll(),
+          productsApi.getAll(),
+          authenticatedUser ? leadsApi.getAll() : Promise.resolve(null),
+          authenticatedUser ? wishlistApi.getAll() : Promise.resolve(null),
+        ]);
 
       if (fetchedPlans.status === 'fulfilled' && Array.isArray(fetchedPlans.value)) {
         setInsurancePlans(fetchedPlans.value);
@@ -122,6 +153,16 @@ export function AuthProvider({ children }) {
       if (fetchedProducts.status === 'fulfilled' && Array.isArray(fetchedProducts.value)) {
         setProducts(fetchedProducts.value);
       }
+      if (authenticatedUser && leadsRes.status === 'fulfilled' && Array.isArray(leadsRes.value)) {
+        setLeads(leadsRes.value);
+      }
+      if (
+        authenticatedUser &&
+        wishlistRes.status === 'fulfilled' &&
+        wishlistRes.value?.productIds
+      ) {
+        setWishlist(wishlistRes.value.productIds);
+      }
 
       // Lazy offline fallback: only download 70kB mockData if live API fails on an empty cache
       const needsFallback =
@@ -138,41 +179,6 @@ export function AuthProvider({ children }) {
         }
         if (fetchedProducts.status !== 'fulfilled') {
           setProducts((prev) => (prev.length ? prev : mock.INITIAL_PRODUCTS || []));
-        }
-      }
-
-      // หากมี Token หรือแคช User เดิม ตรวจสอบเซสชันจริงกับ Backend เสมอ (รองรับทั้ง HttpOnly Cookie และ Bearer)
-      const token = localStorage.getItem('lw365_token');
-      const cachedUser = localStorage.getItem('lw365_user');
-      if (token || cachedUser) {
-        const userRes = await authApi.getMe().then(
-          (value) => ({ status: 'fulfilled', value }),
-          (reason) => ({ status: 'rejected', reason })
-        );
-
-        if (userRes.status === 'fulfilled' && userRes.value?.user) {
-          setCurrentUser(userRes.value.user);
-          const [leadsRes, wishlistRes] = await Promise.allSettled([
-            leadsApi.getAll(),
-            wishlistApi.getAll(),
-          ]);
-          if (leadsRes.status === 'fulfilled' && Array.isArray(leadsRes.value)) {
-            setLeads(leadsRes.value);
-          }
-          if (wishlistRes.status === 'fulfilled' && wishlistRes.value?.productIds) {
-            setWishlist(wishlistRes.value.productIds);
-          }
-        } else {
-          // หากเซสชันหมดอายุ/ไม่ถูกต้อง (401/403) ล้างสถานะ stale user ทันทีเพื่อป้องกันหน้า Admin/Member ค้าง
-          const status = userRes.reason?.response?.status;
-          if (status === 401 || status === 403) {
-            localStorage.removeItem('lw365_token');
-            localStorage.removeItem('lw365_user');
-            localStorage.removeItem('lw365_leads');
-            setCurrentUser(null);
-            setLeads([]);
-            setWishlist([]);
-          }
         }
       }
     } catch (err) {
@@ -225,10 +231,12 @@ export function AuthProvider({ children }) {
       setCurrentUser(null);
       setWishlist([]);
       setLeads([]);
+      // Re-fetch public-only catalog so admin drafts/inactive items are cleared from localStorage
+      refreshData();
     }
   };
 
-  // 1-Click Fast Login Presets (สำหรับทดสอบ)
+  // 1-Click Fast Login Presets (สำหรับทดสอบในโหมด Dev เท่านั้น)
   const loginAsCustomer = async (customData) => {
     try {
       const res = await authApi.demoSession('CUSTOMER');
@@ -240,7 +248,8 @@ export function AuthProvider({ children }) {
       }
       await refreshData();
       return res;
-    } catch {
+    } catch (err) {
+      if (import.meta.env.PROD) throw err;
       const { MOCK_USERS } = await loadMockData();
       setCurrentUser(customData ? { ...MOCK_USERS.customer, ...customData } : MOCK_USERS.customer);
     }
@@ -257,19 +266,19 @@ export function AuthProvider({ children }) {
       }
       await refreshData();
       return res;
-    } catch {
+    } catch (err) {
+      if (import.meta.env.PROD) throw err;
       const { MOCK_USERS } = await loadMockData();
       setCurrentUser(MOCK_USERS.admin);
     }
   };
 
   const updateUser = async (updates) => {
-    try {
-      const res = await authApi.updateProfile(updates);
+    const res = await authApi.updateProfile(updates);
+    if (res?.user) {
       setCurrentUser(res.user);
-    } catch {
-      setCurrentUser((prev) => (prev ? { ...prev, ...updates } : prev));
     }
+    return res;
   };
 
   // 💖 Wishlist Actions
@@ -290,33 +299,18 @@ export function AuthProvider({ children }) {
 
   // 🤝 Leads Actions
   const addLead = async (leadData) => {
-    const localId = `lead-${Date.now()}`;
-    const newLead = {
-      id: localId,
-      createdAt: new Date().toISOString().replace('T', ' ').substring(0, 16),
-      status: 'NEW',
-      notes: 'ลูกค้าส่งฟอร์มผ่านหน้าเว็บ',
-      userId: currentUser?.id || null,
-      ...leadData,
-    };
-    setLeads((prev) => [newLead, ...prev]);
-
-    try {
-      const serverLead = await leadsApi.create({
-        name: leadData.name,
-        phone: leadData.phone,
-        interest: leadData.interest,
-        preferredTime: leadData.preferredTime,
-        notes: leadData.notes,
-      });
-      if (serverLead?.id) {
-        setLeads((prev) => prev.map((l) => (l.id === localId ? serverLead : l)));
-        return serverLead;
-      }
-    } catch (err) {
-      console.warn('บันทึก Lead ในโหมด Offline Local:', err.message);
+    const serverLead = await leadsApi.create({
+      name: leadData.name,
+      phone: leadData.phone,
+      interest: leadData.interest,
+      preferredTime: leadData.preferredTime,
+      notes: leadData.notes,
+    });
+    if (serverLead?.id) {
+      setLeads((prev) => [serverLead, ...prev]);
+      return serverLead;
     }
-    return newLead;
+    throw new Error('ไม่สามารถบันทึกคำขอได้ กรุณาลองใหม่อีกครั้ง');
   };
 
   const updateLeadStatus = async (leadId, newStatus, newNotes) => {

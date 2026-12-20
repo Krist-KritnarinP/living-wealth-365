@@ -33,22 +33,28 @@ export default function AccountDashboardPage() {
   const [deletePassword, setDeletePassword] = useState('');
   const [deletingAccount, setDeletingAccount] = useState(false);
 
+  const toDateInputValue = (val) => {
+    if (!val) return '';
+    return String(val).slice(0, 10);
+  };
+
   const [editing, setEditing] = useState(false);
+  const [savingProfile, setSavingProfile] = useState(false);
   const [profile, setProfile] = useState({
-    name: currentUser?.name || 'คุณสมชาย ใจดี',
-    phone: currentUser?.phone || '081-234-5678',
-    birthDate: currentUser?.birthDate || '1990-08-15',
+    name: currentUser?.name || '',
+    phone: currentUser?.phone || '',
+    birthDate: toDateInputValue(currentUser?.birthDate),
   });
 
   const myLeads = leads.filter(
-    (l) => l.userId === currentUser?.id || l.phone === currentUser?.phone
+    (l) => l.userId === currentUser?.id || (currentUser?.phone && l.phone === currentUser.phone)
   );
 
   const handleStartEdit = () => {
     setProfile({
       name: currentUser?.name || '',
       phone: currentUser?.phone || '',
-      birthDate: currentUser?.birthDate || '',
+      birthDate: toDateInputValue(currentUser?.birthDate),
     });
     setEditing(true);
   };
@@ -57,20 +63,27 @@ export default function AccountDashboardPage() {
     setProfile({
       name: currentUser?.name || '',
       phone: currentUser?.phone || '',
-      birthDate: currentUser?.birthDate || '',
+      birthDate: toDateInputValue(currentUser?.birthDate),
     });
     setEditing(false);
   };
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
-    updateUser({
-      name: profile.name,
-      phone: profile.phone,
-      birthDate: profile.birthDate,
-    });
-    setEditing(false);
-    showToast(t('saveSuccess'), 'success');
+    setSavingProfile(true);
+    try {
+      await updateUser({
+        name: profile.name.trim(),
+        phone: profile.phone.trim(),
+        birthDate: profile.birthDate || null,
+      });
+      setEditing(false);
+      showToast(t('saveSuccess'), 'success');
+    } catch (err) {
+      showToast(err?.response?.data?.error || 'ไม่สามารถบันทึกโปรไฟล์ได้ กรุณาลองใหม่', 'error');
+    } finally {
+      setSavingProfile(false);
+    }
   };
 
   const handleDownloadMyData = async () => {
@@ -117,7 +130,7 @@ export default function AccountDashboardPage() {
         {/* Header Title */}
         <div className="border-b border-base-300/50 pb-5 space-y-1">
           <h1 className="editorial-display text-2xl sm:text-3xl font-extrabold text-primary">
-            {profile.name}
+            {currentUser?.name || profile.name || 'สมาชิก Living Wealth 365'}
           </h1>
           <p className="text-sm sm:text-base text-base-content/75">
             {t('profileOverview')} — Living Wealth 365
@@ -229,8 +242,12 @@ export default function AccountDashboardPage() {
               </div>
 
               <div className="flex items-center gap-2 pt-2">
-                <button type="submit" className="btn btn-primary btn-sm rounded-xl font-bold px-6">
-                  {t('save')}
+                <button
+                  type="submit"
+                  disabled={savingProfile}
+                  className="btn btn-primary btn-sm rounded-xl font-bold px-6"
+                >
+                  {savingProfile ? 'กำลังบันทึก...' : t('save')}
                 </button>
                 <button
                   type="button"
@@ -262,14 +279,14 @@ export default function AccountDashboardPage() {
 
               <div className="space-y-1">
                 <span className="text-xs text-base-content/60">เบอร์โทรติดต่อ (Auto-fill ฟอร์ม):</span>
-                <p className="font-bold text-primary text-base">{profile.phone}</p>
+                <p className="font-bold text-primary text-base">{currentUser?.phone || 'ยังไม่ได้ระบุ'}</p>
               </div>
 
               <div className="space-y-1">
                 <span className="text-xs text-base-content/60">วันเกิด (ใช้คำนวณหินเสริมดวง):</span>
                 <p className="font-bold text-secondary text-base flex items-center gap-1.5">
                   <Calendar className="w-4 h-4" />
-                  <span>{profile.birthDate}</span>
+                  <span>{toDateInputValue(currentUser?.birthDate) || 'ยังไม่ได้ระบุ'}</span>
                 </p>
               </div>
             </div>

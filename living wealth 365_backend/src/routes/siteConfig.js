@@ -6,6 +6,15 @@ export const siteConfigRouter = Router();
 
 const DEFAULT_CONFIG_KEY = 'default';
 const MAX_CONFIG_BYTES = 500_000;
+const CACHE_TTL_MS = 60 * 1000;
+
+let cachedConfig = null;
+let cachedAt = 0;
+
+function invalidateSiteConfigCache() {
+  cachedConfig = null;
+  cachedAt = 0;
+}
 
 function isPlainObject(value) {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -17,6 +26,11 @@ function isPlainObject(value) {
  */
 siteConfigRouter.get('/', async (_req, res) => {
   try {
+    if (cachedConfig && Date.now() - cachedAt < CACHE_TTL_MS) {
+      res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=120');
+      return res.json(cachedConfig);
+    }
+
     const record = await prisma.siteConfig.findUnique({
       where: { key: DEFAULT_CONFIG_KEY },
       select: {
@@ -25,11 +39,15 @@ siteConfigRouter.get('/', async (_req, res) => {
       },
     });
 
-    res.set('Cache-Control', 'no-store');
-    return res.json({
+    const payload = {
       content: record?.contentJson ?? null,
       updatedAt: record?.updatedAt ?? null,
-    });
+    };
+    cachedConfig = payload;
+    cachedAt = Date.now();
+
+    res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=120');
+    return res.json(payload);
   } catch (error) {
     console.error('❌ [GET /api/site-config] Error:', error);
     return res.status(500).json({ error: 'ไม่สามารถโหลดข้อมูลการตั้งค่าหน้าเว็บได้' });
@@ -70,6 +88,7 @@ siteConfigRouter.put('/', authenticateUser, requireAdmin, async (req, res) => {
       },
     });
 
+    invalidateSiteConfigCache();
     return res.json({
       message: 'บันทึกการตั้งค่าหน้าเว็บลงฐานข้อมูลสำเร็จ',
       content: saved.contentJson,
@@ -91,6 +110,7 @@ siteConfigRouter.delete('/', authenticateUser, requireAdmin, async (_req, res) =
       where: { key: DEFAULT_CONFIG_KEY },
     });
 
+    invalidateSiteConfigCache();
     return res.json({
       message: 'คืนค่าเริ่มต้นหน้าเว็บทั้งหมดสำเร็จ',
       content: null,
