@@ -13,57 +13,64 @@ import {
  * - Prunes expired drafts (> 7 days)
  */
 export function useAutoSaveDraft({ draftKey, formData, isOpen, delayMs = 1200 }) {
-  const [lastSavedAt, setLastSavedAt] = useState(null);
-  const [pendingDraft, setPendingDraft] = useState(null);
+  const sessionId = isOpen && draftKey ? draftKey : null;
+  const [draftState, setDraftState] = useState({
+    sessionId: null,
+    pendingDraft: null,
+    lastSavedAt: null,
+  });
   const skipNextSaveRef = useRef(true);
 
-  // Prune old drafts once and check for existing draft whenever modal opens
+  // Prune old drafts once and inspect any existing draft whenever modal opens
   useEffect(() => {
-    if (!isOpen || !draftKey) {
-      setPendingDraft(null);
-      setLastSavedAt(null);
-      return;
-    }
+    if (!sessionId) return undefined;
     pruneExpiredDrafts();
-    const existing = loadDraftFromStorage(draftKey);
-    if (existing?.data) {
-      setPendingDraft(existing);
-      setLastSavedAt(existing.savedAt);
-    } else {
-      setPendingDraft(null);
-      setLastSavedAt(null);
-    }
     skipNextSaveRef.current = true;
-  }, [isOpen, draftKey]);
+    const timer = setTimeout(() => {
+      const existing = loadDraftFromStorage(sessionId);
+      setDraftState({
+        sessionId,
+        pendingDraft: existing?.data ? existing : null,
+        lastSavedAt: existing?.data ? existing.savedAt : null,
+      });
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [sessionId]);
 
   // Debounced auto-save when user edits fields while modal is open
   useEffect(() => {
-    if (!isOpen || !draftKey) return undefined;
+    if (!sessionId) return undefined;
     if (skipNextSaveRef.current) {
       skipNextSaveRef.current = false;
       return undefined;
     }
 
     const timer = setTimeout(() => {
-      const savedAt = saveDraftToStorage(draftKey, formData);
+      const savedAt = saveDraftToStorage(sessionId, formData);
       if (savedAt) {
-        setLastSavedAt(savedAt);
+        setDraftState((prev) => ({
+          sessionId,
+          pendingDraft: prev.sessionId === sessionId ? prev.pendingDraft : null,
+          lastSavedAt: savedAt,
+        }));
       }
     }, delayMs);
 
     return () => clearTimeout(timer);
-  }, [isOpen, draftKey, formData, delayMs]);
+  }, [sessionId, formData, delayMs]);
 
   const clearDraft = useCallback(() => {
     if (!draftKey) return;
     clearDraftFromStorage(draftKey);
-    setPendingDraft(null);
-    setLastSavedAt(null);
+    setDraftState({ sessionId: draftKey, pendingDraft: null, lastSavedAt: null });
   }, [draftKey]);
 
   const dismissPendingDraft = useCallback(() => {
-    setPendingDraft(null);
+    setDraftState((prev) => ({ ...prev, pendingDraft: null }));
   }, []);
+
+  const pendingDraft = sessionId && draftState.sessionId === sessionId ? draftState.pendingDraft : null;
+  const lastSavedAt = sessionId && draftState.sessionId === sessionId ? draftState.lastSavedAt : null;
 
   const formatSavedTime = (ts = lastSavedAt) => {
     if (!ts) return '';

@@ -1,6 +1,7 @@
 import { Edit3 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { useSiteCustomizer, getByPath } from '../../context/SiteCustomizerContext';
+import { useSiteCustomizer } from '../../context/SiteCustomizerContext';
+import { getByPath } from '../../constants/siteCustomizerDefaults';
 
 export default function EditableText({
   fieldKey,

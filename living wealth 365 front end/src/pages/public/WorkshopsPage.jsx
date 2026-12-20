@@ -21,9 +21,8 @@ import { workshopsApi } from '../../api';
 import { ROUTES } from '../../constants/routes';
 import EditableText from '../../components/common/EditableText';
 import PageHeroSection from '../../components/common/PageHeroSection';
-import WorkshopImageCarousel, {
-  getWorkshopImages,
-} from '../../components/workshops/WorkshopImageCarousel';
+import WorkshopImageCarousel from '../../components/workshops/WorkshopImageCarousel';
+import { getWorkshopImages } from '../../utils/workshopMedia';
 import LeadCaptureForm from '../../components/forms/LeadCaptureForm';
 import WorkshopPresentationModal from '../../components/workshops/WorkshopPresentationModal';
 import WorkshopJourneySection from '../../components/workshops/WorkshopJourneySection';

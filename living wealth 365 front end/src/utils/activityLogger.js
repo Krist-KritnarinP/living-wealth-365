@@ -70,20 +70,20 @@ export function logActivity({
     localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
     window.dispatchEvent(new CustomEvent('lw365_activity_logged', { detail: newLog }));
 
-    // Persist to Supabase DB in background (requires Admin JWT)
-    if (localStorage.getItem('lw365_token')) {
-      activityLogsApi
-        .create({
-          actionType,
-          entityType,
-          targetTitle: targetTitle || 'รายการในระบบ',
-          details: details || '',
-          securityPin: securityPin || 'N/A',
-        })
-        .catch((err) => {
+    // Persist to Supabase DB in background (auth via HttpOnly Cookie or Bearer token)
+    activityLogsApi
+      .create({
+        actionType,
+        entityType,
+        targetTitle: targetTitle || 'รายการในระบบ',
+        details: details || '',
+        securityPin: securityPin || 'N/A',
+      })
+      .catch((err) => {
+        if (err?.response?.status !== 401 && err?.response?.status !== 403) {
           console.warn('[ActivityLogger] Remote save skipped:', err?.message || err);
-        });
-    }
+        }
+      });
 
     return newLog;
   } catch (e) {

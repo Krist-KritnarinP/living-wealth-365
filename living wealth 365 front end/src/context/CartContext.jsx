@@ -70,17 +70,15 @@ export function CartProvider({ children }) {
   useEffect(() => {
     let active = true;
 
-    if (!userId) {
-      setCartItems(readGuestCart());
-      prevUserIdRef.current = null;
-      return () => {
-        active = false;
-      };
-    }
-
-    prevUserIdRef.current = userId;
-
     const syncUserCart = async () => {
+      if (!userId) {
+        prevUserIdRef.current = null;
+        const guestItems = await Promise.resolve(readGuestCart());
+        if (active) setCartItems(guestItems);
+        return;
+      }
+
+      prevUserIdRef.current = userId;
       setIsSyncingCart(true);
       try {
         const guestItems = readGuestCart();
@@ -296,6 +294,7 @@ export function CartProvider({ children }) {
   );
 }
 
+// oxlint-disable-next-line react/only-export-components
 export function useCart() {
   const ctx = useContext(CartContext);
   if (!ctx) {

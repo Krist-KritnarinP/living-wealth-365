@@ -10,8 +10,6 @@ import {
 import { siteConfigApi } from '../api';
 import { extractApiError } from '../utils/draftStorage';
 
-export { DEFAULT_SITE_CONTENT, deepMerge, getByPath, setByPath };
-
 const STORAGE_KEY = 'lw365_site_customizer_v6';
 const SAVE_DEBOUNCE_MS = 650;
 
@@ -347,6 +345,7 @@ export function SiteCustomizerProvider({ children }) {
   );
 }
 
+// oxlint-disable-next-line react/only-export-components
 export function useSiteCustomizer() {
   const context = useContext(SiteCustomizerContext);
   if (!context) {

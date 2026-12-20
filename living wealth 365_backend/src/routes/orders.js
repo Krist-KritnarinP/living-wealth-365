@@ -179,6 +179,7 @@ ordersRouter.get('/', authenticateUser, async (req, res) => {
         },
       },
       orderBy: { createdAt: 'desc' },
+      take: 500,
     });
 
     return res.json({ orders: orders.map(serializeOrder) });

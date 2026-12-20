@@ -1,28 +1,32 @@
 import { useState, useEffect, useRef } from 'react';
 import { X, Check, RotateCcw, Edit3, HelpCircle, Loader2 } from 'lucide-react';
-import { useSiteCustomizer, DEFAULT_SITE_CONTENT, getByPath } from '../../context/SiteCustomizerContext';
+import { useSiteCustomizer } from '../../context/SiteCustomizerContext';
+import { DEFAULT_SITE_CONTENT, getByPath } from '../../constants/siteCustomizerDefaults';
 import { useToast } from '../../context/ToastContext';
 
 export default function VisualEditModal() {
   const { activeEditField, closeEditModal, saveActiveField } = useSiteCustomizer();
   const { showToast } = useToast();
-  const [draftValue, setDraftValue] = useState('');
+  const [draftState, setDraftState] = useState({ field: null, value: '' });
   const [isSaving, setIsSaving] = useState(false);
   const inputRef = useRef(null);
 
+  const draftValue =
+    draftState.field === activeEditField ? draftState.value : activeEditField?.value || '';
+  const setDraftValue = (val) => setDraftState({ field: activeEditField, value: val });
+
   useEffect(() => {
-    if (activeEditField) {
-      setDraftValue(activeEditField.value || '');
-      // Auto-focus after dialog opens
-      setTimeout(() => {
-        if (inputRef.current) {
-          inputRef.current.focus();
-          if (typeof inputRef.current.select === 'function') {
-            inputRef.current.select();
-          }
+    if (!activeEditField) return undefined;
+    // Auto-focus after dialog opens
+    const timer = setTimeout(() => {
+      if (inputRef.current) {
+        inputRef.current.focus();
+        if (typeof inputRef.current.select === 'function') {
+          inputRef.current.select();
         }
-      }, 50);
-    }
+      }
+    }, 50);
+    return () => clearTimeout(timer);
   }, [activeEditField]);
 
   if (!activeEditField) return null;

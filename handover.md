@@ -1573,3 +1573,24 @@ npm start     # Runs on http://localhost:5001 (Health check: /api/health)
   - Performance: Converted 4 PNG logos (`1.28 MB` → `42.1 KB` WebP), removed 727 KB unused images in `public/`, single-theme WebP splash & lazy Google Translate (`LanguageContext.jsx`), trimmed Google Fonts to 4 weights, HSTS + asset caching in `vercel.json`, GPU-only scroll-warp CSS (no per-frame `filter: blur`), batched read-before-write in `HomeScrollRail.jsx`, fixed-height skeleton in `HomeWorkshopsSpotlight.jsx`, lazy-loaded `SeasonalOverlay`/`CartDrawer`/`VisualEditBar`/`VisualEditModal` in `App.jsx` (`index.js` **237 kB → 203.2 kB**, `52.3 kB` gz).
 - **Verification**: Backend `node --check` + `npm test` **12/12 passed** · Frontend `oxlint` 0 errors · `npm test` **66/66 passed** · `npm run build` 0 warnings · Supabase RLS **19/19 enabled**.
 - **Pending Owner Action (2 min on Render Dashboard)**: To finish rotating the old dev `ENCRYPTION_KEY` cleanly with zero downtime, add `LEGACY_ENCRYPTION_KEY=<old key>` + `ENCRYPTION_KEY=<new 64-hex key>` on Render Production once deployed.
+
+---
+
+## Milestone Update — Dec 20, 2026 (Phase A Backend Scalability & Phase B Frontend Lean Refactor)
+- **Production Guardrails (`6478743`, `16aec56`)**:
+  - Removed Vite 8 Rolldown `manualChunks` from `vite.config.js` (prevented circular chunk `TypeError: e is not a function` in prod; **NEVER re-add `manualChunks` without running a circular-import check on `dist/assets/*.js`**).
+  - Enforced strict `oxlint -D no-undef` verification across all frontend files (`0` real undefined symbols).
+- **Phase A — Backend Scalability, Auth Cache & Route Layering (`living wealth 365_backend/`)**:
+  - **Shared Libs**: `src/lib/validators.js` (`isValidMediaUrl`, `toSlug`, `sanitizeMediaUrlList`), `src/lib/userCache.js` (30s TTL in-memory user auth cache, 500-entry cap, immediate invalidation on auth/profile/consent/suspend/delete), `src/lib/dailySummaryQueue.js` (`withDateLock` serializing concurrent daily JSON counter writes in `analytics.js` & `personality.js`).
+  - **DB Scalability**: Moved `/api/admin/insights/members` to PostgreSQL `skip`/`take` pagination & SQL filters (`src/routes/adminInsights/membersListRoute.js`), replaced full `orderItem.findMany` in `products.js` with 4 parallel `orderItem.groupBy` aggregations, added `take: 500` caps on Admin list endpoints (`leads.js`, `orders.js`, `retirementPlans.js`).
+  - **Route Layering**: Split `src/routes/auth.js` (`622L → ~270L` + `auth/{helpers.js, profilePdpaRoutes.js}`) and `src/routes/workshops.js` (`399L → ~240L` + `workshops/feedbackRoutes.js`).
+  - **Tests**: Added unit tests for `userCache`, `validators`, and `dailySummaryQueue` in `tests/securityAndLogic.test.js` (**15/15 passing**).
+- **Phase B — Frontend Lean Component Splits, 0 `oxlint` Warnings & Contrast/Cookie Polish (`living wealth 365 front end/`)**:
+  - **Component Splits**:
+    - `TaxCalculator.jsx` (`715L → ~165L`) + `TaxInputSections.jsx`, `TaxSummaryPanel.jsx`
+    - `PersonalityAssessmentSection.jsx` (`654L → ~230L`) + `PersonalityIntroView.jsx`, `PersonalityQuizViews.jsx`
+    - `Navbar.jsx` (`614L → ~440L`) + `navbar/MobileNavDrawer.jsx`
+    - `InsurancePlanFinder.jsx` (`647L → ~490L`) + `PlanFinderResultCard.jsx`
+  - **Zero Lint Warnings (`41 → 0`)**: Extracted shared constants/helpers (`src/constants/orderStatusMeta.js`, `src/constants/heroSlots.js`, `src/utils/workshopMedia.js`) and eliminated all `react(set-state-in-effect)` warnings cleanly across 19 files using React 19 derived/keyed state (including `useAutoSaveDraft.js` review fix preventing spurious banner popups while typing).
+  - **UI & Auth Polish**: Switched dark-navy CTA/eyebrow accents from `text-secondary` (crimson in Light Mode) to `text-amber-300` in `PdpaConsentGate.jsx`, `TaxSummaryPanel.jsx`, and `InsurancePlanFinder.jsx`; updated `activityLogger.js` to persist Admin audit logs via HttpOnly Cookie without requiring `localStorage` JWT.
+- **Verification**: Backend `node --check` + `npm test` **15/15 passed** · Frontend `oxlint` **0 warnings, 0 errors** (158 files) · strict `no-undef` **0 undefined symbols** · `npm test` **66/66 passed** · `vite build` **102 chunks, 0 circular imports**.

@@ -4,13 +4,9 @@ import { prisma } from '../lib/prisma.js';
 import { authenticateUser, requireAdmin, optionalUser } from '../middleware/auth.js';
 
 import { deleteR2Urls } from '../lib/r2.js';
+import { isValidMediaUrl } from '../lib/validators.js';
 
 export const insurancePlansRouter = Router();
-
-const isValidMediaUrl = (url) => {
-  if (!url) return true;
-  return /^(https?:\/\/|\/(?!\/))/i.test(url.trim());
-};
 
 const createInsurancePlanSchema = z.object({
   type: z.string().trim().min(1, 'กรุณาระบุประเภทแผน').max(50),

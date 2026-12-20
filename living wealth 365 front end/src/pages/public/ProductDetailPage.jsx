@@ -32,41 +32,42 @@ export default function ProductDetailPage() {
   const { addToCart } = useCart();
   const { showToast } = useToast();
 
-  const [quantity, setQuantity] = useState(1);
+  const [qtyState, setQtyState] = useState({ id, value: 1 });
   const [showConsultModal, setShowConsultModal] = useState(false);
-  const [fetchedProduct, setFetchedProduct] = useState(null);
-  const [fetchingDetail, setFetchingDetail] = useState(false);
+  const [fetchedDetail, setFetchedDetail] = useState({ id: null, data: null });
 
-  // Reset quantity when navigating between products
-  useEffect(() => {
-    setQuantity(1);
-  }, [id]);
+  const quantity = qtyState.id === id ? qtyState.value : 1;
+  const setQuantity = (next) => {
+    setQtyState((prev) => {
+      const current = prev.id === id ? prev.value : 1;
+      return { id, value: typeof next === 'function' ? next(current) : next };
+    });
+  };
 
   // Find product by id (or slug match)
   const cachedProduct = useMemo(() => {
     return products.find((p) => String(p.id) === String(id) || p.slug === id) || null;
   }, [products, id]);
 
+  const fetchingDetail = Boolean(id && !cachedProduct && fetchedDetail.id !== id);
+
   useEffect(() => {
     if (!id || cachedProduct) return undefined;
     let cancelled = false;
-    setFetchingDetail(true);
     productsApi
       .getById(id)
       .then((data) => {
-        if (!cancelled && data) setFetchedProduct(data);
+        if (!cancelled) setFetchedDetail({ id, data: data || null });
       })
       .catch(() => {
-        if (!cancelled) setFetchedProduct(null);
-      })
-      .finally(() => {
-        if (!cancelled) setFetchingDetail(false);
+        if (!cancelled) setFetchedDetail({ id, data: null });
       });
     return () => {
       cancelled = true;
     };
   }, [id, cachedProduct]);
 
+  const fetchedProduct = fetchedDetail.id === id ? fetchedDetail.data : null;
   const product = cachedProduct || (fetchedProduct && String(fetchedProduct.id) === String(id) ? fetchedProduct : null);
 
   const isWishlisted = product ? wishlist.includes(product.id) : false;

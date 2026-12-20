@@ -3,13 +3,9 @@ import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { authenticateUser, requireAdmin, optionalUser } from '../middleware/auth.js';
 import { deleteR2Urls } from '../lib/r2.js';
+import { isValidMediaUrl } from '../lib/validators.js';
 
 export const productsRouter = Router();
-
-const isValidMediaUrl = (url) => {
-  if (!url) return true;
-  return /^(https?:\/\/|\/(?!\/))/i.test(url.trim());
-};
 
 const baseProductSchema = z.object({
   name: z.string().trim().min(1, 'กรุณาระบุชื่อสินค้า').max(200),
@@ -68,23 +64,22 @@ productsRouter.get('/', optionalUser, async (req, res) => {
       orderBy: { createdAt: 'desc' },
     });
 
-    // For Admin: enrich each product with live inventory stats (inCart, reserved, sold, returned)
+    // For Admin: enrich each product with DB-aggregated live inventory stats (constant memory via groupBy)
     if (isAdmin && products.length > 0) {
       const productIds = products.map((p) => p.id);
-      const [cartGroups, orderItems] = await Promise.all([
+      const [cartGroups, reservedGroups, soldGroups, returnedGroups, cancelledGroups] = await Promise.all([
         prisma.cartItem.groupBy({
           by: ['productId'],
           where: { productId: { in: productIds } },
           _sum: { quantity: true },
         }),
-        prisma.orderItem.findMany({
-          where: { productId: { in: productIds } },
-          select: {
-            productId: true,
-            quantity: true,
-            order: { select: { status: true } },
-          },
-        }),
+        ...['RESERVED', 'SOLD', 'RETURNED', 'CANCELLED'].map((status) =>
+          prisma.orderItem.groupBy({
+            by: ['productId'],
+            where: { productId: { in: productIds }, order: { status } },
+            _sum: { quantity: true },
+          })
+        ),
       ]);
 
       const statsMap = new Map();
@@ -95,23 +90,17 @@ productsRouter.get('/', optionalUser, async (req, res) => {
         return statsMap.get(pid);
       };
 
-      for (const cg of cartGroups) {
-        ensure(cg.productId).inCart = cg._sum.quantity || 0;
-      }
-      for (const oi of orderItems) {
-        if (!oi.productId) continue;
-        const st = ensure(oi.productId);
-        const status = oi.order?.status;
-        if (status === 'RESERVED') st.reserved += oi.quantity;
-        else if (status === 'SOLD') st.sold += oi.quantity;
-        else if (status === 'RETURNED') st.returned += oi.quantity;
-        else if (status === 'CANCELLED') st.cancelled += oi.quantity;
-      }
+      for (const cg of cartGroups) ensure(cg.productId).inCart = cg._sum.quantity || 0;
+      for (const g of reservedGroups) if (g.productId) ensure(g.productId).reserved = g._sum.quantity || 0;
+      for (const g of soldGroups) if (g.productId) ensure(g.productId).sold = g._sum.quantity || 0;
+      for (const g of returnedGroups) if (g.productId) ensure(g.productId).returned = g._sum.quantity || 0;
+      for (const g of cancelledGroups) if (g.productId) ensure(g.productId).cancelled = g._sum.quantity || 0;
 
       const enriched = products.map((p) => ({
         ...p,
         inventoryStats: statsMap.get(p.id) || { inCart: 0, reserved: 0, sold: 0, returned: 0, cancelled: 0 },
       }));
+      res.setHeader('Cache-Control', 'private, no-store');
       return res.json({ products: enriched });
     }
 

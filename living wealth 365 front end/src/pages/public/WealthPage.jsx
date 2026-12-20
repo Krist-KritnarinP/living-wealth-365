@@ -33,14 +33,29 @@ export default function WealthPage() {
   const { posts, insurancePlans } = useAuth();
 
   // Query parameter tab support (?tab=finder | ?tab=protection | ?tab=architecture)
-  const searchParams = new URLSearchParams(location.search);
-  const initialTabParam = searchParams.get('tab');
-  const [activeTab, setActiveTab] = useState(
-    initialTabParam === 'architecture' ? 'architecture' : 'protection'
-  );
-  const [isFinderExpanded, setIsFinderExpanded] = useState(
-    initialTabParam === 'finder' || initialTabParam === 'protection' || !initialTabParam
-  );
+  const tabParam = new URLSearchParams(location.search).get('tab');
+  const defaultTabForSearch = tabParam === 'architecture' ? 'architecture' : 'protection';
+  const defaultFinderForSearch = tabParam === 'finder' || tabParam === 'protection' || !tabParam;
+
+  const [tabOverride, setTabOverride] = useState({ search: location.search, tab: defaultTabForSearch });
+  const [finderOverride, setFinderOverride] = useState({
+    search: location.search,
+    expanded: defaultFinderForSearch,
+  });
+
+  const activeTab = tabOverride.search === location.search ? tabOverride.tab : defaultTabForSearch;
+  const setActiveTab = (tab) => setTabOverride({ search: location.search, tab });
+
+  const isFinderExpanded =
+    finderOverride.search === location.search ? finderOverride.expanded : defaultFinderForSearch;
+  const setIsFinderExpanded = (next) =>
+    setFinderOverride((prev) => {
+      const current = prev.search === location.search ? prev.expanded : defaultFinderForSearch;
+      return {
+        search: location.search,
+        expanded: typeof next === 'function' ? next(current) : next,
+      };
+    });
 
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [selectedPlanForModal, setSelectedPlanForModal] = useState(null);
@@ -62,18 +77,11 @@ export default function WealthPage() {
   };
 
   useEffect(() => {
-    const tabParam = new URLSearchParams(location.search).get('tab');
-    if (tabParam === 'architecture') {
-      setActiveTab('architecture');
-    } else if (tabParam === 'finder') {
-      setActiveTab('protection');
-      setIsFinderExpanded(true);
+    if (tabParam === 'finder') {
       const el = document.getElementById('aia-finder-section');
       if (el) el.scrollIntoView({ behavior: 'smooth' });
-    } else {
-      setActiveTab('protection');
     }
-  }, [location.search]);
+  }, [tabParam]);
 
   // Filter strictly Life / AIA plans on WealthPage (Non-Life has its own dedicated page at /non-life)
   const lifePlans = insurancePlans.filter(

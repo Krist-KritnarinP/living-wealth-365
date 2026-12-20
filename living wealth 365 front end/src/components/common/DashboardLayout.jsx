@@ -47,22 +47,23 @@ export default function DashboardLayout({ children, type = 'customer' }) {
     return localStorage.getItem('lw365_sidebar_collapsed') === 'true';
   });
 
-  // Mobile drawer open state
-  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  // Mobile drawer open state (auto-closes on route change without effect)
+  const [mobileDrawerOpenPath, setMobileDrawerOpenPath] = useState(null);
+  const mobileDrawerOpen = mobileDrawerOpenPath === location.pathname;
+  const setMobileDrawerOpen = (open) => {
+    setMobileDrawerOpenPath(open ? location.pathname : null);
+  };
 
   useEffect(() => {
     localStorage.setItem('lw365_sidebar_collapsed', collapsed ? 'true' : 'false');
   }, [collapsed]);
 
-  // Close mobile drawer on route change or Escape; support Cmd/Ctrl+B for desktop sidebar toggle
-  useEffect(() => {
-    setMobileDrawerOpen(false);
-  }, [location.pathname]);
+  // Close mobile drawer on Escape; support Cmd/Ctrl+B for desktop sidebar toggle
 
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape' && mobileDrawerOpen) {
-        setMobileDrawerOpen(false);
+        setMobileDrawerOpenPath(null);
       }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') {
         const target = e.target;

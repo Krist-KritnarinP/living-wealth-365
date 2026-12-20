@@ -89,7 +89,9 @@ export default function AdminInsightsPage() {
   }, [showToast]);
 
   useEffect(() => {
-    if (activeTab === 'overview') loadOverview(range);
+    if (activeTab !== 'overview') return undefined;
+    const timer = setTimeout(() => loadOverview(range), 0);
+    return () => clearTimeout(timer);
   }, [activeTab, range, loadOverview]);
 
   useEffect(() => {
@@ -100,7 +102,9 @@ export default function AdminInsightsPage() {
   }, [activeTab, memberFilters, loadMembers]);
 
   useEffect(() => {
-    if (activeTab === 'security') loadSecurity();
+    if (activeTab !== 'security') return undefined;
+    const timer = setTimeout(() => loadSecurity(), 0);
+    return () => clearTimeout(timer);
   }, [activeTab, loadSecurity]);
 
   const handleRefresh = () => {

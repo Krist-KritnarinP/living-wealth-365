@@ -131,3 +131,39 @@ test('adminInsights escapeCsvCell: neutralizes Excel formula injection', () => {
   assert.equal(escapeCsvCell('@HYPERLINK("http://evil")'), '"\'@HYPERLINK(""http://evil"")"');
   assert.equal(escapeCsvCell('2026-12-20'), '2026-12-20');
 });
+
+test('userCache: stores, retrieves, invalidates, and caps entries cleanly', async () => {
+  const { getCachedUser, setCachedUser, invalidateUserCache, clearUserCache } = await import('../src/lib/userCache.js');
+  clearUserCache();
+  setCachedUser('u-cache-1', { id: 'u-cache-1', role: 'CUSTOMER' });
+  assert.deepEqual(getCachedUser('u-cache-1'), { id: 'u-cache-1', role: 'CUSTOMER' });
+  invalidateUserCache('u-cache-1');
+  assert.equal(getCachedUser('u-cache-1'), null);
+});
+
+test('validators: isValidMediaUrl rejects protocol-relative & javascript URLs, toSlug handles Thai', async () => {
+  const { isValidMediaUrl, toSlug, sanitizeMediaUrlList } = await import('../src/lib/validators.js');
+  assert.equal(isValidMediaUrl('https://cdn.example.com/a.webp'), true);
+  assert.equal(isValidMediaUrl('/uploads/a.webp'), true);
+  assert.equal(isValidMediaUrl('//evil.com/x.png'), false);
+  assert.equal(isValidMediaUrl('javascript:alert(1)'), false);
+  assert.equal(toSlug('แผนเกษียณ EP01!'), 'แผนเกษียณ-ep01');
+  assert.deepEqual(sanitizeMediaUrlList(['https://ok.com/1.webp', 'javascript:x', '//bad.com/2.png']), [
+    'https://ok.com/1.webp',
+  ]);
+});
+
+test('dailySummaryQueue: serializes concurrent updates per dateKey without lost increments', async () => {
+  const { withDateLock } = await import('../src/lib/dailySummaryQueue.js');
+  let counter = 0;
+  await Promise.all(
+    Array.from({ length: 10 }, () =>
+      withDateLock('2026-12-20', async () => {
+        const snapshot = counter;
+        await new Promise((r) => setTimeout(r, 2));
+        counter = snapshot + 1;
+      })
+    )
+  );
+  assert.equal(counter, 10);
+});

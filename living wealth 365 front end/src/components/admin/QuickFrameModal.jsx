@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Move, Check, X } from 'lucide-react';
 import CoverFramePicker from '../common/CoverFramePicker';
 
@@ -13,13 +13,21 @@ export default function QuickFrameModal({
   imageUrl = '',
   onSave,
 }) {
-  const [currentUrl, setCurrentUrl] = useState(imageUrl || '');
-
-  useEffect(() => {
-    setCurrentUrl(imageUrl || '');
-  }, [imageUrl, isOpen]);
-
   if (!isOpen) return null;
+
+  return (
+    <QuickFrameModalContent
+      key={imageUrl}
+      onClose={onClose}
+      itemTitle={itemTitle}
+      imageUrl={imageUrl}
+      onSave={onSave}
+    />
+  );
+}
+
+function QuickFrameModalContent({ onClose, itemTitle, imageUrl, onSave }) {
+  const [currentUrl, setCurrentUrl] = useState(imageUrl || '');
 
   const handleSave = () => {
     if (onSave) onSave(currentUrl);

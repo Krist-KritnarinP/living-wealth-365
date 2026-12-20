@@ -17,9 +17,8 @@ import {
 import { workshopsApi } from '../../api';
 import { ROUTES } from '../../constants/routes';
 import { WORKSHOPS_CATALOG } from '../../constants/workshopsData';
-import WorkshopImageCarousel, {
-  getWorkshopImages,
-} from '../../components/workshops/WorkshopImageCarousel';
+import WorkshopImageCarousel from '../../components/workshops/WorkshopImageCarousel';
+import { getWorkshopImages } from '../../utils/workshopMedia';
 import LeadCaptureForm from '../../components/forms/LeadCaptureForm';
 import WorkshopJourneySection from '../../components/workshops/WorkshopJourneySection';
 import WorkshopCreditsSection from '../../components/workshops/WorkshopCreditsSection';

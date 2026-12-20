@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Send, CheckCircle, ShieldCheck, Clock, User, Phone, Sparkles, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -18,53 +18,68 @@ export default function LeadCaptureForm({
   const { showToast } = useToast();
   const navigate = useNavigate();
 
-  const [selectedItem, setSelectedItem] = useState(selection);
-  const [formData, setFormData] = useState({
-    name: '',
-    phone: '',
-    interest: selection?.name || defaultInterest,
+  const [clearedSelection, setClearedSelection] = useState(null);
+  const selectedItem = selection && clearedSelection !== selection ? selection : null;
+
+  const [userOverrides, setUserOverrides] = useState({
+    name: null,
+    phone: null,
+    interest: null,
+    interestPropKey: null,
+    notes: null,
+    notesPropKey: null,
     preferredTime: 'ช่วงบ่าย (13:00 - 17:00)',
-    notes: defaultNotes || '',
   });
+
+  const interestPropKey = selectedItem?.name || defaultInterest;
+  const formData = {
+    name: userOverrides.name ?? currentUser?.name ?? '',
+    phone: userOverrides.phone ?? currentUser?.phone ?? '',
+    interest:
+      userOverrides.interest !== null && userOverrides.interestPropKey === interestPropKey
+        ? userOverrides.interest
+        : interestPropKey,
+    preferredTime: userOverrides.preferredTime,
+    notes:
+      userOverrides.notes !== null && userOverrides.notesPropKey === defaultNotes
+        ? userOverrides.notes
+        : defaultNotes || '',
+  };
+
+  const setFormData = (updater) => {
+    setUserOverrides((prev) => {
+      const current = {
+        name: prev.name ?? currentUser?.name ?? '',
+        phone: prev.phone ?? currentUser?.phone ?? '',
+        interest:
+          prev.interest !== null && prev.interestPropKey === interestPropKey
+            ? prev.interest
+            : interestPropKey,
+        preferredTime: prev.preferredTime,
+        notes:
+          prev.notes !== null && prev.notesPropKey === defaultNotes
+            ? prev.notes
+            : defaultNotes || '',
+      };
+      const next = typeof updater === 'function' ? updater(current) : updater;
+      return {
+        ...prev,
+        name: next.name !== current.name ? next.name : prev.name,
+        phone: next.phone !== current.phone ? next.phone : prev.phone,
+        preferredTime: next.preferredTime,
+        interest: next.interest !== current.interest ? next.interest : prev.interest,
+        interestPropKey:
+          next.interest !== current.interest ? interestPropKey : prev.interestPropKey,
+        notes: next.notes !== current.notes ? next.notes : prev.notes,
+        notesPropKey: next.notes !== current.notes ? defaultNotes : prev.notesPropKey,
+      };
+    });
+  };
 
   const [phoneError, setPhoneError] = useState('');
   const [nameError, setNameError] = useState('');
   const [consentAccepted, setConsentAccepted] = useState(false);
   const [loading, setLoading] = useState(false);
-
-  // Sync selection prop if passed
-  useEffect(() => {
-    if (selection) {
-      setSelectedItem(selection);
-      setFormData((prev) => ({
-        ...prev,
-        interest: selection.name || prev.interest,
-      }));
-    }
-  }, [selection]);
-
-  // Auto-fill if user is logged in
-  useEffect(() => {
-    if (currentUser) {
-      setFormData((prev) => ({
-        ...prev,
-        name: currentUser.name || prev.name,
-        phone: currentUser.phone || prev.phone,
-      }));
-    }
-  }, [currentUser]);
-
-  useEffect(() => {
-    if (defaultInterest && !selectedItem) {
-      setFormData((prev) => ({ ...prev, interest: defaultInterest }));
-    }
-  }, [defaultInterest, selectedItem]);
-
-  useEffect(() => {
-    if (defaultNotes) {
-      setFormData((prev) => ({ ...prev, notes: defaultNotes }));
-    }
-  }, [defaultNotes]);
 
   const handlePhoneChange = (val) => {
     setFormData((prev) => ({ ...prev, phone: val }));
@@ -72,8 +87,12 @@ export default function LeadCaptureForm({
   };
 
   const handleClearSelection = () => {
-    setSelectedItem(null);
-    setFormData((prev) => ({ ...prev, interest: defaultInterest }));
+    setClearedSelection(selection);
+    setUserOverrides((prev) => ({
+      ...prev,
+      interest: null,
+      interestPropKey: null,
+    }));
   };
 
   const handleSubmit = async (e) => {

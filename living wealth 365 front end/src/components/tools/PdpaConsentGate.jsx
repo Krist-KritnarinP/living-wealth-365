@@ -115,7 +115,7 @@ export default function PdpaConsentGate({ open, currentMode, onSelectMode, onClo
               value="SAVE_FOR_CONSULTATION"
               className="btn btn-primary rounded-xl min-h-12 px-6 font-bold gap-2 cursor-pointer"
             >
-              <ShieldCheck className="w-4 h-4 text-secondary shrink-0" aria-hidden="true" />
+              <ShieldCheck className="w-4 h-4 text-amber-300 shrink-0" aria-hidden="true" />
               <span>ยินยอมเก็บข้อมูลเพื่อปรึกษาที่ปรึกษา</span>
             </button>
           </form>

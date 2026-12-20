@@ -29,7 +29,7 @@ function readStoredConsent() {
 
 export function CookieConsentProvider({ children }) {
   const { currentUser } = useAuth();
-  const [consent, setConsent] = useState(() => {
+  const [storedConsent, setConsent] = useState(() => {
     const stored = readStoredConsent();
     return (
       stored || {
@@ -43,24 +43,37 @@ export function CookieConsentProvider({ children }) {
   });
   const [preferencesOpen, setPreferencesOpen] = useState(false);
 
-  // ซิงก์สถานะจากบัญชีสมาชิกเมื่อล็อกอิน (กรณีเคยตั้งค่าไว้จากเครื่องอื่น)
-  useEffect(() => {
-    if (currentUser && typeof currentUser.analyticsConsent === 'boolean' && !consent.decided) {
-      const synced = {
+  const shouldSyncAccountConsent = Boolean(
+    currentUser && typeof currentUser.analyticsConsent === 'boolean' && !storedConsent.decided
+  );
+  const consent = shouldSyncAccountConsent
+    ? {
         essential: true,
         analytics: currentUser.analyticsConsent,
         decided: true,
         version: CONSENT_VERSION,
-        updatedAt: new Date().toISOString(),
-      };
-      setConsent(synced);
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(synced));
-      } catch {
-        // Ignore storage write error
+        updatedAt: null,
       }
+    : storedConsent;
+
+  // ซิงก์สถานะจากบัญชีสมาชิกลง localStorage (กรณีเคยตั้งค่าไว้จากเครื่องอื่น)
+  useEffect(() => {
+    if (!shouldSyncAccountConsent) return;
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          essential: true,
+          analytics: currentUser.analyticsConsent,
+          decided: true,
+          version: CONSENT_VERSION,
+          updatedAt: new Date().toISOString(),
+        })
+      );
+    } catch {
+      // Ignore storage write error
     }
-  }, [currentUser, consent.decided]);
+  }, [shouldSyncAccountConsent, currentUser]);
 
   const saveConsent = useCallback(
     async (analyticsAllowed) => {
@@ -120,6 +133,7 @@ export function CookieConsentProvider({ children }) {
   );
 }
 
+// oxlint-disable-next-line react/only-export-components
 export function useCookieConsent() {
   const ctx = useContext(CookieConsentContext);
   if (!ctx) {

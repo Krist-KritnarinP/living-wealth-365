@@ -3,8 +3,8 @@ import { Sparkles, Check, Image as ImageIcon, ExternalLink } from "lucide-react"
 import { Link } from "react-router-dom";
 import FileUploadZone from "../../common/FileUploadZone";
 import CoverFramePicker from "../../common/CoverFramePicker";
-import { SUBPAGE_HERO_SLOTS } from "../../common/PageHeroSection";
-import { setByPath } from "../../../context/SiteCustomizerContext";
+import { SUBPAGE_HERO_SLOTS } from "../../../constants/heroSlots";
+import { setByPath } from "../../../constants/siteCustomizerDefaults";
 
 const FRAME_SIZES = [
   { id: '16:9', label: 'แนวนอนกว้าง (16:9)' },

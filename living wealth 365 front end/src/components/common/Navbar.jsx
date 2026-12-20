@@ -34,6 +34,7 @@ import { isFeatureEnabled } from '../../constants/siteCustomizerDefaults';
 import { ROUTES } from '../../constants/routes';
 import BrandLogo from './BrandLogo';
 import { SeasonalLogoBadge } from './SeasonalAccents';
+import MobileNavDrawer from './navbar/MobileNavDrawer';
 
 export default function Navbar() {
   const { theme, toggleTheme, currentUser, wishlist } = useAuth();
@@ -53,15 +54,24 @@ export default function Navbar() {
   const workshopsEnabled = isFeatureEnabled(content, 'workshopsEnabled');
   const aboutEnabled = isFeatureEnabled(content, 'aboutEnabled');
   const location = useLocation();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [openDropdown, setOpenDropdown] = useState(null);
+  const [mobileMenuOpenPath, setMobileMenuOpenPath] = useState(null);
+  const [dropdownState, setDropdownState] = useState({ id: null, path: null });
   const navRef = useRef(null);
+
+  const mobileMenuOpen = mobileMenuOpenPath === location.pathname;
+  const openDropdown = dropdownState.path === location.pathname ? dropdownState.id : null;
+  const closeMenus = () => {
+    setMobileMenuOpenPath(null);
+    setDropdownState({ id: null, path: null });
+  };
+  const setOpenDropdown = (id) =>
+    setDropdownState(id ? { id, path: location.pathname } : { id: null, path: null });
 
   // Close dropdown on click outside
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (navRef.current && !navRef.current.contains(e.target)) {
-        setOpenDropdown(null);
+        setDropdownState({ id: null, path: null });
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -72,8 +82,8 @@ export default function Navbar() {
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
-        setMobileMenuOpen(false);
-        setOpenDropdown(null);
+        setMobileMenuOpenPath(null);
+        setDropdownState({ id: null, path: null });
       }
     };
     if (mobileMenuOpen || openDropdown) {
@@ -81,12 +91,6 @@ export default function Navbar() {
     }
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [mobileMenuOpen, openDropdown]);
-
-  // Close on route change
-  useEffect(() => {
-    setMobileMenuOpen(false);
-    setOpenDropdown(null);
-  }, [location.pathname]);
 
   const isActive = (path) => {
     if (path === '/') return location.pathname === '/';
@@ -432,7 +436,7 @@ export default function Navbar() {
 
           {/* Mobile / Tablet Menu Toggle Button */}
           <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            onClick={() => setMobileMenuOpenPath(mobileMenuOpen ? null : location.pathname)}
             className="btn btn-ghost btn-circle btn-sm xl:hidden shrink-0"
             aria-label="เปิดเมนูการนำทาง"
             aria-expanded={mobileMenuOpen}
@@ -444,170 +448,23 @@ export default function Navbar() {
 
       {/* Mobile / Tablet Drawer Dropdown */}
       {mobileMenuOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="เมนูบนมือถือ"
-          className="xl:hidden mt-2 p-4 sm:p-5 pb-20 sm:pb-5 rounded-3xl liquid-glass-solid flex flex-col gap-4 animate-pop-in max-h-[82vh] overflow-y-auto"
-        >
-          {/* Quick Toolbar on Mobile */}
-          <div className="flex sm:hidden items-center justify-between pb-3 border-b border-base-300/60">
-            <button
-              onClick={toggleLanguage}
-              className="btn btn-ghost btn-sm rounded-xl font-bold gap-1 px-3 border border-base-300/40"
-            >
-              <Globe className="w-4 h-4 text-primary" />
-              <span className="text-xs uppercase font-black text-secondary">
-                {language === 'th' ? '🇹🇭 ภาษาไทย' : '🇬🇧 English'}
-              </span>
-            </button>
-
-            <div className="flex items-center gap-2">
-              {(earthEnergyEnabled || isAdmin) && (
-                <Link
-                  to={currentUser ? ROUTES.ACCOUNT_WISHLIST : ROUTES.EARTH_ENERGY}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="btn btn-ghost btn-circle btn-sm relative"
-                  title={t('savedWishlist')}
-                >
-                  <Heart
-                    className={`w-5 h-5 ${
-                      wishlist.length > 0 ? 'text-error fill-error' : 'text-base-content/75'
-                    }`}
-                  />
-                  {wishlist.length > 0 && (
-                    <span className="badge badge-xs badge-error absolute -top-1 -right-1 font-bold text-[10px] w-4 h-4 flex items-center justify-center p-0 text-white">
-                      {wishlist.length}
-                    </span>
-                  )}
-                </Link>
-              )}
-
-              <button
-                onClick={toggleTheme}
-                className="btn btn-ghost btn-circle btn-sm"
-                aria-label="Toggle Theme"
-              >
-                {theme === 'zen-light' ? (
-                  <Moon className="w-5 h-5 text-base-content/75" />
-                ) : (
-                  <Sun className="w-5 h-5 text-secondary" />
-                )}
-              </button>
-            </div>
-          </div>
-
-          {/* Home Link */}
-          <Link
-            to={ROUTES.HOME}
-            onClick={() => setMobileMenuOpen(false)}
-            className={`px-4 py-2.5 rounded-xl text-base font-semibold transition-all ${
-              location.pathname === '/' ? 'bg-primary text-white font-bold' : 'text-base-content/80 hover:bg-base-200'
-            }`}
-          >
-            <span>{language === 'th' ? 'หน้าแรก' : 'Home'}</span>
-          </Link>
-
-          {/* Menu Groups Breakdown */}
-          {menuGroups.map((gw) => (
-            <div key={gw.id} className="flex flex-col gap-1.5">
-              <div className="px-3 py-1 text-xs font-bold text-secondary flex items-center gap-1.5">
-                <gw.icon className="w-3.5 h-3.5" />
-                <span>{gw.title}</span>
-              </div>
-              <div className="grid grid-cols-1 gap-1 pl-2">
-                {gw.items.map((item) => (
-                  <Link
-                    key={item.path}
-                    to={item.path}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={`px-3 py-2 rounded-xl text-sm font-semibold transition-all flex items-center justify-between ${
-                      isActive(item.path.split('?')[0])
-                        ? 'bg-primary/10 text-primary font-bold'
-                        : 'text-base-content/80 hover:bg-base-200'
-                    }`}
-                  >
-                    <span>{item.label}</span>
-                    {item.hiddenForUser && isAdmin ? (
-                      <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 border border-amber-500/35 text-[9px] font-black">
-                        ซ่อนจาก User
-                      </span>
-                    ) : item.badge ? (
-                      <span className="badge badge-xs badge-secondary text-[9px] font-bold">
-                        {item.badge}
-                      </span>
-                    ) : null}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          ))}
-
-          {/* Direct Links: Workshops & เกี่ยวกับเรา */}
-          {(workshopsEnabled || aboutEnabled || isAdmin) && (
-            <div className={`grid gap-2 pt-1 ${(workshopsEnabled || isAdmin) && (aboutEnabled || isAdmin) ? 'grid-cols-2' : 'grid-cols-1'}`}>
-              {(workshopsEnabled || isAdmin) && (
-                <Link
-                  to={ROUTES.WORKSHOPS}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`px-4 py-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 ${
-                    isActive(ROUTES.WORKSHOPS) ? 'bg-primary text-white' : 'bg-base-200/70 text-primary'
-                  }`}
-                >
-                  <Presentation className="w-4 h-4" />
-                  <span>{language === 'th' ? 'เวิร์กชอป' : 'Workshops'}</span>
-                </Link>
-              )}
-              {(aboutEnabled || isAdmin) && (
-                <Link
-                  to={ROUTES.ABOUT}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`px-4 py-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 ${
-                    isActive(ROUTES.ABOUT) ? 'bg-primary text-white' : 'bg-base-200/70 text-primary'
-                  }`}
-                >
-                  <Info className="w-4 h-4" />
-                  <span>{language === 'th' ? 'เกี่ยวกับเรา' : 'About'}</span>
-                </Link>
-              )}
-            </div>
-          )}
-
-          {/* Customer / Account Quick Links */}
-          {currentUser && (
-            <div className="pt-2 mt-1 border-t border-base-300/60 flex flex-col gap-1">
-              {currentUser.role === 'CUSTOMER' && (
-                <>
-                  <Link
-                    to={ROUTES.ACCOUNT}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="px-4 py-2 rounded-xl text-sm font-semibold hover:bg-base-200 flex items-center gap-2"
-                  >
-                    <User className="w-4 h-4 text-primary" />
-                    <span>{t('profileOverview')}</span>
-                  </Link>
-                  <Link
-                    to={ROUTES.ACCOUNT_HISTORY}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="px-4 py-2 rounded-xl text-sm font-semibold hover:bg-base-200 flex items-center gap-2"
-                  >
-                    <span>{t('consultationHistory')}</span>
-                  </Link>
-                  {earthEnergyEnabled && (
-                    <Link
-                      to={ROUTES.ACCOUNT_WISHLIST}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="px-4 py-2 rounded-xl text-sm font-semibold hover:bg-base-200 flex items-center gap-2"
-                    >
-                      <Heart className="w-4 h-4 text-error" />
-                      <span>{t('savedWishlist')} ({wishlist.length})</span>
-                    </Link>
-                  )}
-                </>
-              )}
-            </div>
-          )}
-        </div>
+        <MobileNavDrawer
+          language={language}
+          toggleLanguage={toggleLanguage}
+          theme={theme}
+          toggleTheme={toggleTheme}
+          earthEnergyEnabled={earthEnergyEnabled}
+          workshopsEnabled={workshopsEnabled}
+          aboutEnabled={aboutEnabled}
+          isAdmin={isAdmin}
+          currentUser={currentUser}
+          wishlistCount={wishlist.length}
+          locationPathname={location.pathname}
+          menuGroups={menuGroups}
+          isActive={isActive}
+          t={t}
+          onClose={closeMenus}
+        />
       )}
     </header>
   );

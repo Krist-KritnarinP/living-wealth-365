@@ -23,7 +23,8 @@ import { useAutoSaveDraft } from '../../hooks/useAutoSaveDraft';
 import { extractApiError } from '../../utils/draftStorage';
 import { logActivity } from '../../utils/activityLogger';
 import { productsApi, ordersApi } from "../../api";
-import ProductOrdersPanel, { ORDER_STATUS_META } from "../../components/admin/products/ProductOrdersPanel";
+import ProductOrdersPanel from "../../components/admin/products/ProductOrdersPanel";
+import { ORDER_STATUS_META } from "../../constants/orderStatusMeta";
 import ProductFormModal from "../../components/admin/products/ProductFormModal";
 
 
@@ -87,8 +88,25 @@ export default function AdminProductsPage() {
   }, []);
 
   useEffect(() => {
-    refreshInventoryAndOrders();
-  }, [refreshInventoryAndOrders]);
+    let active = true;
+    Promise.all([productsApi.getAll(), ordersApi.getAll()])
+      .then(([freshProducts, freshOrders]) => {
+        if (!active) return;
+        if (Array.isArray(freshProducts)) setAdminProducts(freshProducts);
+        if (Array.isArray(freshOrders)) setOrders(freshOrders);
+      })
+      .catch((err) => {
+        if (active) {
+          console.warn('[AdminProductsPage] Failed to refresh inventory/orders:', err?.message || err);
+        }
+      })
+      .finally(() => {
+        if (active) setLoadingInventory(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleUpdateOrderStatus = async (order, nextStatus) => {
     setUpdatingOrderId(order.id);

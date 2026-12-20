@@ -3,117 +3,14 @@ import bcrypt from "bcryptjs";
 import { prisma } from "../../lib/prisma.js";
 import { sensitiveActionLimiter } from "../../middleware/rateLimiter.js";
 import { maskEmail, maskPhone, decryptField } from "../../lib/security.js";
+import { invalidateUserCache } from "../../lib/userCache.js";
 import { classifyActivityStatus } from "./helpers.js";
+import { membersListRouter } from "./membersListRoute.js";
 
 export const membersRouter = Router();
 
-/**
- * 2. GET /api/admin/insights/members
- * รายชื่อสมาชิกทั้งหมด — ปิดบังอีเมลและเบอร์โทร (Server-Side PII Masking) เสมอ
- */
-membersRouter.get('/members', async (req, res) => {
-  try {
-    const q = String(req.query.q || '').trim().toLowerCase();
-    const statusFilter = String(req.query.status || 'ALL').toUpperCase();
-    const leadFilter = String(req.query.hasLead || 'ALL').toUpperCase();
-    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
-    const limit = Math.min(50, Math.max(5, parseInt(req.query.limit, 10) || 20));
-
-    const users = await prisma.user.findMany({
-      where: {
-        deletedAt: null,
-        role: 'CUSTOMER',
-      },
-      orderBy: { createdAt: 'desc' },
-      select: {
-        id: true,
-        username: true,
-        name: true,
-        email: true,
-        phone: true,
-        role: true,
-        lastLoginAt: true,
-        lastActiveAt: true,
-        loginCount: true,
-        isSuspended: true,
-        lockedUntil: true,
-        analyticsConsent: true,
-        createdAt: true,
-        _count: {
-          select: {
-            leads: true,
-            orders: true,
-            retirementPlans: true,
-            wishlists: true,
-            visitLogs: true,
-          },
-        },
-      },
-    });
-
-    const enriched = users.map((u) => {
-      const activityStatus = classifyActivityStatus(u);
-      return {
-        id: u.id,
-        username: u.username,
-        name: u.name,
-        maskedEmail: maskEmail(u.email),
-        maskedPhone: maskPhone(u.phone),
-        hasPhone: Boolean(u.phone),
-        role: u.role,
-        lastLoginAt: u.lastLoginAt,
-        lastActiveAt: u.lastActiveAt,
-        loginCount: u.loginCount,
-        isSuspended: u.isSuspended,
-        isLocked: Boolean(u.lockedUntil && new Date(u.lockedUntil) > new Date()),
-        analyticsConsent: u.analyticsConsent,
-        createdAt: u.createdAt,
-        activityStatus,
-        counts: u._count,
-      };
-    });
-
-    // PDPA: search non-PII fields only (name/username) so masked email/phone cannot be brute-forced without Step-Up Audit Log
-    const filtered = enriched.filter((m) => {
-      if (statusFilter !== 'ALL' && m.activityStatus !== statusFilter) return false;
-      if (leadFilter === 'WITH_LEAD' && m.counts.leads === 0) return false;
-      if (leadFilter === 'NO_LEAD' && m.counts.leads > 0) return false;
-      if (q) {
-        const hitName = m.name.toLowerCase().includes(q);
-        const hitUser = m.username.toLowerCase().includes(q);
-        if (!hitName && !hitUser) return false;
-      }
-      return true;
-    });
-
-    const total = filtered.length;
-    const startIdx = (page - 1) * limit;
-    const members = filtered.slice(startIdx, startIdx + limit);
-
-    const summary = {
-      totalCustomers: enriched.length,
-      activeCount: enriched.filter((m) => m.activityStatus === 'ACTIVE').length,
-      warmCount: enriched.filter((m) => m.activityStatus === 'WARM').length,
-      dormantCount: enriched.filter((m) => m.activityStatus === 'DORMANT').length,
-      consentCount: enriched.filter((m) => m.analyticsConsent).length,
-      noLeadCount: enriched.filter((m) => m.counts.leads === 0).length,
-    };
-
-    return res.json({
-      members,
-      summary,
-      pagination: {
-        page,
-        limit,
-        total,
-        totalPages: Math.max(1, Math.ceil(total / limit)),
-      },
-    });
-  } catch (error) {
-    console.error('[Admin Members List Error]:', error);
-    return res.status(500).json({ error: 'ไม่สามารถโหลดรายชื่อสมาชิกได้' });
-  }
-});
+// 2. GET /api/admin/insights/members (DB-level paginated list)
+membersRouter.use("/", membersListRouter);
 
 /**
  * 3. POST /api/admin/insights/members/:id/reveal-pii
@@ -208,6 +105,7 @@ membersRouter.patch('/members/:id/suspend', async (req, res) => {
         failedLoginCount: 0,
       },
     });
+    invalidateUserCache(target.id);
 
     if (nextSuspended) {
       await prisma.refreshToken.updateMany({

@@ -86,9 +86,9 @@ export function AuthProvider({ children }) {
   }, [insurancePlans]);
 
   // 🔄 ดึงข้อมูล Live จาก Backend API
-  const refreshData = useCallback(async () => {
+  const refreshData = useCallback(async ({ silent = false } = {}) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
 
       // 1. หากมี Token หรือแคช User เดิม ตรวจสอบเซสชันจริงและต่ออายุ Token ก่อนดึง Catalog
       // เพื่อให้ Admin เห็นฉบับร่างทันทีแม้ Access Token เพิ่งหมดอายุ
@@ -189,7 +189,10 @@ export function AuthProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    refreshData();
+    const timer = setTimeout(() => {
+      refreshData({ silent: true });
+    }, 0);
+    return () => clearTimeout(timer);
   }, [refreshData]);
 
   const toggleTheme = () => {
@@ -525,6 +528,7 @@ export function AuthProvider({ children }) {
   );
 }
 
+// oxlint-disable-next-line react/only-export-components
 export function useAuth() {
   const context = useContext(AuthContext);
   if (!context) {

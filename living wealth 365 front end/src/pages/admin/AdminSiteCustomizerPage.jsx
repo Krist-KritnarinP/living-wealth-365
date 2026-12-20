@@ -27,7 +27,8 @@ import NarrativeTab from '../../components/admin/customizer/NarrativeTab';
 import LeadFormTab from '../../components/admin/customizer/LeadFormTab';
 import FooterTab from '../../components/admin/customizer/FooterTab';
 import BackupJsonTab from '../../components/admin/customizer/BackupJsonTab';
-import { useSiteCustomizer, setByPath } from '../../context/SiteCustomizerContext';
+import { useSiteCustomizer } from '../../context/SiteCustomizerContext';
+import { setByPath } from '../../constants/siteCustomizerDefaults';
 import { useToast } from '../../context/ToastContext';
 import { ROUTES } from '../../constants/routes';
 

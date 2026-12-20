@@ -1,5 +1,6 @@
 import { Clock, Users, MapPin, UserCheck, Building2, CheckCircle2, AlertCircle, Compass } from 'lucide-react';
-import WorkshopImageCarousel, { getWorkshopImages } from '../../workshops/WorkshopImageCarousel';
+import WorkshopImageCarousel from '../../workshops/WorkshopImageCarousel';
+import { getWorkshopImages } from '../../../utils/workshopMedia';
 
 /**
  * Audience-faithful Live Preview of a Workshop inside Admin CMS modal

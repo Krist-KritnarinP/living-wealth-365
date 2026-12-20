@@ -14,8 +14,12 @@ import {
  * Enterprise 2-Step Verification Modal requiring a randomly generated 4-digit code.
  * Used for Final Checks on Edit and Delete confirmations.
  */
-export default function SecurityConfirmModal({
-  isOpen,
+export default function SecurityConfirmModal(props) {
+  if (!props.isOpen) return null;
+  return <SecurityConfirmModalContent {...props} />;
+}
+
+function SecurityConfirmModalContent({
   onClose,
   onConfirm,
   action = 'edit', // 'edit' | 'edit_auth' | 'delete' | 'status' | 'active'
@@ -25,7 +29,9 @@ export default function SecurityConfirmModal({
   warningText,
   confirmButtonText,
 }) {
-  const [generatedPin, setGeneratedPin] = useState('');
+  const [generatedPin, setGeneratedPin] = useState(() =>
+    Math.floor(1000 + Math.random() * 9000).toString()
+  );
   const [inputPin, setInputPin] = useState('');
   const [hasError, setHasError] = useState(false);
 
@@ -37,24 +43,16 @@ export default function SecurityConfirmModal({
     setHasError(false);
   };
 
-  useEffect(() => {
-    if (isOpen) {
-      generateNewPin();
-    }
-  }, [isOpen]);
-
   // Handle ESC key
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape' && isOpen) {
+      if (e.key === 'Escape') {
         onClose();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
+  }, [onClose]);
 
   const isDelete = action === 'delete';
   const isStatus = action === 'status' || action === 'active';

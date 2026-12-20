@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import {
   Sparkles,
   ArrowRight,
@@ -249,31 +249,29 @@ const DAYS_DATA = [
   },
 ];
 
+const DAY_NAMES_BY_INDEX = [
+  'วันอาทิตย์',
+  'วันจันทร์',
+  'วันอังคาร',
+  'วันพุธ (กลางวัน/กลางคืน)',
+  'วันพฤหัสบดี',
+  'วันศุกร์',
+  'วันเสาร์',
+];
+
+function getBirthDayName(birthDate) {
+  if (!birthDate) return null;
+  const date = new Date(birthDate);
+  if (Number.isNaN(date.getTime())) return null;
+  return DAY_NAMES_BY_INDEX[date.getDay()] || null;
+}
+
 export default function StoneCalculator({ onSelectStone }) {
   const { currentUser, products } = useAuth();
-  const [selectedDay, setSelectedDay] = useState('วันพฤหัสบดี');
+  const [pickedDay, setPickedDay] = useState(null);
 
-  // Auto-detect day of week if user has registered birthDate
-  useEffect(() => {
-    if (currentUser?.birthDate) {
-      try {
-        const date = new Date(currentUser.birthDate);
-        const dayIndex = date.getDay(); // 0 is Sunday
-        const dayNames = [
-          'วันอาทิตย์',
-          'วันจันทร์',
-          'วันอังคาร',
-          'วันพุธ (กลางวัน/กลางคืน)',
-          'วันพฤหัสบดี',
-          'วันศุกร์',
-          'วันเสาร์',
-        ];
-        setSelectedDay(dayNames[dayIndex]);
-      } catch {
-        // keep current default
-      }
-    }
-  }, [currentUser]);
+  const selectedDay = pickedDay || getBirthDayName(currentUser?.birthDate) || 'วันพฤหัสบดี';
+  const setSelectedDay = (day) => setPickedDay(day);
 
   const currentResult = useMemo(() => {
     return DAYS_DATA.find((d) => d.day === selectedDay) || DAYS_DATA[0];

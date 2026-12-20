@@ -1,5 +1,4 @@
 import { useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
 import {
   SlidersHorizontal,
   ShieldCheck,
@@ -12,14 +11,11 @@ import {
   CheckCircle2,
   ArrowRight,
   RotateCcw,
-  FileText,
   Info,
   Wallet,
   BadgePercent,
-  Eye,
 } from 'lucide-react';
-import FramedImage from '../common/FramedImage';
-import { resolveAssetUrl } from '../../api';
+import PlanFinderResultCard from './PlanFinderResultCard';
 import {
   GENDER_OPTIONS,
   AGE_BANDS,
@@ -463,165 +459,24 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote, onOpen
             </div>
           ) : (
             <div className="space-y-4">
-              {recommendedPlans.map((item, idx) => {
-                const { plan, estimate, matchScore, budgetFit, incomeSharePct, reasons } = item;
-                const isTop = idx === 0;
-
-                return (
-                  <article
-                    key={plan.id || plan.slug}
-                    className={`zen-surface rounded-3xl p-4 sm:p-5 border transition-all min-w-0 ${
-                      isTop
-                        ? 'border-secondary shadow-md ring-1 ring-secondary/30'
-                        : 'border-base-300/60 hover:border-primary/40'
-                    }`}
-                  >
-                    <div className="flex flex-col sm:flex-row gap-4 min-w-0">
-                      {/* Thumbnail */}
-                      <Link
-                        to={`/wealth/plan/${plan.slug || plan.id}`}
-                        className="w-full sm:w-36 h-40 sm:h-auto sm:min-h-35 rounded-2xl overflow-hidden bg-base-200 border border-base-300/50 shrink-0 block"
-                      >
-                        <FramedImage
-                          src={plan.imageUrl}
-                          alt={plan.name}
-                          className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
-                          fallback="https://images.unsplash.com/photo-1516549655169-df83a0774514?w=600&auto=format&fit=crop&q=80"
-                        />
-                      </Link>
-
-                      {/* Main Info */}
-                      <div className="flex-1 min-w-0 space-y-3">
-                        {/* Badges Row */}
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          {isTop && (
-                            <span className="badge badge-secondary font-black text-xs px-2.5 py-1 gap-1">
-                              <Sparkles className="w-3 h-3 shrink-0" />
-                              แนะนำอันดับ 1
-                            </span>
-                          )}
-                          <span className="badge badge-primary font-bold text-xs px-2.5 py-1">
-                            ตรงโจทย์ {matchScore}%
-                          </span>
-                          <span
-                            className={`badge text-xs font-bold px-2.5 py-1 ${
-                              budgetFit === 'IN_BUDGET'
-                                ? 'badge-success text-white'
-                                : budgetFit === 'STRETCH'
-                                ? 'badge-warning text-warning-content'
-                                : 'badge-outline text-base-content/75'
-                            }`}
-                          >
-                            {budgetFit === 'IN_BUDGET'
-                              ? 'อยู่ในงบของคุณ'
-                              : budgetFit === 'STRETCH'
-                              ? 'สูงกว่างบเล็กน้อย'
-                              : 'ระดับพรีเมียม'}
-                          </span>
-                          <span className="badge badge-ghost text-xs font-semibold px-2.5 py-1">
-                            {plan.categoryName || plan.category}
-                          </span>
-                        </div>
-
-                        {/* Title & Tagline */}
-                        <div>
-                          <Link
-                            to={`/wealth/plan/${plan.slug || plan.id}`}
-                            className="text-lg sm:text-xl font-black text-primary hover:text-secondary transition-colors leading-snug block"
-                          >
-                            {plan.name}
-                          </Link>
-                          <p className="text-xs sm:text-sm text-base-content/75 mt-1 leading-relaxed">
-                            {plan.tagline}
-                          </p>
-                        </div>
-
-                        {/* Estimated Premium Highlight Box */}
-                        <div className="p-3.5 rounded-2xl bg-base-100/95 border border-secondary/35 flex flex-wrap items-center justify-between gap-3">
-                          <div>
-                            <div className="text-[11px] font-bold text-base-content/65">
-                              ค่าเบี้ยประมาณการ ({selectedGenderLabel} • {selectedAgeLabel})
-                            </div>
-                            <div className="text-lg sm:text-xl font-black text-primary leading-tight mt-0.5">
-                              ฿{fmt(estimate.monthlyMin)} – ฿{fmt(estimate.monthlyMax)}
-                              <span className="text-xs font-bold text-base-content/65"> /เดือน</span>
-                            </div>
-                          </div>
-
-                          <div className="text-left sm:text-right">
-                            <div className="text-xs font-bold text-secondary">
-                              ≈ ฿{fmt(estimate.yearlyMin)} – ฿{fmt(estimate.yearlyMax)} /ปี
-                            </div>
-                            <div className="text-[11px] text-base-content/65">
-                              คิดเป็นประมาณ {incomeSharePct}% ของรายได้
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Coverage + Why It Fits Chips */}
-                        <div className="space-y-1.5">
-                          {plan.coverageAmount && (
-                            <div className="text-xs font-bold text-base-content/80">
-                              วงเงินคุ้มครอง:{' '}
-                              <span className="text-primary">{plan.coverageAmount}</span>
-                            </div>
-                          )}
-                          <div className="flex flex-wrap gap-1.5">
-                            {reasons.map((r, i) => (
-                              <span
-                                key={i}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-primary/8 text-primary text-[11px] font-bold"
-                              >
-                                <CheckCircle2 className="w-3 h-3 text-success shrink-0" />
-                                <span>{r}</span>
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-
-                        {/* Action Buttons */}
-                        <div className="flex flex-wrap items-center gap-2 pt-1">
-                          <button
-                            type="button"
-                            onClick={() => handleQuotePlan(item)}
-                            className="btn btn-primary btn-sm rounded-xl font-bold gap-1.5 px-4 shadow-xs"
-                          >
-                            <span>ขอใบเสนอราคาจริงแผนนี้</span>
-                            <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-                          </button>
-
-                          <Link
-                            to={`/wealth/plan/${plan.slug || plan.id}`}
-                            className="btn btn-outline btn-sm rounded-xl border-base-300 font-bold gap-1.5 px-3.5"
-                          >
-                            <Eye className="w-3.5 h-3.5 shrink-0" />
-                            <span>ดูรายละเอียดแผน</span>
-                          </Link>
-
-                          {plan.brochureUrl && (
-                            <a
-                              href={resolveAssetUrl(plan.brochureUrl)}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="btn btn-ghost btn-sm rounded-xl text-secondary font-bold gap-1 px-3"
-                            >
-                              <FileText className="w-3.5 h-3.5 shrink-0" />
-                              <span>PDF</span>
-                            </a>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
+              {recommendedPlans.map((item, idx) => (
+                <PlanFinderResultCard
+                  key={item.plan.id || item.plan.slug}
+                  item={item}
+                  isTop={idx === 0}
+                  selectedGenderLabel={selectedGenderLabel}
+                  selectedAgeLabel={selectedAgeLabel}
+                  fmt={fmt}
+                  onQuotePlan={handleQuotePlan}
+                />
+              ))}
             </div>
           )}
 
           {/* Combined Portfolio Consultation CTA */}
           <div className="rounded-3xl bg-primary text-primary-content p-5 sm:p-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1 min-w-0">
-              <div className="text-xs font-bold uppercase tracking-wider text-secondary">
+              <div className="text-xs font-bold uppercase tracking-wider text-amber-300">
                 1-ON-1 TAILORED QUOTATION BY ทีมงาน Living Wealth 365
               </div>
               <h3 className="text-lg sm:text-xl font-black leading-snug">

@@ -162,6 +162,7 @@ retirementPlansRouter.get('/', authenticateUser, async (req, res) => {
       const submissions = await prisma.retirementPlanSubmission.findMany({
         where: whereClause,
         orderBy: { createdAt: 'desc' },
+        take: 500,
         include: {
           user: {
             select: { id: true, username: true, email: true, name: true },

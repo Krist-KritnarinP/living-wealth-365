@@ -29,34 +29,32 @@ export default function InsurancePlanDetailPage() {
   const navigate = useNavigate();
   const { insurancePlans, loading } = useAuth();
   const [showInlinePdf, setShowInlinePdf] = useState(false);
-  const [fetchedPlan, setFetchedPlan] = useState(null);
-  const [fetchingDetail, setFetchingDetail] = useState(false);
+  const [fetchedDetail, setFetchedDetail] = useState({ slug: null, data: null });
 
   const cachedPlan = useMemo(
     () => insurancePlans.find((p) => p.slug === slug || p.id === slug) || null,
     [insurancePlans, slug]
   );
 
+  const fetchingDetail = Boolean(slug && !cachedPlan && fetchedDetail.slug !== slug);
+
   useEffect(() => {
     if (!slug || cachedPlan) return undefined;
     let cancelled = false;
-    setFetchingDetail(true);
     insurancePlansApi
       .getBySlug(slug)
       .then((data) => {
-        if (!cancelled && data) setFetchedPlan(data);
+        if (!cancelled) setFetchedDetail({ slug, data: data || null });
       })
       .catch(() => {
-        if (!cancelled) setFetchedPlan(null);
-      })
-      .finally(() => {
-        if (!cancelled) setFetchingDetail(false);
+        if (!cancelled) setFetchedDetail({ slug, data: null });
       });
     return () => {
       cancelled = true;
     };
   }, [slug, cachedPlan]);
 
+  const fetchedPlan = fetchedDetail.slug === slug ? fetchedDetail.data : null;
   const plan =
     cachedPlan ||
     (fetchedPlan && (fetchedPlan.slug === slug || fetchedPlan.id === slug) ? fetchedPlan : null);

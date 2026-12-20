@@ -4,6 +4,7 @@ import { prisma } from '../lib/prisma.js';
 import { authenticateUser, optionalUser } from '../middleware/auth.js';
 import { analyticsLimiter } from '../middleware/rateLimiter.js';
 import { getBangkokDateKey } from '../lib/security.js';
+import { withDateLock } from '../lib/dailySummaryQueue.js';
 
 export const personalityRouter = Router();
 
@@ -40,26 +41,28 @@ const anonymousStatSchema = z.object({
 
 async function incrementDailyPersonalityStat(mode, archetypeKey) {
   const dateKey = getBangkokDateKey();
-  const existing = await prisma.dailyAnalyticsSummary.findUnique({ where: { date: dateKey } });
-  const prev =
-    existing?.personalityStatsJson && typeof existing.personalityStatsJson === 'object'
-      ? existing.personalityStatsJson
-      : {};
-  const archetypes =
-    prev.archetypes && typeof prev.archetypes === 'object' ? { ...prev.archetypes } : {};
-  archetypes[archetypeKey] = (Number(archetypes[archetypeKey]) || 0) + 1;
+  await withDateLock(dateKey, async () => {
+    const existing = await prisma.dailyAnalyticsSummary.findUnique({ where: { date: dateKey } });
+    const prev =
+      existing?.personalityStatsJson && typeof existing.personalityStatsJson === 'object'
+        ? existing.personalityStatsJson
+        : {};
+    const archetypes =
+      prev.archetypes && typeof prev.archetypes === 'object' ? { ...prev.archetypes } : {};
+    archetypes[archetypeKey] = (Number(archetypes[archetypeKey]) || 0) + 1;
 
-  const next = {
-    total: (Number(prev.total) || 0) + 1,
-    fast: (Number(prev.fast) || 0) + (mode === 'FAST' ? 1 : 0),
-    deep: (Number(prev.deep) || 0) + (mode === 'DEEP' ? 1 : 0),
-    archetypes,
-  };
+    const next = {
+      total: (Number(prev.total) || 0) + 1,
+      fast: (Number(prev.fast) || 0) + (mode === 'FAST' ? 1 : 0),
+      deep: (Number(prev.deep) || 0) + (mode === 'DEEP' ? 1 : 0),
+      archetypes,
+    };
 
-  await prisma.dailyAnalyticsSummary.upsert({
-    where: { date: dateKey },
-    create: { date: dateKey, personalityStatsJson: next },
-    update: { personalityStatsJson: next },
+    await prisma.dailyAnalyticsSummary.upsert({
+      where: { date: dateKey },
+      create: { date: dateKey, personalityStatsJson: next },
+      update: { personalityStatsJson: next },
+    });
   });
 }
 

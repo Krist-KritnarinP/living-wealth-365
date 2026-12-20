@@ -2,7 +2,7 @@ import { createContext, useContext, useState, useEffect } from 'react';
 
 const LanguageContext = createContext(null);
 
-export const TRANSLATIONS = {
+const TRANSLATIONS = {
   th: {
     // Navigation & 7 Pillars
     home: 'หน้าหลัก',
@@ -237,6 +237,7 @@ export function LanguageProvider({ children }) {
   );
 }
 
+// oxlint-disable-next-line react/only-export-components
 export function useLanguage() {
   const context = useContext(LanguageContext);
   if (!context) {

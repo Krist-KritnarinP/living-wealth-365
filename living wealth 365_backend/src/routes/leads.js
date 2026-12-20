@@ -97,6 +97,7 @@ leadsRouter.get('/', authenticateUser, async (req, res) => {
       const leads = await prisma.lead.findMany({
         where: whereClause,
         orderBy: { createdAt: 'desc' },
+        take: 500,
         include: {
           user: {
             select: { id: true, username: true, email: true, name: true },

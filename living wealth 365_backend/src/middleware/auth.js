@@ -1,6 +1,40 @@
 import { verifyToken } from '../lib/jwt.js';
 import { prisma } from '../lib/prisma.js';
 import { ACCESS_COOKIE_NAME, decryptField } from '../lib/security.js';
+import { getCachedUser, setCachedUser } from '../lib/userCache.js';
+
+const AUTH_USER_SELECT = {
+  id: true,
+  username: true,
+  email: true,
+  name: true,
+  phone: true,
+  birthDate: true,
+  role: true,
+  isSuspended: true,
+  deletedAt: true,
+  analyticsConsent: true,
+  consentVersion: true,
+  lastLoginAt: true,
+  loginCount: true,
+};
+
+async function loadActiveUser(userId) {
+  const cached = getCachedUser(userId);
+  if (cached) return cached;
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: AUTH_USER_SELECT,
+  });
+
+  if (user && !user.deletedAt && !user.isSuspended) {
+    const hydrated = { ...user, phone: decryptField(user.phone) };
+    setCachedUser(userId, hydrated);
+    return hydrated;
+  }
+  return user;
+}
 
 function extractToken(req) {
   // 1. ลำดับแรก: HttpOnly Secure Cookie (ปลอดภัยจาก XSS 100%)
@@ -26,25 +60,7 @@ export async function authenticateUser(req, res, next) {
     }
 
     const decoded = verifyToken(token);
-
-    const user = await prisma.user.findUnique({
-      where: { id: decoded.id },
-      select: {
-        id: true,
-        username: true,
-        email: true,
-        name: true,
-        phone: true,
-        birthDate: true,
-        role: true,
-        isSuspended: true,
-        deletedAt: true,
-        analyticsConsent: true,
-        consentVersion: true,
-        lastLoginAt: true,
-        loginCount: true,
-      },
-    });
+    const user = await loadActiveUser(decoded.id);
 
     if (!user || user.deletedAt) {
       return res.status(401).json({ error: 'ไม่พบบัญชีผู้ใช้งานในระบบ' });
@@ -54,10 +70,7 @@ export async function authenticateUser(req, res, next) {
       return res.status(403).json({ error: 'บัญชีนี้ถูกระงับการใช้งานชั่วคราว กรุณาติดต่อทีมงาน Living Wealth 365' });
     }
 
-    req.user = {
-      ...user,
-      phone: decryptField(user.phone),
-    };
+    req.user = user;
     next();
   } catch (error) {
     if (error.name === 'TokenExpiredError') {
@@ -85,19 +98,7 @@ export async function optionalUser(req, res, next) {
     const token = extractToken(req);
     if (token) {
       const decoded = verifyToken(token);
-      const user = await prisma.user.findUnique({
-        where: { id: decoded.id },
-        select: {
-          id: true,
-          username: true,
-          email: true,
-          name: true,
-          role: true,
-          isSuspended: true,
-          deletedAt: true,
-          analyticsConsent: true,
-        },
-      });
+      const user = await loadActiveUser(decoded.id);
       if (user && !user.isSuspended && !user.deletedAt) {
         req.user = user;
       }

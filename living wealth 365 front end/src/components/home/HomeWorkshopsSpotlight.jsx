@@ -31,16 +31,16 @@ function getWorkshopCover(ws) {
 }
 
 export default function HomeWorkshopsSpotlight({ workshopsEnabled, isAdmin }) {
+  const canShowWorkshops = Boolean(workshopsEnabled || isAdmin);
   const [workshops, setWorkshops] = useState([]);
-  const [loadingWorkshops, setLoadingWorkshops] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
+  const loadingWorkshops = canShowWorkshops && !hasLoaded;
+
   useEffect(() => {
-    if (!workshopsEnabled && !isAdmin) {
-      setLoadingWorkshops(false);
-      return undefined;
-    }
+    if (!canShowWorkshops) return undefined;
     let active = true;
     const loadWorkshops = async () => {
       try {
@@ -53,14 +53,14 @@ export default function HomeWorkshopsSpotlight({ workshopsEnabled, isAdmin }) {
       } catch {
         if (active) setWorkshops([]);
       } finally {
-        if (active) setLoadingWorkshops(false);
+        if (active) setHasLoaded(true);
       }
     };
     loadWorkshops();
     return () => {
       active = false;
     };
-  }, [workshopsEnabled, isAdmin]);
+  }, [canShowWorkshops]);
 
   const total = workshops.length;
   const safeIndex = total > 0 ? activeIndex % total : 0;

@@ -8,6 +8,7 @@ import {
   parseDeviceInfo,
   maybePruneExpiredData,
 } from '../lib/security.js';
+import { withDateLock } from '../lib/dailySummaryQueue.js';
 
 export const analyticsRouter = Router();
 
@@ -90,33 +91,34 @@ analyticsRouter.post('/collect', analyticsLimiter, optionalUser, async (req, res
       return res.status(204).end();
     }
 
-    const existing = await prisma.dailyAnalyticsSummary.findUnique({ where: { date: dateKey } });
-
     if (data.type === 'PAGE_VIEW') {
       const safePath = sanitizePath(data.path);
       if (!safePath) return res.status(204).end();
 
-      const pageCounts = incrementJsonMap(existing?.pageCountsJson, safePath, 60);
-      const devices = incrementJsonMap(existing?.devicesJson, deviceKey, 10);
-      const sources = data.source
-        ? incrementJsonMap(existing?.sourcesJson, sanitizeSource(data.source), 20)
-        : existing?.sourcesJson || {};
+      await withDateLock(dateKey, async () => {
+        const existing = await prisma.dailyAnalyticsSummary.findUnique({ where: { date: dateKey } });
+        const pageCounts = incrementJsonMap(existing?.pageCountsJson, safePath, 60);
+        const devices = incrementJsonMap(existing?.devicesJson, deviceKey, 10);
+        const sources = data.source
+          ? incrementJsonMap(existing?.sourcesJson, sanitizeSource(data.source), 20)
+          : existing?.sourcesJson || {};
 
-      await prisma.dailyAnalyticsSummary.upsert({
-        where: { date: dateKey },
-        create: {
-          date: dateKey,
-          totalPageViews: 1,
-          pageCountsJson: pageCounts,
-          devicesJson: devices,
-          sourcesJson: sources,
-        },
-        update: {
-          totalPageViews: { increment: 1 },
-          pageCountsJson: pageCounts,
-          devicesJson: devices,
-          sourcesJson: sources,
-        },
+        await prisma.dailyAnalyticsSummary.upsert({
+          where: { date: dateKey },
+          create: {
+            date: dateKey,
+            totalPageViews: 1,
+            pageCountsJson: pageCounts,
+            devicesJson: devices,
+            sourcesJson: sources,
+          },
+          update: {
+            totalPageViews: { increment: 1 },
+            pageCountsJson: pageCounts,
+            devicesJson: devices,
+            sourcesJson: sources,
+          },
+        });
       });
       return res.status(204).end();
     }

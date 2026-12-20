@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Plus,
   Edit2,
@@ -126,26 +126,26 @@ export default function AdminWorkshopsPage() {
   const [quickFrameTarget, setQuickFrameTarget] = useState(null);
   const [quickFrameOpen, setQuickFrameOpen] = useState(false);
 
-  const loadAll = useCallback(async () => {
-    setLoading(true);
-    try {
-      const [wsList, fbList] = await Promise.all([
-        workshopsApi.getAll(),
-        workshopsApi.getFeedbacks(),
-      ]);
-      setWorkshops(Array.isArray(wsList) ? wsList : []);
-      setFeedbacks(Array.isArray(fbList) ? fbList : []);
-    } catch (err) {
-      showToast('ไม่สามารถโหลดข้อมูลเวิร์กชอปได้ กรุณาลองใหม่', 'error');
-      console.error('[AdminWorkshopsPage] load error:', err);
-    } finally {
-      setLoading(false);
-    }
-  }, [showToast]);
-
   useEffect(() => {
-    loadAll();
-  }, [loadAll]);
+    let active = true;
+    Promise.all([workshopsApi.getAll(), workshopsApi.getFeedbacks()])
+      .then(([wsList, fbList]) => {
+        if (!active) return;
+        setWorkshops(Array.isArray(wsList) ? wsList : []);
+        setFeedbacks(Array.isArray(fbList) ? fbList : []);
+      })
+      .catch((err) => {
+        if (!active) return;
+        showToast('ไม่สามารถโหลดข้อมูลเวิร์กชอปได้ กรุณาลองใหม่', 'error');
+        console.error('[AdminWorkshopsPage] load error:', err);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [showToast]);
 
   const handleOpenAdd = () => {
     setEditingWorkshop(null);

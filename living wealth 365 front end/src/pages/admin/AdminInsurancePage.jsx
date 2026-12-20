@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import {
   ShieldCheck,
@@ -57,16 +57,17 @@ export default function AdminInsurancePage() {
   const [searchParams] = useSearchParams();
 
   const initialTypeParam = searchParams.get('type');
+  const defaultFilterType =
+    initialTypeParam === 'NON_LIFE' || initialTypeParam === 'LIFE' ? initialTypeParam : 'ALL';
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterType, setFilterType] = useState(
-    initialTypeParam === 'NON_LIFE' || initialTypeParam === 'LIFE' ? initialTypeParam : 'ALL'
-  );
+  const [filterOverride, setFilterOverride] = useState({
+    param: initialTypeParam,
+    value: defaultFilterType,
+  });
 
-  useEffect(() => {
-    if (initialTypeParam === 'NON_LIFE' || initialTypeParam === 'LIFE') {
-      setFilterType(initialTypeParam);
-    }
-  }, [initialTypeParam]);
+  const filterType =
+    filterOverride.param === initialTypeParam ? filterOverride.value : defaultFilterType;
+  const setFilterType = (value) => setFilterOverride({ param: initialTypeParam, value });
 
   // Modal State for Add / Edit
   const [modalOpen, setModalOpen] = useState(false);

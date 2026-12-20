@@ -40,26 +40,22 @@ export default function BlogDetailPage() {
   const { showToast } = useToast();
 
   const cachedPost = posts.find((p) => p.slug === slug) || null;
-  const [fullPost, setFullPost] = useState(null);
-  const [fetchingDetail, setFetchingDetail] = useState(false);
+  const [fetchedDetail, setFetchedDetail] = useState({ slug: null, data: null });
 
   const hasCachedContent = Boolean(cachedPost?.content);
-  const activeFullPost = fullPost && fullPost.slug === slug ? fullPost : null;
+  const activeFullPost = fetchedDetail.slug === slug ? fetchedDetail.data : null;
+  const fetchingDetail = Boolean(slug && !hasCachedContent && fetchedDetail.slug !== slug);
 
   useEffect(() => {
     if (!slug || hasCachedContent) return undefined;
     let cancelled = false;
-    setFetchingDetail(true);
     postsApi
       .getBySlug(slug)
       .then((data) => {
-        if (!cancelled && data) setFullPost(data);
+        if (!cancelled) setFetchedDetail({ slug, data: data || null });
       })
       .catch(() => {
-        if (!cancelled) setFullPost(null);
-      })
-      .finally(() => {
-        if (!cancelled) setFetchingDetail(false);
+        if (!cancelled) setFetchedDetail({ slug, data: null });
       });
     return () => {
       cancelled = true;
