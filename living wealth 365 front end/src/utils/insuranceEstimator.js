@@ -96,6 +96,12 @@ export const FOCUS_GOALS = [
     taxNote: 'ลดหย่อนสูงสุด 100,000 บ./ปี',
   },
   {
+    id: 'ENDOWMENT',
+    label: 'สะสมทรัพย์ & ออมเงิน',
+    desc: 'สร้างวินัยการออมพร้อมความคุ้มครองชีวิต',
+    taxNote: 'ลดหย่อนสูงสุด 100,000 บ./ปี',
+  },
+  {
     id: 'INVESTMENT_LINKED',
     label: 'ลงทุนควบประกัน',
     desc: 'Unit Linked ยืดหยุ่น ปรับทุนและพอร์ตได้',
@@ -130,6 +136,7 @@ const AGE_MULTIPLIERS = {
   CRITICAL_ILLNESS: { '20_29': 0.72, '30_39': 1.0, '40_49': 1.55, '50_59': 2.45, '60_PLUS': 3.6 },
   ACCIDENT: { '20_29': 1.0, '30_39': 1.0, '40_49': 1.0, '50_59': 1.05, '60_PLUS': 1.2 },
   WHOLE_LIFE: { '20_29': 0.85, '30_39': 1.0, '40_49': 1.28, '50_59': 1.65, '60_PLUS': 2.15 },
+  ENDOWMENT: { '20_29': 0.96, '30_39': 1.0, '40_49': 1.05, '50_59': 1.12, '60_PLUS': 1.2 },
   RETIREMENT: { '20_29': 0.88, '30_39': 1.0, '40_49': 1.25, '50_59': 1.55, '60_PLUS': 1.75 },
   INVESTMENT_LINKED: { '20_29': 0.9, '30_39': 1.0, '40_49': 1.15, '50_59': 1.35, '60_PLUS': 1.6 },
 };
@@ -140,23 +147,37 @@ const GENDER_MULTIPLIERS = {
   CRITICAL_ILLNESS: { FEMALE: 1.03, MALE: 1.0 },
   ACCIDENT: { FEMALE: 1.0, MALE: 1.0 },
   WHOLE_LIFE: { FEMALE: 0.93, MALE: 1.04 },
+  ENDOWMENT: { FEMALE: 1.0, MALE: 1.0 },
   RETIREMENT: { FEMALE: 1.02, MALE: 1.0 },
   INVESTMENT_LINKED: { FEMALE: 0.96, MALE: 1.02 },
 };
 
 // Known slug tier classification & fallback base monthly premiums (for non-numeric startingPrice)
 const SLUG_METADATA = {
+  'aia-health-starter': { tier: 'ESSENTIAL', fallbackMonthly: 950, taxCap: 25000 },
   'aia-health-saver': { tier: 'ESSENTIAL', fallbackMonthly: 850, taxCap: 25000 },
+  'aia-health-happy-kids': { tier: 'BALANCED', fallbackMonthly: 1800, taxCap: 0 },
   'aia-health-happy': { tier: 'BALANCED', fallbackMonthly: 1850, taxCap: 25000 },
+  'aia-hb-extra': { tier: 'ESSENTIAL', fallbackMonthly: 350, taxCap: 25000 },
   'aia-infinite-care': { tier: 'PREMIUM', fallbackMonthly: 4200, taxCap: 25000 },
+  'aia-ci-plus': { tier: 'ESSENTIAL', fallbackMonthly: 450, taxCap: 25000 },
+  'aia-ci-topup': { tier: 'ESSENTIAL', fallbackMonthly: 150, taxCap: 25000 },
+  'aia-health-ci-hero': { tier: 'BALANCED', fallbackMonthly: 1100, taxCap: 25000 },
   'aia-multi-pay-ci-plus': { tier: 'BALANCED', fallbackMonthly: 1450, taxCap: 25000 },
-  'aia-ci-supercare': { tier: 'PREMIUM', fallbackMonthly: 1900, taxCap: 100000 },
+  'aia-ci-procare': { tier: 'BALANCED', fallbackMonthly: 2400, taxCap: 100000 },
+  'aia-ci-supercare': { tier: 'BALANCED', fallbackMonthly: 1900, taxCap: 100000 },
+  'aia-ci-supercare-prestige': { tier: 'PREMIUM', fallbackMonthly: 7500, taxCap: 100000 },
   'aia-pa-personal-accident': { tier: 'ESSENTIAL', fallbackMonthly: 210, taxCap: 0 },
   'aia-accident-rider-ai-rcc': { tier: 'BALANCED', fallbackMonthly: 350, taxCap: 25000 },
   'aia-20-pay-life': { tier: 'ESSENTIAL', fallbackMonthly: 1200, taxCap: 100000 },
   'aia-legacy-prestige': { tier: 'PREMIUM', fallbackMonthly: 8500, taxCap: 100000 },
+  'aia-endowment-15-25': { tier: 'BALANCED', fallbackMonthly: 1400, taxCap: 100000 },
+  'aia-excellent': { tier: 'BALANCED', fallbackMonthly: 2500, taxCap: 100000 },
   'aia-annuity-fix': { tier: 'BALANCED', fallbackMonthly: 2500, taxCap: 200000 },
   'aia-issara-plus': { tier: 'BALANCED', fallbackMonthly: 1500, taxCap: 100000 },
+  'aia-issara-prestige-plus': { tier: 'PREMIUM', fallbackMonthly: 9000, taxCap: 100000 },
+  'aia-wealth-max': { tier: 'BALANCED', fallbackMonthly: 3000, taxCap: 100000 },
+  'aia-wealth-max-prestige': { tier: 'PREMIUM', fallbackMonthly: 10000, taxCap: 100000 },
   'aia-infinite-wealth-prestige': { tier: 'PREMIUM', fallbackMonthly: 12000, taxCap: 100000 },
 };
 
@@ -165,6 +186,7 @@ const CATEGORY_FALLBACK_MONTHLY = {
   CRITICAL_ILLNESS: 1500,
   ACCIDENT: 250,
   WHOLE_LIFE: 1500,
+  ENDOWMENT: 1800,
   RETIREMENT: 2500,
   INVESTMENT_LINKED: 2500,
 };
@@ -174,6 +196,7 @@ const CATEGORY_TAX_CAP = {
   CRITICAL_ILLNESS: 25000,
   ACCIDENT: 0,
   WHOLE_LIFE: 100000,
+  ENDOWMENT: 100000,
   RETIREMENT: 200000,
   INVESTMENT_LINKED: 100000,
 };

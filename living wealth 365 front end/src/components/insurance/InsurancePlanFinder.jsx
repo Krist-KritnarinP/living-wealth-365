@@ -33,6 +33,7 @@ const GOAL_ICONS = {
   ACCIDENT: Zap,
   RETIREMENT: Umbrella,
   WHOLE_LIFE: Landmark,
+  ENDOWMENT: Wallet,
   INVESTMENT_LINKED: TrendingUp,
 };
 

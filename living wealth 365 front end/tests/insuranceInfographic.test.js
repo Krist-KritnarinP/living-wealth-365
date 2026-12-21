@@ -8,13 +8,14 @@ import {
   getDefaultCategoryForType,
 } from '../src/constants/insuranceCategories.js';
 
-test('CATEGORY_GROUPS defines all 6 AIA Thailand insurance categories including ACCIDENT', () => {
+test('CATEGORY_GROUPS defines all 7 AIA Thailand insurance categories including ENDOWMENT & ACCIDENT', () => {
   const ids = CATEGORY_GROUPS.map((g) => g.id);
   assert.deepEqual(ids, [
     'HEALTH',
     'CRITICAL_ILLNESS',
     'ACCIDENT',
     'WHOLE_LIFE',
+    'ENDOWMENT',
     'RETIREMENT',
     'INVESTMENT_LINKED',
   ]);

@@ -27,6 +27,12 @@ export const LIFE_CATEGORIES = [
     categoryName: 'ประกันชีวิตตลอดชีพ & ส่งต่อมรดก',
   },
   {
+    id: 'ENDOWMENT',
+    label: 'ENDOWMENT — สะสมทรัพย์ & วางแผนการออม',
+    shortLabel: 'สะสมทรัพย์',
+    categoryName: 'ประกันสะสมทรัพย์และวางแผนการออม',
+  },
+  {
     id: 'RETIREMENT',
     label: 'RETIREMENT — เกษียณ & บำนาญ',
     shortLabel: 'เกษียณ & บำนาญ',

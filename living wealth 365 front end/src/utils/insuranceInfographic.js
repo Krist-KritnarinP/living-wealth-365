@@ -29,6 +29,12 @@ export const CATEGORY_GROUPS = [
     badge: 'WHOLE LIFE & LEGACY',
   },
   {
+    id: 'ENDOWMENT',
+    title: 'ประกันสะสมทรัพย์และวางแผนการออม (Endowment & Savings)',
+    subtitle: 'สร้างวินัยการออมระยะยาวพร้อมความคุ้มครองชีวิต รับเงินคืนตามเงื่อนไขกรมธรรม์และเตรียมเงินก้อนเพื่อเป้าหมายในอนาคต',
+    badge: 'ENDOWMENT & SAVINGS',
+  },
+  {
     id: 'RETIREMENT',
     title: 'วางแผนเกษียณ & บำนาญ (Retirement & Annuity)',
     subtitle: 'สร้างกระแสเงินสดการันตีทุกปีหลังเกษียณ พร้อมสิทธิลดหย่อนภาษีสูงสุดตามเกณฑ์สรรพากร',
@@ -407,8 +413,8 @@ export function getPlanInfographic(plan) {
     scores: {
       medicalShield: isHealth ? 95 : isAccident ? 84 : isCI ? 70 : 45,
       criticalIllness: isCI ? 95 : isHealth ? 75 : isAccident ? 30 : 40,
-      legacyProtection: isRetirement ? 75 : isUnitLinked ? 85 : isAccident ? 72 : 90,
-      wealthTaxReturn: isRetirement || isUnitLinked ? 95 : isAccident ? 50 : 70,
+      legacyProtection: isRetirement ? 75 : isUnitLinked ? 85 : isAccident ? 72 : plan.category === 'ENDOWMENT' ? 78 : 90,
+      wealthTaxReturn: isRetirement || isUnitLinked ? 95 : plan.category === 'ENDOWMENT' ? 90 : isAccident ? 50 : 70,
     },
     personaTags: plan.recommendedFor
       ? plan.recommendedFor.split(',').map((s) => s.trim()).filter(Boolean)

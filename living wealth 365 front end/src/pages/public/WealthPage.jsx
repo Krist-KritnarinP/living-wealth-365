@@ -106,6 +106,7 @@ export default function WealthPage() {
     { id: 'CRITICAL_ILLNESS', label: 'โรคร้ายแรง', count: lifePlans.filter((p) => p.category === 'CRITICAL_ILLNESS').length },
     { id: 'ACCIDENT', label: 'อุบัติเหตุ (PA)', count: lifePlans.filter((p) => p.category === 'ACCIDENT' || p.category === 'PA').length },
     { id: 'WHOLE_LIFE', label: 'ตลอดชีพ & มรดก', count: lifePlans.filter((p) => p.category === 'WHOLE_LIFE').length },
+    { id: 'ENDOWMENT', label: 'สะสมทรัพย์', count: lifePlans.filter((p) => p.category === 'ENDOWMENT').length },
     { id: 'RETIREMENT', label: 'เกษียณ & บำนาญ', count: lifePlans.filter((p) => p.category === 'RETIREMENT').length },
     { id: 'INVESTMENT_LINKED', label: 'Unit Linked', count: lifePlans.filter((p) => p.category === 'INVESTMENT_LINKED').length },
   ];
