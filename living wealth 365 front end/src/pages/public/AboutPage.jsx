@@ -101,7 +101,7 @@ export default function AboutPage() {
         <div className="p-6 sm:p-10 rounded-3xl zen-surface border border-base-300/60 shadow-xs space-y-8">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
             <div className="flex -space-x-4 shrink-0">
-              <div className="aspect-square w-24 h-24 sm:w-28 sm:h-28 rounded-3xl overflow-hidden bg-base-100 border-2 border-secondary/40 shadow-md">
+              <div className="aspect-square w-[106px] h-[106px] sm:w-[124px] sm:h-[124px] rounded-full overflow-hidden bg-base-100 border-2 border-secondary/40 shadow-md">
                 <FramedImage
                   src={
                     content?.narrative?.adminAImage ||
@@ -111,7 +111,7 @@ export default function AboutPage() {
                   className="w-full h-full object-cover"
                 />
               </div>
-              <div className="aspect-square w-24 h-24 sm:w-28 sm:h-28 rounded-3xl overflow-hidden bg-base-100 border-2 border-secondary/40 shadow-md">
+              <div className="aspect-square w-[106px] h-[106px] sm:w-[124px] sm:h-[124px] rounded-full overflow-hidden bg-base-100 border-2 border-secondary/40 shadow-md">
                 <FramedImage
                   src={
                     content?.narrative?.adminBImage ||

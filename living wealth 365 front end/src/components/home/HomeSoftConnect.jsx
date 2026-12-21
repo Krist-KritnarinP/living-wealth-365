@@ -67,7 +67,7 @@ export default function HomeSoftConnect({
           {/* Left: Warm Human Intro (ทีมงาน Living Wealth 365) */}
           <div className="lg:col-span-6 flex flex-col sm:flex-row items-start sm:items-center gap-5">
             <div className="flex -space-x-3 shrink-0">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden bg-base-100 border-2 border-base-100 shadow-sm shrink-0">
+              <div className="w-[72px] h-[72px] sm:w-[88px] sm:h-[88px] rounded-full overflow-hidden bg-base-100 border-2 border-base-100 shadow-sm shrink-0">
                 <FramedImage
                   src={
                     content?.narrative?.adminAImage ||
@@ -77,7 +77,7 @@ export default function HomeSoftConnect({
                   className="w-full h-full object-cover"
                 />
               </div>
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden bg-base-100 border-2 border-base-100 shadow-sm shrink-0">
+              <div className="w-[72px] h-[72px] sm:w-[88px] sm:h-[88px] rounded-full overflow-hidden bg-base-100 border-2 border-base-100 shadow-sm shrink-0">
                 <FramedImage
                   src={
                     content?.narrative?.adminBImage ||
