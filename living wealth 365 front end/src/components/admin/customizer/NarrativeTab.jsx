@@ -1,4 +1,6 @@
 import { HeartHandshake } from "lucide-react";
+import FileUploadZone from "../../common/FileUploadZone";
+import CoverFramePicker from "../../common/CoverFramePicker";
 
 export default function NarrativeTab({ content, handleFieldChange }) {
   return (
@@ -70,28 +72,43 @@ export default function NarrativeTab({ content, handleFieldChange }) {
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-base-content/80">
-                    รูปภาพ ทีมงาน Living Wealth 365 (URL):
-                  </label>
-                  <input
-                    type="text"
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-4 border-t border-base-300/60">
+                <div className="space-y-3 p-4 rounded-2xl bg-base-200/40 border border-base-300/60">
+                  <div className="text-xs font-extrabold text-primary">
+                    รูปทีมงาน Living Wealth 365 (คนที่ 1)
+                  </div>
+                  <FileUploadZone
                     value={content?.narrative?.adminAImage || ''}
-                    onChange={(e) => handleFieldChange('narrative.adminAImage', e.target.value)}
-                    className="input input-bordered w-full rounded-xl text-xs font-mono"
+                    onChange={(url) => handleFieldChange('narrative.adminAImage', url)}
+                    label="อัปโหลดหรือเปลี่ยนรูป (เก็บอัตโนมัติบน R2)"
+                    helperText="รองรับ PNG/WebP โปร่งใส หรือรูปถ่ายทั่วไป"
                   />
+                  {content?.narrative?.adminAImage && (
+                    <CoverFramePicker
+                      value={content.narrative.adminAImage}
+                      onChange={(url) => handleFieldChange('narrative.adminAImage', url)}
+                      aspectClass="aspect-square max-w-56 mx-auto"
+                    />
+                  )}
                 </div>
-                <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-base-content/80">
-                    รูปภาพ ทีมงาน Living Wealth 365 (URL):
-                  </label>
-                  <input
-                    type="text"
+
+                <div className="space-y-3 p-4 rounded-2xl bg-base-200/40 border border-base-300/60">
+                  <div className="text-xs font-extrabold text-primary">
+                    รูปทีมงาน Living Wealth 365 (คนที่ 2)
+                  </div>
+                  <FileUploadZone
                     value={content?.narrative?.adminBImage || ''}
-                    onChange={(e) => handleFieldChange('narrative.adminBImage', e.target.value)}
-                    className="input input-bordered w-full rounded-xl text-xs font-mono"
+                    onChange={(url) => handleFieldChange('narrative.adminBImage', url)}
+                    label="อัปโหลดหรือเปลี่ยนรูป (เก็บอัตโนมัติบน R2)"
+                    helperText="รองรับ PNG/WebP โปร่งใส หรือรูปถ่ายทั่วไป"
                   />
+                  {content?.narrative?.adminBImage && (
+                    <CoverFramePicker
+                      value={content.narrative.adminBImage}
+                      onChange={(url) => handleFieldChange('narrative.adminBImage', url)}
+                      aspectClass="aspect-square max-w-56 mx-auto"
+                    />
+                  )}
                 </div>
               </div>
             </div>

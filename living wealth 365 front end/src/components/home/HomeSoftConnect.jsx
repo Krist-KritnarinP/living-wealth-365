@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Copy, Check, MessageCircle, ArrowRight, ChevronDown } from 'lucide-react';
 import { ROUTES } from '../../constants/routes';
 import EditableText from '../common/EditableText';
+import FramedImage from '../common/FramedImage';
 import LeadCaptureForm from '../forms/LeadCaptureForm';
 
 const QUICK_LINE_TOPICS = [
@@ -66,22 +67,26 @@ export default function HomeSoftConnect({
           {/* Left: Warm Human Intro (ทีมงาน Living Wealth 365) */}
           <div className="lg:col-span-6 flex flex-col sm:flex-row items-start sm:items-center gap-5">
             <div className="flex -space-x-3 shrink-0">
-              <img
-                src={
-                  content?.narrative?.adminAImage ||
-                  'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80'
-                }
-                alt="ทีมงาน Living Wealth 365 - Life & Wealth Planner"
-                className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border-2 border-base-100 shadow-sm"
-              />
-              <img
-                src={
-                  content?.narrative?.adminBImage ||
-                  'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=300&auto=format&fit=crop&q=80'
-                }
-                alt="ทีมงาน Living Wealth 365 - Natural Energy & Wellbeing Curator"
-                className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border-2 border-base-100 shadow-sm"
-              />
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden bg-base-100 border-2 border-base-100 shadow-sm shrink-0">
+                <FramedImage
+                  src={
+                    content?.narrative?.adminAImage ||
+                    'https://pub-10dc92b49894448a9fe11f81ccc1e577.r2.dev/team/living-wealth-team-1.webp#lwframe=cover,50,42,1.15'
+                  }
+                  alt="ทีมงาน Living Wealth 365 - Life & Wealth Planner"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden bg-base-100 border-2 border-base-100 shadow-sm shrink-0">
+                <FramedImage
+                  src={
+                    content?.narrative?.adminBImage ||
+                    'https://pub-10dc92b49894448a9fe11f81ccc1e577.r2.dev/team/living-wealth-team-2.webp#lwframe=cover,44,14,1.65'
+                  }
+                  alt="ทีมงาน Living Wealth 365 - Natural Energy & Wellbeing Curator"
+                  className="w-full h-full object-cover"
+                />
+              </div>
             </div>
 
             <div className="space-y-2">

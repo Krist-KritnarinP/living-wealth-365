@@ -9,9 +9,12 @@ import {
 import LeadCaptureForm from '../../components/forms/LeadCaptureForm';
 import EditableText from '../../components/common/EditableText';
 import PageHeroSection from '../../components/common/PageHeroSection';
+import FramedImage from '../../components/common/FramedImage';
+import { useSiteCustomizer } from '../../context/SiteCustomizerContext';
 
 export default function AboutPage() {
   const location = useLocation();
+  const { content } = useSiteCustomizer();
 
   useEffect(() => {
     if (location.hash === '#talk') {
@@ -98,16 +101,22 @@ export default function AboutPage() {
         <div className="p-6 sm:p-10 rounded-3xl zen-surface border border-base-300/60 shadow-xs space-y-8">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
             <div className="flex -space-x-4 shrink-0">
-              <div className="aspect-square w-24 h-24 sm:w-28 sm:h-28 rounded-3xl overflow-hidden bg-base-200 border-2 border-secondary/40 shadow-md">
-                <img
-                  src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&auto=format&fit=crop&q=80"
+              <div className="aspect-square w-24 h-24 sm:w-28 sm:h-28 rounded-3xl overflow-hidden bg-base-100 border-2 border-secondary/40 shadow-md">
+                <FramedImage
+                  src={
+                    content?.narrative?.adminAImage ||
+                    'https://pub-10dc92b49894448a9fe11f81ccc1e577.r2.dev/team/living-wealth-team-1.webp#lwframe=cover,50,42,1.15'
+                  }
                   alt="ทีมงาน Living Wealth 365 - Life & Wealth Advisory"
                   className="w-full h-full object-cover"
                 />
               </div>
-              <div className="aspect-square w-24 h-24 sm:w-28 sm:h-28 rounded-3xl overflow-hidden bg-base-200 border-2 border-secondary/40 shadow-md">
-                <img
-                  src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=500&auto=format&fit=crop&q=80"
+              <div className="aspect-square w-24 h-24 sm:w-28 sm:h-28 rounded-3xl overflow-hidden bg-base-100 border-2 border-secondary/40 shadow-md">
+                <FramedImage
+                  src={
+                    content?.narrative?.adminBImage ||
+                    'https://pub-10dc92b49894448a9fe11f81ccc1e577.r2.dev/team/living-wealth-team-2.webp#lwframe=cover,44,14,1.65'
+                  }
                   alt="ทีมงาน Living Wealth 365 - Wellbeing & Natural Energy"
                   className="w-full h-full object-cover"
                 />

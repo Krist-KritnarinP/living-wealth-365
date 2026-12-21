@@ -117,9 +117,9 @@ export const DEFAULT_SITE_CONTENT = {
     btnText: 'นัดหมายสนทนาส่วนตัว',
     btnLink: '/about#talk',
     adminAImage:
-      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&auto=format&fit=crop&q=80',
+      'https://pub-10dc92b49894448a9fe11f81ccc1e577.r2.dev/team/living-wealth-team-1.webp#lwframe=cover,50,42,1.15',
     adminBImage:
-      'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=500&auto=format&fit=crop&q=80',
+      'https://pub-10dc92b49894448a9fe11f81ccc1e577.r2.dev/team/living-wealth-team-2.webp#lwframe=cover,44,14,1.65',
   },
 
   // 6. Curated Mineral Section Header
