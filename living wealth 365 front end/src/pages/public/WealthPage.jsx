@@ -109,7 +109,7 @@ export default function WealthPage() {
     { id: 'ENDOWMENT', label: 'สะสมทรัพย์', count: lifePlans.filter((p) => p.category === 'ENDOWMENT').length },
     { id: 'RETIREMENT', label: 'เกษียณ & บำนาญ', count: lifePlans.filter((p) => p.category === 'RETIREMENT').length },
     { id: 'INVESTMENT_LINKED', label: 'Unit Linked', count: lifePlans.filter((p) => p.category === 'INVESTMENT_LINKED').length },
-  ];
+  ].filter((tab) => tab.id === 'ALL' || tab.count > 0);
 
   const wealthPosts = posts.filter(
     (p) => p.published && (p.pillar === 'WEALTH' || p.category?.includes('การเงิน') || p.category?.includes('ภาษี'))
