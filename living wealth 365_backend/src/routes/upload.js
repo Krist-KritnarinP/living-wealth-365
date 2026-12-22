@@ -12,6 +12,7 @@ import {
   R2_BUCKET_NAME,
   R2_PUBLIC_DOMAIN,
 } from '../lib/r2.js';
+import { optimizePdfBuffer } from '../lib/pdfOptimizer.js';
 
 const uploadRouter = express.Router();
 
@@ -203,8 +204,15 @@ uploadRouter.post(
 
       // ☁️ หากเปิดใช้ Cloudflare R2 ให้ส่ง Buffer ขึ้น R2 โดยตรง
       if (isR2Configured) {
+        let uploadBuffer = req.file.buffer;
+        let pdfOpt = null;
+        if (detectedMime === 'application/pdf') {
+          pdfOpt = await optimizePdfBuffer(req.file.buffer);
+          uploadBuffer = pdfOpt.buffer;
+        }
+
         const r2Result = await uploadToR2({
-          buffer: req.file.buffer,
+          buffer: uploadBuffer,
           filename,
           mimetype: detectedMime,
         });
@@ -216,13 +224,24 @@ uploadRouter.post(
           filename,
           originalname: req.file.originalname,
           mimetype: detectedMime,
-          size: req.file.size,
+          size: uploadBuffer.length,
+          ...(pdfOpt?.optimized
+            ? { originalSize: pdfOpt.originalSize, savedBytes: pdfOpt.savedBytes }
+            : {}),
           storage: 'CLOUDFLARE_R2',
           isR2: true,
         });
       }
 
       // 💻 หากยังไม่ได้ต่อ R2 ให้บันทึกลง Local Disk ชั่วคราว (Fallback)
+      if (detectedMime === 'application/pdf' && req.file.path && fs.existsSync(req.file.path)) {
+        const diskBuf = fs.readFileSync(req.file.path);
+        const pdfOpt = await optimizePdfBuffer(diskBuf);
+        if (pdfOpt.optimized) {
+          fs.writeFileSync(req.file.path, pdfOpt.buffer);
+          req.file.size = pdfOpt.optimizedSize;
+        }
+      }
       const protocol = req.protocol;
       const host = req.get('host');
       const fileUrl = `${protocol}://${host}/uploads/${req.file.filename}`;
