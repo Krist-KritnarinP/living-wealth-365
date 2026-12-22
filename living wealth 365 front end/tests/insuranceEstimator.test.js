@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  AGE_BANDS,
+  INCOME_BANDS,
+  FOCUS_GOALS,
   parseBaseMonthlyPremium,
   isPlanEligibleForAge,
   estimatePlanPremium,
@@ -90,7 +93,34 @@ const SAMPLE_PLANS = [
     startingPrice: 'เบี้ยเริ่มต้น 66 บ./ปี',
     isActive: true,
   },
+  {
+    id: '10',
+    slug: 'aia-annuity-sure',
+    category: 'RETIREMENT',
+    categoryName: 'วางแผนเกษียณ & บำนาญ',
+    name: 'AIA Annuity Sure',
+    startingPrice: 'สอบถามเบี้ยประกันตามอายุ เพศ และระยะเวลาชำระเบี้ย',
+    isActive: true,
+  },
 ];
+
+test('AGE_BANDS, INCOME_BANDS (10%-20%), and FOCUS_GOALS match updated business specs', () => {
+  const ageIds = AGE_BANDS.map((b) => b.id);
+  assert.deepEqual(ageIds, ['0_19', '20_29', '30_39', '40_49', '50_59', '60_75', '76_99']);
+
+  for (const band of INCOME_BANDS) {
+    assert.equal(band.suggestedBudgetMin, Math.round(band.midpoint * 0.1));
+    assert.equal(band.suggestedBudgetMax, Math.round(band.midpoint * 0.2));
+  }
+
+  const unitLinkedGoal = FOCUS_GOALS.find((g) => g.id === 'INVESTMENT_LINKED');
+  assert.equal(unitLinkedGoal?.label, 'ประกันควบการลงทุน');
+
+  const retirementGoal = FOCUS_GOALS.find((g) => g.id === 'RETIREMENT');
+  assert.ok(retirementGoal, 'RETIREMENT goal must exist');
+  assert.ok(!retirementGoal.label.includes('ลดหย่อนภาษี'));
+  assert.ok(!retirementGoal.desc.includes('ลดหย่อนภาษี'));
+});
 
 test('parseBaseMonthlyPremium handles monthly, yearly, and table-backed text pricing cleanly', () => {
   assert.equal(parseBaseMonthlyPremium({ startingPrice: 'เริ่มต้น 1,850 บ./เดือน' }), 1850);
@@ -99,8 +129,8 @@ test('parseBaseMonthlyPremium handles monthly, yearly, and table-backed text pri
   assert.equal(parseBaseMonthlyPremium(SAMPLE_PLANS[0]), Math.round(10000 / 12));
 });
 
-test('estimatePlanPremium matches exact AIA brochure rate tables across gender, age, and tier', () => {
-  // AIA Health Starter Balanced 2500: Male 31-40 = 10,000–10,400/yr; Female 31-40 = 11,200–11,600/yr
+test('estimatePlanPremium matches exact AIA brochure rate tables across gender, age (0-19, 60-75, 76-99), and tier', () => {
+  // AIA Health Starter Balanced 2500: Male 30_39 = 10,000–10,400/yr; Female 30_39 = 11,200–11,600/yr
   const hsMale = estimatePlanPremium(SAMPLE_PLANS[0], { gender: 'MALE', ageBand: '30_39', coverageTier: 'BALANCED' });
   const hsFemale = estimatePlanPremium(SAMPLE_PLANS[0], { gender: 'FEMALE', ageBand: '30_39', coverageTier: 'BALANCED' });
   assert.equal(hsMale.pricingMode, 'TABLE');
@@ -108,12 +138,19 @@ test('estimatePlanPremium matches exact AIA brochure rate tables across gender, 
   assert.equal(hsMale.yearlyMax, 10400);
   assert.equal(hsFemale.yearlyMin, 11200);
 
-  // AIA CI Plus 1M: Male 61-65 = 61,040/yr, Female 61-65 = 35,810/yr (female significantly lower than male)
-  const ciMale60 = estimatePlanPremium(SAMPLE_PLANS[3], { gender: 'MALE', ageBand: '60_PLUS', coverageTier: 'BALANCED' });
-  const ciFemale60 = estimatePlanPremium(SAMPLE_PLANS[3], { gender: 'FEMALE', ageBand: '60_PLUS', coverageTier: 'BALANCED' });
-  assert.equal(ciMale60.yearlyMin, 61040);
-  assert.equal(ciFemale60.yearlyMin, 35810);
-  assert.ok(ciFemale60.yearlyMin < ciMale60.yearlyMin);
+  // AIA Health Starter 76_99 official renewal bracket (Balanced 1500: Male 49,500–98,800/yr)
+  const hsRenewal = estimatePlanPremium(SAMPLE_PLANS[0], { gender: 'MALE', ageBand: '76_99', coverageTier: 'ESSENTIAL' });
+  assert.equal(hsRenewal.pricingMode, 'TABLE');
+  assert.equal(hsRenewal.yearlyMin, 49500);
+  assert.equal(hsRenewal.yearlyMax, 98800);
+
+  // AIA CI Plus 1M: Male 60_75 = 42,310–112,640/yr, Female 60_75 = 26,090–73,520/yr
+  const ciMale60 = estimatePlanPremium(SAMPLE_PLANS[3], { gender: 'MALE', ageBand: '60_75', coverageTier: 'BALANCED' });
+  const ciFemale60 = estimatePlanPremium(SAMPLE_PLANS[3], { gender: 'FEMALE', ageBand: '60_75', coverageTier: 'BALANCED' });
+  assert.equal(ciMale60.yearlyMin, 42310);
+  assert.equal(ciMale60.yearlyMax, 112640);
+  assert.equal(ciFemale60.yearlyMin, 26090);
+  assert.ok(ciFemale60.yearlyMax < ciMale60.yearlyMax);
 
   // AIA Endowment 15/25: Male == Female; 300k sum assured (discount 1.00) at 30_39 = 81*300 to 82*300
   const endMale = estimatePlanPremium(SAMPLE_PLANS[5], { gender: 'MALE', ageBand: '30_39', coverageTier: 'BALANCED' });
@@ -129,8 +166,8 @@ test('estimatePlanPremium matches exact AIA brochure rate tables across gender, 
   assert.equal(paYoung.yearlyMin, paMid.yearlyMin);
 });
 
-test('Group 2 bespoke plans (Unit Linked, Legacy Prestige, CI Topup) return BESPOKE mode with no guessed price', () => {
-  for (const slug of ['aia-issara-plus', 'aia-legacy-prestige', 'aia-ci-topup']) {
+test('Group 2 bespoke plans (Unit Linked, Legacy Prestige, CI Topup, Annuity Sure) return BESPOKE mode with no guessed price', () => {
+  for (const slug of ['aia-issara-plus', 'aia-legacy-prestige', 'aia-ci-topup', 'aia-annuity-sure']) {
     const plan = SAMPLE_PLANS.find((p) => p.slug === slug);
     const est = estimatePlanPremium(plan, { gender: 'FEMALE', ageBand: '30_39', coverageTier: 'BALANCED' });
     assert.equal(est.pricingMode, 'BESPOKE');
@@ -140,13 +177,40 @@ test('Group 2 bespoke plans (Unit Linked, Legacy Prestige, CI Topup) return BESP
   }
 });
 
-test('isPlanEligibleForAge enforces official brochure age bands (Health Happy Kids 0-10 only, CI ProCare max 60)', () => {
+test('isPlanEligibleForAge enforces official brochure age bands including 0_19, 60_75, 76_99 and Annuity Sure 20-55', () => {
   const kidsPlan = SAMPLE_PLANS[1];
   const proCarePlan = SAMPLE_PLANS[4];
-  assert.equal(isPlanEligibleForAge(kidsPlan, '0_10'), true);
+  const annuitySure = SAMPLE_PLANS[9];
+  const healthStarter = SAMPLE_PLANS[0];
+
+  assert.equal(isPlanEligibleForAge(kidsPlan, '0_19'), true);
   assert.equal(isPlanEligibleForAge(kidsPlan, '30_39'), false);
-  assert.equal(isPlanEligibleForAge(proCarePlan, '50_59'), true);
-  assert.equal(isPlanEligibleForAge(proCarePlan, '60_PLUS'), false);
+
+  assert.equal(isPlanEligibleForAge(proCarePlan, '60_75'), true);
+  assert.equal(isPlanEligibleForAge(proCarePlan, '76_99'), false);
+
+  assert.equal(isPlanEligibleForAge(annuitySure, '0_19'), false);
+  assert.equal(isPlanEligibleForAge(annuitySure, '30_39'), true);
+  assert.equal(isPlanEligibleForAge(annuitySure, '50_59'), true);
+  assert.equal(isPlanEligibleForAge(annuitySure, '60_75'), false);
+
+  assert.equal(isPlanEligibleForAge(healthStarter, '76_99'), true);
+});
+
+test('Selecting RETIREMENT goal displays AIA Annuity Sure immediately', () => {
+  const res = evaluateAndFilterPlans(SAMPLE_PLANS, {
+    gender: 'FEMALE',
+    ageBand: '30_39',
+    incomeBand: '30K_60K',
+    budgetCap: 'AUTO',
+    goals: ['RETIREMENT'],
+    coverageTier: 'BALANCED',
+    onlyInBudget: false,
+  });
+
+  assert.equal(res.recommendedPlans.length, 1);
+  assert.equal(res.recommendedPlans[0].plan.slug, 'aia-annuity-sure');
+  assert.equal(res.recommendedPlans[0].estimate.pricingMode, 'BESPOKE');
 });
 
 test('evaluateAndFilterPlans excludes age-ineligible plans and enforces budget ceiling for TABLE plans', () => {
@@ -166,7 +230,7 @@ test('evaluateAndFilterPlans excludes age-ineligible plans and enforces budget c
 
   const childHealth = evaluateAndFilterPlans(SAMPLE_PLANS, {
     gender: 'FEMALE',
-    ageBand: '0_10',
+    ageBand: '0_19',
     incomeBand: '60K_120K',
     budgetCap: 'UNLIMITED',
     goals: ['HEALTH'],

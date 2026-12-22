@@ -215,7 +215,7 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote, onOpen
                 2. ช่วงรายได้ต่อเดือน & งบเบี้ย
               </span>
               <span className="text-xs font-semibold text-base-content/65">
-                งบแนะนำ 5–10% ของรายได้
+                งบแนะนำ 10%–20% ของรายได้
               </span>
             </div>
 
@@ -386,6 +386,8 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote, onOpen
                 <div className="text-base sm:text-lg font-black text-primary mt-1">
                   {summary.topMonthlyMin
                     ? `฿${fmt(summary.topMonthlyMin)} – ฿${fmt(summary.topMonthlyMax)}`
+                    : recommendedPlans.length > 0
+                    ? 'ประเมินเฉพาะบุคคล'
                     : 'ไม่มีแผนในเพดานงบนี้'}{' '}
                   {summary.topMonthlyMin && (
                     <span className="text-xs font-semibold text-base-content/60 whitespace-nowrap">/เดือน</span>
@@ -441,6 +443,17 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote, onOpen
               </label>
             </div>
           </div>
+
+          {/* Renewal / Senior Notice when 76–99 is selected */}
+          {profile.ageBand === '76_99' && (
+            <div className="rounded-2xl bg-primary/8 border border-primary/25 p-4 flex items-start gap-2.5 text-xs sm:text-sm text-base-content/85 leading-relaxed">
+              <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+              <p>
+                <strong className="text-primary">ข้อมูลช่วงอายุ 76–99 ปี (ปีต่ออายุ):</strong>{' '}
+                แบบประกัน AIA ส่วนใหญ่เปิดรับสมัครผู้เอาประกันใหม่สูงสุดถึงอายุ 75 ปี ตัวเลขที่แสดงเป็นอัตราเบี้ยปีต่ออายุสำหรับผู้ถือกรมธรรม์เดิม หากต้องการวางแผนความคุ้มครองหรือส่งต่อความมั่งคั่ง สามารถปรึกษาทีมงาน Living Wealth 365 ได้โดยตรงครับ
+              </p>
+            </div>
+          )}
 
           {/* Filtered Plan Cards List */}
           {recommendedPlans.length === 0 ? (

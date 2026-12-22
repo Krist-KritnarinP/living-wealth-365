@@ -1,25 +1,28 @@
 // ============================================================================
 // 📊 Living Wealth 365 — Verified AIA Thailand Brochure Rate Reference Tables
-// Extracted directly from official AIA Thailand Product Brochures (20 active PDFs).
+// Extracted directly from official AIA Thailand Product Brochures (21 active plans).
 //
 // Group 1 (12 plans): pricingMode = 'TABLE'
 //   Exact standard annual premiums (THB/year) by gender, age band, and tier.
-// Group 2 (8 plans): pricingMode = 'BESPOKE'
-//   Unit Linked, Prestige (10M+ bespoke), Daily Hospital Benefit, and Add-on Rider.
-//   Displays "ติดต่อทีมงาน Living Wealth 365 เพื่อประเมินเบี้ยจริง" instead of guessing.
+//   Includes official renewal rate brackets for 76–98/90 years where published.
+// Group 2 (9 plans): pricingMode = 'BESPOKE'
+//   Unit Linked, Prestige (10M+ bespoke), Annuity Sure (pending PDF table),
+//   Daily Hospital Benefit, and Add-on Rider.
+//   Displays "ติดต่อทีมงาน Living Wealth 365 เพื่อตรวจสอบราคาประเมิน" instead of guessing.
 // ============================================================================
 
 /**
  * Age bands supported by the AIA Plan Finder.
- * Each band maps to actual AIA brochure underwriting brackets.
+ * Covers 0–19, 20–29, 30–39, 40–49, 50–59, 60–75, and 76–99 (renewal / senior planning).
  */
 export const BROCHURE_AGE_BANDS = [
-  { id: '0_10', label: '0–10 ปี', sub: 'ทำให้ลูกน้อย', minAge: 0, maxAge: 10 },
+  { id: '0_19', label: '0–19 ปี', sub: 'เด็ก & เยาวชน', minAge: 0, maxAge: 19 },
   { id: '20_29', label: '20–29 ปี', sub: 'เริ่มทำงาน', minAge: 20, maxAge: 29 },
   { id: '30_39', label: '30–39 ปี', sub: 'สร้างครอบครัว', minAge: 30, maxAge: 39 },
   { id: '40_49', label: '40–49 ปี', sub: 'มั่นคง & ภาษี', minAge: 40, maxAge: 49 },
   { id: '50_59', label: '50–59 ปี', sub: 'เตรียมเกษียณ', minAge: 50, maxAge: 59 },
-  { id: '60_PLUS', label: '61–65 ปี', sub: 'วัยเกษียณ', minAge: 61, maxAge: 65 },
+  { id: '60_75', label: '60–75 ปี', sub: 'วัยเกษียณ', minAge: 60, maxAge: 75 },
+  { id: '76_99', label: '76–99 ปี', sub: 'ปีต่ออายุ / ผู้สูงวัย', minAge: 76, maxAge: 99 },
 ];
 
 /**
@@ -34,17 +37,19 @@ function fromRatePer1000(rateMin, rateMax, sumAssured, discountPer1000 = 0) {
 
 /**
  * Builds [annualMin, annualMax] tables for per-1000 plans cleanly across genders and tiers.
+ * Supports optional per-band suffix (e.g. "ปีต่ออายุ 76–98 ปี").
  */
-function buildPer1000Table(ratesByBand, tierSpecs) {
+function buildPer1000Table(ratesByBand, tierSpecs, bandSuffixes = {}) {
   const out = {};
   for (const [bandId, pair] of Object.entries(ratesByBand)) {
     out[bandId] = { MALE: {}, FEMALE: {} };
+    const suffix = bandSuffixes[bandId] ? ` (${bandSuffixes[bandId]})` : '';
     for (const gender of ['MALE', 'FEMALE']) {
       const [rMin, rMax] = pair[gender];
       for (const [tierId, spec] of Object.entries(tierSpecs)) {
         out[bandId][gender][tierId] = {
           annualRange: fromRatePer1000(rMin, rMax, spec.sumAssured, spec.discount || 0),
-          refLabel: spec.refLabel,
+          refLabel: `${spec.refLabel}${suffix}`,
         };
       }
     }
@@ -64,23 +69,23 @@ export const AIA_PLAN_RATE_SPECS = {
     taxCap: 25000,
     minAge: 0,
     maxAge: 75,
-    ageNote: 'รับประกันอายุ 15 วัน – 75 ปี (แบบ Balanced 11–75 ปี)',
+    ageNote: 'รับประกันอายุ 15 วัน – 75 ปี (แบบ Balanced 11–75 ปี • ต่ออายุถึง 98 ปี)',
     sourceNote: 'ตารางเบี้ยโบรชัวร์ AIA Health Starter (หน้า 8–9)',
     rates: {
-      // 0–10 ปี: แบบ Begin (6–10 ปี ถึง 15 วัน–5 ปี)
-      '0_10': {
+      // 0–19 ปี: แบบ Begin (15 วัน – 19 ปี; ต่ำสุดช่วง 16–20 ปี, สูงสุดช่วง 15 วัน – 5 ปี)
+      '0_19': {
         MALE: {
-          ESSENTIAL: { annualRange: [17200, 32700], refLabel: 'แบบ Begin แผน 1500' },
-          BALANCED: { annualRange: [28900, 55600], refLabel: 'แบบ Begin แผน 2500' },
-          PREMIUM: { annualRange: [43700, 86700], refLabel: 'แบบ Begin แผน 4500' },
+          ESSENTIAL: { annualRange: [3700, 32700], refLabel: 'แบบ Begin แผน 1500 (15 วัน–19 ปี)' },
+          BALANCED: { annualRange: [7600, 55600], refLabel: 'แบบ Begin แผน 2500 (15 วัน–19 ปี)' },
+          PREMIUM: { annualRange: [11600, 86700], refLabel: 'แบบ Begin แผน 4500 (15 วัน–19 ปี)' },
         },
         FEMALE: {
-          ESSENTIAL: { annualRange: [16200, 32600], refLabel: 'แบบ Begin แผน 1500' },
-          BALANCED: { annualRange: [27400, 53600], refLabel: 'แบบ Begin แผน 2500' },
-          PREMIUM: { annualRange: [41300, 83700], refLabel: 'แบบ Begin แผน 4500' },
+          ESSENTIAL: { annualRange: [3900, 32600], refLabel: 'แบบ Begin แผน 1500 (15 วัน–19 ปี)' },
+          BALANCED: { annualRange: [8100, 53600], refLabel: 'แบบ Begin แผน 2500 (15 วัน–19 ปี)' },
+          PREMIUM: { annualRange: [13400, 83700], refLabel: 'แบบ Begin แผน 4500 (15 วัน–19 ปี)' },
         },
       },
-      // 20–65 ปี: แบบ Balanced (ไม่มี Co-pay ใน รพ.ในสิทธิ)
+      // 20–75 ปี: แบบ Balanced (ไม่มี Co-pay ใน รพ.ในสิทธิ)
       '20_29': {
         MALE: {
           ESSENTIAL: { annualRange: [4200, 4500], refLabel: 'แบบ Balanced แผน 1500' },
@@ -129,16 +134,30 @@ export const AIA_PLAN_RATE_SPECS = {
           PREMIUM: { annualRange: [27200, 35100], refLabel: 'แบบ Balanced แผน 4500' },
         },
       },
-      '60_PLUS': {
+      // 60–75 ปี: แบบ Balanced (อายุ 60 ถึง 71–75 ปี)
+      '60_75': {
         MALE: {
-          ESSENTIAL: { annualRange: [15200, 15200], refLabel: 'แบบ Balanced แผน 1500 (61–65 ปี)' },
-          BALANCED: { annualRange: [28400, 28400], refLabel: 'แบบ Balanced แผน 2500 (61–65 ปี)' },
-          PREMIUM: { annualRange: [43300, 43300], refLabel: 'แบบ Balanced แผน 4500 (61–65 ปี)' },
+          ESSENTIAL: { annualRange: [10500, 33000], refLabel: 'แบบ Balanced แผน 1500 (60–75 ปี)' },
+          BALANCED: { annualRange: [21100, 55700], refLabel: 'แบบ Balanced แผน 2500 (60–75 ปี)' },
+          PREMIUM: { annualRange: [32100, 85800], refLabel: 'แบบ Balanced แผน 4500 (60–75 ปี)' },
         },
         FEMALE: {
-          ESSENTIAL: { annualRange: [16600, 16600], refLabel: 'แบบ Balanced แผน 1500 (61–65 ปี)' },
-          BALANCED: { annualRange: [30700, 30700], refLabel: 'แบบ Balanced แผน 2500 (61–65 ปี)' },
-          PREMIUM: { annualRange: [47600, 47600], refLabel: 'แบบ Balanced แผน 4500 (61–65 ปี)' },
+          ESSENTIAL: { annualRange: [11500, 36000], refLabel: 'แบบ Balanced แผน 1500 (60–75 ปี)' },
+          BALANCED: { annualRange: [22700, 60700], refLabel: 'แบบ Balanced แผน 2500 (60–75 ปี)' },
+          PREMIUM: { annualRange: [35100, 95200], refLabel: 'แบบ Balanced แผน 4500 (60–75 ปี)' },
+        },
+      },
+      // 76–99 ปี: อัตราเบี้ยปีต่ออายุ (76–98 ปี) ตามตารางโบรชัวร์หน้า 9
+      '76_99': {
+        MALE: {
+          ESSENTIAL: { annualRange: [49500, 98800], refLabel: 'แบบ Balanced แผน 1500 (ปีต่ออายุ 76–98 ปี)' },
+          BALANCED: { annualRange: [80900, 156500], refLabel: 'แบบ Balanced แผน 2500 (ปีต่ออายุ 76–98 ปี)' },
+          PREMIUM: { annualRange: [125100, 242600], refLabel: 'แบบ Balanced แผน 4500 (ปีต่ออายุ 76–98 ปี)' },
+        },
+        FEMALE: {
+          ESSENTIAL: { annualRange: [54000, 107900], refLabel: 'แบบ Balanced แผน 1500 (ปีต่ออายุ 76–98 ปี)' },
+          BALANCED: { annualRange: [88500, 171500], refLabel: 'แบบ Balanced แผน 2500 (ปีต่ออายุ 76–98 ปี)' },
+          PREMIUM: { annualRange: [139200, 270900], refLabel: 'แบบ Balanced แผน 4500 (ปีต่ออายุ 76–98 ปี)' },
         },
       },
     },
@@ -154,16 +173,16 @@ export const AIA_PLAN_RATE_SPECS = {
     ageNote: 'รับประกันเฉพาะเด็กอายุ 15 วัน – 10 ปีเท่านั้น',
     sourceNote: 'ตารางเบี้ยโบรชัวร์ AIA Health Happy Kids (หน้า 11, ความรับผิดส่วนแรก 10,000 บ.)',
     rates: {
-      '0_10': {
+      '0_19': {
         MALE: {
-          ESSENTIAL: { annualRange: [28600, 53500], refLabel: 'แผน 1 ล้านบาท (Deduct 10,000 บ.)' },
-          BALANCED: { annualRange: [39400, 73900], refLabel: 'แผน 5 ล้านบาท (Deduct 10,000 บ.)' },
-          PREMIUM: { annualRange: [58500, 104700], refLabel: 'แผน 15 ล้านบาท (Deduct 10,000 บ.)' },
+          ESSENTIAL: { annualRange: [28600, 53500], refLabel: 'แผน 1 ล้านบาท (อายุ 15 วัน–10 ปี • Deduct 10,000 บ.)' },
+          BALANCED: { annualRange: [39400, 73900], refLabel: 'แผน 5 ล้านบาท (อายุ 15 วัน–10 ปี • Deduct 10,000 บ.)' },
+          PREMIUM: { annualRange: [58500, 104700], refLabel: 'แผน 15 ล้านบาท (อายุ 15 วัน–10 ปี • Deduct 10,000 บ.)' },
         },
         FEMALE: {
-          ESSENTIAL: { annualRange: [24600, 47600], refLabel: 'แผน 1 ล้านบาท (Deduct 10,000 บ.)' },
-          BALANCED: { annualRange: [34500, 64400], refLabel: 'แผน 5 ล้านบาท (Deduct 10,000 บ.)' },
-          PREMIUM: { annualRange: [47700, 88500], refLabel: 'แผน 15 ล้านบาท (Deduct 10,000 บ.)' },
+          ESSENTIAL: { annualRange: [24600, 47600], refLabel: 'แผน 1 ล้านบาท (อายุ 15 วัน–10 ปี • Deduct 10,000 บ.)' },
+          BALANCED: { annualRange: [34500, 64400], refLabel: 'แผน 5 ล้านบาท (อายุ 15 วัน–10 ปี • Deduct 10,000 บ.)' },
+          PREMIUM: { annualRange: [47700, 88500], refLabel: 'แผน 15 ล้านบาท (อายุ 15 วัน–10 ปี • Deduct 10,000 บ.)' },
         },
       },
     },
@@ -176,19 +195,19 @@ export const AIA_PLAN_RATE_SPECS = {
     taxCap: 25000,
     minAge: 0,
     maxAge: 65,
-    ageNote: 'รับประกันอายุ 15 วัน – 65 ปี (คุ้มครองถึงอายุ 99 ปี)',
+    ageNote: 'รับประกันอายุ 15 วัน – 65 ปี (ต่ออายุได้ถึง 98 ปี คุ้มครองถึงอายุ 99 ปี)',
     sourceNote: 'ตารางเบี้ยโบรชัวร์ AIA Health CI Hero (หน้า 11, แบบ Balanced)',
     rates: {
-      '0_10': {
+      '0_19': {
         MALE: {
-          ESSENTIAL: { annualRange: [6600, 17400], refLabel: 'แบบ Balanced แผน 2 ล้านบาท' },
-          BALANCED: { annualRange: [7800, 21000], refLabel: 'แบบ Balanced แผน 6 ล้านบาท' },
-          PREMIUM: { annualRange: [9000, 24300], refLabel: 'แบบ Balanced แผน 12 ล้านบาท' },
+          ESSENTIAL: { annualRange: [3900, 17400], refLabel: 'แบบ Balanced แผน 2 ล้านบาท (15 วัน–19 ปี)' },
+          BALANCED: { annualRange: [5100, 21000], refLabel: 'แบบ Balanced แผน 6 ล้านบาท (15 วัน–19 ปี)' },
+          PREMIUM: { annualRange: [6000, 24300], refLabel: 'แบบ Balanced แผน 12 ล้านบาท (15 วัน–19 ปี)' },
         },
         FEMALE: {
-          ESSENTIAL: { annualRange: [6000, 14400], refLabel: 'แบบ Balanced แผน 2 ล้านบาท' },
-          BALANCED: { annualRange: [6900, 17100], refLabel: 'แบบ Balanced แผน 6 ล้านบาท' },
-          PREMIUM: { annualRange: [7500, 19200], refLabel: 'แบบ Balanced แผน 12 ล้านบาท' },
+          ESSENTIAL: { annualRange: [4200, 14400], refLabel: 'แบบ Balanced แผน 2 ล้านบาท (15 วัน–19 ปี)' },
+          BALANCED: { annualRange: [5700, 17100], refLabel: 'แบบ Balanced แผน 6 ล้านบาท (15 วัน–19 ปี)' },
+          PREMIUM: { annualRange: [6300, 19200], refLabel: 'แบบ Balanced แผน 12 ล้านบาท (15 วัน–19 ปี)' },
         },
       },
       '20_29': {
@@ -239,16 +258,28 @@ export const AIA_PLAN_RATE_SPECS = {
           PREMIUM: { annualRange: [38700, 54900], refLabel: 'แบบ Balanced แผน 12 ล้านบาท' },
         },
       },
-      '60_PLUS': {
+      '60_75': {
         MALE: {
-          ESSENTIAL: { annualRange: [48000, 48000], refLabel: 'แบบ Balanced แผน 2 ล้านบาท (61–65 ปี)' },
-          BALANCED: { annualRange: [58500, 58500], refLabel: 'แบบ Balanced แผน 6 ล้านบาท (61–65 ปี)' },
-          PREMIUM: { annualRange: [65700, 65700], refLabel: 'แบบ Balanced แผน 12 ล้านบาท (61–65 ปี)' },
+          ESSENTIAL: { annualRange: [34200, 48000], refLabel: 'แบบ Balanced แผน 2 ล้านบาท (สมัครใหม่ 60–65 ปี)' },
+          BALANCED: { annualRange: [43500, 58500], refLabel: 'แบบ Balanced แผน 6 ล้านบาท (สมัครใหม่ 60–65 ปี)' },
+          PREMIUM: { annualRange: [53700, 65700], refLabel: 'แบบ Balanced แผน 12 ล้านบาท (สมัครใหม่ 60–65 ปี)' },
         },
         FEMALE: {
-          ESSENTIAL: { annualRange: [48300, 48300], refLabel: 'แบบ Balanced แผน 2 ล้านบาท (61–65 ปี)' },
-          BALANCED: { annualRange: [60600, 60600], refLabel: 'แบบ Balanced แผน 6 ล้านบาท (61–65 ปี)' },
-          PREMIUM: { annualRange: [69000, 69000], refLabel: 'แบบ Balanced แผน 12 ล้านบาท (61–65 ปี)' },
+          ESSENTIAL: { annualRange: [36000, 48300], refLabel: 'แบบ Balanced แผน 2 ล้านบาท (สมัครใหม่ 60–65 ปี)' },
+          BALANCED: { annualRange: [44400, 60600], refLabel: 'แบบ Balanced แผน 6 ล้านบาท (สมัครใหม่ 60–65 ปี)' },
+          PREMIUM: { annualRange: [54900, 69000], refLabel: 'แบบ Balanced แผน 12 ล้านบาท (สมัครใหม่ 60–65 ปี)' },
+        },
+      },
+      '76_99': {
+        MALE: {
+          ESSENTIAL: { annualRange: [141900, 321000], refLabel: 'แบบ Balanced แผน 2 ล้านบาท (ปีต่ออายุ 76–98 ปี)' },
+          BALANCED: { annualRange: [189300, 448800], refLabel: 'แบบ Balanced แผน 6 ล้านบาท (ปีต่ออายุ 76–98 ปี)' },
+          PREMIUM: { annualRange: [212100, 558300], refLabel: 'แบบ Balanced แผน 12 ล้านบาท (ปีต่ออายุ 76–98 ปี)' },
+        },
+        FEMALE: {
+          ESSENTIAL: { annualRange: [146400, 330900], refLabel: 'แบบ Balanced แผน 2 ล้านบาท (ปีต่ออายุ 76–98 ปี)' },
+          BALANCED: { annualRange: [195600, 463200], refLabel: 'แบบ Balanced แผน 6 ล้านบาท (ปีต่ออายุ 76–98 ปี)' },
+          PREMIUM: { annualRange: [220800, 588000], refLabel: 'แบบ Balanced แผน 12 ล้านบาท (ปีต่ออายุ 76–98 ปี)' },
         },
       },
     },
@@ -261,21 +292,26 @@ export const AIA_PLAN_RATE_SPECS = {
     taxCap: 25000,
     minAge: 0,
     maxAge: 75,
-    ageNote: 'รับประกันอายุ 15 วัน – 75 ปี (คุ้มครองถึงอายุ 99 ปี)',
+    ageNote: 'รับประกันอายุ 15 วัน – 75 ปี (ต่ออายุได้ถึง 90 ปี)',
     sourceNote: 'ตารางอัตราเบี้ยมาตรฐาน AIA CI Plus (หน้า 5)',
     rates: buildPer1000Table(
       {
-        '0_10': { MALE: [2.62, 2.62], FEMALE: [2.27, 2.27] },
+        '0_19': { MALE: [2.62, 2.76], FEMALE: [2.06, 2.27] },
         '20_29': { MALE: [2.89, 3.16], FEMALE: [2.15, 2.55] },
         '30_39': { MALE: [3.84, 5.23], FEMALE: [3.53, 4.60] },
         '40_49': { MALE: [10.19, 15.92], FEMALE: [6.38, 10.17] },
         '50_59': { MALE: [25.38, 42.31], FEMALE: [15.92, 26.09] },
-        '60_PLUS': { MALE: [61.04, 61.04], FEMALE: [35.81, 35.81] },
+        '60_75': { MALE: [42.31, 112.64], FEMALE: [26.09, 73.52] },
+        '76_99': { MALE: [142.38, 261.54], FEMALE: [104.55, 240.90] },
       },
       {
         ESSENTIAL: { sumAssured: 500000, refLabel: 'อ้างอิงทุน 500,000 บ.' },
         BALANCED: { sumAssured: 1000000, refLabel: 'อ้างอิงทุน 1,000,000 บ.' },
         PREMIUM: { sumAssured: 2000000, refLabel: 'อ้างอิงทุน 2,000,000 บ.' },
+      },
+      {
+        '60_75': 'อายุ 60–75 ปี',
+        '76_99': 'ปีต่ออายุ 76–90 ปี',
       }
     ),
   },
@@ -287,21 +323,26 @@ export const AIA_PLAN_RATE_SPECS = {
     taxCap: 25000,
     minAge: 0,
     maxAge: 75,
-    ageNote: 'รับประกันอายุ 15 วัน – 75 ปี (รวมสัญญาเพิ่มเติม Total Care)',
+    ageNote: 'รับประกันอายุ 15 วัน – 75 ปี (รวมสัญญาเพิ่มเติม Total Care • ต่ออายุถึง 98 ปี)',
     sourceNote: 'ตารางอัตราเบี้ยมาตรฐาน AIA Multi-Pay CI Plus (หน้า 11–12)',
     rates: buildPer1000Table(
       {
-        '0_10': { MALE: [4.61, 6.31], FEMALE: [3.83, 5.13] },
+        '0_19': { MALE: [4.52, 6.31], FEMALE: [3.49, 5.13] },
         '20_29': { MALE: [5.05, 5.56], FEMALE: [4.18, 4.73] },
         '30_39': { MALE: [6.61, 8.75], FEMALE: [6.23, 7.35] },
         '40_49': { MALE: [16.87, 27.70], FEMALE: [10.04, 16.31] },
         '50_59': { MALE: [49.73, 83.62], FEMALE: [29.16, 45.37] },
-        '60_PLUS': { MALE: [130.07, 130.07], FEMALE: [69.55, 69.55] },
+        '60_75': { MALE: [83.62, 235.83], FEMALE: [45.37, 157.17] },
+        '76_99': { MALE: [295.76, 1043.29], FEMALE: [211.65, 1065.97] },
       },
       {
         ESSENTIAL: { sumAssured: 500000, refLabel: 'อ้างอิงทุน 500,000 บ.' },
         BALANCED: { sumAssured: 1000000, refLabel: 'อ้างอิงทุน 1,000,000 บ.' },
         PREMIUM: { sumAssured: 2000000, refLabel: 'อ้างอิงทุน 2,000,000 บ.' },
+      },
+      {
+        '60_75': 'อายุ 60–75 ปี',
+        '76_99': 'ปีต่ออายุ 76–98 ปี',
       }
     ),
   },
@@ -316,16 +357,16 @@ export const AIA_PLAN_RATE_SPECS = {
     ageNote: 'รับประกันอายุ 15 วัน – 60 ปี (ชำระเบี้ยคงที่ 20 ปี)',
     sourceNote: 'ตารางเบี้ยมาตรฐาน AIA CI ProCare (หน้า 18, หักส่วนลดทุนแล้ว)',
     rates: {
-      '0_10': {
+      '0_19': {
         MALE: {
-          ESSENTIAL: { annualRange: [17385, 22815], refLabel: 'ทุน 500,000 บ. (ชำระเบี้ย 20 ปี)' },
-          BALANCED: { annualRange: [33270, 44130], refLabel: 'ทุน 1,000,000 บ. (ชำระเบี้ย 20 ปี)' },
-          PREMIUM: { annualRange: [66540, 88260], refLabel: 'ทุน 2,000,000 บ. (ชำระเบี้ย 20 ปี)' },
+          ESSENTIAL: { annualRange: [17385, 29430], refLabel: 'ทุน 500,000 บ. (ชำระเบี้ย 20 ปี)' },
+          BALANCED: { annualRange: [33270, 57360], refLabel: 'ทุน 1,000,000 บ. (ชำระเบี้ย 20 ปี)' },
+          PREMIUM: { annualRange: [66540, 114720], refLabel: 'ทุน 2,000,000 บ. (ชำระเบี้ย 20 ปี)' },
         },
         FEMALE: {
-          ESSENTIAL: { annualRange: [14940, 18715], refLabel: 'ทุน 500,000 บ. (ชำระเบี้ย 20 ปี)' },
-          BALANCED: { annualRange: [28380, 35930], refLabel: 'ทุน 1,000,000 บ. (ชำระเบี้ย 20 ปี)' },
-          PREMIUM: { annualRange: [56760, 71860], refLabel: 'ทุน 2,000,000 บ. (ชำระเบี้ย 20 ปี)' },
+          ESSENTIAL: { annualRange: [14940, 24095], refLabel: 'ทุน 500,000 บ. (ชำระเบี้ย 20 ปี)' },
+          BALANCED: { annualRange: [28380, 46690], refLabel: 'ทุน 1,000,000 บ. (ชำระเบี้ย 20 ปี)' },
+          PREMIUM: { annualRange: [56760, 93380], refLabel: 'ทุน 2,000,000 บ. (ชำระเบี้ย 20 ปี)' },
         },
       },
       '20_29': {
@@ -376,6 +417,19 @@ export const AIA_PLAN_RATE_SPECS = {
           PREMIUM: { annualRange: [250700, 389740], refLabel: 'ทุน 2,000,000 บ. (ชำระเบี้ย 20 ปี)' },
         },
       },
+      // อายุ 60 ปี (รับสมัครสูงสุดที่อายุ 60 ปีตามโบรชัวร์หน้า 18–19)
+      '60_75': {
+        MALE: {
+          ESSENTIAL: { annualRange: [154625, 154625], refLabel: 'ทุน 500,000 บ. (เฉพาะอายุ 60 ปี)' },
+          BALANCED: { annualRange: [307750, 307750], refLabel: 'ทุน 1,000,000 บ. (เฉพาะอายุ 60 ปี)' },
+          PREMIUM: { annualRange: [615500, 615500], refLabel: 'ทุน 2,000,000 บ. (เฉพาะอายุ 60 ปี)' },
+        },
+        FEMALE: {
+          ESSENTIAL: { annualRange: [104925, 104925], refLabel: 'ทุน 500,000 บ. (เฉพาะอายุ 60 ปี)' },
+          BALANCED: { annualRange: [208350, 208350], refLabel: 'ทุน 1,000,000 บ. (เฉพาะอายุ 60 ปี)' },
+          PREMIUM: { annualRange: [416700, 416700], refLabel: 'ทุน 2,000,000 บ. (เฉพาะอายุ 60 ปี)' },
+        },
+      },
     },
   },
 
@@ -385,23 +439,24 @@ export const AIA_PLAN_RATE_SPECS = {
     planTier: 'BALANCED',
     taxCap: 100000,
     minAge: 0,
-    maxAge: 70,
-    ageNote: 'รับประกันอายุ 15 วัน – 70 ปี (เลือกชำระเบี้ย 10 หรือ 20 ปี)',
+    maxAge: 65,
+    ageNote: 'รับประกันอายุ 15 วัน – 65 ปี (เลือกชำระเบี้ย 10 หรือ 20 ปี)',
     sourceNote: 'ตารางเบี้ยมาตรฐาน AIA CI SuperCare 20/99 (หน้า 5–6, หักส่วนลดทุนแล้ว)',
     rates: buildPer1000Table(
       {
-        '0_10': { MALE: [22.20, 25.53], FEMALE: [20.42, 23.14] },
+        '0_19': { MALE: [22.20, 29.63], FEMALE: [20.42, 27.42] },
         '20_29': { MALE: [30.16, 36.05], FEMALE: [27.92, 33.21] },
         '30_39': { MALE: [36.85, 45.68], FEMALE: [33.91, 42.45] },
         '40_49': { MALE: [45.68, 62.92], FEMALE: [42.45, 56.71] },
         '50_59': { MALE: [62.92, 100.65], FEMALE: [56.71, 79.47] },
-        '60_PLUS': { MALE: [100.65, 128.52], FEMALE: [79.47, 96.58] },
+        '60_75': { MALE: [100.65, 128.52], FEMALE: [79.47, 96.58] },
       },
       {
         ESSENTIAL: { sumAssured: 500000, discount: 0.5, refLabel: 'แบบ 20/99 ทุน 500,000 บ.' },
         BALANCED: { sumAssured: 1000000, discount: 1.5, refLabel: 'แบบ 20/99 ทุน 1,000,000 บ.' },
         PREMIUM: { sumAssured: 2000000, discount: 1.5, refLabel: 'แบบ 20/99 ทุน 2,000,000 บ.' },
-      }
+      },
+      { '60_75': 'สมัครใหม่ 60–65 ปี' }
     ),
   },
 
@@ -411,23 +466,24 @@ export const AIA_PLAN_RATE_SPECS = {
     planTier: 'PREMIUM',
     taxCap: 100000,
     minAge: 0,
-    maxAge: 70,
-    ageNote: 'รับประกันอายุ 15 วัน – 70 ปี (ทุนประกันตั้งแต่ 5 ล้านบาทขึ้นไป)',
+    maxAge: 65,
+    ageNote: 'รับประกันอายุ 15 วัน – 65 ปี (ทุนประกันตั้งแต่ 5 ล้านบาทขึ้นไป)',
     sourceNote: 'ตารางเบี้ยมาตรฐาน AIA CI SuperCare 20/99 ระดับ Prestige (หักส่วนลด 2 บ./1,000)',
     rates: buildPer1000Table(
       {
-        '0_10': { MALE: [22.20, 25.53], FEMALE: [20.42, 23.14] },
+        '0_19': { MALE: [22.20, 29.63], FEMALE: [20.42, 27.42] },
         '20_29': { MALE: [30.16, 36.05], FEMALE: [27.92, 33.21] },
         '30_39': { MALE: [36.85, 45.68], FEMALE: [33.91, 42.45] },
         '40_49': { MALE: [45.68, 62.92], FEMALE: [42.45, 56.71] },
         '50_59': { MALE: [62.92, 100.65], FEMALE: [56.71, 79.47] },
-        '60_PLUS': { MALE: [100.65, 128.52], FEMALE: [79.47, 96.58] },
+        '60_75': { MALE: [100.65, 128.52], FEMALE: [79.47, 96.58] },
       },
       {
         ESSENTIAL: { sumAssured: 5000000, discount: 2.0, refLabel: 'แบบ 20/99 ทุน 5,000,000 บ.' },
         BALANCED: { sumAssured: 5000000, discount: 2.0, refLabel: 'แบบ 20/99 ทุน 5,000,000 บ.' },
         PREMIUM: { sumAssured: 10000000, discount: 2.0, refLabel: 'แบบ 20/99 ทุน 10,000,000 บ.' },
-      }
+      },
+      { '60_75': 'สมัครใหม่ 60–65 ปี' }
     ),
   },
 
@@ -442,18 +498,19 @@ export const AIA_PLAN_RATE_SPECS = {
     sourceNote: 'ตารางเบี้ยมาตรฐาน AIA 20Pay Life (หน้า 5, หักส่วนลดทุนแล้ว)',
     rates: buildPer1000Table(
       {
-        '0_10': { MALE: [12.76, 14.68], FEMALE: [11.47, 12.66] },
+        '0_19': { MALE: [12.76, 17.27], FEMALE: [11.47, 14.65] },
         '20_29': { MALE: [17.58, 21.02], FEMALE: [14.90, 17.72] },
         '30_39': { MALE: [21.50, 27.04], FEMALE: [18.11, 22.67] },
         '40_49': { MALE: [27.80, 36.57], FEMALE: [23.30, 30.59] },
         '50_59': { MALE: [37.81, 53.33], FEMALE: [31.62, 44.44] },
-        '60_PLUS': { MALE: [58.42, 69.89], FEMALE: [48.59, 59.32] },
+        '60_75': { MALE: [55.77, 78.11], FEMALE: [46.43, 67.07] },
       },
       {
         ESSENTIAL: { sumAssured: 300000, discount: 1.0, refLabel: 'อ้างอิงทุน 300,000 บ.' },
         BALANCED: { sumAssured: 500000, discount: 1.0, refLabel: 'อ้างอิงทุน 500,000 บ.' },
         PREMIUM: { sumAssured: 1000000, discount: 2.0, refLabel: 'อ้างอิงทุน 1,000,000 บ.' },
-      }
+      },
+      { '60_75': 'อายุ 60–70 ปี' }
     ),
   },
 
@@ -468,18 +525,19 @@ export const AIA_PLAN_RATE_SPECS = {
     sourceNote: 'ตารางเบี้ยมาตรฐาน AIA Endowment 15/25 (หน้า 5, หักส่วนลดทุนแล้ว)',
     rates: buildPer1000Table(
       {
-        '0_10': { MALE: [82, 82], FEMALE: [82, 82] },
+        '0_19': { MALE: [82, 82], FEMALE: [82, 82] },
         '20_29': { MALE: [82, 82], FEMALE: [82, 82] },
         '30_39': { MALE: [82, 83], FEMALE: [82, 83] },
         '40_49': { MALE: [84, 86], FEMALE: [84, 86] },
         '50_59': { MALE: [88, 90], FEMALE: [88, 90] },
-        '60_PLUS': { MALE: [90, 90], FEMALE: [90, 90] },
+        '60_75': { MALE: [90, 96], FEMALE: [90, 96] },
       },
       {
         ESSENTIAL: { sumAssured: 100000, discount: 0, refLabel: 'อ้างอิงทุนขั้นต่ำ 100,000 บ.' },
         BALANCED: { sumAssured: 300000, discount: 1.0, refLabel: 'อ้างอิงทุน 300,000 บ.' },
         PREMIUM: { sumAssured: 600000, discount: 1.5, refLabel: 'อ้างอิงทุน 600,000 บ.' },
-      }
+      },
+      { '60_75': 'อายุ 60–70 ปี' }
     ),
   },
 
@@ -494,18 +552,19 @@ export const AIA_PLAN_RATE_SPECS = {
     sourceNote: 'ตารางเบี้ยมาตรฐาน AIA Excellent (หน้า 5, หักส่วนลดทุนแล้ว)',
     rates: buildPer1000Table(
       {
-        '0_10': { MALE: [152.9, 152.9], FEMALE: [152.9, 152.9] },
+        '0_19': { MALE: [152.9, 152.9], FEMALE: [152.9, 152.9] },
         '20_29': { MALE: [152.9, 152.9], FEMALE: [152.9, 152.9] },
         '30_39': { MALE: [152.9, 153.6], FEMALE: [152.9, 153.6] },
         '40_49': { MALE: [154.9, 156.5], FEMALE: [154.9, 156.5] },
         '50_59': { MALE: [158.2, 160.6], FEMALE: [158.2, 160.6] },
-        '60_PLUS': { MALE: [161.7, 164.1], FEMALE: [161.7, 164.1] },
+        '60_75': { MALE: [161.2, 170.0], FEMALE: [161.2, 170.0] },
       },
       {
         ESSENTIAL: { sumAssured: 100000, discount: 0, refLabel: 'อ้างอิงทุนขั้นต่ำ 100,000 บ.' },
         BALANCED: { sumAssured: 250000, discount: 1.0, refLabel: 'อ้างอิงทุน 250,000 บ.' },
         PREMIUM: { sumAssured: 500000, discount: 1.0, refLabel: 'อ้างอิงทุน 500,000 บ.' },
-      }
+      },
+      { '60_75': 'อายุ 60–75 ปี' }
     ),
   },
 
@@ -519,14 +578,14 @@ export const AIA_PLAN_RATE_SPECS = {
     ageNote: 'รับประกันอายุ 15 วัน – 74 ปี (ขึ้นอยู่กับแพ็กเกจและขั้นอาชีพ)',
     sourceNote: 'ตารางเบี้ยโบรชัวร์ AIA PA 2023 (หน้า 4–5, ขั้นอาชีพ 1)',
     rates: {
-      '0_10': {
+      '0_19': {
         MALE: {
-          ESSENTIAL: { annualRange: [3900, 3900], refLabel: 'แผน AIANPA3900 (ขั้นอาชีพ 1)' },
+          ESSENTIAL: { annualRange: [3300, 3900], refLabel: 'แผน AIANPA3300 – 3900 (ขั้นอาชีพ 1)' },
           BALANCED: { annualRange: [4600, 5500], refLabel: 'แผน AIANPA4600 – 5500' },
           PREMIUM: { annualRange: [5500, 5500], refLabel: 'แผน AIANPA5500 (ค่ารักษา 1 แสน)' },
         },
         FEMALE: {
-          ESSENTIAL: { annualRange: [3900, 3900], refLabel: 'แผน AIANPA3900 (ขั้นอาชีพ 1)' },
+          ESSENTIAL: { annualRange: [3300, 3900], refLabel: 'แผน AIANPA3300 – 3900 (ขั้นอาชีพ 1)' },
           BALANCED: { annualRange: [4600, 5500], refLabel: 'แผน AIANPA4600 – 5500' },
           PREMIUM: { annualRange: [5500, 5500], refLabel: 'แผน AIANPA5500 (ค่ารักษา 1 แสน)' },
         },
@@ -579,26 +638,38 @@ export const AIA_PLAN_RATE_SPECS = {
           PREMIUM: { annualRange: [7900, 32000], refLabel: 'แผน AIANPA7900 – 32K (อาชีพ 1)' },
         },
       },
-      '60_PLUS': {
+      '60_75': {
         MALE: {
-          ESSENTIAL: { annualRange: [3900, 4700], refLabel: 'แผน AIANPA3300 – 3900 (61–65 ปี)' },
-          BALANCED: { annualRange: [5000, 6000], refLabel: 'แผน AIANPA4600 – 5500 (61–65 ปี)' },
-          PREMIUM: { annualRange: [8650, 38400], refLabel: 'แผน AIANPA7900 – 32K (61–65 ปี)' },
+          ESSENTIAL: { annualRange: [3300, 6800], refLabel: 'แผน AIANPA3300 – 3900 (60–75 ปี)' },
+          BALANCED: { annualRange: [4600, 8900], refLabel: 'แผน AIANPA4600 – 5500 (60–75 ปี)' },
+          PREMIUM: { annualRange: [7900, 57600], refLabel: 'แผน AIANPA7900 – 32K (60–75 ปี)' },
         },
         FEMALE: {
-          ESSENTIAL: { annualRange: [3900, 4700], refLabel: 'แผน AIANPA3300 – 3900 (61–65 ปี)' },
-          BALANCED: { annualRange: [5000, 6000], refLabel: 'แผน AIANPA4600 – 5500 (61–65 ปี)' },
-          PREMIUM: { annualRange: [8650, 38400], refLabel: 'แผน AIANPA7900 – 32K (61–65 ปี)' },
+          ESSENTIAL: { annualRange: [3300, 6800], refLabel: 'แผน AIANPA3300 – 3900 (60–75 ปี)' },
+          BALANCED: { annualRange: [4600, 8900], refLabel: 'แผน AIANPA4600 – 5500 (60–75 ปี)' },
+          PREMIUM: { annualRange: [7900, 57600], refLabel: 'แผน AIANPA7900 – 32K (60–75 ปี)' },
         },
       },
     },
   },
 
   // ==========================================================================
-  // GROUP 2: 8 BESPOKE / UNIT LINKED / PRESTIGE / RIDER PLANS
+  // GROUP 2: 9 BESPOKE / UNIT LINKED / PRESTIGE / ANNUITY / RIDER PLANS
   // (No guessed premium math — refer directly to Living Wealth 365 advisors)
   // ==========================================================================
 
+  'aia-annuity-sure': {
+    pricingMode: 'BESPOKE',
+    planKind: 'ประกันชีวิตแบบบำนาญ (Non Par)',
+    planTier: 'BALANCED',
+    taxCap: 200000,
+    minAge: 20,
+    maxAge: 55,
+    ageNote: 'รับประกันอายุ 20–50 ปี (ชำระเบี้ย 9 ปี) หรือ 20–55 ปี (ชำระเบี้ยถึงอายุ 60 ปี)',
+    bespokeHeadline: 'ติดต่อทีมงาน Living Wealth 365 เพื่อตรวจสอบราคาประเมิน',
+    bespokeSubtext:
+      'คำนวณเบี้ยประกันและตารางรับเงินบำนาญปีละ 15% (อายุ 60–90 ปี) ตามอายุ เพศ ทุนประกัน และระยะเวลาชำระเบี้ยที่เลือก',
+  },
   'aia-issara-plus': {
     pricingMode: 'BESPOKE',
     planKind: 'Unit Linked (กำหนดงบเบี้ยเองได้)',

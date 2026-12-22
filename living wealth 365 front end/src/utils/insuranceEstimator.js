@@ -1,7 +1,7 @@
 // ==========================================
 // 🎯 Living Wealth 365 — AIA Plan Finder & Verified Brochure Premium Estimator
 // Pure JavaScript logic powered by official AIA Thailand brochure rate tables
-// (12 table-backed plans + 8 bespoke advisor-quoted plans).
+// (12 table-backed plans + 9 bespoke advisor-quoted plans).
 // ==========================================
 import { BROCHURE_AGE_BANDS, AIA_PLAN_RATE_SPECS } from '../data/aiaBrochureRates.js';
 
@@ -18,8 +18,8 @@ export const INCOME_BANDS = [
     label: 'ต่ำกว่า 30,000',
     sub: 'บ./เดือน',
     midpoint: 24000,
-    suggestedBudgetMin: 1000,
-    suggestedBudgetMax: 2500,
+    suggestedBudgetMin: 2400,
+    suggestedBudgetMax: 4800,
     taxBracketLabel: '0% – 5%',
   },
   {
@@ -27,8 +27,8 @@ export const INCOME_BANDS = [
     label: '30,000 – 60,000',
     sub: 'บ./เดือน',
     midpoint: 45000,
-    suggestedBudgetMin: 2000,
-    suggestedBudgetMax: 4500,
+    suggestedBudgetMin: 4500,
+    suggestedBudgetMax: 9000,
     taxBracketLabel: '10% – 15%',
   },
   {
@@ -36,8 +36,8 @@ export const INCOME_BANDS = [
     label: '60,000 – 120,000',
     sub: 'บ./เดือน',
     midpoint: 85000,
-    suggestedBudgetMin: 4000,
-    suggestedBudgetMax: 9000,
+    suggestedBudgetMin: 8500,
+    suggestedBudgetMax: 17000,
     taxBracketLabel: '20% – 25%',
   },
   {
@@ -45,8 +45,8 @@ export const INCOME_BANDS = [
     label: '120,000 ขึ้นไป',
     sub: 'บ./เดือน',
     midpoint: 160000,
-    suggestedBudgetMin: 8000,
-    suggestedBudgetMax: 20000,
+    suggestedBudgetMin: 16000,
+    suggestedBudgetMax: 32000,
     taxBracketLabel: '25% – 35%',
   },
 ];
@@ -92,8 +92,14 @@ export const FOCUS_GOALS = [
     taxNote: 'ลดหย่อนสูงสุด 100,000 บ./ปี',
   },
   {
+    id: 'RETIREMENT',
+    label: 'เกษียณ & บำนาญ',
+    desc: 'สร้างรายได้ประจำหลังเกษียณ ต่อเนื่องตั้งแต่อายุ 60 ถึง 90 ปี',
+    taxNote: 'รับเงินบำนาญต่อเนื่องทุกปีตามเงื่อนไขกรมธรรม์',
+  },
+  {
     id: 'INVESTMENT_LINKED',
-    label: 'ลงทุนควบประกัน',
+    label: 'ประกันควบการลงทุน',
     desc: 'Unit Linked ยืดหยุ่น ปรับทุนและพอร์ตได้',
     taxNote: 'ปรับเบี้ยและกองทุนได้ทุกช่วงชีวิต',
   },
@@ -122,13 +128,13 @@ export const COVERAGE_TIERS = [
 
 // Fallback actuarial multipliers ONLY for legacy/custom plans not in AIA_PLAN_RATE_SPECS
 const AGE_MULTIPLIERS = {
-  HEALTH: { '0_10': 1.4, '20_29': 0.8, '30_39': 1.0, '40_49': 1.38, '50_59': 2.05, '60_PLUS': 3.15 },
-  CRITICAL_ILLNESS: { '0_10': 0.7, '20_29': 0.72, '30_39': 1.0, '40_49': 1.55, '50_59': 2.45, '60_PLUS': 3.6 },
-  ACCIDENT: { '0_10': 1.0, '20_29': 1.0, '30_39': 1.0, '40_49': 1.0, '50_59': 1.05, '60_PLUS': 1.2 },
-  WHOLE_LIFE: { '0_10': 0.65, '20_29': 0.85, '30_39': 1.0, '40_49': 1.28, '50_59': 1.65, '60_PLUS': 2.15 },
-  ENDOWMENT: { '0_10': 0.98, '20_29': 0.98, '30_39': 1.0, '40_49': 1.04, '50_59': 1.08, '60_PLUS': 1.1 },
-  RETIREMENT: { '0_10': 0.8, '20_29': 0.88, '30_39': 1.0, '40_49': 1.25, '50_59': 1.55, '60_PLUS': 1.75 },
-  INVESTMENT_LINKED: { '0_10': 0.9, '20_29': 0.9, '30_39': 1.0, '40_49': 1.15, '50_59': 1.35, '60_PLUS': 1.6 },
+  HEALTH: { '0_19': 1.25, '20_29': 0.8, '30_39': 1.0, '40_49': 1.38, '50_59': 2.05, '60_75': 3.35, '76_99': 6.5 },
+  CRITICAL_ILLNESS: { '0_19': 0.7, '20_29': 0.72, '30_39': 1.0, '40_49': 1.55, '50_59': 2.45, '60_75': 3.9, '76_99': 7.5 },
+  ACCIDENT: { '0_19': 1.0, '20_29': 1.0, '30_39': 1.0, '40_49': 1.0, '50_59': 1.05, '60_75': 1.3, '76_99': 1.6 },
+  WHOLE_LIFE: { '0_19': 0.65, '20_29': 0.85, '30_39': 1.0, '40_49': 1.28, '50_59': 1.65, '60_75': 2.3, '76_99': 3.0 },
+  ENDOWMENT: { '0_19': 0.98, '20_29': 0.98, '30_39': 1.0, '40_49': 1.04, '50_59': 1.08, '60_75': 1.12, '76_99': 1.2 },
+  RETIREMENT: { '0_19': 0.8, '20_29': 0.88, '30_39': 1.0, '40_49': 1.25, '50_59': 1.55, '60_75': 1.75, '76_99': 2.0 },
+  INVESTMENT_LINKED: { '0_19': 0.9, '20_29': 0.9, '30_39': 1.0, '40_49': 1.15, '50_59': 1.35, '60_75': 1.65, '76_99': 2.0 },
 };
 
 const GENDER_MULTIPLIERS = {
@@ -175,7 +181,7 @@ function roundNice(amount) {
 }
 
 /**
- * Checks if a plan accepts new applicants in the chosen age band based on official AIA brochure rules.
+ * Checks if a plan is eligible (new applicant or official brochure renewal table) in the chosen age band.
  */
 export function isPlanEligibleForAge(plan, ageBand = '30_39') {
   const spec = AIA_PLAN_RATE_SPECS[plan?.slug];
@@ -183,12 +189,13 @@ export function isPlanEligibleForAge(plan, ageBand = '30_39') {
   const bandObj = AGE_BANDS.find((b) => b.id === ageBand);
   if (!bandObj) return true;
 
-  // For TABLE plans, require an entry in that age band (e.g. Health Happy Kids only has 0_10, CI ProCare max 60)
-  if (spec.pricingMode === 'TABLE' && spec.rates && !spec.rates[ageBand]) {
-    return false;
+  // For TABLE plans, trust the official brochure rate table entries directly
+  // (covers both new-applicant bands like 0_19/60_75 and official renewal bands like 76_99)
+  if (spec.pricingMode === 'TABLE' && spec.rates) {
+    return Boolean(spec.rates[ageBand]);
   }
 
-  // Overlap check between selected age band [bandObj.minAge, bandObj.maxAge] and brochure [spec.minAge, spec.maxAge]
+  // Overlap check for BESPOKE plans between selected age band [minAge, maxAge] and brochure limits
   return bandObj.minAge <= spec.maxAge && bandObj.maxAge >= spec.minAge;
 }
 
@@ -223,7 +230,7 @@ export function parseBaseMonthlyPremium(plan) {
   if (spec?.pricingMode === 'TABLE') {
     const entry =
       spec.rates?.['30_39']?.MALE?.BALANCED ||
-      spec.rates?.['0_10']?.MALE?.BALANCED;
+      spec.rates?.['0_19']?.MALE?.BALANCED;
     if (entry?.annualRange) {
       return Math.round(entry.annualRange[0] / 12);
     }
@@ -247,7 +254,7 @@ export function estimatePlanPremium(plan, profile = {}) {
 
   // 1. Official AIA Brochure Rate Table (12 plans)
   if (spec?.pricingMode === 'TABLE') {
-    const bandRates = spec.rates[ageBand] || spec.rates['30_39'] || spec.rates['0_10'];
+    const bandRates = spec.rates[ageBand] || spec.rates['30_39'] || spec.rates['0_19'];
     const genderRates = bandRates?.[gender] || bandRates?.MALE;
     const tierEntry = genderRates?.[tier] || genderRates?.BALANCED || genderRates?.ESSENTIAL;
 
