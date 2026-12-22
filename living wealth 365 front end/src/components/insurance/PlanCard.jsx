@@ -7,6 +7,7 @@ import {
   Download,
 } from 'lucide-react';
 import { resolveAssetUrl } from '../../api';
+import FramedImage from '../common/FramedImage';
 
 export default function PlanCard({ plan, onSelectPlan }) {
   const isNonLife = plan.type === 'NON_LIFE';
@@ -27,19 +28,16 @@ export default function PlanCard({ plan, onSelectPlan }) {
 
   return (
     <div className="zen-surface rounded-3xl p-6 sm:p-7 border border-base-300 hover:border-primary/50 shadow-xs hover:shadow-xl transition-[border-color,box-shadow] duration-300 flex flex-col justify-between group relative overflow-hidden">
-      {/* Clickable Cover Image */}
+      {/* Clickable Cover Image (16:9 — matches Admin CoverFramePicker 1:1) */}
       {plan.imageUrl && (
         <Link
           to={detailPath}
-          className="block aspect-16/9 -mx-6 -mt-6 sm:-mx-7 sm:-mt-7 mb-5 overflow-hidden bg-base-200 border-b border-base-300/60 relative"
+          className="block aspect-video -mx-6 -mt-6 sm:-mx-7 sm:-mt-7 mb-5 overflow-hidden bg-base-200 border-b border-base-300/60 relative"
         >
-          <img
-            src={resolveAssetUrl(plan.imageUrl)}
+          <FramedImage
+            src={plan.imageUrl}
             alt={plan.name}
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-            onError={(e) => {
-              e.currentTarget.style.display = 'none';
-            }}
+            className="w-full h-full transition-transform duration-500"
           />
           <div className="absolute inset-0 bg-linear-to-t from-slate-950/35 via-transparent to-transparent" />
           {plan.brochureUrl && (

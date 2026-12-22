@@ -29,12 +29,12 @@ export default function PlanFinderResultCard({
       <div className="flex flex-col sm:flex-row gap-4 min-w-0">
         <Link
           to={`/wealth/plan/${plan.slug || plan.id}`}
-          className="w-full sm:w-36 h-40 sm:h-auto sm:min-h-35 rounded-2xl overflow-hidden bg-base-200 border border-base-300/50 shrink-0 block"
+          className="w-full sm:w-52 aspect-video rounded-2xl overflow-hidden bg-base-200 border border-base-300/50 shrink-0 self-start block"
         >
           <FramedImage
             src={plan.imageUrl}
             alt={plan.name}
-            className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+            className="w-full h-full transition-transform duration-500"
             fallback="https://images.unsplash.com/photo-1516549655169-df83a0774514?w=600&auto=format&fit=crop&q=80"
           />
         </Link>

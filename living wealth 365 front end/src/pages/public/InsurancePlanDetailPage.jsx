@@ -23,6 +23,7 @@ import { ROUTES } from '../../constants/routes';
 import { insurancePlansApi, resolveAssetUrl } from '../../api';
 import { getPlanInfographic } from '../../utils/insuranceInfographic';
 import LeadCaptureForm from '../../components/forms/LeadCaptureForm';
+import FramedImage from '../../components/common/FramedImage';
 
 export default function InsurancePlanDetailPage() {
   const { slug } = useParams();
@@ -216,10 +217,11 @@ export default function InsurancePlanDetailPage() {
             {/* Cover Photo Side */}
             <div className="lg:col-span-5 relative min-h-65 sm:min-h-85 lg:min-h-105 bg-base-200 overflow-hidden">
               {plan.imageUrl && (
-                <img
-                  src={resolveAssetUrl(plan.imageUrl)}
+                <FramedImage
+                  src={plan.imageUrl}
                   alt={plan.name}
-                  className="w-full h-full object-cover"
+                  loading="eager"
+                  className="w-full h-full"
                 />
               )}
               <div className="absolute inset-0 bg-linear-to-t from-slate-950/75 via-slate-900/25 to-transparent" />
