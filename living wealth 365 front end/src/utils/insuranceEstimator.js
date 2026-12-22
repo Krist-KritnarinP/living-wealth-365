@@ -63,8 +63,8 @@ export const BUDGET_CAPS = [
 export const FOCUS_GOALS = [
   {
     id: 'HEALTH',
-    label: 'สุขภาพเหมาจ่าย',
-    desc: 'ค่ารักษา รพ.เอกชน ไม่ต้องกังวลส่วนเกิน',
+    label: 'ประกันสุขภาพ',
+    desc: 'ค่ารักษา รพ.เอกชน และชดเชยรายได้เมื่อนอน รพ.',
     taxNote: 'ลดหย่อนสูงสุด 25,000 บ./ปี',
   },
   {
@@ -346,8 +346,8 @@ export function evaluateAndFilterPlans(plans = [], profile = {}) {
   );
   const incomeObj = INCOME_BANDS.find((b) => b.id === profile.incomeBand) || INCOME_BANDS[1];
   const budgetCapObj = BUDGET_CAPS.find((b) => b.id === profile.budgetCap) || BUDGET_CAPS[0];
-  const selectedGoals =
-    Array.isArray(profile.goals) && profile.goals.length > 0 ? profile.goals : ['HEALTH'];
+  const selectedGoals = Array.isArray(profile.goals) ? profile.goals : [];
+  const hasGoalFilter = selectedGoals.length > 0;
   const coverageTier = profile.coverageTier || 'BALANCED';
   const onlyInBudget = Boolean(profile.onlyInBudget);
 
@@ -356,13 +356,13 @@ export function evaluateAndFilterPlans(plans = [], profile = {}) {
 
   const evaluated = activePlans.map((plan) => {
     const est = estimatePlanPremium(plan, profile);
-    const goalMatched = selectedGoals.includes(est.category);
+    const goalMatched = hasGoalFilter ? selectedGoals.includes(est.category) : true;
 
     let score = 45;
     const reasons = [];
 
     // 1. Goal alignment (heaviest weight)
-    if (goalMatched) {
+    if (hasGoalFilter && goalMatched) {
       score += 35;
       const goalInfo = FOCUS_GOALS.find((g) => g.id === est.category);
       if (goalInfo) reasons.push(`ตรงโจทย์${goalInfo.label}`);
@@ -423,15 +423,19 @@ export function evaluateAndFilterPlans(plans = [], profile = {}) {
     };
   });
 
-  let filtered = evaluated.filter((item) => item.goalMatched);
-  if (filtered.length === 0) {
-    filtered = evaluated;
-  }
+  // Strictly honor selected goals — never silently dump unrelated categories
+  let filtered = hasGoalFilter ? evaluated.filter((item) => item.goalMatched) : evaluated;
+  const goalMatchedBeforeBudget = filtered.length;
 
   if (onlyInBudget && effectiveBudgetMax !== Infinity) {
     filtered = filtered.filter(
       (item) => item.budgetFit === 'IN_BUDGET' || item.budgetFit === 'BESPOKE'
     );
+  }
+
+  let emptyReason = null;
+  if (filtered.length === 0) {
+    emptyReason = goalMatchedBeforeBudget > 0 ? 'OVER_BUDGET' : 'NO_AGE_MATCH';
   }
 
   filtered.sort((a, b) => {
@@ -442,14 +446,18 @@ export function evaluateAndFilterPlans(plans = [], profile = {}) {
   });
 
   const topTablePlan = filtered.find((item) => item.estimate.pricingMode === 'TABLE') || null;
-  const maxTaxPotential = selectedGoals.reduce((acc, g) => {
+  const activeTaxGoals = hasGoalFilter
+    ? selectedGoals
+    : [...new Set(filtered.map((item) => item.estimate.category))];
+  const maxTaxPotential = activeTaxGoals.reduce((acc, g) => {
     const cap = CATEGORY_TAX_CAP[g] || 0;
     return Math.max(acc, cap);
   }, 0);
 
   return {
     recommendedPlans: filtered,
-    allGoalMatchesCount: evaluated.filter((item) => item.goalMatched).length,
+    allGoalMatchesCount: goalMatchedBeforeBudget,
+    emptyReason,
     summary: {
       incomeLabel: `${incomeObj.label} ${incomeObj.sub}`,
       taxBracketLabel: incomeObj.taxBracketLabel,

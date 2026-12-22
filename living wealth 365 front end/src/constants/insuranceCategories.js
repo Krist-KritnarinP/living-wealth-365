@@ -4,9 +4,9 @@
 export const LIFE_CATEGORIES = [
   {
     id: 'HEALTH',
-    label: 'HEALTH — สุขภาพเหมาจ่าย',
-    shortLabel: 'สุขภาพเหมาจ่าย',
-    categoryName: 'ประกันสุขภาพเหมาจ่าย',
+    label: 'HEALTH — ประกันสุขภาพ',
+    shortLabel: 'ประกันสุขภาพ',
+    categoryName: 'ประกันสุขภาพ',
   },
   {
     id: 'CRITICAL_ILLNESS',
@@ -40,9 +40,9 @@ export const LIFE_CATEGORIES = [
   },
   {
     id: 'INVESTMENT_LINKED',
-    label: 'INVESTMENT_LINKED — Unit Linked',
-    shortLabel: 'Unit Linked',
-    categoryName: 'ประกันชีวิตควบการลงทุน (Unit Linked)',
+    label: 'INVESTMENT_LINKED — ประกันควบการลงทุน (Unit Linked)',
+    shortLabel: 'ประกันควบการลงทุน',
+    categoryName: 'ประกันควบการลงทุน (Unit Linked)',
   },
 ];
 

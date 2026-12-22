@@ -199,7 +199,7 @@ test('isPlanEligibleForAge enforces official brochure age bands including 0_19, 
   assert.equal(isPlanEligibleForAge(healthStarter, '76_99'), true);
 });
 
-test('Selecting RETIREMENT goal displays AIA Annuity Sure immediately', () => {
+test('Selecting RETIREMENT goal displays AIA Annuity Sure for 20-59 and returns NO_AGE_MATCH for 60-75 instead of unrelated plans', () => {
   const res = evaluateAndFilterPlans(SAMPLE_PLANS, {
     gender: 'FEMALE',
     ageBand: '30_39',
@@ -213,6 +213,32 @@ test('Selecting RETIREMENT goal displays AIA Annuity Sure immediately', () => {
   assert.equal(res.recommendedPlans.length, 1);
   assert.equal(res.recommendedPlans[0].plan.slug, 'aia-annuity-sure');
   assert.equal(res.recommendedPlans[0].estimate.pricingMode, 'BESPOKE');
+  assert.equal(res.emptyReason, null);
+
+  // Age 60-75 + RETIREMENT should NOT silently dump Health/CI/PA plans
+  const seniorRetirement = evaluateAndFilterPlans(SAMPLE_PLANS, {
+    gender: 'FEMALE',
+    ageBand: '60_75',
+    incomeBand: '60K_120K',
+    budgetCap: 'UNLIMITED',
+    goals: ['RETIREMENT'],
+    coverageTier: 'BALANCED',
+    onlyInBudget: false,
+  });
+  assert.equal(seniorRetirement.recommendedPlans.length, 0);
+  assert.equal(seniorRetirement.emptyReason, 'NO_AGE_MATCH');
+
+  // Clearing goals ([]) shows all age-eligible plans across categories
+  const clearedGoals = evaluateAndFilterPlans(SAMPLE_PLANS, {
+    gender: 'FEMALE',
+    ageBand: '30_39',
+    incomeBand: '30K_60K',
+    budgetCap: 'UNLIMITED',
+    goals: [],
+    coverageTier: 'BALANCED',
+    onlyInBudget: false,
+  });
+  assert.ok(clearedGoals.recommendedPlans.length >= 8);
 });
 
 test('evaluateAndFilterPlans excludes age-ineligible plans and enforces budget ceiling for TABLE plans', () => {

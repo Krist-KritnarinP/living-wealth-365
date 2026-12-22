@@ -14,6 +14,7 @@ import {
   ChevronDown,
   Info,
   CheckCircle2,
+  RotateCcw,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { ROUTES } from '../../constants/routes';
@@ -102,13 +103,13 @@ export default function WealthPage() {
 
   const filterTabs = [
     { id: 'ALL', label: 'ทั้งหมด', count: lifePlans.length },
-    { id: 'HEALTH', label: 'สุขภาพเหมาจ่าย', count: lifePlans.filter((p) => p.category === 'HEALTH').length },
+    { id: 'HEALTH', label: 'ประกันสุขภาพ', count: lifePlans.filter((p) => p.category === 'HEALTH').length },
     { id: 'CRITICAL_ILLNESS', label: 'โรคร้ายแรง', count: lifePlans.filter((p) => p.category === 'CRITICAL_ILLNESS').length },
     { id: 'ACCIDENT', label: 'อุบัติเหตุ (PA)', count: lifePlans.filter((p) => p.category === 'ACCIDENT' || p.category === 'PA').length },
     { id: 'WHOLE_LIFE', label: 'ตลอดชีพ & มรดก', count: lifePlans.filter((p) => p.category === 'WHOLE_LIFE').length },
     { id: 'ENDOWMENT', label: 'สะสมทรัพย์', count: lifePlans.filter((p) => p.category === 'ENDOWMENT').length },
     { id: 'RETIREMENT', label: 'เกษียณ & บำนาญ', count: lifePlans.filter((p) => p.category === 'RETIREMENT').length },
-    { id: 'INVESTMENT_LINKED', label: 'Unit Linked', count: lifePlans.filter((p) => p.category === 'INVESTMENT_LINKED').length },
+    { id: 'INVESTMENT_LINKED', label: 'ประกันควบการลงทุน', count: lifePlans.filter((p) => p.category === 'INVESTMENT_LINKED').length },
   ].filter((tab) => tab.id === 'ALL' || tab.count > 0);
 
   const wealthPosts = posts.filter(
@@ -264,13 +265,25 @@ export default function WealthPage() {
 
           {/* Filter Pills — Full-width single-row scrollable Liquid Glass rail */}
           <div className="flex flex-col gap-4 pb-5 border-b border-base-300/60">
-            <div>
-              <h2 className="text-2xl font-black text-primary">
-                แผนประกัน AIA แยกตามหมวดหมู่ (Protection & Wealth Solutions)
-              </h2>
-              <p className="text-sm zen-muted mt-0.5">
-                คลิกที่แผนประกันแต่ละใบเพื่อดูสรุปความคุ้มครองแบบเข้าใจง่าย พร้อมโบรชัวร์ AIA (PDF)
-              </p>
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+              <div>
+                <h2 className="text-2xl font-black text-primary">
+                  แผนประกัน AIA แยกตามหมวดหมู่ (Protection & Wealth Solutions)
+                </h2>
+                <p className="text-sm zen-muted mt-0.5">
+                  คลิกที่แผนประกันแต่ละใบเพื่อดูสรุปความคุ้มครองแบบเข้าใจง่าย พร้อมโบรชัวร์ AIA (PDF)
+                </p>
+              </div>
+              {categoryFilter !== 'ALL' && (
+                <button
+                  type="button"
+                  onClick={() => setCategoryFilter('ALL')}
+                  className="btn btn-outline btn-sm rounded-xl border-base-300 font-bold gap-1.5 self-start sm:self-auto shrink-0"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>ล้างตัวกรอง (ดูทั้งหมด)</span>
+                </button>
+              )}
             </div>
 
             <SlidingGlassTabs

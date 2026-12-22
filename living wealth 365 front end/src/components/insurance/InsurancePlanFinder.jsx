@@ -56,18 +56,31 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote, onOpen
     setProfile((prev) => {
       const exists = prev.goals.includes(goalId);
       if (exists) {
-        if (prev.goals.length === 1) return prev; // Keep at least 1 goal selected
         return { ...prev, goals: prev.goals.filter((g) => g !== goalId) };
       }
       return { ...prev, goals: [...prev.goals, goalId] };
     });
   };
 
+  const handleClearGoals = () => {
+    setProfile((prev) => ({ ...prev, goals: [] }));
+  };
+
   const handleReset = () => {
     setProfile(DEFAULT_PROFILE);
   };
 
-  const { recommendedPlans, allGoalMatchesCount, summary } = useMemo(
+  const isCustomFiltered =
+    profile.gender !== DEFAULT_PROFILE.gender ||
+    profile.ageBand !== DEFAULT_PROFILE.ageBand ||
+    profile.incomeBand !== DEFAULT_PROFILE.incomeBand ||
+    profile.budgetCap !== DEFAULT_PROFILE.budgetCap ||
+    profile.coverageTier !== DEFAULT_PROFILE.coverageTier ||
+    profile.onlyInBudget !== DEFAULT_PROFILE.onlyInBudget ||
+    profile.goals.length !== DEFAULT_PROFILE.goals.length ||
+    profile.goals.some((g, idx) => g !== DEFAULT_PROFILE.goals[idx]);
+
+  const { recommendedPlans, allGoalMatchesCount, emptyReason, summary } = useMemo(
     () => evaluateAndFilterPlans(plans, profile),
     [plans, profile]
   );
@@ -125,7 +138,7 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote, onOpen
           className="btn btn-outline btn-sm rounded-xl border-base-300 font-bold gap-1.5 self-start md:self-center shrink-0"
         >
           <RotateCcw className="w-3.5 h-3.5" />
-          <span>รีเซ็ตตัวเลือก</span>
+          <span>ล้างตัวกรอง</span>
         </button>
       </div>
 
@@ -275,13 +288,27 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote, onOpen
 
           {/* STEP 3: Protection Goals (Multi-Select) */}
           <div className="space-y-3 pt-4 border-t border-base-300/50">
-            <div className="flex flex-wrap items-center justify-between gap-1">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-sm font-black text-primary">
                 3. ความคุ้มครองที่ต้องการเน้น
               </span>
-              <span className="text-xs font-semibold text-secondary">
-                เลือกได้หลายข้อ ({profile.goals.length} รายการ)
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-semibold text-secondary">
+                  {profile.goals.length > 0
+                    ? `เลือกแล้ว ${profile.goals.length} หมวด`
+                    : 'แสดงทุกหมวด'}
+                </span>
+                {profile.goals.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleClearGoals}
+                    className="btn btn-ghost btn-xs rounded-lg text-base-content/70 hover:text-primary font-bold gap-1 px-2 h-6 min-h-0"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    <span>ล้างหมวด</span>
+                  </button>
+                )}
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -430,17 +457,30 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote, onOpen
                 )}
               </div>
 
-              <label className="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-bold text-base-content/80">
-                <input
-                  type="checkbox"
-                  checked={profile.onlyInBudget}
-                  onChange={(e) =>
-                    setProfile((p) => ({ ...p, onlyInBudget: e.target.checked }))
-                  }
-                  className="toggle toggle-primary toggle-sm"
-                />
-                <span>แสดงเฉพาะแผนในงบ</span>
-              </label>
+              <div className="flex flex-wrap items-center gap-3">
+                <label className="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-bold text-base-content/80">
+                  <input
+                    type="checkbox"
+                    checked={profile.onlyInBudget}
+                    onChange={(e) =>
+                      setProfile((p) => ({ ...p, onlyInBudget: e.target.checked }))
+                    }
+                    className="toggle toggle-primary toggle-sm"
+                  />
+                  <span>แสดงเฉพาะแผนในงบ</span>
+                </label>
+
+                {isCustomFiltered && (
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className="btn btn-ghost btn-xs rounded-xl text-primary hover:bg-primary/10 font-bold gap-1"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>ล้างตัวกรอง</span>
+                  </button>
+                )}
+              </div>
             </div>
           </div>
 
@@ -459,20 +499,44 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote, onOpen
           {recommendedPlans.length === 0 ? (
             <div className="zen-surface rounded-3xl p-8 text-center space-y-4 border border-base-300/60">
               <p className="text-base font-bold text-primary">
-                ยังไม่มีแผนในหมวดที่เลือกที่ต่ำกว่าเพดานงบนี้สำหรับช่วงอายุ {selectedAgeLabel}
+                {emptyReason === 'NO_AGE_MATCH'
+                  ? `ยังไม่มีแผนในหมวดที่เลือกที่เปิดรับสมัครในช่วงอายุ ${selectedAgeLabel}`
+                  : `ยังไม่มีแผนในหมวดที่เลือกที่ต่ำกว่าเพดานงบนี้สำหรับช่วงอายุ ${selectedAgeLabel}`}
               </p>
               <p className="text-sm text-base-content/70">
-                ลองปิดตัวกรอง &ldquo;แสดงเฉพาะแผนในงบ&rdquo; หรือเลือกเพดานงบที่สูงขึ้น เพื่อเปรียบเทียบทุกแผนที่ใกล้เคียงครับ
+                {emptyReason === 'NO_AGE_MATCH'
+                  ? 'สามารถกดล้างตัวกรองเพื่อดูหมวดอื่นที่รับประกันในช่วงอายุนี้ หรือปรึกษาทีมงาน Living Wealth 365 เพื่อดูทางเลือกที่เหมาะกับคุณครับ'
+                  : 'ลองปิดตัวกรอง "แสดงเฉพาะแผนในงบ" หรือล้างตัวกรองเพื่อเปรียบเทียบทุกแผนที่ใกล้เคียงครับ'}
               </p>
-              <button
-                type="button"
-                onClick={() =>
-                  setProfile((p) => ({ ...p, onlyInBudget: false, budgetCap: 'UNLIMITED' }))
-                }
-                className="btn btn-primary btn-sm rounded-xl font-bold"
-              >
-                แสดงทุกแผนที่ตรงโจทย์
-              </button>
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
+                {emptyReason === 'OVER_BUDGET' && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setProfile((p) => ({ ...p, onlyInBudget: false, budgetCap: 'UNLIMITED' }))
+                    }
+                    className="btn btn-primary btn-sm rounded-xl font-bold"
+                  >
+                    แสดงทุกแผนในหมวดนี้
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="btn btn-outline btn-sm rounded-xl border-base-300 font-bold gap-1.5"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>ล้างตัวกรองทั้งหมด</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleQuotePortfolio}
+                  className="btn btn-secondary text-secondary-content btn-sm rounded-xl font-bold gap-1.5"
+                >
+                  <span>ปรึกษาทีมงาน</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
           ) : (
             <div className="space-y-4">
