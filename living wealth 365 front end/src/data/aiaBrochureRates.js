@@ -2,12 +2,11 @@
 // 📊 Living Wealth 365 — Verified AIA Thailand Brochure Rate Reference Tables
 // Extracted directly from official AIA Thailand Product Brochures (21 active plans).
 //
-// Group 1 (12 plans): pricingMode = 'TABLE'
+// Group 1 (13 plans): pricingMode = 'TABLE'
 //   Exact standard annual premiums (THB/year) by gender, age band, and tier.
 //   Includes official renewal rate brackets for 76–98/90 years where published.
-// Group 2 (9 plans): pricingMode = 'BESPOKE'
-//   Unit Linked, Prestige (10M+ bespoke), Annuity Sure (pending PDF table),
-//   Daily Hospital Benefit, and Add-on Rider.
+// Group 2 (8 plans): pricingMode = 'BESPOKE'
+//   Unit Linked, Prestige (10M+ bespoke), Daily Hospital Benefit, and Add-on Rider.
 //   Displays "ติดต่อทีมงาน Living Wealth 365 เพื่อตรวจสอบราคาประเมิน" instead of guessing.
 // ============================================================================
 
@@ -59,7 +58,7 @@ function buildPer1000Table(ratesByBand, tierSpecs, bandSuffixes = {}) {
 
 export const AIA_PLAN_RATE_SPECS = {
   // ==========================================================================
-  // GROUP 1: 12 PLANS WITH OFFICIAL AIA BROCHURE RATE TABLES
+  // GROUP 1: 13 PLANS WITH OFFICIAL AIA BROCHURE RATE TABLES
   // ==========================================================================
 
   'aia-health-starter': {
@@ -658,23 +657,44 @@ export const AIA_PLAN_RATE_SPECS = {
     },
   },
 
-  // ==========================================================================
-  // GROUP 2: 9 BESPOKE / UNIT LINKED / PRESTIGE / ANNUITY / RIDER PLANS
-  // (No guessed premium math — refer directly to Living Wealth 365 advisors)
-  // ==========================================================================
-
   'aia-annuity-sure': {
-    pricingMode: 'BESPOKE',
-    planKind: 'ประกันชีวิตแบบบำนาญ (Non Par)',
+    pricingMode: 'TABLE',
+    planKind: 'สัญญาหลักบำนาญ (Non Par • รับบำนาญ 15%/ปี)',
     planTier: 'BALANCED',
     taxCap: 200000,
     minAge: 20,
     maxAge: 55,
     ageNote: 'รับประกันอายุ 20–50 ปี (ชำระเบี้ย 9 ปี) หรือ 20–55 ปี (ชำระเบี้ยถึงอายุ 60 ปี)',
-    bespokeHeadline: 'ติดต่อทีมงาน Living Wealth 365 เพื่อตรวจสอบราคาประเมิน',
-    bespokeSubtext:
-      'คำนวณเบี้ยประกันและตารางรับเงินบำนาญปีละ 15% (อายุ 60–90 ปี) ตามอายุ เพศ ทุนประกัน และระยะเวลาชำระเบี้ยที่เลือก',
+    sourceNote: 'ตารางอัตราเบี้ยมาตรฐาน AIA Annuity Sure (SU0215451 หน้า 8, แบบชำระเบี้ยจนถึงอายุ 60 ปี)',
+    rates: buildPer1000Table(
+      {
+        '20_29': { MALE: [44.0, 64.0], FEMALE: [47.0, 70.0] },
+        '30_39': { MALE: [70.0, 111.0], FEMALE: [73.0, 119.0] },
+        '40_49': { MALE: [123.0, 259.0], FEMALE: [129.0, 270.0] },
+        '50_59': { MALE: [292.0, 649.0], FEMALE: [304.0, 676.0] },
+      },
+      {
+        ESSENTIAL: {
+          sumAssured: 100000,
+          refLabel: 'ชำระถึงอายุ 60 ปี • ทุน 100,000 บ. (บำนาญ 15,000 บ./ปี)',
+        },
+        BALANCED: {
+          sumAssured: 200000,
+          refLabel: 'ชำระถึงอายุ 60 ปี • ทุน 200,000 บ. (บำนาญ 30,000 บ./ปี)',
+        },
+        PREMIUM: {
+          sumAssured: 500000,
+          refLabel: 'ชำระถึงอายุ 60 ปี • ทุน 500,000 บ. (บำนาญ 75,000 บ./ปี)',
+        },
+      },
+      { '50_59': 'อายุ 50–55 ปี' }
+    ),
   },
+
+  // ==========================================================================
+  // GROUP 2: 8 BESPOKE / UNIT LINKED / PRESTIGE / RIDER PLANS
+  // (No guessed premium math — refer directly to Living Wealth 365 advisors)
+  // ==========================================================================
   'aia-issara-plus': {
     pricingMode: 'BESPOKE',
     planKind: 'Unit Linked (กำหนดงบเบี้ยเองได้)',

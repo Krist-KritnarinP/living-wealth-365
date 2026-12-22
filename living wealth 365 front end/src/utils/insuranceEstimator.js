@@ -1,7 +1,7 @@
 // ==========================================
 // 🎯 Living Wealth 365 — AIA Plan Finder & Verified Brochure Premium Estimator
 // Pure JavaScript logic powered by official AIA Thailand brochure rate tables
-// (12 table-backed plans + 9 bespoke advisor-quoted plans).
+// (13 table-backed plans + 8 bespoke advisor-quoted plans).
 // ==========================================
 import { BROCHURE_AGE_BANDS, AIA_PLAN_RATE_SPECS } from '../data/aiaBrochureRates.js';
 
@@ -252,7 +252,7 @@ export function estimatePlanPremium(plan, profile = {}) {
   const tier = profile.coverageTier || 'BALANCED';
   const spec = AIA_PLAN_RATE_SPECS[plan?.slug];
 
-  // 1. Official AIA Brochure Rate Table (12 plans)
+  // 1. Official AIA Brochure Rate Table (13 plans)
   if (spec?.pricingMode === 'TABLE') {
     const bandRates = spec.rates[ageBand] || spec.rates['30_39'] || spec.rates['0_19'];
     const genderRates = bandRates?.[gender] || bandRates?.MALE;

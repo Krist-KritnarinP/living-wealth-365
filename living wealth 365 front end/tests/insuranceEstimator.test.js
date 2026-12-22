@@ -168,8 +168,8 @@ test('estimatePlanPremium matches exact AIA brochure rate tables across gender, 
   assert.equal(paYoung.yearlyMin, paMid.yearlyMin);
 });
 
-test('Group 2 bespoke plans (Unit Linked, Legacy Prestige, CI Topup, Annuity Sure) return BESPOKE mode with no guessed price', () => {
-  for (const slug of ['aia-issara-plus', 'aia-legacy-prestige', 'aia-ci-topup', 'aia-annuity-sure']) {
+test('Group 2 bespoke plans (Unit Linked, Legacy Prestige, CI Topup) return BESPOKE mode with no guessed price', () => {
+  for (const slug of ['aia-issara-plus', 'aia-legacy-prestige', 'aia-ci-topup']) {
     const plan = SAMPLE_PLANS.find((p) => p.slug === slug);
     const est = estimatePlanPremium(plan, { gender: 'FEMALE', ageBand: '30_39', coverageTier: 'BALANCED' });
     assert.equal(est.pricingMode, 'BESPOKE');
@@ -212,7 +212,11 @@ test('Selecting RETIREMENT goal displays AIA Annuity Sure for 20-59 and returns 
 
   assert.equal(res.recommendedPlans.length, 1);
   assert.equal(res.recommendedPlans[0].plan.slug, 'aia-annuity-sure');
-  assert.equal(res.recommendedPlans[0].estimate.pricingMode, 'BESPOKE');
+  assert.equal(res.recommendedPlans[0].estimate.pricingMode, 'TABLE');
+  // Official SU0215451 page 8: Female 30-39 pay-to-60 = 73..119 per 1,000; BALANCED = 200k => 14,600..23,800/yr
+  assert.equal(res.recommendedPlans[0].estimate.yearlyMin, 14600);
+  assert.equal(res.recommendedPlans[0].estimate.yearlyMax, 23800);
+  assert.equal(res.recommendedPlans[0].estimate.isRider, false);
   assert.equal(res.emptyReason, null);
 
   // Age 60-75 + RETIREMENT should NOT silently dump Health/CI/PA plans
