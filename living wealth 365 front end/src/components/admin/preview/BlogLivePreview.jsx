@@ -1,5 +1,6 @@
-import { Calendar, Clock, User, Feather, Sparkles, Layers } from 'lucide-react';
+import { Calendar, Clock, User, Feather, Sparkles, Layers, FileText, Download } from 'lucide-react';
 import FramedImage from '../../common/FramedImage';
+import { resolveAssetUrl } from '../../../api';
 import { getPostTypeLabel } from '../../../constants/blogMeta';
 import {
   SERIES_TAGLINE,
@@ -200,6 +201,30 @@ export default function BlogLivePreview({ post = {} }) {
             </p>
           )}
         </div>
+
+        {/* Attached PDF Preview */}
+        {post.pdfUrl && (
+          <div className="p-5 rounded-2xl bg-primary/5 border border-primary/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-error/15 text-error flex items-center justify-center shrink-0">
+                <FileText className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-sm font-black text-primary">เอกสารแนบประกอบบทความ (PDF)</div>
+                <p className="text-xs text-base-content/65 truncate">{post.pdfUrl}</p>
+              </div>
+            </div>
+            <a
+              href={resolveAssetUrl(post.pdfUrl)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-primary btn-sm rounded-xl font-bold gap-1.5 shrink-0"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>เปิด / ดาวน์โหลด PDF</span>
+            </a>
+          </div>
+        )}
 
         {/* Author Sign-off Box */}
         <div className="zen-surface rounded-2xl p-6 border border-base-300/60 flex items-center gap-4">

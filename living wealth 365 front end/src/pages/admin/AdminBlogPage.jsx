@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Trash2, Eye, EyeOff, Edit2, Move, Copy } from 'lucide-react';
+import { Plus, Trash2, Eye, EyeOff, Edit2, Move, Copy, FileText } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
@@ -48,6 +48,7 @@ export default function AdminBlogPage() {
     excerpt: '',
     content: '',
     imageUrl: '',
+    pdfUrl: '',
     readTime: '5 นาที',
     seriesName: '',
     chapter: '',
@@ -71,6 +72,7 @@ export default function AdminBlogPage() {
       excerpt: '',
       content: '',
       imageUrl: '',
+      pdfUrl: '',
       readTime: '5 นาที',
       seriesName: '',
       chapter: '',
@@ -205,6 +207,7 @@ export default function AdminBlogPage() {
         excerpt: '',
         content: '',
         imageUrl: '',
+        pdfUrl: '',
         readTime: '5 นาที',
         seriesName: '',
         chapter: '',
@@ -274,6 +277,7 @@ export default function AdminBlogPage() {
         excerpt: targetPost.excerpt || '',
         content: targetPost.content || '',
         imageUrl: targetPost.imageUrl || '',
+        pdfUrl: targetPost.pdfUrl || '',
         readTime: targetPost.readTime || '5 นาที',
         seriesName: targetPost.seriesName || '',
         chapter: targetPost.chapter || '',
@@ -385,6 +389,15 @@ export default function AdminBlogPage() {
                           >
                             <Copy className="w-3 h-3" />
                           </button>
+                          {post.pdfUrl && (
+                            <span
+                              className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-error/12 text-error border border-error/25 text-[10px] font-sans font-bold"
+                              title="มีไฟล์ PDF แนบประกอบบทความ"
+                            >
+                              <FileText className="w-2.5 h-2.5" />
+                              PDF
+                            </span>
+                          )}
                         </div>
                       </div>
                     </div>

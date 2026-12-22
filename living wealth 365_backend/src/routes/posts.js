@@ -20,6 +20,7 @@ const basePostSchema = z.object({
   content: z.string().trim().optional().default(''),
   excerpt: z.string().trim().max(1000).nullable().optional(),
   imageUrl: z.string().trim().max(2048).refine(isValidMediaUrl, 'URL รูปภาพต้องขึ้นต้นด้วย http://, https:// หรือ /').nullable().optional(),
+  pdfUrl: z.string().trim().max(2048).refine(isValidMediaUrl, 'URL ไฟล์ PDF ต้องขึ้นต้นด้วย http://, https:// หรือ /').nullable().optional(),
   category: z.string().trim().max(100).optional().default('การวางแผนการเงิน'),
   pillar: z.string().trim().max(50).optional().default('JOURNAL'),
   postType: z.string().trim().max(50).optional().default('ARTICLE'),
@@ -95,6 +96,7 @@ postsRouter.get('/', optionalUser, async (req, res) => {
         ...(withContent ? { content: true } : {}),
         excerpt: true,
         imageUrl: true,
+        pdfUrl: true,
         category: true,
         pillar: true,
         postType: true,
@@ -185,6 +187,7 @@ postsRouter.post('/', authenticateUser, requireAdmin, async (req, res) => {
         content: data.content,
         excerpt: data.excerpt ?? null,
         imageUrl: data.imageUrl ?? null,
+        pdfUrl: data.pdfUrl || null,
         category: data.category,
         pillar: data.pillar,
         postType: data.postType,
@@ -244,6 +247,7 @@ postsRouter.patch('/:id', authenticateUser, requireAdmin, async (req, res) => {
         ...(data.content !== undefined ? { content: data.content } : {}),
         ...(data.excerpt !== undefined ? { excerpt: data.excerpt } : {}),
         ...(data.imageUrl !== undefined ? { imageUrl: data.imageUrl } : {}),
+        ...(data.pdfUrl !== undefined ? { pdfUrl: data.pdfUrl || null } : {}),
         ...(data.category !== undefined ? { category: data.category } : {}),
         ...(data.pillar !== undefined ? { pillar: data.pillar } : {}),
         ...(data.postType !== undefined ? { postType: data.postType } : {}),
@@ -276,7 +280,7 @@ postsRouter.delete('/:id', authenticateUser, requireAdmin, async (req, res) => {
   try {
     const { id } = req.params;
     const deleted = await prisma.post.delete({ where: { id } });
-    await deleteR2Urls([deleted.imageUrl]);
+    await deleteR2Urls([deleted.imageUrl, deleted.pdfUrl]);
     res.json({ message: 'ลบบทความเรียบร้อยแล้ว' });
   } catch (error) {
     console.error('[Delete Post Error]:', error);

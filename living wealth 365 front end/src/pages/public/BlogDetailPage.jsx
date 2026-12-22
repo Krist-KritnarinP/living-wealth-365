@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Clock, User, Share2, Layers } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Clock, User, Share2, Layers, FileText, Download, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { ROUTES } from '../../constants/routes';
@@ -41,6 +41,7 @@ export default function BlogDetailPage() {
 
   const cachedPost = posts.find((p) => p.slug === slug) || null;
   const [fetchedDetail, setFetchedDetail] = useState({ slug: null, data: null });
+  const [showInlinePdf, setShowInlinePdf] = useState(false);
 
   const hasCachedContent = Boolean(cachedPost?.content);
   const activeFullPost = fetchedDetail.slug === slug ? fetchedDetail.data : null;
@@ -178,6 +179,18 @@ export default function BlogDetailPage() {
                     })
                   : 'ล่าสุด')}
             </span>
+            {post.pdfUrl && (
+              <>
+                <span>•</span>
+                <a
+                  href="#article-pdf-attachment"
+                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-error/12 border border-error/25 text-error font-bold hover:bg-error/20 transition-colors"
+                >
+                  <FileText className="w-3.5 h-3.5" />
+                  <span>มีเอกสาร PDF แนบ</span>
+                </a>
+              </>
+            )}
           </div>
         </div>
 
@@ -290,6 +303,69 @@ export default function BlogDetailPage() {
             </div>
           )}
         </div>
+
+        {/* Attached PDF Document (Inline Viewer + Download) */}
+        {post.pdfUrl && (
+          <section
+            id="article-pdf-attachment"
+            className="zen-surface rounded-3xl p-5 sm:p-7 border border-primary/20 shadow-xs space-y-4 scroll-mt-24"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+                <div className="w-11 h-11 rounded-2xl bg-error/12 text-error border border-error/20 flex items-center justify-center shrink-0">
+                  <FileText className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-xs font-bold uppercase tracking-wider text-secondary">
+                    DOCUMENT ATTACHMENT • เอกสารประกอบบทความ
+                  </div>
+                  <h2 className="text-base sm:text-lg font-black text-primary leading-snug">
+                    ดาวน์โหลดหรือเปิดอ่านไฟล์ PDF ประกอบบทความ
+                  </h2>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setShowInlinePdf((prev) => !prev)}
+                  className="btn btn-outline btn-sm rounded-xl border-base-300 font-bold gap-1.5"
+                >
+                  {showInlinePdf ? (
+                    <>
+                      <EyeOff className="w-4 h-4" />
+                      <span>ซ่อนตัวอย่าง PDF</span>
+                    </>
+                  ) : (
+                    <>
+                      <Eye className="w-4 h-4" />
+                      <span>เปิดอ่านในหน้านี้</span>
+                    </>
+                  )}
+                </button>
+                <a
+                  href={resolveAssetUrl(post.pdfUrl)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-primary btn-sm rounded-xl font-bold gap-1.5 shadow-xs"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>ดาวน์โหลด PDF</span>
+                </a>
+              </div>
+            </div>
+
+            {showInlinePdf && (
+              <div className="rounded-2xl overflow-hidden border border-base-300/70 bg-base-200/40">
+                <iframe
+                  src={`${resolveAssetUrl(post.pdfUrl)}#view=FitH`}
+                  title={`เอกสาร PDF ประกอบบทความ ${post.title}`}
+                  className="w-full h-140 sm:h-175 bg-white"
+                />
+              </div>
+            )}
+          </section>
+        )}
 
         {/* Series Prev / Next Episode Navigation (Publishing Guide V1.0 §04) */}
         {seriesNav && (seriesNav.prev || seriesNav.next) && (

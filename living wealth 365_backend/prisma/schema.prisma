@@ -138,6 +138,7 @@ model Post {
   content     String        @db.Text
   excerpt     String?       @db.Text
   imageUrl    String?       @db.Text
+  pdfUrl      String?       @db.Text // 📄 เอกสาร PDF แนบประกอบบทความ (อัปโหลดขึ้น R2)
   category    String        @default("การวางแผนการเงิน")
   pillar      ContentPillar @default(JOURNAL) // 🏛️ จัดอยู่ใน 7 เสาหลัก
   postType    PostType      @default(ARTICLE) // ✍️ บทความ / บันทึกความคิดทีมงาน Living Wealth 365 / เรื่องราวการเดินทางทีมงาน Living Wealth 365

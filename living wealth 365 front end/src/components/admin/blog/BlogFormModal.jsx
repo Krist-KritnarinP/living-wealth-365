@@ -298,6 +298,14 @@ export default function BlogFormModal({
                 label="🖼️ ปรับแต่งเฟรมหน้าปกบทความ (ตั้งจุดโฟกัส / ระยะซูม 16:9)"
               />
 
+              <FileUploadZone
+                label="เอกสารแนบประกอบบทความ (PDF — ไม่บังคับ)"
+                accept="pdf"
+                value={formData.pdfUrl || ''}
+                onChange={(url) => setFormData({ ...formData, pdfUrl: url })}
+                helpText="อัปโหลดไฟล์ PDF (เช่น คู่มือ เอกสารสรุป หรือไฟล์ประกอบบทความ) หรือวาง URL ไฟล์ PDF เพื่อให้ผู้อ่านเปิดอ่านและดาวน์โหลดได้"
+              />
+
               <div className="flex flex-col gap-1.5 w-full">
                 <label className="text-xs font-bold text-base-content/80">คำโปรยสั้นๆ (Excerpt)</label>
                 <textarea
