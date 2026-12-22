@@ -350,4 +350,27 @@ test('PRESTIGE multi-tag filter, Health CI Hero dual-tag, and entry-level Presti
     coverageTier: 'PREMIUM',
   });
   assert.ok(prestigeRes.recommendedPlans.some((r) => r.plan.slug === 'aia-legacy-prestige'));
+
+  // Choosing PREMIUM ranks Prestige/PREMIUM plans above ESSENTIAL plans within the same category
+  const premiumWholeLife = evaluateAndFilterPlans(
+    [
+      ...SAMPLE_PLANS,
+      {
+        id: '12',
+        slug: 'aia-20-pay-life',
+        category: 'WHOLE_LIFE',
+        name: 'AIA 20 Pay Life',
+        isActive: true,
+      },
+    ],
+    {
+      gender: 'MALE',
+      ageBand: '40_49',
+      incomeBand: 'OVER_120K',
+      budgetCap: 'UNLIMITED',
+      goals: ['WHOLE_LIFE'],
+      coverageTier: 'PREMIUM',
+    }
+  );
+  assert.equal(premiumWholeLife.recommendedPlans[0]?.plan.slug, 'aia-legacy-prestige');
 });

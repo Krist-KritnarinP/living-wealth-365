@@ -147,19 +147,19 @@ export const COVERAGE_TIERS = [
   {
     id: 'ESSENTIAL',
     label: 'คุ้มค่าเริ่มต้น',
-    desc: 'เบี้ยประหยัด เสริมสวัสดิการที่มีอยู่',
+    desc: 'ทุนเริ่มต้น • เบี้ยประหยัด',
     multiplier: 0.9,
   },
   {
     id: 'BALANCED',
     label: 'มาตรฐานยอดนิยม',
-    desc: 'สมดุลวงเงิน รพ.เอกชน และงบรายเดือน',
+    desc: 'ทุนมาตรฐาน • สมดุลวงเงินและเบี้ย',
     multiplier: 1.15,
   },
   {
     id: 'PREMIUM',
     label: 'พรีเมียม / วงเงินสูง',
-    desc: 'คุ้มครองสูงสุด ระดับ VIP หรือทุนประกันสูง',
+    desc: 'ทุนสูงสุด • รวมตระกูล Prestige',
     multiplier: 1.55,
   },
 ];
@@ -431,11 +431,16 @@ export function evaluateAndFilterPlans(plans = [], profile = {}) {
       reasons.push('ประเมินเบี้ยตามทุนและพอร์ตจริง');
     }
 
-    // 3. Tier alignment
+    // 3. Tier alignment — strongly prioritize plans built for the chosen coverage level
+    const tierInfo = COVERAGE_TIERS.find((t) => t.id === coverageTier);
     if (est.planTier === coverageTier) {
-      score += 8;
-      const tierInfo = COVERAGE_TIERS.find((t) => t.id === coverageTier);
-      if (tierInfo) reasons.push(`ระดับ${tierInfo.label}`);
+      const tierBonus = coverageTier === 'PREMIUM' ? 22 : coverageTier === 'ESSENTIAL' ? 16 : 14;
+      score += tierBonus;
+      if (tierInfo) reasons.push(`ตรงระดับ${tierInfo.label}`);
+    } else if (coverageTier === 'PREMIUM' && est.planTier === 'ESSENTIAL') {
+      score -= 8;
+    } else if (coverageTier === 'ESSENTIAL' && est.planTier === 'PREMIUM') {
+      score -= 10;
     }
 
     // 4. Tax bonus for higher income bands
@@ -496,6 +501,11 @@ export function evaluateAndFilterPlans(plans = [], profile = {}) {
 
   filtered.sort((a, b) => {
     if (b.matchScore !== a.matchScore) return b.matchScore - a.matchScore;
+    if (coverageTier === 'PREMIUM') {
+      const aPrem = a.isPrestige || a.estimate.planTier === 'PREMIUM' ? 1 : 0;
+      const bPrem = b.isPrestige || b.estimate.planTier === 'PREMIUM' ? 1 : 0;
+      if (bPrem !== aPrem) return bPrem - aPrem;
+    }
     const aMin = a.estimate.monthlyMin ?? Number.MAX_SAFE_INTEGER;
     const bMin = b.estimate.monthlyMin ?? Number.MAX_SAFE_INTEGER;
     return aMin - bMin;

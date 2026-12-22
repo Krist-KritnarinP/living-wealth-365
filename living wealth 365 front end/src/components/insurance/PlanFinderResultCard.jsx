@@ -69,6 +69,11 @@ export default function PlanFinderResultCard({
                 ? 'ประเมินเบี้ยเฉพาะบุคคล'
                 : 'ระดับพรีเมียม'}
             </span>
+            {item.isPrestige && (
+              <span className="badge badge-secondary text-secondary-content text-xs font-black px-2.5 py-1">
+                Prestige • วงเงินสูง
+              </span>
+            )}
             {estimate.planKind && (
               <span className="badge badge-ghost text-xs font-semibold px-2.5 py-1">
                 {estimate.planKind}
