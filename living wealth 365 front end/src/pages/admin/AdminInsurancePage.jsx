@@ -47,6 +47,7 @@ function buildInitialFormData(type = 'LIFE') {
     description: '',
     imageUrl: '',
     brochureUrl: '',
+    infographicJson: null,
     isActive: true,
   };
 }
@@ -279,6 +280,7 @@ export default function AdminInsurancePage() {
         description: pendingTarget.description || '',
         imageUrl: pendingTarget.imageUrl || '',
         brochureUrl: pendingTarget.brochureUrl || '',
+        infographicJson: pendingTarget.infographicJson || null,
         isActive: pendingTarget.isActive ?? true,
       });
 

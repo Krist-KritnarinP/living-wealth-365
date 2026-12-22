@@ -6,6 +6,7 @@ import {
   Download,
 } from 'lucide-react';
 import FramedImage from '../../common/FramedImage';
+import { getPlanInfographic } from '../../../utils/insuranceInfographic';
 
 /**
  * InsuranceLivePreview — Renders an insurance plan exactly as viewers see it on InsurancePlanDetailPage.
@@ -21,6 +22,7 @@ export default function InsuranceLivePreview({ plan = {} }) {
   const recommendedFor = plan.recommendedFor || 'ผู้บริหาร, เจ้าของธุรกิจ และครอบครัว';
   const imageUrl = plan.imageUrl || '';
   const brochureUrl = plan.brochureUrl || '';
+  const infographic = getPlanInfographic(plan);
 
   const featuresList = (() => {
     if (!plan.features) return ['ความคุ้มครองครบวงจร', 'ดูแลครอบคลุมทั่วโลก', 'ค่ารักษาพยาบาลเหมาจ่าย'];
@@ -128,6 +130,76 @@ export default function InsuranceLivePreview({ plan = {} }) {
             </div>
           </div>
         </div>
+
+        {/* Live Infographic Overview & Flow Preview */}
+        {infographic && (
+          <div className="space-y-5">
+            {Array.isArray(infographic.kpis) && infographic.kpis.length > 0 && (
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-end justify-between gap-2">
+                  <div>
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-secondary">
+                      PLAN OVERVIEW • สรุปจุดเด่นแบบเข้าใจง่ายใน 30 วินาที
+                    </div>
+                    <h3 className="text-lg font-black text-primary">ตัวเลขสำคัญของแผน {name}</h3>
+                  </div>
+                  {infographic.keyMechanism && (
+                    <span className="text-xs font-semibold text-base-content/70">
+                      {infographic.keyMechanism}
+                    </span>
+                  )}
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  {infographic.kpis.map((kpi, idx) => (
+                    <div
+                      key={idx}
+                      className="zen-surface rounded-2xl p-4 border border-base-300/60 space-y-1"
+                    >
+                      <div className="text-[11px] font-bold text-secondary">
+                        {String(idx + 1).padStart(2, '0')} • {kpi.label}
+                      </div>
+                      <div className="text-base font-black text-primary leading-snug">
+                        {kpi.value}
+                      </div>
+                      {kpi.hint && (
+                        <div className="text-[11px] text-base-content/65 leading-snug">
+                          {kpi.hint}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {Array.isArray(infographic.flowSteps) && infographic.flowSteps.length > 0 && (
+              <div className="space-y-3">
+                <div>
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-secondary">
+                    HOW IT PROTECTS YOU • กลไกการทำงานของความคุ้มครอง
+                  </div>
+                  <h3 className="text-lg font-black text-primary">
+                    ลำดับสิทธิประโยชน์และการดูแลทีละขั้นตอน
+                  </h3>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  {infographic.flowSteps.map((st, idx) => (
+                    <div
+                      key={idx}
+                      className="zen-surface rounded-2xl p-4 border border-base-300/60 space-y-2"
+                    >
+                      <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-primary text-white text-xs font-black">
+                        {st.step || String(idx + 1).padStart(2, '0')}
+                      </span>
+                      <div className="text-sm font-black text-primary leading-snug">{st.title}</div>
+                      <p className="text-xs text-base-content/75 leading-relaxed">{st.desc}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Features Checklist */}
         <div className="zen-surface rounded-3xl p-6 sm:p-8 border border-base-300/60 space-y-4">

@@ -228,9 +228,10 @@ model InsurancePlan {
   features       String   @db.Text // จุดเด่นความคุ้มครอง (เก็บเป็น JSON string หรือรายการคั่นด้วย newline)
   recommendedFor String?  // เช่น 'คนวัยทำงาน, ผู้ที่ต้องการคุ้มครองค่ารักษาพยาบาล รพ.เอกชน'
   description    String   @db.Text // รายละเอียดเชิงลึกและเงื่อนไข
-  imageUrl       String?  @db.Text
-  brochureUrl    String?  @db.Text
-  isActive       Boolean  @default(true) // แอดมินสามารถเปิด/ปิด หรือยกเลิกแผนได้
+  imageUrl        String?  @db.Text
+  brochureUrl     String?  @db.Text
+  infographicJson Json?    // 📊 สรุปอินโฟกราฟิก (4 การ์ดตัวเลขสำคัญ + 4 ขั้นตอนความคุ้มครอง) แก้ไขได้จาก Admin CMS
+  isActive        Boolean  @default(true) // แอดมินสามารถเปิด/ปิด หรือยกเลิกแผนได้
   sortOrder      Int      @default(0)
 
   createdAt      DateTime @default(now())

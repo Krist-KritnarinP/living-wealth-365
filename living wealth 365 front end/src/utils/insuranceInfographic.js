@@ -324,7 +324,7 @@ const PLAN_INFOGRAPHICS = {
   },
 };
 
-export function getPlanInfographic(plan) {
+export function getDefaultPlanInfographic(plan) {
   if (!plan) return null;
   if (PLAN_INFOGRAPHICS[plan.slug]) {
     return PLAN_INFOGRAPHICS[plan.slug];
@@ -440,5 +440,44 @@ export function getPlanInfographic(plan) {
     personaTags: plan.recommendedFor
       ? plan.recommendedFor.split(',').map((s) => s.trim()).filter(Boolean)
       : ['วางแผนความมั่นคงครอบครัว', 'ผู้ที่ต้องการคำปรึกษาเฉพาะบุคคล'],
+  };
+}
+
+/**
+ * Resolves the effective infographic for a plan:
+ * Admin-customized `plan.infographicJson` (from Supabase DB) overrides defaults cleanly.
+ */
+export function getPlanInfographic(plan) {
+  const base = getDefaultPlanInfographic(plan);
+  if (!base) return null;
+
+  const custom = plan?.infographicJson;
+  if (!custom || typeof custom !== 'object' || Array.isArray(custom)) {
+    return base;
+  }
+
+  return {
+    ...base,
+    ...(custom.planBadge !== undefined && custom.planBadge !== '' ? { planBadge: custom.planBadge } : {}),
+    ...(custom.taxDeductionMax !== undefined && custom.taxDeductionMax !== ''
+      ? { taxDeductionMax: custom.taxDeductionMax }
+      : {}),
+    ...(custom.entryAge !== undefined && custom.entryAge !== '' ? { entryAge: custom.entryAge } : {}),
+    ...(custom.coverageDuration !== undefined && custom.coverageDuration !== ''
+      ? { coverageDuration: custom.coverageDuration }
+      : {}),
+    ...(custom.keyMechanism !== undefined && custom.keyMechanism !== ''
+      ? { keyMechanism: custom.keyMechanism }
+      : {}),
+    ...(Array.isArray(custom.kpis) && custom.kpis.length > 0 ? { kpis: custom.kpis } : {}),
+    ...(Array.isArray(custom.flowSteps) && custom.flowSteps.length > 0
+      ? { flowSteps: custom.flowSteps }
+      : {}),
+    ...(custom.scores && typeof custom.scores === 'object'
+      ? { scores: { ...base.scores, ...custom.scores } }
+      : {}),
+    ...(Array.isArray(custom.personaTags) && custom.personaTags.length > 0
+      ? { personaTags: custom.personaTags }
+      : {}),
   };
 }

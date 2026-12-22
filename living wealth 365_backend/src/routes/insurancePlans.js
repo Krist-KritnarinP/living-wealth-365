@@ -8,6 +8,40 @@ import { isValidMediaUrl } from '../lib/validators.js';
 
 export const insurancePlansRouter = Router();
 
+const infographicKpiSchema = z.object({
+  label: z.string().trim().max(120).optional().default(''),
+  value: z.string().trim().max(150).optional().default(''),
+  hint: z.string().trim().max(200).optional().default(''),
+});
+
+const infographicStepSchema = z.object({
+  step: z.string().trim().max(10).optional().default('01'),
+  title: z.string().trim().max(150).optional().default(''),
+  desc: z.string().trim().max(400).optional().default(''),
+});
+
+const infographicJsonSchema = z
+  .object({
+    planBadge: z.string().trim().max(120).optional(),
+    taxDeductionMax: z.string().trim().max(120).optional(),
+    entryAge: z.string().trim().max(120).optional(),
+    coverageDuration: z.string().trim().max(150).optional(),
+    keyMechanism: z.string().trim().max(300).optional(),
+    kpis: z.array(infographicKpiSchema).max(6).optional(),
+    flowSteps: z.array(infographicStepSchema).max(6).optional(),
+    scores: z
+      .object({
+        medicalShield: z.coerce.number().min(0).max(100).optional(),
+        criticalIllness: z.coerce.number().min(0).max(100).optional(),
+        legacyProtection: z.coerce.number().min(0).max(100).optional(),
+        wealthTaxReturn: z.coerce.number().min(0).max(100).optional(),
+      })
+      .optional(),
+    personaTags: z.array(z.string().trim().max(100)).max(12).optional(),
+  })
+  .nullable()
+  .optional();
+
 const createInsurancePlanSchema = z.object({
   type: z.string().trim().min(1, 'กรุณาระบุประเภทแผน').max(50),
   category: z.string().trim().min(1, 'กรุณาระบุหมวดหมู่').max(50),
@@ -22,6 +56,7 @@ const createInsurancePlanSchema = z.object({
   description: z.string().trim().max(5000).optional().default(''),
   imageUrl: z.string().trim().max(2048).refine(isValidMediaUrl, 'URL รูปภาพต้องขึ้นต้นด้วย http://, https:// หรือ /').nullable().optional(),
   brochureUrl: z.string().trim().max(2048).refine(isValidMediaUrl, 'URL โบรชัวร์ต้องขึ้นต้นด้วย http://, https:// หรือ /').nullable().optional(),
+  infographicJson: infographicJsonSchema,
   isActive: z.boolean().optional().default(true),
   sortOrder: z.coerce.number().int().min(0).max(10000).optional().default(0),
 });
@@ -133,6 +168,7 @@ insurancePlansRouter.post('/', authenticateUser, requireAdmin, async (req, res) 
         description: data.description,
         imageUrl: data.imageUrl ?? null,
         brochureUrl: data.brochureUrl ?? null,
+        infographicJson: data.infographicJson ?? null,
         isActive: data.isActive,
         sortOrder: data.sortOrder,
       },
@@ -194,6 +230,7 @@ insurancePlansRouter.patch('/:id', authenticateUser, requireAdmin, async (req, r
         ...(data.description !== undefined ? { description: data.description } : {}),
         ...(data.imageUrl !== undefined ? { imageUrl: data.imageUrl } : {}),
         ...(data.brochureUrl !== undefined ? { brochureUrl: data.brochureUrl } : {}),
+        ...(data.infographicJson !== undefined ? { infographicJson: data.infographicJson } : {}),
         ...(data.isActive !== undefined ? { isActive: data.isActive } : {}),
         ...(data.sortOrder !== undefined ? { sortOrder: data.sortOrder } : {}),
       },

@@ -87,3 +87,31 @@ test('getPlanInfographic returns Non-Life tailored KPIs & flow steps for NON_LIF
   assert.equal(motorInfo.flowSteps.length, 3);
   assert.equal(motorInfo.kpis[2].value, 'รถเรา + บุคคลภายนอก');
 });
+
+test('getPlanInfographic merges Admin-saved infographicJson from DB cleanly over defaults', () => {
+  const overridden = getPlanInfographic({
+    slug: 'aia-annuity-sure',
+    category: 'RETIREMENT',
+    name: 'AIA Annuity Sure',
+    infographicJson: {
+      planBadge: 'AIA ANNUITY SURE • อัปเดตจากแอดมิน',
+      keyMechanism: 'รับบำนาญ 15% ต่อปี ตั้งแต่อายุ 60–90 ปี',
+      kpis: [
+        { label: 'บำนาญต่อปี', value: '15% ของทุน', hint: 'อัปเดตโดยแอดมิน' },
+        { label: 'ระยะรับเงิน', value: 'อายุ 60–90 ปี', hint: 'รวม 31 งวด' },
+      ],
+      flowSteps: [
+        { step: '01', title: 'ชำระเบี้ยตามแผน', desc: 'เลือก 9 ปี หรือถึงอายุ 60 ปี' },
+      ],
+    },
+  });
+
+  assert.equal(overridden.planBadge, 'AIA ANNUITY SURE • อัปเดตจากแอดมิน');
+  assert.equal(overridden.keyMechanism, 'รับบำนาญ 15% ต่อปี ตั้งแต่อายุ 60–90 ปี');
+  assert.equal(overridden.kpis.length, 2);
+  assert.equal(overridden.kpis[0].value, '15% ของทุน');
+  assert.equal(overridden.flowSteps.length, 1);
+  // Untouched default fields remain intact
+  assert.equal(overridden.entryAge, '20 – 55 ปี (9 ปี: 20–50 ปี)');
+  assert.equal(overridden.scores.wealthTaxReturn, 100);
+});

@@ -1,0 +1,350 @@
+import { useState } from 'react';
+import { Layers, Plus, Trash2, RotateCcw, ChevronDown, Sparkles } from 'lucide-react';
+import { getDefaultPlanInfographic, getPlanInfographic } from '../../../utils/insuranceInfographic';
+
+const padStep = (idx) => String(idx + 1).padStart(2, '0');
+
+/**
+ * InsuranceInfographicEditor — Clean Admin CMS editor for a plan's
+ * 4 KPI Overview Cards ("ตัวเลขสำคัญ") & 4 Benefit Flow Steps ("ลำดับสิทธิประโยชน์").
+ * Stores structured data into `plan.infographicJson` (Supabase JSON column).
+ */
+export default function InsuranceInfographicEditor({ formData, onChange }) {
+  const hasCustom = Boolean(formData?.infographicJson && typeof formData.infographicJson === 'object');
+  const [expanded, setExpanded] = useState(hasCustom);
+
+  const effective = getPlanInfographic(formData) || getDefaultPlanInfographic(formData) || {
+    planBadge: '',
+    entryAge: '',
+    coverageDuration: '',
+    keyMechanism: '',
+    kpis: [],
+    flowSteps: [],
+    scores: { medicalShield: 70, criticalIllness: 70, legacyProtection: 70, wealthTaxReturn: 70 },
+    personaTags: [],
+  };
+
+  const commitPatch = (patch) => {
+    const base = {
+      planBadge: effective.planBadge || '',
+      entryAge: effective.entryAge || '',
+      coverageDuration: effective.coverageDuration || '',
+      taxDeductionMax: effective.taxDeductionMax || '',
+      keyMechanism: effective.keyMechanism || '',
+      kpis: Array.isArray(effective.kpis) ? effective.kpis.map((k) => ({ ...k })) : [],
+      flowSteps: Array.isArray(effective.flowSteps)
+        ? effective.flowSteps.map((s, i) => ({ ...s, step: s.step || padStep(i) }))
+        : [],
+      scores: effective.scores ? { ...effective.scores } : undefined,
+      personaTags: Array.isArray(effective.personaTags) ? [...effective.personaTags] : [],
+    };
+    onChange({ ...base, ...patch });
+  };
+
+  const handleToggleExpand = () => {
+    setExpanded((prev) => !prev);
+  };
+
+  const handleResetDefault = () => {
+    onChange(null);
+  };
+
+  const updateKpi = (idx, field, val) => {
+    const next = (effective.kpis || []).map((item, i) =>
+      i === idx ? { ...item, [field]: val } : { ...item }
+    );
+    commitPatch({ kpis: next });
+  };
+
+  const addKpi = () => {
+    const curr = effective.kpis || [];
+    if (curr.length >= 6) return;
+    commitPatch({
+      kpis: [...curr, { label: 'หัวข้อย่อยใหม่', value: 'ระบุตัวเลขเด่น', hint: 'คำอธิบายสั้น' }],
+    });
+  };
+
+  const removeKpi = (idx) => {
+    const next = (effective.kpis || []).filter((_, i) => i !== idx);
+    commitPatch({ kpis: next });
+  };
+
+  const updateStep = (idx, field, val) => {
+    const next = (effective.flowSteps || []).map((item, i) =>
+      i === idx ? { ...item, step: padStep(i), [field]: val } : { ...item, step: padStep(i) }
+    );
+    commitPatch({ flowSteps: next });
+  };
+
+  const addStep = () => {
+    const curr = effective.flowSteps || [];
+    if (curr.length >= 6) return;
+    commitPatch({
+      flowSteps: [
+        ...curr,
+        { step: padStep(curr.length), title: 'ขั้นตอนใหม่', desc: 'รายละเอียดความคุ้มครองในขั้นตอนนี้' },
+      ],
+    });
+  };
+
+  const removeStep = (idx) => {
+    const next = (effective.flowSteps || [])
+      .filter((_, i) => i !== idx)
+      .map((item, i) => ({ ...item, step: padStep(i) }));
+    commitPatch({ flowSteps: next });
+  };
+
+  const personaTagsText = Array.isArray(effective.personaTags)
+    ? effective.personaTags.join(', ')
+    : '';
+
+  return (
+    <div className="rounded-2xl border border-primary/20 bg-primary/4 p-4 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={handleToggleExpand}
+          className="flex items-center gap-2 text-left cursor-pointer group"
+        >
+          <div className="w-8 h-8 rounded-xl bg-primary/12 text-primary flex items-center justify-center shrink-0">
+            <Layers className="w-4 h-4" />
+          </div>
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs sm:text-sm font-black text-primary group-hover:text-secondary transition-colors">
+                สรุปอินโฟกราฟิกหน้ารายละเอียด (ตัวเลขสำคัญ 4 การ์ด &amp; ขั้นตอน 4 ขั้น)
+              </span>
+              <span
+                className={`badge badge-xs font-bold ${
+                  hasCustom ? 'badge-primary text-white' : 'badge-ghost'
+                }`}
+              >
+                {hasCustom ? 'กำหนดเองใน DB' : 'ใช้ค่าเริ่มต้นอัตโนมัติ'}
+              </span>
+            </div>
+            <p className="text-[11px] text-base-content/65">
+              กดเปิดเพื่อแก้ไขการ์ดตัวเลขสำคัญ ลำดับสิทธิประโยชน์ ป้ายบนภาพ และแท็กกลุ่มเป้าหมายของแผนนี้
+            </p>
+          </div>
+        </button>
+
+        <div className="flex items-center gap-1.5">
+          {hasCustom && (
+            <button
+              type="button"
+              onClick={handleResetDefault}
+              className="btn btn-ghost btn-xs rounded-lg text-base-content/70 hover:text-error gap-1 font-bold"
+              title="ล้างค่าที่กำหนดเอง กลับไปใช้ค่าเริ่มต้นของระบบ"
+            >
+              <RotateCcw className="w-3 h-3" />
+              <span>รีเซ็ตค่าเริ่มต้น</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleToggleExpand}
+            className="btn btn-outline btn-xs rounded-lg border-primary/30 text-primary font-bold gap-1"
+          >
+            <span>{expanded ? 'ซ่อน' : 'แก้ไขอินโฟกราฟิก'}</span>
+            <ChevronDown
+              className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                expanded ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
+        </div>
+      </div>
+
+      {expanded && (
+        <div className="space-y-5 pt-3 border-t border-primary/15">
+          {/* 1. Banner & Key Mechanism */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="flex flex-col gap-1">
+              <label className="text-[11px] font-bold text-base-content/75">
+                ป้ายบนภาพ Hero (planBadge)
+              </label>
+              <input
+                type="text"
+                value={effective.planBadge || ''}
+                onChange={(e) => commitPatch({ planBadge: e.target.value })}
+                placeholder="เช่น AIA HEALTH • เหมาเบิ้ลคุ้ม"
+                className="input input-sm input-bordered rounded-xl bg-base-100"
+              />
+            </div>
+
+            <div className="flex flex-col gap-1">
+              <label className="text-[11px] font-bold text-base-content/75">
+                ช่วงอายุที่รับประกัน (แสดงมุมขวาล่างภาพ)
+              </label>
+              <input
+                type="text"
+                value={effective.entryAge || ''}
+                onChange={(e) => commitPatch({ entryAge: e.target.value })}
+                placeholder="เช่น 15 วัน – 75 ปี"
+                className="input input-sm input-bordered rounded-xl bg-base-100"
+              />
+            </div>
+
+            <div className="flex flex-col gap-1 sm:col-span-2">
+              <label className="text-[11px] font-bold text-base-content/75">
+                ข้อความสรุปกลไกเด่นมุมขวาบน (keyMechanism)
+              </label>
+              <input
+                type="text"
+                value={effective.keyMechanism || ''}
+                onChange={(e) => commitPatch({ keyMechanism: e.target.value })}
+                placeholder="เช่น เบิ้ลวงเงิน 2 เท่า นาน 4 ปี เมื่อพบ 6 โรคร้ายแรง"
+                className="input input-sm input-bordered rounded-xl bg-base-100"
+              />
+            </div>
+          </div>
+
+          {/* 2. KPI Overview Cards (4 Cards) */}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-xs font-black text-primary">
+                <Sparkles className="w-3.5 h-3.5 text-secondary" />
+                <span>ตัวเลขสำคัญ (Plan Overview KPI Cards • {(effective.kpis || []).length}/6)</span>
+              </div>
+              {(effective.kpis || []).length < 6 && (
+                <button
+                  type="button"
+                  onClick={addKpi}
+                  className="btn btn-ghost btn-xs text-primary font-bold gap-1 rounded-lg"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>เพิ่มการ์ด</span>
+                </button>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {(effective.kpis || []).map((kpi, idx) => (
+                <div
+                  key={idx}
+                  className="p-3 rounded-2xl bg-base-100 border border-base-300/70 space-y-2 relative"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-black text-secondary">
+                      การ์ด {padStep(idx)}
+                    </span>
+                    {(effective.kpis || []).length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => removeKpi(idx)}
+                        className="btn btn-ghost btn-xs btn-circle text-error/70 hover:text-error"
+                        title="ลบการ์ดนี้"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                  <input
+                    type="text"
+                    value={kpi.label || ''}
+                    onChange={(e) => updateKpi(idx, 'label', e.target.value)}
+                    placeholder="หัวข้อ (เช่น เหมาจ่ายต่อรอบปี)"
+                    className="input input-xs input-bordered w-full rounded-lg bg-base-100"
+                  />
+                  <input
+                    type="text"
+                    value={kpi.value || ''}
+                    onChange={(e) => updateKpi(idx, 'value', e.target.value)}
+                    placeholder="ตัวเลขเด่น (เช่น 1 – 25 ล้านบาท)"
+                    className="input input-sm input-bordered w-full rounded-lg bg-base-100 font-bold text-primary"
+                  />
+                  <input
+                    type="text"
+                    value={kpi.hint || ''}
+                    onChange={(e) => updateKpi(idx, 'hint', e.target.value)}
+                    placeholder="คำอธิบายสั้นใต้ตัวเลข"
+                    className="input input-xs input-bordered w-full rounded-lg bg-base-100"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* 3. Flow Steps (How It Protects You) */}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-xs font-black text-primary">
+                ลำดับสิทธิประโยชน์และการดูแลทีละขั้นตอน ({(effective.flowSteps || []).length}/6)
+              </div>
+              {(effective.flowSteps || []).length < 6 && (
+                <button
+                  type="button"
+                  onClick={addStep}
+                  className="btn btn-ghost btn-xs text-primary font-bold gap-1 rounded-lg"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>เพิ่มขั้นตอน</span>
+                </button>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {(effective.flowSteps || []).map((st, idx) => (
+                <div
+                  key={idx}
+                  className="p-3 rounded-2xl bg-base-100 border border-base-300/70 space-y-2"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-md bg-primary text-white text-[11px] font-black">
+                      ขั้นตอน {padStep(idx)}
+                    </span>
+                    {(effective.flowSteps || []).length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => removeStep(idx)}
+                        className="btn btn-ghost btn-xs btn-circle text-error/70 hover:text-error"
+                        title="ลบขั้นตอนนี้"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                  <input
+                    type="text"
+                    value={st.title || ''}
+                    onChange={(e) => updateStep(idx, 'title', e.target.value)}
+                    placeholder="ชื่อขั้นตอน (เช่น เข้ารักษา รพ. เอกชน)"
+                    className="input input-sm input-bordered w-full rounded-lg bg-base-100 font-bold text-primary"
+                  />
+                  <textarea
+                    rows={2}
+                    value={st.desc || ''}
+                    onChange={(e) => updateStep(idx, 'desc', e.target.value)}
+                    placeholder="คำอธิบายความคุ้มครองในขั้นตอนนี้"
+                    className="textarea textarea-xs textarea-bordered w-full rounded-lg bg-base-100 leading-relaxed"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* 4. Persona Tags */}
+          <div className="flex flex-col gap-1">
+            <label className="text-[11px] font-bold text-base-content/75">
+              ป้ายกลุ่มคนที่เหมาะกับแผนนี้ (คั่นด้วยลูกน้ำ ,)
+            </label>
+            <input
+              type="text"
+              value={personaTagsText}
+              onChange={(e) =>
+                commitPatch({
+                  personaTags: e.target.value
+                    .split(',')
+                    .map((s) => s.trim())
+                    .filter(Boolean),
+                })
+              }
+              placeholder="เช่น คนวัยทำงาน, เสาหลักครอบครัว, เจ้าของกิจการ"
+              className="input input-sm input-bordered w-full rounded-xl bg-base-100"
+            />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

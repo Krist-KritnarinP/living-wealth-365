@@ -3,6 +3,7 @@ import { getCategoriesForType } from "../../../constants/insuranceCategories";
 import FileUploadZone from "../../common/FileUploadZone";
 import CoverFramePicker from "../../common/CoverFramePicker";
 import InsuranceLivePreview from "../preview/InsuranceLivePreview";
+import InsuranceInfographicEditor from "./InsuranceInfographicEditor";
 import { AutoSaveBanner, FieldError } from "../AutoSaveBanner";
 
 export default function InsuranceFormModal({
@@ -303,6 +304,14 @@ export default function InsuranceFormModal({
                   value={formData.imageUrl}
                   onChange={(framedUrl) => setFormData((prev) => ({ ...prev, imageUrl: framedUrl }))}
                   label="🖼️ ปรับแต่งเฟรมหน้าปกแผนประกัน (จุดโฟกัส / ระยะซูม 16:9)"
+                />
+
+                {/* Admin-Editable Infographic (4 KPI Cards & 4 Flow Steps -> DB infographicJson) */}
+                <InsuranceInfographicEditor
+                  formData={formData}
+                  onChange={(nextInfographic) =>
+                    setFormData((prev) => ({ ...prev, infographicJson: nextInfographic }))
+                  }
                 />
 
                 {/* Status Toggle */}
