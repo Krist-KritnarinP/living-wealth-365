@@ -65,7 +65,7 @@ export default function InsuranceLivePreview({ plan = {} }) {
                 <FramedImage
                   src={imageUrl}
                   alt={name}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full"
                   fallback="https://images.unsplash.com/photo-1516549655169-df83a0774514?w=800&auto=format&fit=crop&q=80"
                 />
               ) : (
@@ -74,12 +74,12 @@ export default function InsuranceLivePreview({ plan = {} }) {
                 </div>
               )}
               <div className="absolute inset-0 bg-linear-to-t from-slate-950/75 via-transparent to-transparent pointer-events-none" />
-              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white text-xs font-bold">
+              <div className="absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 text-white text-xs font-bold">
                 <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md border border-white/30">
-                  {categoryName}
+                  {infographic?.planBadge || categoryName}
                 </span>
                 <span className="px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-md">
-                  {isNonLife ? 'Non-Life Protection' : 'AIA Authorized'}
+                  {infographic?.entryAge || (isNonLife ? 'Non-Life Protection' : 'AIA Authorized')}
                 </span>
               </div>
             </div>
@@ -188,7 +188,7 @@ export default function InsuranceLivePreview({ plan = {} }) {
                       key={idx}
                       className="zen-surface rounded-2xl p-4 border border-base-300/60 space-y-2"
                     >
-                      <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-primary text-white text-xs font-black">
+                      <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-primary text-primary-content text-xs font-black">
                         {st.step || String(idx + 1).padStart(2, '0')}
                       </span>
                       <div className="text-sm font-black text-primary leading-snug">{st.title}</div>
@@ -218,6 +218,19 @@ export default function InsuranceLivePreview({ plan = {} }) {
               </li>
             ))}
           </ul>
+
+          {infographic?.personaTags?.length > 0 && (
+            <div className="flex flex-wrap gap-1.5 pt-2">
+              {infographic.personaTags.map((tag, idx) => (
+                <span
+                  key={`${tag}-${idx}`}
+                  className="px-2.5 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[11px] font-bold"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+          )}
 
           {recommendedFor && (
             <div className="pt-3 border-t border-base-300/40 text-xs text-base-content/70">

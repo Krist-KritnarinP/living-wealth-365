@@ -446,13 +446,10 @@ export function evaluateAndFilterPlans(plans = [], profile = {}) {
   });
 
   const topTablePlan = filtered.find((item) => item.estimate.pricingMode === 'TABLE') || null;
-  const activeTaxGoals = hasGoalFilter
-    ? selectedGoals
-    : [...new Set(filtered.map((item) => item.estimate.category))];
-  const maxTaxPotential = activeTaxGoals.reduce((acc, g) => {
-    const cap = CATEGORY_TAX_CAP[g] || 0;
-    return Math.max(acc, cap);
-  }, 0);
+  const maxTaxPotential = filtered.reduce(
+    (acc, item) => Math.max(acc, item.estimate.taxCap || 0),
+    0
+  );
 
   return {
     recommendedPlans: filtered,
@@ -500,8 +497,9 @@ export function buildProfileLeadNotes(profile, planItem = null) {
         `• แผนที่สนใจ: ${planItem.plan.name} (อ้างอิงโบรชัวร์ ฿${planItem.estimate.monthlyMin.toLocaleString()}–฿${planItem.estimate.monthlyMax.toLocaleString()}/เดือน${ref}${riderTag})`
       );
     } else {
+      const riderSuffix = planItem.estimate?.isRider ? ' • สัญญาเพิ่มเติม (ต้องแนบสัญญาหลัก)' : '';
       lines.push(
-        `• แผนที่สนใจ: ${planItem.plan.name} (ขอให้ทีมงาน Living Wealth 365 ประเมินเบี้ยจริงเฉพาะบุคคล)`
+        `• แผนที่สนใจ: ${planItem.plan.name} (ขอให้ทีมงาน Living Wealth 365 ประเมินเบี้ยจริงเฉพาะบุคคล${riderSuffix})`
       );
     }
   }

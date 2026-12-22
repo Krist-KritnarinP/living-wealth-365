@@ -644,14 +644,14 @@ export const AIA_PLAN_RATE_SPECS = {
       },
       '60_75': {
         MALE: {
-          ESSENTIAL: { annualRange: [3300, 6800], refLabel: 'แผน AIANPA3300 – 3900 (60–75 ปี)' },
-          BALANCED: { annualRange: [4600, 8900], refLabel: 'แผน AIANPA4600 – 5500 (60–75 ปี)' },
-          PREMIUM: { annualRange: [7900, 57600], refLabel: 'แผน AIANPA7900 – 32K (60–75 ปี)' },
+          ESSENTIAL: { annualRange: [3300, 6800], refLabel: 'แผน AIANPA3300 – 3900 (60–74 ปี • ต่ออายุถึง 75 ปี)' },
+          BALANCED: { annualRange: [4600, 8900], refLabel: 'แผน AIANPA4600 – 5500 (60–74 ปี • ต่ออายุถึง 75 ปี)' },
+          PREMIUM: { annualRange: [7900, 57600], refLabel: 'แผน AIANPA7900 – 32K (60–74 ปี • ต่ออายุถึง 75 ปี)' },
         },
         FEMALE: {
-          ESSENTIAL: { annualRange: [3300, 6800], refLabel: 'แผน AIANPA3300 – 3900 (60–75 ปี)' },
-          BALANCED: { annualRange: [4600, 8900], refLabel: 'แผน AIANPA4600 – 5500 (60–75 ปี)' },
-          PREMIUM: { annualRange: [7900, 57600], refLabel: 'แผน AIANPA7900 – 32K (60–75 ปี)' },
+          ESSENTIAL: { annualRange: [3300, 6800], refLabel: 'แผน AIANPA3300 – 3900 (60–74 ปี • ต่ออายุถึง 75 ปี)' },
+          BALANCED: { annualRange: [4600, 8900], refLabel: 'แผน AIANPA4600 – 5500 (60–74 ปี • ต่ออายุถึง 75 ปี)' },
+          PREMIUM: { annualRange: [7900, 57600], refLabel: 'แผน AIANPA7900 – 32K (60–74 ปี • ต่ออายุถึง 75 ปี)' },
         },
       },
     },

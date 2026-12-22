@@ -29,7 +29,8 @@ export default function InsurancePlanDetailPage() {
   const { slug } = useParams();
   const navigate = useNavigate();
   const { insurancePlans, loading } = useAuth();
-  const [showInlinePdf, setShowInlinePdf] = useState(false);
+  const [inlinePdfSlug, setInlinePdfSlug] = useState(null);
+  const showInlinePdf = inlinePdfSlug === slug;
   const [fetchedDetail, setFetchedDetail] = useState({ slug: null, data: null });
 
   const cachedPlan = useMemo(
@@ -201,7 +202,7 @@ export default function InsurancePlanDetailPage() {
             )}
             <a
               href="#consult-plan"
-              className="btn btn-primary btn-sm rounded-full font-bold gap-1.5 text-white shadow-sm"
+              className="btn btn-primary btn-sm rounded-full font-bold gap-1.5 shadow-sm"
             >
               <span>ขอใบเสนอราคาแผนนี้</span>
               <ArrowRight className="w-4 h-4" />
@@ -316,7 +317,7 @@ export default function InsurancePlanDetailPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
             {infographic.kpis.map((kpi, index) => (
               <div
-                key={kpi.label}
+                key={`${kpi.label || 'kpi'}-${index}`}
                 className="zen-surface rounded-3xl p-6 border border-base-300/60 shadow-xs space-y-2 relative overflow-hidden"
               >
                 <span className="text-[11px] font-bold uppercase tracking-wider text-secondary block">
@@ -349,11 +350,11 @@ export default function InsurancePlanDetailPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
             {infographic.flowSteps.map((node, idx) => (
               <div
-                key={node.step}
+                key={`${node.step || 'step'}-${idx}`}
                 className="zen-surface rounded-3xl p-6 border border-base-300/60 shadow-xs flex flex-col justify-between space-y-4 relative"
               >
                 <div className="flex items-center justify-between">
-                  <span className="w-11 h-11 rounded-2xl bg-primary text-white font-black text-base flex items-center justify-center shadow-sm">
+                  <span className="w-11 h-11 rounded-2xl bg-primary text-primary-content font-black text-base flex items-center justify-center shadow-sm">
                     {node.step}
                   </span>
                   {idx < infographic.flowSteps.length - 1 && (
@@ -418,9 +419,9 @@ export default function InsurancePlanDetailPage() {
                   <span>กลุ่มผู้เอาประกันที่เหมาะกับแผนนี้:</span>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {infographic.personaTags.map((tag) => (
+                  {infographic.personaTags.map((tag, idx) => (
                     <span
-                      key={tag}
+                      key={`${tag}-${idx}`}
                       className="px-3.5 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold"
                     >
                       {tag}
@@ -486,7 +487,7 @@ export default function InsurancePlanDetailPage() {
                     href={resolvedPdfUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn btn-primary text-white rounded-full font-bold gap-2 shadow-sm"
+                    className="btn btn-primary rounded-full font-bold gap-2 shadow-sm"
                   >
                     <Download className="w-4 h-4" />
                     <span>
@@ -498,7 +499,7 @@ export default function InsurancePlanDetailPage() {
                   {isSafeInlinePdf && (
                     <button
                       type="button"
-                      onClick={() => setShowInlinePdf((prev) => !prev)}
+                      onClick={() => setInlinePdfSlug((prev) => (prev === slug ? null : slug))}
                       className="btn btn-outline btn-primary rounded-full font-bold gap-2"
                     >
                       {showInlinePdf ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}

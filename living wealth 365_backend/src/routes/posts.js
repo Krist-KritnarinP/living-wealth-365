@@ -2,20 +2,16 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { authenticateUser, requireAdmin, optionalUser } from '../middleware/auth.js';
-import { deleteR2Urls } from '../lib/r2.js';
+import { deleteR2Urls, extractR2Key } from '../lib/r2.js';
+import { isValidMediaUrl } from '../lib/validators.js';
 
 export const postsRouter = Router();
-
-const isValidMediaUrl = (url) => {
-  if (!url) return true;
-  return /^(https?:\/\/|\/(?!\/))/i.test(url.trim());
-};
 
 const VALID_PILLARS = new Set(['LIFE', 'WEALTH', 'WELLBEING', 'INNER_LIFE', 'EARTH_ENERGY', 'JOURNAL', 'ABOUT']);
 const VALID_POST_TYPES = new Set(['ARTICLE', 'TOPS_NOTES', 'JOURNEY', 'EXPLORING']);
 
 const basePostSchema = z.object({
-  title: z.string().trim().min(2, 'กรุณาระบุหัวข้อบทความอย่างน้อย 2 ตัวอักษร').max(300),
+  title: z.string().trim().min(2, 'กรุณาระบุหัวข้อบทความอย่างน้อย 2 ตัวอักษร').max(255),
   slug: z.string().trim().max(300).optional(),
   content: z.string().trim().optional().default(''),
   excerpt: z.string().trim().max(1000).nullable().optional(),
@@ -152,6 +148,10 @@ postsRouter.get('/:slug', optionalUser, async (req, res) => {
       return res.status(403).json({ error: 'บทความนี้ยังไม่เปิดเผยต่อสาธารณะ' });
     }
 
+    if (req.user?.role === 'ADMIN' || !post.published) {
+      res.setHeader('Cache-Control', 'private, no-store');
+    }
+
     res.json({ post });
   } catch (error) {
     console.error('[Get Post Slug Error]:', error);
@@ -185,8 +185,8 @@ postsRouter.post('/', authenticateUser, requireAdmin, async (req, res) => {
         title: data.title,
         slug: postSlug,
         content: data.content,
-        excerpt: data.excerpt ?? null,
-        imageUrl: data.imageUrl ?? null,
+        excerpt: data.excerpt || null,
+        imageUrl: data.imageUrl || null,
         pdfUrl: data.pdfUrl || null,
         category: data.category,
         pillar: data.pillar,
@@ -239,14 +239,22 @@ postsRouter.patch('/:id', authenticateUser, requireAdmin, async (req, res) => {
       }
     }
 
+    const existingMedia = await prisma.post.findUnique({
+      where: { id },
+      select: { imageUrl: true, pdfUrl: true },
+    });
+    if (!existingMedia) {
+      return res.status(404).json({ error: 'ไม่พบบทความที่ต้องการแก้ไข' });
+    }
+
     const updatedPost = await prisma.post.update({
       where: { id },
       data: {
         ...(data.title !== undefined ? { title: data.title } : {}),
         ...(postSlug !== undefined ? { slug: postSlug } : {}),
         ...(data.content !== undefined ? { content: data.content } : {}),
-        ...(data.excerpt !== undefined ? { excerpt: data.excerpt } : {}),
-        ...(data.imageUrl !== undefined ? { imageUrl: data.imageUrl } : {}),
+        ...(data.excerpt !== undefined ? { excerpt: data.excerpt || null } : {}),
+        ...(data.imageUrl !== undefined ? { imageUrl: data.imageUrl || null } : {}),
         ...(data.pdfUrl !== undefined ? { pdfUrl: data.pdfUrl || null } : {}),
         ...(data.category !== undefined ? { category: data.category } : {}),
         ...(data.pillar !== undefined ? { pillar: data.pillar } : {}),
@@ -265,8 +273,31 @@ postsRouter.patch('/:id', authenticateUser, requireAdmin, async (req, res) => {
       },
     });
 
+    // Clean up replaced/cleared R2 objects (compare keys so #lwframe-only edits never delete)
+    const staleUrls = [];
+    if (
+      data.imageUrl !== undefined &&
+      existingMedia.imageUrl &&
+      extractR2Key(existingMedia.imageUrl) !== extractR2Key(updatedPost.imageUrl)
+    ) {
+      staleUrls.push(existingMedia.imageUrl);
+    }
+    if (
+      data.pdfUrl !== undefined &&
+      existingMedia.pdfUrl &&
+      extractR2Key(existingMedia.pdfUrl) !== extractR2Key(updatedPost.pdfUrl)
+    ) {
+      staleUrls.push(existingMedia.pdfUrl);
+    }
+    if (staleUrls.length > 0) {
+      await deleteR2Urls(staleUrls);
+    }
+
     res.json({ message: 'อัปเดตบทความสำเร็จ', post: updatedPost });
   } catch (error) {
+    if (error?.code === 'P2025') {
+      return res.status(404).json({ error: 'ไม่พบบทความที่ต้องการแก้ไข' });
+    }
     console.error('[Update Post Error]:', error);
     res.status(500).json({ error: 'ไม่สามารถอัปเดตบทความได้' });
   }
@@ -283,6 +314,9 @@ postsRouter.delete('/:id', authenticateUser, requireAdmin, async (req, res) => {
     await deleteR2Urls([deleted.imageUrl, deleted.pdfUrl]);
     res.json({ message: 'ลบบทความเรียบร้อยแล้ว' });
   } catch (error) {
+    if (error?.code === 'P2025') {
+      return res.status(404).json({ error: 'ไม่พบบทความที่ต้องการลบ' });
+    }
     console.error('[Delete Post Error]:', error);
     res.status(500).json({ error: 'ไม่สามารถลบบทความได้' });
   }

@@ -4,7 +4,20 @@
 
 export function isValidMediaUrl(url) {
   if (!url) return true;
-  return typeof url === 'string' && /^(https?:\/\/|\/(?!\/))/i.test(url.trim());
+  if (typeof url !== 'string') return false;
+  const trimmed = url.trim();
+  if (!trimmed) return true;
+  // Reject control chars, whitespace, quotes, and backslashes (prevents /\evil.com bypass)
+  if (/[\u0000-\u001F\u007F\s"'\\]/.test(trimmed)) return false;
+  if (trimmed.startsWith('/')) {
+    return /^\/(?![/\\])/.test(trimmed);
+  }
+  try {
+    const parsed = new URL(trimmed);
+    return (parsed.protocol === 'https:' || parsed.protocol === 'http:') && Boolean(parsed.hostname);
+  } catch {
+    return false;
+  }
 }
 
 export function toSlug(text, fallbackPrefix = 'item') {

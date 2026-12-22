@@ -10,13 +10,17 @@ const padStep = (idx) => String(idx + 1).padStart(2, '0');
  * Stores structured data into `plan.infographicJson` (Supabase JSON column).
  */
 export default function InsuranceInfographicEditor({ formData, onChange }) {
-  const hasCustom = Boolean(formData?.infographicJson && typeof formData.infographicJson === 'object');
-  const [expanded, setExpanded] = useState(hasCustom);
+  const custom =
+    formData?.infographicJson && typeof formData.infographicJson === 'object' && !Array.isArray(formData.infographicJson)
+      ? formData.infographicJson
+      : null;
+  const hasCustom = Boolean(custom);
 
-  const effective = getPlanInfographic(formData) || getDefaultPlanInfographic(formData) || {
+  const fallback = getDefaultPlanInfographic(formData) || {
     planBadge: '',
     entryAge: '',
     coverageDuration: '',
+    taxDeductionMax: '',
     keyMechanism: '',
     kpis: [],
     flowSteps: [],
@@ -24,86 +28,114 @@ export default function InsuranceInfographicEditor({ formData, onChange }) {
     personaTags: [],
   };
 
+  // When admin has customized infographicJson, bind editable values directly to `custom`
+  // so clearing a field does not snap back to fallback text mid-edit.
+  const editable = hasCustom
+    ? {
+        planBadge: custom.planBadge ?? fallback.planBadge ?? '',
+        entryAge: custom.entryAge ?? fallback.entryAge ?? '',
+        coverageDuration: custom.coverageDuration ?? fallback.coverageDuration ?? '',
+        taxDeductionMax: custom.taxDeductionMax ?? fallback.taxDeductionMax ?? '',
+        keyMechanism: custom.keyMechanism ?? fallback.keyMechanism ?? '',
+        kpis: Array.isArray(custom.kpis) ? custom.kpis : fallback.kpis || [],
+        flowSteps: Array.isArray(custom.flowSteps) ? custom.flowSteps : fallback.flowSteps || [],
+        scores: custom.scores || fallback.scores,
+        personaTags: Array.isArray(custom.personaTags) ? custom.personaTags : fallback.personaTags || [],
+      }
+    : getPlanInfographic(formData) || fallback;
+
+  const [expanded, setExpanded] = useState(hasCustom);
+  // Keep raw text draft for comma-separated personaTags so typing ',' or spaces never snaps/strips
+  const [tagsDraft, setTagsDraft] = useState(null);
+  const tagsInputValue =
+    tagsDraft !== null
+      ? tagsDraft
+      : Array.isArray(editable.personaTags)
+      ? editable.personaTags.join(', ')
+      : '';
+
   const commitPatch = (patch) => {
     const base = {
-      planBadge: effective.planBadge || '',
-      entryAge: effective.entryAge || '',
-      coverageDuration: effective.coverageDuration || '',
-      taxDeductionMax: effective.taxDeductionMax || '',
-      keyMechanism: effective.keyMechanism || '',
-      kpis: Array.isArray(effective.kpis) ? effective.kpis.map((k) => ({ ...k })) : [],
-      flowSteps: Array.isArray(effective.flowSteps)
-        ? effective.flowSteps.map((s, i) => ({ ...s, step: s.step || padStep(i) }))
+      planBadge: editable.planBadge || '',
+      entryAge: editable.entryAge || '',
+      coverageDuration: editable.coverageDuration || '',
+      taxDeductionMax: editable.taxDeductionMax || '',
+      keyMechanism: editable.keyMechanism || '',
+      kpis: Array.isArray(editable.kpis) ? editable.kpis.map((k) => ({ ...k })) : [],
+      flowSteps: Array.isArray(editable.flowSteps)
+        ? editable.flowSteps.map((s, i) => ({ ...s, step: s.step || padStep(i) }))
         : [],
-      scores: effective.scores ? { ...effective.scores } : undefined,
-      personaTags: Array.isArray(effective.personaTags) ? [...effective.personaTags] : [],
+      scores: editable.scores ? { ...editable.scores } : undefined,
+      personaTags: Array.isArray(editable.personaTags) ? [...editable.personaTags] : [],
     };
     onChange({ ...base, ...patch });
   };
 
-  const handleToggleExpand = () => {
-    setExpanded((prev) => !prev);
-  };
-
   const handleResetDefault = () => {
+    setTagsDraft(null);
     onChange(null);
   };
 
   const updateKpi = (idx, field, val) => {
-    const next = (effective.kpis || []).map((item, i) =>
+    const next = (editable.kpis || []).map((item, i) =>
       i === idx ? { ...item, [field]: val } : { ...item }
     );
     commitPatch({ kpis: next });
   };
 
   const addKpi = () => {
-    const curr = effective.kpis || [];
+    const curr = editable.kpis || [];
     if (curr.length >= 6) return;
     commitPatch({
-      kpis: [...curr, { label: 'หัวข้อย่อยใหม่', value: 'ระบุตัวเลขเด่น', hint: 'คำอธิบายสั้น' }],
+      kpis: [...curr, { label: `หัวข้อย่อย ${curr.length + 1}`, value: 'ระบุตัวเลขเด่น', hint: 'คำอธิบายสั้น' }],
     });
   };
 
   const removeKpi = (idx) => {
-    const next = (effective.kpis || []).filter((_, i) => i !== idx);
+    const next = (editable.kpis || []).filter((_, i) => i !== idx);
     commitPatch({ kpis: next });
   };
 
   const updateStep = (idx, field, val) => {
-    const next = (effective.flowSteps || []).map((item, i) =>
+    const next = (editable.flowSteps || []).map((item, i) =>
       i === idx ? { ...item, step: padStep(i), [field]: val } : { ...item, step: padStep(i) }
     );
     commitPatch({ flowSteps: next });
   };
 
   const addStep = () => {
-    const curr = effective.flowSteps || [];
+    const curr = editable.flowSteps || [];
     if (curr.length >= 6) return;
     commitPatch({
       flowSteps: [
         ...curr,
-        { step: padStep(curr.length), title: 'ขั้นตอนใหม่', desc: 'รายละเอียดความคุ้มครองในขั้นตอนนี้' },
+        { step: padStep(curr.length), title: `ขั้นตอนที่ ${curr.length + 1}`, desc: 'รายละเอียดความคุ้มครองในขั้นตอนนี้' },
       ],
     });
   };
 
   const removeStep = (idx) => {
-    const next = (effective.flowSteps || [])
+    const next = (editable.flowSteps || [])
       .filter((_, i) => i !== idx)
       .map((item, i) => ({ ...item, step: padStep(i) }));
     commitPatch({ flowSteps: next });
   };
 
-  const personaTagsText = Array.isArray(effective.personaTags)
-    ? effective.personaTags.join(', ')
-    : '';
+  const handlePersonaTagsChange = (raw) => {
+    setTagsDraft(raw);
+    const parsed = raw
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    commitPatch({ personaTags: parsed });
+  };
 
   return (
     <div className="rounded-2xl border border-primary/20 bg-primary/4 p-4 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
-          onClick={handleToggleExpand}
+          onClick={() => setExpanded((prev) => !prev)}
           className="flex items-center gap-2 text-left cursor-pointer group"
         >
           <div className="w-8 h-8 rounded-xl bg-primary/12 text-primary flex items-center justify-center shrink-0">
@@ -116,7 +148,7 @@ export default function InsuranceInfographicEditor({ formData, onChange }) {
               </span>
               <span
                 className={`badge badge-xs font-bold ${
-                  hasCustom ? 'badge-primary text-white' : 'badge-ghost'
+                  hasCustom ? 'badge-primary text-primary-content' : 'badge-ghost'
                 }`}
               >
                 {hasCustom ? 'กำหนดเองใน DB' : 'ใช้ค่าเริ่มต้นอัตโนมัติ'}
@@ -142,7 +174,7 @@ export default function InsuranceInfographicEditor({ formData, onChange }) {
           )}
           <button
             type="button"
-            onClick={handleToggleExpand}
+            onClick={() => setExpanded((prev) => !prev)}
             className="btn btn-outline btn-xs rounded-lg border-primary/30 text-primary font-bold gap-1"
           >
             <span>{expanded ? 'ซ่อน' : 'แก้ไขอินโฟกราฟิก'}</span>
@@ -165,7 +197,7 @@ export default function InsuranceInfographicEditor({ formData, onChange }) {
               </label>
               <input
                 type="text"
-                value={effective.planBadge || ''}
+                value={editable.planBadge}
                 onChange={(e) => commitPatch({ planBadge: e.target.value })}
                 placeholder="เช่น AIA HEALTH • เหมาเบิ้ลคุ้ม"
                 className="input input-sm input-bordered rounded-xl bg-base-100"
@@ -178,7 +210,7 @@ export default function InsuranceInfographicEditor({ formData, onChange }) {
               </label>
               <input
                 type="text"
-                value={effective.entryAge || ''}
+                value={editable.entryAge}
                 onChange={(e) => commitPatch({ entryAge: e.target.value })}
                 placeholder="เช่น 15 วัน – 75 ปี"
                 className="input input-sm input-bordered rounded-xl bg-base-100"
@@ -191,7 +223,7 @@ export default function InsuranceInfographicEditor({ formData, onChange }) {
               </label>
               <input
                 type="text"
-                value={effective.keyMechanism || ''}
+                value={editable.keyMechanism}
                 onChange={(e) => commitPatch({ keyMechanism: e.target.value })}
                 placeholder="เช่น เบิ้ลวงเงิน 2 เท่า นาน 4 ปี เมื่อพบ 6 โรคร้ายแรง"
                 className="input input-sm input-bordered rounded-xl bg-base-100"
@@ -199,14 +231,14 @@ export default function InsuranceInfographicEditor({ formData, onChange }) {
             </div>
           </div>
 
-          {/* 2. KPI Overview Cards (4 Cards) */}
+          {/* 2. KPI Overview Cards */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 text-xs font-black text-primary">
                 <Sparkles className="w-3.5 h-3.5 text-secondary" />
-                <span>ตัวเลขสำคัญ (Plan Overview KPI Cards • {(effective.kpis || []).length}/6)</span>
+                <span>ตัวเลขสำคัญ (Plan Overview KPI Cards • {(editable.kpis || []).length}/6)</span>
               </div>
-              {(effective.kpis || []).length < 6 && (
+              {(editable.kpis || []).length < 6 && (
                 <button
                   type="button"
                   onClick={addKpi}
@@ -219,7 +251,7 @@ export default function InsuranceInfographicEditor({ formData, onChange }) {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {(effective.kpis || []).map((kpi, idx) => (
+              {(editable.kpis || []).map((kpi, idx) => (
                 <div
                   key={idx}
                   className="p-3 rounded-2xl bg-base-100 border border-base-300/70 space-y-2 relative"
@@ -228,7 +260,7 @@ export default function InsuranceInfographicEditor({ formData, onChange }) {
                     <span className="text-[11px] font-black text-secondary">
                       การ์ด {padStep(idx)}
                     </span>
-                    {(effective.kpis || []).length > 1 && (
+                    {(editable.kpis || []).length > 1 && (
                       <button
                         type="button"
                         onClick={() => removeKpi(idx)}
@@ -265,13 +297,13 @@ export default function InsuranceInfographicEditor({ formData, onChange }) {
             </div>
           </div>
 
-          {/* 3. Flow Steps (How It Protects You) */}
+          {/* 3. Flow Steps */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <div className="text-xs font-black text-primary">
-                ลำดับสิทธิประโยชน์และการดูแลทีละขั้นตอน ({(effective.flowSteps || []).length}/6)
+                ลำดับสิทธิประโยชน์และการดูแลทีละขั้นตอน ({(editable.flowSteps || []).length}/6)
               </div>
-              {(effective.flowSteps || []).length < 6 && (
+              {(editable.flowSteps || []).length < 6 && (
                 <button
                   type="button"
                   onClick={addStep}
@@ -284,16 +316,16 @@ export default function InsuranceInfographicEditor({ formData, onChange }) {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {(effective.flowSteps || []).map((st, idx) => (
+              {(editable.flowSteps || []).map((st, idx) => (
                 <div
                   key={idx}
                   className="p-3 rounded-2xl bg-base-100 border border-base-300/70 space-y-2"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-md bg-primary text-white text-[11px] font-black">
+                    <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-md bg-primary text-primary-content text-[11px] font-black">
                       ขั้นตอน {padStep(idx)}
                     </span>
-                    {(effective.flowSteps || []).length > 1 && (
+                    {(editable.flowSteps || []).length > 1 && (
                       <button
                         type="button"
                         onClick={() => removeStep(idx)}
@@ -330,15 +362,9 @@ export default function InsuranceInfographicEditor({ formData, onChange }) {
             </label>
             <input
               type="text"
-              value={personaTagsText}
-              onChange={(e) =>
-                commitPatch({
-                  personaTags: e.target.value
-                    .split(',')
-                    .map((s) => s.trim())
-                    .filter(Boolean),
-                })
-              }
+              value={tagsInputValue}
+              onChange={(e) => handlePersonaTagsChange(e.target.value)}
+              onBlur={() => setTagsDraft(null)}
               placeholder="เช่น คนวัยทำงาน, เสาหลักครอบครัว, เจ้าของกิจการ"
               className="input input-sm input-bordered w-full rounded-xl bg-base-100"
             />

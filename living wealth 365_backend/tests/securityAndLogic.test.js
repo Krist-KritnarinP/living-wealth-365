@@ -146,6 +146,9 @@ test('validators: isValidMediaUrl rejects protocol-relative & javascript URLs, t
   assert.equal(isValidMediaUrl('https://cdn.example.com/a.webp'), true);
   assert.equal(isValidMediaUrl('/uploads/a.webp'), true);
   assert.equal(isValidMediaUrl('//evil.com/x.png'), false);
+  assert.equal(isValidMediaUrl('/\\evil.com/x.pdf'), false);
+  assert.equal(isValidMediaUrl('https://'), false);
+  assert.equal(isValidMediaUrl('https://ok.com/a.pdf\nX-Injected: 1'), false);
   assert.equal(isValidMediaUrl('javascript:alert(1)'), false);
   assert.equal(toSlug('แผนเกษียณ EP01!'), 'แผนเกษียณ-ep01');
   assert.deepEqual(sanitizeMediaUrlList(['https://ok.com/1.webp', 'javascript:x', '//bad.com/2.png']), [

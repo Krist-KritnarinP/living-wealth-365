@@ -52,7 +52,7 @@ export default function BlogFormModal({
               onClick={() => setModalTab('form')}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                 modalTab === 'form'
-                  ? 'bg-primary text-white shadow-xs'
+                  ? 'bg-primary text-primary-content shadow-xs'
                   : 'text-base-content/70 hover:text-primary'
               }`}
             >
@@ -288,13 +288,13 @@ export default function BlogFormModal({
                 label="รูปภาพหน้าปกบทความ (Cover Image)"
                 accept="image"
                 value={formData.imageUrl}
-                onChange={(url) => setFormData({ ...formData, imageUrl: url })}
+                onChange={(url) => setFormData((prev) => ({ ...prev, imageUrl: url }))}
                 helpText="คลิกปุ่ม + เพื่ออัปโหลดรูปภาพปกจากคอมพิวเตอร์ หรือใส่ URL รูปภาพ"
               />
 
               <CoverFramePicker
                 value={formData.imageUrl}
-                onChange={(framedUrl) => setFormData({ ...formData, imageUrl: framedUrl })}
+                onChange={(framedUrl) => setFormData((prev) => ({ ...prev, imageUrl: framedUrl }))}
                 label="🖼️ ปรับแต่งเฟรมหน้าปกบทความ (ตั้งจุดโฟกัส / ระยะซูม 16:9)"
               />
 
@@ -302,7 +302,7 @@ export default function BlogFormModal({
                 label="เอกสารแนบประกอบบทความ (PDF — ไม่บังคับ)"
                 accept="pdf"
                 value={formData.pdfUrl || ''}
-                onChange={(url) => setFormData({ ...formData, pdfUrl: url })}
+                onChange={(url) => setFormData((prev) => ({ ...prev, pdfUrl: url }))}
                 helpText="อัปโหลดไฟล์ PDF (เช่น คู่มือ เอกสารสรุป หรือไฟล์ประกอบบทความ) หรือวาง URL ไฟล์ PDF เพื่อให้ผู้อ่านเปิดอ่านและดาวน์โหลดได้"
               />
 

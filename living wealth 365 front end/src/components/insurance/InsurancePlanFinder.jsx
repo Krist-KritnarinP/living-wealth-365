@@ -78,7 +78,7 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote, onOpen
     profile.coverageTier !== DEFAULT_PROFILE.coverageTier ||
     profile.onlyInBudget !== DEFAULT_PROFILE.onlyInBudget ||
     profile.goals.length !== DEFAULT_PROFILE.goals.length ||
-    profile.goals.some((g, idx) => g !== DEFAULT_PROFILE.goals[idx]);
+    !profile.goals.every((g) => DEFAULT_PROFILE.goals.includes(g));
 
   const { recommendedPlans, allGoalMatchesCount, emptyReason, summary } = useMemo(
     () => evaluateAndFilterPlans(plans, profile),
@@ -147,7 +147,7 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote, onOpen
         <div className="flex items-start gap-2.5 min-w-0">
           <Info className="w-4 h-4 sm:w-5 sm:h-5 text-amber-600 [[data-theme=zen-dark]_&]:text-amber-400 shrink-0 mt-0.5" />
           <p>
-            <strong className="text-primary">หมายเหตุสำคัญ:</strong> ตัวเลขค่าเบี้ยของแผนที่มีตารางมาตรฐานดึงอ้างอิงจากโบรชัวร์ AIA ตามเพศและช่วงอายุ โดยแผนประเภทสัญญาเพิ่มเติมจะแสดงเฉพาะค่าเบี้ยสัญญาเพิ่มเติม (ยังไม่รวมเบี้ยประกันภัยสัญญาหลัก) ส่วนกลุ่ม Unit Linked / Prestige / บำนาญ / สัญญาแนบท้ายจะประเมินเบี้ยจริงเฉพาะบุคคลโดยทีมงาน Living Wealth 365
+            <strong className="text-primary">หมายเหตุสำคัญ:</strong> ตัวเลขค่าเบี้ยของแผนที่มีตารางมาตรฐานดึงอ้างอิงจากโบรชัวร์ AIA ตามเพศและช่วงอายุ โดยแผนประเภทสัญญาเพิ่มเติมจะแสดงเฉพาะค่าเบี้ยสัญญาเพิ่มเติม (ยังไม่รวมเบี้ยประกันภัยสัญญาหลัก) ส่วนกลุ่ม Unit Linked / Prestige / สัญญาแนบท้ายจะประเมินเบี้ยจริงเฉพาะบุคคลโดยทีมงาน Living Wealth 365
             เบี้ยประกันภัยจริงขึ้นอยู่กับอายุจริงรายปี ทุนประกันที่เลือก ประวัติสุขภาพ และขั้นอาชีพ
           </p>
         </div>
@@ -182,7 +182,7 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote, onOpen
                       onClick={() => setProfile((p) => ({ ...p, gender: g.id }))}
                       className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                         active
-                          ? 'bg-primary text-white shadow-xs'
+                          ? 'bg-primary text-primary-content shadow-xs'
                           : 'text-base-content/75 hover:bg-base-100'
                       }`}
                     >
@@ -203,14 +203,14 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote, onOpen
                     onClick={() => setProfile((p) => ({ ...p, ageBand: age.id }))}
                     className={`p-2.5 rounded-2xl border text-center transition-all cursor-pointer min-w-0 ${
                       active
-                        ? 'bg-primary text-white border-primary shadow-sm'
+                        ? 'bg-primary text-primary-content border-primary shadow-sm'
                         : 'bg-base-100/80 text-base-content border-base-300/70 hover:border-primary/40 hover:bg-base-100'
                     }`}
                   >
                     <div className="text-sm font-extrabold leading-tight">{age.label}</div>
                     <div
                       className={`text-[11px] mt-0.5 leading-tight ${
-                        active ? 'text-white/85' : 'text-base-content/65'
+                        active ? 'text-primary-content/80' : 'text-base-content/65'
                       }`}
                     >
                       {age.sub}
@@ -274,7 +274,7 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote, onOpen
                       onClick={() => setProfile((p) => ({ ...p, budgetCap: cap.id }))}
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                         active
-                          ? 'bg-primary text-white border-primary shadow-xs'
+                          ? 'bg-primary text-primary-content border-primary shadow-xs'
                           : 'bg-base-100 text-base-content/80 border-base-300/70 hover:border-primary/40'
                       }`}
                     >
@@ -328,7 +328,7 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote, onOpen
                   >
                     <div
                       className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${
-                        active ? 'bg-primary text-white' : 'bg-base-200 text-primary'
+                        active ? 'bg-primary text-primary-content' : 'bg-base-200 text-primary'
                       }`}
                     >
                       <Icon className="w-4 h-4" />
@@ -365,7 +365,7 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote, onOpen
                     onClick={() => setProfile((p) => ({ ...p, coverageTier: tier.id }))}
                     className={`p-3 rounded-2xl border text-left transition-all cursor-pointer min-w-0 ${
                       active
-                        ? 'bg-primary text-white border-primary shadow-sm'
+                        ? 'bg-primary text-primary-content border-primary shadow-sm'
                         : 'bg-base-100/80 text-base-content border-base-300/70 hover:border-primary/40'
                     }`}
                   >
@@ -374,7 +374,7 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote, onOpen
                     </div>
                     <div
                       className={`text-[11px] mt-1 leading-snug ${
-                        active ? 'text-white/85' : 'text-base-content/65'
+                        active ? 'text-primary-content/80' : 'text-base-content/65'
                       }`}
                     >
                       {tier.desc}
@@ -412,9 +412,13 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote, onOpen
                 </div>
                 <div className="text-base sm:text-lg font-black text-primary mt-1">
                   {summary.topMonthlyMin
-                    ? `฿${fmt(summary.topMonthlyMin)} – ฿${fmt(summary.topMonthlyMax)}`
+                    ? summary.topMonthlyMin === summary.topMonthlyMax
+                      ? `฿${fmt(summary.topMonthlyMin)}`
+                      : `฿${fmt(summary.topMonthlyMin)} – ฿${fmt(summary.topMonthlyMax)}`
                     : recommendedPlans.length > 0
                     ? 'ประเมินเฉพาะบุคคล'
+                    : emptyReason === 'NO_AGE_MATCH'
+                    ? 'ไม่รองรับช่วงอายุนี้'
                     : 'ไม่มีแผนในเพดานงบนี้'}{' '}
                   {summary.topMonthlyMin && (
                     <span className="text-xs font-semibold text-base-content/60 whitespace-nowrap">/เดือน</span>
@@ -433,6 +437,8 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote, onOpen
                 <div className="text-base sm:text-lg font-black text-success mt-1">
                   {summary.maxTaxPotential > 0
                     ? `฿${fmt(summary.maxTaxPotential)}`
+                    : recommendedPlans.length === 0
+                    ? '—'
                     : 'คุ้มครองอุบัติเหตุ'}{' '}
                   {summary.maxTaxPotential > 0 && (
                     <span className="text-xs font-semibold text-base-content/60 whitespace-nowrap">/ปี</span>
@@ -557,13 +563,13 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote, onOpen
           {/* Combined Portfolio Consultation CTA */}
           <div className="rounded-3xl bg-primary text-primary-content p-5 sm:p-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1 min-w-0">
-              <div className="text-xs font-bold uppercase tracking-wider text-amber-300">
+              <div className="text-xs font-bold uppercase tracking-wider text-amber-300 [[data-theme=zen-dark]_&]:text-primary-content/90">
                 1-ON-1 TAILORED QUOTATION BY ทีมงาน Living Wealth 365
               </div>
               <h3 className="text-lg sm:text-xl font-black leading-snug">
                 อยากได้ตารางเบี้ยจริง AIA แบบรวมหลายแผนในงบเดียว?
               </h3>
-              <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
+              <p className="text-xs sm:text-sm text-primary-content/85 leading-relaxed">
                 ส่งสรุปความต้องการนี้ให้ ทีมงาน Living Wealth 365 ช่วยคำนวณเบี้ยประกันรายปีและเปรียบเทียบแผนที่เหมาะสมที่สุด
               </p>
             </div>

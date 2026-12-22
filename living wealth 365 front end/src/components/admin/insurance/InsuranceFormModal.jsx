@@ -308,6 +308,7 @@ export default function InsuranceFormModal({
 
                 {/* Admin-Editable Infographic (4 KPI Cards & 4 Flow Steps -> DB infographicJson) */}
                 <InsuranceInfographicEditor
+                  key={editingPlan?.id || 'new'}
                   formData={formData}
                   onChange={(nextInfographic) =>
                     setFormData((prev) => ({ ...prev, infographicJson: nextInfographic }))
@@ -377,7 +378,7 @@ export default function InsuranceFormModal({
                 <button
                   type="submit"
                   disabled={Boolean(savingMode)}
-                  className="btn btn-sm btn-primary rounded-xl font-bold text-white shadow-md"
+                  className="btn btn-sm btn-primary rounded-xl font-bold shadow-md"
                 >
                   {savingMode === 'publish'
                     ? 'กำลังบันทึก...'

@@ -53,11 +53,11 @@ export default function PlanFinderResultCard({
             <span
               className={`badge text-xs font-bold px-2.5 py-1 ${
                 budgetFit === 'IN_BUDGET'
-                  ? 'badge-success text-white'
+                  ? 'badge-success'
                   : budgetFit === 'STRETCH'
                   ? 'badge-warning text-warning-content'
                   : budgetFit === 'BESPOKE'
-                  ? 'badge-info text-white'
+                  ? 'badge-info'
                   : 'badge-outline text-base-content/75'
               }`}
             >
@@ -101,6 +101,11 @@ export default function PlanFinderResultCard({
                 <p className="text-xs text-base-content/75 leading-relaxed">
                   {estimate.bespokeSubtext}
                 </p>
+                {estimate.isRider && (
+                  <p className="text-[11px] font-bold text-amber-700 [[data-theme=zen-dark]_&]:text-amber-300 pt-0.5">
+                    * สัญญาเพิ่มเติม (ต้องซื้อแนบท้ายสัญญาหลัก)
+                  </p>
+                )}
                 {estimate.ageNote && (
                   <p className="text-[11px] font-semibold text-base-content/60 pt-0.5">
                     {estimate.ageNote}

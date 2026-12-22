@@ -203,7 +203,7 @@ export default function BlogLivePreview({ post = {} }) {
         </div>
 
         {/* Attached PDF Preview */}
-        {post.pdfUrl && (
+        {String(post.pdfUrl || '').trim() && (
           <div className="p-5 rounded-2xl bg-primary/5 border border-primary/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-10 h-10 rounded-xl bg-error/15 text-error flex items-center justify-center shrink-0">
@@ -211,11 +211,11 @@ export default function BlogLivePreview({ post = {} }) {
               </div>
               <div className="min-w-0">
                 <div className="text-sm font-black text-primary">เอกสารแนบประกอบบทความ (PDF)</div>
-                <p className="text-xs text-base-content/65 truncate">{post.pdfUrl}</p>
+                <p className="text-xs text-base-content/65 truncate">{String(post.pdfUrl).trim()}</p>
               </div>
             </div>
             <a
-              href={resolveAssetUrl(post.pdfUrl)}
+              href={resolveAssetUrl(String(post.pdfUrl).trim())}
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-primary btn-sm rounded-xl font-bold gap-1.5 shrink-0"

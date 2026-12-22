@@ -41,7 +41,8 @@ export default function BlogDetailPage() {
 
   const cachedPost = posts.find((p) => p.slug === slug) || null;
   const [fetchedDetail, setFetchedDetail] = useState({ slug: null, data: null });
-  const [showInlinePdf, setShowInlinePdf] = useState(false);
+  const [inlinePdfSlug, setInlinePdfSlug] = useState(null);
+  const showInlinePdf = inlinePdfSlug === slug;
 
   const hasCachedContent = Boolean(cachedPost?.content);
   const activeFullPost = fetchedDetail.slug === slug ? fetchedDetail.data : null;
@@ -84,6 +85,19 @@ export default function BlogDetailPage() {
   const seriesNav = getSeriesNavigation(posts, post);
   const blocks = parseArticleBlocks(post.content || '');
   const hasClosingTagline = (post.content || '').includes(SERIES_TAGLINE);
+  const rawPdfUrl = String(post.pdfUrl || '').trim();
+  const resolvedPdfUrl = rawPdfUrl ? resolveAssetUrl(rawPdfUrl) : '';
+  const isSafeInlinePdf = Boolean(
+    resolvedPdfUrl &&
+      (/^\/(?![/\\])/.test(resolvedPdfUrl) ||
+        /^https:\/\/[a-z0-9-]+\.r2\.dev\//i.test(resolvedPdfUrl)) &&
+      /\.pdf(\?|#|$)/i.test(resolvedPdfUrl)
+  );
+  const inlinePdfSrc = isSafeInlinePdf
+    ? resolvedPdfUrl.includes('#')
+      ? resolvedPdfUrl
+      : `${resolvedPdfUrl}#view=FitH`
+    : '';
   const pageTitle = post.seoTitle ? `${post.seoTitle} | Living Wealth 365` : `${post.title} | Living Wealth 365`;
   const metaDesc =
     post.metaDescription ||
@@ -179,7 +193,7 @@ export default function BlogDetailPage() {
                     })
                   : 'ล่าสุด')}
             </span>
-            {post.pdfUrl && (
+            {resolvedPdfUrl && (
               <>
                 <span>•</span>
                 <a
@@ -305,7 +319,7 @@ export default function BlogDetailPage() {
         </div>
 
         {/* Attached PDF Document (Inline Viewer + Download) */}
-        {post.pdfUrl && (
+        {resolvedPdfUrl && (
           <section
             id="article-pdf-attachment"
             className="zen-surface rounded-3xl p-5 sm:p-7 border border-primary/20 shadow-xs space-y-4 scroll-mt-24"
@@ -326,25 +340,27 @@ export default function BlogDetailPage() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setShowInlinePdf((prev) => !prev)}
-                  className="btn btn-outline btn-sm rounded-xl border-base-300 font-bold gap-1.5"
-                >
-                  {showInlinePdf ? (
-                    <>
-                      <EyeOff className="w-4 h-4" />
-                      <span>ซ่อนตัวอย่าง PDF</span>
-                    </>
-                  ) : (
-                    <>
-                      <Eye className="w-4 h-4" />
-                      <span>เปิดอ่านในหน้านี้</span>
-                    </>
-                  )}
-                </button>
+                {isSafeInlinePdf && (
+                  <button
+                    type="button"
+                    onClick={() => setInlinePdfSlug((prev) => (prev === slug ? null : slug))}
+                    className="btn btn-outline btn-sm rounded-xl border-base-300 font-bold gap-1.5"
+                  >
+                    {showInlinePdf ? (
+                      <>
+                        <EyeOff className="w-4 h-4" />
+                        <span>ซ่อนตัวอย่าง PDF</span>
+                      </>
+                    ) : (
+                      <>
+                        <Eye className="w-4 h-4" />
+                        <span>เปิดอ่านในหน้านี้</span>
+                      </>
+                    )}
+                  </button>
+                )}
                 <a
-                  href={resolveAssetUrl(post.pdfUrl)}
+                  href={resolvedPdfUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn btn-primary btn-sm rounded-xl font-bold gap-1.5 shadow-xs"
@@ -355,13 +371,19 @@ export default function BlogDetailPage() {
               </div>
             </div>
 
-            {showInlinePdf && (
-              <div className="rounded-2xl overflow-hidden border border-base-300/70 bg-base-200/40">
-                <iframe
-                  src={`${resolveAssetUrl(post.pdfUrl)}#view=FitH`}
-                  title={`เอกสาร PDF ประกอบบทความ ${post.title}`}
-                  className="w-full h-140 sm:h-175 bg-white"
-                />
+            {isSafeInlinePdf && showInlinePdf && (
+              <div className="space-y-2">
+                <div className="rounded-2xl overflow-hidden border border-base-300/70 bg-base-200/40">
+                  <iframe
+                    src={inlinePdfSrc}
+                    title={`เอกสาร PDF ประกอบบทความ ${post.title}`}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-[65vh] min-h-[380px] max-h-[720px] bg-white"
+                  />
+                </div>
+                <p className="sm:hidden text-[11px] text-base-content/60 text-center">
+                  หากบนมือถือเลื่อนดูหลายหน้าไม่สะดวก แตะปุ่ม &ldquo;ดาวน์โหลด PDF&rdquo; ด้านบนเพื่อเปิดเต็มจอครับ
+                </p>
               </div>
             )}
           </section>

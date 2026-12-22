@@ -1,9 +1,10 @@
 import { Router } from 'express';
+import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { authenticateUser, requireAdmin, optionalUser } from '../middleware/auth.js';
 
-import { deleteR2Urls } from '../lib/r2.js';
+import { deleteR2Urls, extractR2Key } from '../lib/r2.js';
 import { isValidMediaUrl } from '../lib/validators.js';
 
 export const insurancePlansRouter = Router();
@@ -20,6 +21,13 @@ const infographicStepSchema = z.object({
   desc: z.string().trim().max(400).optional().default(''),
 });
 
+const strictScoreSchema = z.preprocess((v) => {
+  if (v === undefined) return undefined;
+  if (typeof v === 'number') return v;
+  if (typeof v === 'string' && v.trim() !== '') return Number(v);
+  return Number.NaN;
+}, z.number().finite().min(0).max(100).optional());
+
 const infographicJsonSchema = z
   .object({
     planBadge: z.string().trim().max(120).optional(),
@@ -31,10 +39,10 @@ const infographicJsonSchema = z
     flowSteps: z.array(infographicStepSchema).max(6).optional(),
     scores: z
       .object({
-        medicalShield: z.coerce.number().min(0).max(100).optional(),
-        criticalIllness: z.coerce.number().min(0).max(100).optional(),
-        legacyProtection: z.coerce.number().min(0).max(100).optional(),
-        wealthTaxReturn: z.coerce.number().min(0).max(100).optional(),
+        medicalShield: strictScoreSchema,
+        criticalIllness: strictScoreSchema,
+        legacyProtection: strictScoreSchema,
+        wealthTaxReturn: strictScoreSchema,
       })
       .optional(),
     personaTags: z.array(z.string().trim().max(100)).max(12).optional(),
@@ -74,8 +82,8 @@ insurancePlansRouter.get('/', optionalUser, async (req, res) => {
 
     const whereClause = {
       ...(isAdmin ? {} : { isActive: true }),
-      ...(type ? { type: type.toUpperCase() } : {}),
-      ...(category ? { category: category.toUpperCase() } : {}),
+      ...(type ? { type: String(Array.isArray(type) ? type[0] : type).toUpperCase() } : {}),
+      ...(category ? { category: String(Array.isArray(category) ? category[0] : category).toUpperCase() } : {}),
     };
 
     const plans = await prisma.insurancePlan.findMany({
@@ -166,9 +174,9 @@ insurancePlansRouter.post('/', authenticateUser, requireAdmin, async (req, res) 
         features: formattedFeatures,
         recommendedFor: data.recommendedFor ?? null,
         description: data.description,
-        imageUrl: data.imageUrl ?? null,
-        brochureUrl: data.brochureUrl ?? null,
-        infographicJson: data.infographicJson ?? null,
+        imageUrl: data.imageUrl || null,
+        brochureUrl: data.brochureUrl || null,
+        infographicJson: data.infographicJson ?? Prisma.DbNull,
         isActive: data.isActive,
         sortOrder: data.sortOrder,
       },
@@ -214,6 +222,14 @@ insurancePlansRouter.patch('/:id', authenticateUser, requireAdmin, async (req, r
           : JSON.stringify(data.features)
         : undefined;
 
+    const existingMedia = await prisma.insurancePlan.findUnique({
+      where: { id },
+      select: { imageUrl: true, brochureUrl: true },
+    });
+    if (!existingMedia) {
+      return res.status(404).json({ error: 'ไม่พบแผนประกันที่ต้องการแก้ไข' });
+    }
+
     const updatedPlan = await prisma.insurancePlan.update({
       where: { id },
       data: {
@@ -228,16 +244,41 @@ insurancePlansRouter.patch('/:id', authenticateUser, requireAdmin, async (req, r
         ...(formattedFeatures !== undefined ? { features: formattedFeatures } : {}),
         ...(data.recommendedFor !== undefined ? { recommendedFor: data.recommendedFor } : {}),
         ...(data.description !== undefined ? { description: data.description } : {}),
-        ...(data.imageUrl !== undefined ? { imageUrl: data.imageUrl } : {}),
-        ...(data.brochureUrl !== undefined ? { brochureUrl: data.brochureUrl } : {}),
-        ...(data.infographicJson !== undefined ? { infographicJson: data.infographicJson } : {}),
+        ...(data.imageUrl !== undefined ? { imageUrl: data.imageUrl || null } : {}),
+        ...(data.brochureUrl !== undefined ? { brochureUrl: data.brochureUrl || null } : {}),
+        ...(data.infographicJson !== undefined
+          ? { infographicJson: data.infographicJson === null ? Prisma.DbNull : data.infographicJson }
+          : {}),
         ...(data.isActive !== undefined ? { isActive: data.isActive } : {}),
         ...(data.sortOrder !== undefined ? { sortOrder: data.sortOrder } : {}),
       },
     });
 
+    // Clean up replaced/cleared R2 objects (compare keys so #lwframe-only edits never delete)
+    const staleUrls = [];
+    if (
+      data.imageUrl !== undefined &&
+      existingMedia.imageUrl &&
+      extractR2Key(existingMedia.imageUrl) !== extractR2Key(updatedPlan.imageUrl)
+    ) {
+      staleUrls.push(existingMedia.imageUrl);
+    }
+    if (
+      data.brochureUrl !== undefined &&
+      existingMedia.brochureUrl &&
+      extractR2Key(existingMedia.brochureUrl) !== extractR2Key(updatedPlan.brochureUrl)
+    ) {
+      staleUrls.push(existingMedia.brochureUrl);
+    }
+    if (staleUrls.length > 0) {
+      await deleteR2Urls(staleUrls);
+    }
+
     res.json({ message: 'อัปเดตแผนประกันสำเร็จ', plan: updatedPlan });
   } catch (error) {
+    if (error?.code === 'P2025') {
+      return res.status(404).json({ error: 'ไม่พบแผนประกันที่ต้องการแก้ไข' });
+    }
     console.error('[Update Insurance Plan Error]:', error);
     res.status(500).json({ error: 'ไม่สามารถอัปเดตแผนประกันได้' });
   }
@@ -254,6 +295,9 @@ insurancePlansRouter.delete('/:id', authenticateUser, requireAdmin, async (req, 
     await deleteR2Urls([deleted.imageUrl, deleted.brochureUrl]);
     res.json({ message: 'ลบแผนประกันเรียบร้อยแล้ว' });
   } catch (error) {
+    if (error?.code === 'P2025') {
+      return res.status(404).json({ error: 'ไม่พบแผนประกันที่ต้องการลบ' });
+    }
     console.error('[Delete Insurance Plan Error]:', error);
     res.status(500).json({ error: 'ไม่สามารถลบแผนประกันได้' });
   }
