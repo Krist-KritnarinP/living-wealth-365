@@ -134,6 +134,7 @@ test('estimatePlanPremium matches exact AIA brochure rate tables across gender, 
   const hsMale = estimatePlanPremium(SAMPLE_PLANS[0], { gender: 'MALE', ageBand: '30_39', coverageTier: 'BALANCED' });
   const hsFemale = estimatePlanPremium(SAMPLE_PLANS[0], { gender: 'FEMALE', ageBand: '30_39', coverageTier: 'BALANCED' });
   assert.equal(hsMale.pricingMode, 'TABLE');
+  assert.equal(hsMale.isRider, true);
   assert.equal(hsMale.yearlyMin, 10000);
   assert.equal(hsMale.yearlyMax, 10400);
   assert.equal(hsFemale.yearlyMin, 11200);
@@ -156,6 +157,7 @@ test('estimatePlanPremium matches exact AIA brochure rate tables across gender, 
   const endMale = estimatePlanPremium(SAMPLE_PLANS[5], { gender: 'MALE', ageBand: '30_39', coverageTier: 'BALANCED' });
   const endFemale = estimatePlanPremium(SAMPLE_PLANS[5], { gender: 'FEMALE', ageBand: '30_39', coverageTier: 'BALANCED' });
   assert.equal(endMale.yearlyMin, 24300);
+  assert.equal(endMale.isRider, false);
   assert.equal(endMale.yearlyMax, 24600);
   assert.equal(endMale.yearlyMin, endFemale.yearlyMin);
 
@@ -258,6 +260,7 @@ test('buildProfileLeadNotes formats both TABLE and BESPOKE handoff notes cleanly
   assert.ok(tableNotes.includes('40–49 ปี'));
   assert.ok(tableNotes.includes('AIA Health Starter'));
   assert.ok(tableNotes.includes('แบบ Balanced แผน 2500'));
+  assert.ok(tableNotes.includes('ยังไม่รวมสัญญาหลัก'));
 
   const bespokeNotes = buildProfileLeadNotes(profile, {
     plan: SAMPLE_PLANS[6],

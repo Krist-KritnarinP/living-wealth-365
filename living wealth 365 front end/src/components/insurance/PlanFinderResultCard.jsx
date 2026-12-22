@@ -139,6 +139,12 @@ export default function PlanFinderResultCard({
                 </div>
               </div>
 
+              {estimate.isRider && (
+                <div className="text-[11px] font-bold text-amber-700 [[data-theme=zen-dark]_&]:text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-lg px-2.5 py-1.5 leading-snug">
+                  * ราคาเบี้ยประเมินเฉพาะสัญญาเพิ่มเติม ยังไม่รวมเบี้ยประกันภัยสัญญาหลัก
+                </div>
+              )}
+
               {estimate.refLabel && (
                 <div className="text-[11px] text-base-content/65 pt-1 border-t border-base-300/40 flex flex-wrap items-center justify-between gap-1">
                   <span>อ้างอิง: {estimate.refLabel}</span>

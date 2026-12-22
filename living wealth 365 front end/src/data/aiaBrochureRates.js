@@ -64,6 +64,7 @@ export const AIA_PLAN_RATE_SPECS = {
 
   'aia-health-starter': {
     pricingMode: 'TABLE',
+    isRider: true,
     planKind: 'สัญญาเพิ่มเติมสุขภาพ',
     planTier: 'ESSENTIAL',
     taxCap: 25000,
@@ -165,6 +166,7 @@ export const AIA_PLAN_RATE_SPECS = {
 
   'aia-health-happy-kids': {
     pricingMode: 'TABLE',
+    isRider: true,
     planKind: 'สัญญาเพิ่มเติมสุขภาพ (เฉพาะเด็ก)',
     planTier: 'BALANCED',
     taxCap: 0,
@@ -190,6 +192,7 @@ export const AIA_PLAN_RATE_SPECS = {
 
   'aia-health-ci-hero': {
     pricingMode: 'TABLE',
+    isRider: true,
     planKind: 'สัญญาเพิ่มเติมสุขภาพโรคร้ายแรง',
     planTier: 'BALANCED',
     taxCap: 25000,
@@ -287,6 +290,7 @@ export const AIA_PLAN_RATE_SPECS = {
 
   'aia-ci-plus': {
     pricingMode: 'TABLE',
+    isRider: true,
     planKind: 'สัญญาเพิ่มเติมโรคร้ายแรง',
     planTier: 'ESSENTIAL',
     taxCap: 25000,
@@ -318,6 +322,7 @@ export const AIA_PLAN_RATE_SPECS = {
 
   'aia-multi-pay-ci-plus': {
     pricingMode: 'TABLE',
+    isRider: true,
     planKind: 'สัญญาเพิ่มเติมโรคร้ายแรง (เคลมหลายครั้ง)',
     planTier: 'BALANCED',
     taxCap: 25000,
@@ -738,6 +743,7 @@ export const AIA_PLAN_RATE_SPECS = {
   },
   'aia-hb-extra': {
     pricingMode: 'BESPOKE',
+    isRider: true,
     planKind: 'สัญญาเพิ่มเติมชดเชยรายได้รายวัน',
     planTier: 'ESSENTIAL',
     taxCap: 25000,
@@ -749,6 +755,7 @@ export const AIA_PLAN_RATE_SPECS = {
   },
   'aia-ci-topup': {
     pricingMode: 'BESPOKE',
+    isRider: true,
     planKind: 'บันทึกสลักหลัง (แนบท้าย AIA CI Plus เท่านั้น)',
     planTier: 'ESSENTIAL',
     taxCap: 25000,

@@ -264,6 +264,7 @@ export function estimatePlanPremium(plan, profile = {}) {
       const monthlyMax = Math.round(yearlyMax / 12);
       return {
         pricingMode: 'TABLE',
+        isRider: Boolean(spec.isRider),
         category,
         baseMonthly: monthlyMin,
         monthlyMin,
@@ -284,6 +285,7 @@ export function estimatePlanPremium(plan, profile = {}) {
   if (spec?.pricingMode === 'BESPOKE') {
     return {
       pricingMode: 'BESPOKE',
+      isRider: Boolean(spec.isRider),
       category,
       baseMonthly: null,
       monthlyMin: null,
@@ -318,6 +320,7 @@ export function estimatePlanPremium(plan, profile = {}) {
 
   return {
     pricingMode: 'TABLE',
+    isRider: false,
     category,
     baseMonthly,
     monthlyMin,
@@ -484,8 +487,9 @@ export function buildProfileLeadNotes(profile, planItem = null) {
   if (planItem?.plan) {
     if (planItem.estimate?.pricingMode === 'TABLE' && planItem.estimate.yearlyMin) {
       const ref = planItem.estimate.refLabel ? ` • ${planItem.estimate.refLabel}` : '';
+      const riderTag = planItem.estimate.isRider ? ' • ยังไม่รวมสัญญาหลัก' : '';
       lines.push(
-        `• แผนที่สนใจ: ${planItem.plan.name} (อ้างอิงโบรชัวร์ ฿${planItem.estimate.monthlyMin.toLocaleString()}–฿${planItem.estimate.monthlyMax.toLocaleString()}/เดือน${ref})`
+        `• แผนที่สนใจ: ${planItem.plan.name} (อ้างอิงโบรชัวร์ ฿${planItem.estimate.monthlyMin.toLocaleString()}–฿${planItem.estimate.monthlyMax.toLocaleString()}/เดือน${ref}${riderTag})`
       );
     } else {
       lines.push(

@@ -134,7 +134,7 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote, onOpen
         <div className="flex items-start gap-2.5 min-w-0">
           <Info className="w-4 h-4 sm:w-5 sm:h-5 text-amber-600 [[data-theme=zen-dark]_&]:text-amber-400 shrink-0 mt-0.5" />
           <p>
-            <strong className="text-primary">หมายเหตุสำคัญ:</strong> ตัวเลขค่าเบี้ยของแผนที่มีตารางมาตรฐานดึงอ้างอิงจากโบรชัวร์ AIA ตามเพศและช่วงอายุ ส่วนกลุ่ม Unit Linked / Prestige / สัญญาแนบท้ายจะประเมินเบี้ยจริงเฉพาะบุคคลโดยทีมงาน Living Wealth 365
+            <strong className="text-primary">หมายเหตุสำคัญ:</strong> ตัวเลขค่าเบี้ยของแผนที่มีตารางมาตรฐานดึงอ้างอิงจากโบรชัวร์ AIA ตามเพศและช่วงอายุ โดยแผนประเภทสัญญาเพิ่มเติมจะแสดงเฉพาะค่าเบี้ยสัญญาเพิ่มเติม (ยังไม่รวมเบี้ยประกันภัยสัญญาหลัก) ส่วนกลุ่ม Unit Linked / Prestige / บำนาญ / สัญญาแนบท้ายจะประเมินเบี้ยจริงเฉพาะบุคคลโดยทีมงาน Living Wealth 365
             เบี้ยประกันภัยจริงขึ้นอยู่กับอายุจริงรายปี ทุนประกันที่เลือก ประวัติสุขภาพ และขั้นอาชีพ
           </p>
         </div>
