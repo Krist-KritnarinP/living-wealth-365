@@ -79,9 +79,12 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote, onOpen
 
   const handleQuotePlan = (item) => {
     if (!onRequestQuote) return;
+    const isBespoke = item.estimate.pricingMode === 'BESPOKE' || item.estimate.monthlyMin === null;
     onRequestQuote({
       plan: item.plan,
-      interest: `${item.plan.name} (ประมาณ ฿${fmt(item.estimate.monthlyMin)}–฿${fmt(item.estimate.monthlyMax)}/เดือน)`,
+      interest: isBespoke
+        ? `${item.plan.name} (ติดต่อทีมงานประเมินเบี้ยเฉพาะบุคคล)`
+        : `${item.plan.name} (อ้างอิง ฿${fmt(item.estimate.monthlyMin)}–฿${fmt(item.estimate.monthlyMax)}/เดือน)`,
       notes: buildProfileLeadNotes(profile, item),
     });
   };
@@ -131,8 +134,8 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote, onOpen
         <div className="flex items-start gap-2.5 min-w-0">
           <Info className="w-4 h-4 sm:w-5 sm:h-5 text-amber-600 [[data-theme=zen-dark]_&]:text-amber-400 shrink-0 mt-0.5" />
           <p>
-            <strong className="text-primary">หมายเหตุสำคัญ:</strong> ตัวเลขค่าเบี้ยที่แสดงเป็นการประมาณการเบื้องต้นตามช่วงอายุ เพศ และระดับความคุ้มครองเพื่อช่วยวางแผนงบประมาณเท่านั้น
-            เบี้ยประกันภัยจริงของ AIA ขึ้นอยู่กับอายุจริงรายปี ทุนประกันที่เลือก ประวัติสุขภาพ และขั้นอาชีพ (โดยเฉพาะประกันอุบัติเหตุ AIA PA)
+            <strong className="text-primary">หมายเหตุสำคัญ:</strong> ตัวเลขค่าเบี้ยของแผนที่มีตารางมาตรฐานดึงอ้างอิงจากโบรชัวร์ AIA ตามเพศและช่วงอายุ ส่วนกลุ่ม Unit Linked / Prestige / สัญญาแนบท้ายจะประเมินเบี้ยจริงเฉพาะบุคคลโดยทีมงาน Living Wealth 365
+            เบี้ยประกันภัยจริงขึ้นอยู่กับอายุจริงรายปี ทุนประกันที่เลือก ประวัติสุขภาพ และขั้นอาชีพ
           </p>
         </div>
         {onOpenDisclaimer && (

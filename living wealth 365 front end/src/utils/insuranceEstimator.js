@@ -1,20 +1,16 @@
 // ==========================================
-// 🎯 Living Wealth 365 — AIA Plan Finder & Preliminary Premium Estimator
-// Pure JavaScript logic for tap-only profile filtering & age/tier premium ranges.
+// 🎯 Living Wealth 365 — AIA Plan Finder & Verified Brochure Premium Estimator
+// Pure JavaScript logic powered by official AIA Thailand brochure rate tables
+// (12 table-backed plans + 8 bespoke advisor-quoted plans).
 // ==========================================
+import { BROCHURE_AGE_BANDS, AIA_PLAN_RATE_SPECS } from '../data/aiaBrochureRates.js';
 
 export const GENDER_OPTIONS = [
   { id: 'FEMALE', label: 'หญิง', shortLabel: 'หญิง' },
   { id: 'MALE', label: 'ชาย', shortLabel: 'ชาย' },
 ];
 
-export const AGE_BANDS = [
-  { id: '20_29', label: '20–29 ปี', sub: 'เริ่มทำงาน' },
-  { id: '30_39', label: '30–39 ปี', sub: 'สร้างครอบครัว' },
-  { id: '40_49', label: '40–49 ปี', sub: 'มั่นคง & ภาษี' },
-  { id: '50_59', label: '50–59 ปี', sub: 'เตรียมเกษียณ' },
-  { id: '60_PLUS', label: '60+ ปี', sub: 'วัยเกษียณ' },
-];
+export const AGE_BANDS = BROCHURE_AGE_BANDS;
 
 export const INCOME_BANDS = [
   {
@@ -84,12 +80,6 @@ export const FOCUS_GOALS = [
     taxNote: 'สมัครง่าย เบี้ยคงที่คุ้มค่า',
   },
   {
-    id: 'RETIREMENT',
-    label: 'เกษียณ & ลดหย่อนภาษี',
-    desc: 'บำนาญการันตีทุกปี + ลดภาษีสูงสุด',
-    taxNote: 'ลดหย่อนบำนาญสูงสุด 200,000 บ./ปี',
-  },
-  {
     id: 'WHOLE_LIFE',
     label: 'คุ้มครองชีวิต & มรดก',
     desc: 'ส่งต่อเงินสดให้ครอบครัว ปลอดภาษีมรดก',
@@ -125,60 +115,30 @@ export const COVERAGE_TIERS = [
   {
     id: 'PREMIUM',
     label: 'พรีเมียม / วงเงินสูง',
-    desc: 'คุ้มครองสูงสุด ระดับ VIP หรือทั่วโลก',
+    desc: 'คุ้มครองสูงสุด ระดับ VIP หรือทุนประกันสูง',
     multiplier: 1.55,
   },
 ];
 
-// Realistic age multipliers grouped by insurance category (reference baseline = 30–39)
+// Fallback actuarial multipliers ONLY for legacy/custom plans not in AIA_PLAN_RATE_SPECS
 const AGE_MULTIPLIERS = {
-  HEALTH: { '20_29': 0.8, '30_39': 1.0, '40_49': 1.38, '50_59': 2.05, '60_PLUS': 3.15 },
-  CRITICAL_ILLNESS: { '20_29': 0.72, '30_39': 1.0, '40_49': 1.55, '50_59': 2.45, '60_PLUS': 3.6 },
-  ACCIDENT: { '20_29': 1.0, '30_39': 1.0, '40_49': 1.0, '50_59': 1.05, '60_PLUS': 1.2 },
-  WHOLE_LIFE: { '20_29': 0.85, '30_39': 1.0, '40_49': 1.28, '50_59': 1.65, '60_PLUS': 2.15 },
-  ENDOWMENT: { '20_29': 0.96, '30_39': 1.0, '40_49': 1.05, '50_59': 1.12, '60_PLUS': 1.2 },
-  RETIREMENT: { '20_29': 0.88, '30_39': 1.0, '40_49': 1.25, '50_59': 1.55, '60_PLUS': 1.75 },
-  INVESTMENT_LINKED: { '20_29': 0.9, '30_39': 1.0, '40_49': 1.15, '50_59': 1.35, '60_PLUS': 1.6 },
+  HEALTH: { '0_10': 1.4, '20_29': 0.8, '30_39': 1.0, '40_49': 1.38, '50_59': 2.05, '60_PLUS': 3.15 },
+  CRITICAL_ILLNESS: { '0_10': 0.7, '20_29': 0.72, '30_39': 1.0, '40_49': 1.55, '50_59': 2.45, '60_PLUS': 3.6 },
+  ACCIDENT: { '0_10': 1.0, '20_29': 1.0, '30_39': 1.0, '40_49': 1.0, '50_59': 1.05, '60_PLUS': 1.2 },
+  WHOLE_LIFE: { '0_10': 0.65, '20_29': 0.85, '30_39': 1.0, '40_49': 1.28, '50_59': 1.65, '60_PLUS': 2.15 },
+  ENDOWMENT: { '0_10': 0.98, '20_29': 0.98, '30_39': 1.0, '40_49': 1.04, '50_59': 1.08, '60_PLUS': 1.1 },
+  RETIREMENT: { '0_10': 0.8, '20_29': 0.88, '30_39': 1.0, '40_49': 1.25, '50_59': 1.55, '60_PLUS': 1.75 },
+  INVESTMENT_LINKED: { '0_10': 0.9, '20_29': 0.9, '30_39': 1.0, '40_49': 1.15, '50_59': 1.35, '60_PLUS': 1.6 },
 };
 
-// Subtle actuarial gender factors by category
 const GENDER_MULTIPLIERS = {
   HEALTH: { FEMALE: 1.06, MALE: 1.0 },
-  CRITICAL_ILLNESS: { FEMALE: 1.03, MALE: 1.0 },
+  CRITICAL_ILLNESS: { FEMALE: 0.88, MALE: 1.0 },
   ACCIDENT: { FEMALE: 1.0, MALE: 1.0 },
-  WHOLE_LIFE: { FEMALE: 0.93, MALE: 1.04 },
+  WHOLE_LIFE: { FEMALE: 0.88, MALE: 1.0 },
   ENDOWMENT: { FEMALE: 1.0, MALE: 1.0 },
   RETIREMENT: { FEMALE: 1.02, MALE: 1.0 },
-  INVESTMENT_LINKED: { FEMALE: 0.96, MALE: 1.02 },
-};
-
-// Known slug tier classification & fallback base monthly premiums (for non-numeric startingPrice)
-const SLUG_METADATA = {
-  'aia-health-starter': { tier: 'ESSENTIAL', fallbackMonthly: 950, taxCap: 25000 },
-  'aia-health-saver': { tier: 'ESSENTIAL', fallbackMonthly: 850, taxCap: 25000 },
-  'aia-health-happy-kids': { tier: 'BALANCED', fallbackMonthly: 1800, taxCap: 0 },
-  'aia-health-happy': { tier: 'BALANCED', fallbackMonthly: 1850, taxCap: 25000 },
-  'aia-hb-extra': { tier: 'ESSENTIAL', fallbackMonthly: 350, taxCap: 25000 },
-  'aia-infinite-care': { tier: 'PREMIUM', fallbackMonthly: 4200, taxCap: 25000 },
-  'aia-ci-plus': { tier: 'ESSENTIAL', fallbackMonthly: 450, taxCap: 25000 },
-  'aia-ci-topup': { tier: 'ESSENTIAL', fallbackMonthly: 150, taxCap: 25000 },
-  'aia-health-ci-hero': { tier: 'BALANCED', fallbackMonthly: 1100, taxCap: 25000 },
-  'aia-multi-pay-ci-plus': { tier: 'BALANCED', fallbackMonthly: 1450, taxCap: 25000 },
-  'aia-ci-procare': { tier: 'BALANCED', fallbackMonthly: 2400, taxCap: 100000 },
-  'aia-ci-supercare': { tier: 'BALANCED', fallbackMonthly: 1900, taxCap: 100000 },
-  'aia-ci-supercare-prestige': { tier: 'PREMIUM', fallbackMonthly: 7500, taxCap: 100000 },
-  'aia-pa-personal-accident': { tier: 'ESSENTIAL', fallbackMonthly: 210, taxCap: 0 },
-  'aia-accident-rider-ai-rcc': { tier: 'BALANCED', fallbackMonthly: 350, taxCap: 25000 },
-  'aia-20-pay-life': { tier: 'ESSENTIAL', fallbackMonthly: 1200, taxCap: 100000 },
-  'aia-legacy-prestige': { tier: 'PREMIUM', fallbackMonthly: 8500, taxCap: 100000 },
-  'aia-endowment-15-25': { tier: 'BALANCED', fallbackMonthly: 1400, taxCap: 100000 },
-  'aia-excellent': { tier: 'BALANCED', fallbackMonthly: 2500, taxCap: 100000 },
-  'aia-annuity-fix': { tier: 'BALANCED', fallbackMonthly: 2500, taxCap: 200000 },
-  'aia-issara-plus': { tier: 'BALANCED', fallbackMonthly: 1500, taxCap: 100000 },
-  'aia-issara-prestige-plus': { tier: 'PREMIUM', fallbackMonthly: 9000, taxCap: 100000 },
-  'aia-wealth-max': { tier: 'BALANCED', fallbackMonthly: 3000, taxCap: 100000 },
-  'aia-wealth-max-prestige': { tier: 'PREMIUM', fallbackMonthly: 10000, taxCap: 100000 },
-  'aia-infinite-wealth-prestige': { tier: 'PREMIUM', fallbackMonthly: 12000, taxCap: 100000 },
+  INVESTMENT_LINKED: { FEMALE: 0.96, MALE: 1.0 },
 };
 
 const CATEGORY_FALLBACK_MONTHLY = {
@@ -215,28 +175,41 @@ function roundNice(amount) {
 }
 
 /**
- * Extracts a baseline monthly premium (THB/month) from plan.startingPrice,
- * falling back smoothly for yearly prices or bespoke text prices.
+ * Checks if a plan accepts new applicants in the chosen age band based on official AIA brochure rules.
+ */
+export function isPlanEligibleForAge(plan, ageBand = '30_39') {
+  const spec = AIA_PLAN_RATE_SPECS[plan?.slug];
+  if (!spec) return true;
+  const bandObj = AGE_BANDS.find((b) => b.id === ageBand);
+  if (!bandObj) return true;
+
+  // For TABLE plans, require an entry in that age band (e.g. Health Happy Kids only has 0_10, CI ProCare max 60)
+  if (spec.pricingMode === 'TABLE' && spec.rates && !spec.rates[ageBand]) {
+    return false;
+  }
+
+  // Overlap check between selected age band [bandObj.minAge, bandObj.maxAge] and brochure [spec.minAge, spec.maxAge]
+  return bandObj.minAge <= spec.maxAge && bandObj.maxAge >= spec.minAge;
+}
+
+/**
+ * Extracts a numeric monthly baseline from plan.startingPrice (used for legacy/custom plans).
  */
 export function parseBaseMonthlyPremium(plan) {
-  const slugMeta = SLUG_METADATA[plan?.slug];
   const raw = String(plan?.startingPrice || '').trim();
 
-  // If string mentions an explicit monthly estimate in parentheses e.g. "(ประมาณ 210 บ./เดือน)"
   const explicitMonthly = raw.match(/(\d[\d,]*)\s*บ\.?\/เดือน/);
   if (explicitMonthly) {
     const val = Number(explicitMonthly[1].replace(/,/g, ''));
     if (Number.isFinite(val) && val > 0) return val;
   }
 
-  // If string mentions yearly price e.g. "เริ่มต้น 2,500 บ./ปี" or "เริ่มต้น 250,000 บ./ปี"
   const explicitYearly = raw.match(/(\d[\d,]*)\s*บ\.?\/ปี/);
   if (explicitYearly) {
     const val = Number(explicitYearly[1].replace(/,/g, ''));
     if (Number.isFinite(val) && val > 0) return Math.round(val / 12);
   }
 
-  // Generic numeric fallback
   const anyNum = raw.match(/(\d[\d,]*)/);
   if (anyNum) {
     const val = Number(anyNum[1].replace(/,/g, ''));
@@ -245,25 +218,88 @@ export function parseBaseMonthlyPremium(plan) {
     }
   }
 
-  if (slugMeta?.fallbackMonthly) return slugMeta.fallbackMonthly;
+  // If brochure table exists for default adult band, derive baseline from 30_39 BALANCED
+  const spec = AIA_PLAN_RATE_SPECS[plan?.slug];
+  if (spec?.pricingMode === 'TABLE') {
+    const entry =
+      spec.rates?.['30_39']?.MALE?.BALANCED ||
+      spec.rates?.['0_10']?.MALE?.BALANCED;
+    if (entry?.annualRange) {
+      return Math.round(entry.annualRange[0] / 12);
+    }
+  }
+
   return CATEGORY_FALLBACK_MONTHLY[normalizeCategory(plan)] || 1800;
 }
 
 /**
- * Calculates a realistic preliminary monthly & yearly premium range for one AIA plan.
+ * Computes premium display info for one AIA plan:
+ * - Official brochure TABLE plans -> exact annual & monthly range from PDF rate table
+ * - BESPOKE plans (Unit Linked / Prestige 10M+ / HB Extra / CI Topup) -> no guessed numbers, advisor quote mode
+ * - Unlisted custom/legacy plans -> safe fallback from startingPrice
  */
 export function estimatePlanPremium(plan, profile = {}) {
   const category = normalizeCategory(plan);
   const ageBand = profile.ageBand || '30_39';
-  const gender = profile.gender || 'FEMALE';
+  const gender = profile.gender === 'MALE' ? 'MALE' : 'FEMALE';
   const tier = profile.coverageTier || 'BALANCED';
+  const spec = AIA_PLAN_RATE_SPECS[plan?.slug];
 
+  // 1. Official AIA Brochure Rate Table (12 plans)
+  if (spec?.pricingMode === 'TABLE') {
+    const bandRates = spec.rates[ageBand] || spec.rates['30_39'] || spec.rates['0_10'];
+    const genderRates = bandRates?.[gender] || bandRates?.MALE;
+    const tierEntry = genderRates?.[tier] || genderRates?.BALANCED || genderRates?.ESSENTIAL;
+
+    if (tierEntry?.annualRange) {
+      const [yearlyMin, yearlyMax] = tierEntry.annualRange;
+      const monthlyMin = Math.round(yearlyMin / 12);
+      const monthlyMax = Math.round(yearlyMax / 12);
+      return {
+        pricingMode: 'TABLE',
+        category,
+        baseMonthly: monthlyMin,
+        monthlyMin,
+        monthlyMax,
+        yearlyMin,
+        yearlyMax,
+        taxCap: spec.taxCap ?? CATEGORY_TAX_CAP[category] ?? 25000,
+        planTier: spec.planTier || 'BALANCED',
+        planKind: spec.planKind,
+        ageNote: spec.ageNote,
+        refLabel: tierEntry.refLabel,
+        sourceNote: spec.sourceNote,
+      };
+    }
+  }
+
+  // 2. Bespoke Advisor-Quoted Plans (8 plans: Unit Linked, Prestige 10M+, HB Extra, CI Topup)
+  if (spec?.pricingMode === 'BESPOKE') {
+    return {
+      pricingMode: 'BESPOKE',
+      category,
+      baseMonthly: null,
+      monthlyMin: null,
+      monthlyMax: null,
+      yearlyMin: null,
+      yearlyMax: null,
+      taxCap: spec.taxCap ?? CATEGORY_TAX_CAP[category] ?? 25000,
+      planTier: spec.planTier || 'BALANCED',
+      planKind: spec.planKind,
+      ageNote: spec.ageNote,
+      bespokeHeadline:
+        spec.bespokeHeadline || 'ติดต่อทีมงาน Living Wealth 365 เพื่อตรวจสอบราคาประเมิน',
+      bespokeSubtext:
+        spec.bespokeSubtext || 'คำนวณเบี้ยประกันจริงตามอายุ เพศ ทุนประกัน และแผนเฉพาะบุคคล',
+    };
+  }
+
+  // 3. Fallback for custom Admin-created or legacy plans with numeric startingPrice
   const baseMonthly = parseBaseMonthlyPremium(plan);
   const ageFactor = AGE_MULTIPLIERS[category]?.[ageBand] ?? 1.0;
   const genderFactor = GENDER_MULTIPLIERS[category]?.[gender] ?? 1.0;
   const tierObj = COVERAGE_TIERS.find((t) => t.id === tier) || COVERAGE_TIERS[1];
 
-  // For PA plans, tier reflects PA 2,500 -> PA 4,600/7,900 -> VIP packages cleanly
   let tierFactor = tierObj.multiplier;
   if (category === 'ACCIDENT') {
     tierFactor = tier === 'ESSENTIAL' ? 1.0 : tier === 'BALANCED' ? 1.75 : 3.0;
@@ -273,42 +309,40 @@ export function estimatePlanPremium(plan, profile = {}) {
   const monthlyMin = roundNice(centerMonthly * 0.88);
   const monthlyMax = Math.max(monthlyMin + (monthlyMin < 500 ? 50 : 200), roundNice(centerMonthly * 1.18));
 
-  const yearlyMin = monthlyMin * 12;
-  const yearlyMax = monthlyMax * 12;
-
-  const slugMeta = SLUG_METADATA[plan?.slug];
-  const taxCap = slugMeta?.taxCap ?? CATEGORY_TAX_CAP[category] ?? 25000;
-
   return {
+    pricingMode: 'TABLE',
     category,
     baseMonthly,
     monthlyMin,
     monthlyMax,
-    yearlyMin,
-    yearlyMax,
-    taxCap,
-    planTier: slugMeta?.tier || (baseMonthly < 1300 ? 'ESSENTIAL' : baseMonthly >= 4000 ? 'PREMIUM' : 'BALANCED'),
+    yearlyMin: monthlyMin * 12,
+    yearlyMax: monthlyMax * 12,
+    taxCap: CATEGORY_TAX_CAP[category] ?? 25000,
+    planTier: baseMonthly < 1300 ? 'ESSENTIAL' : baseMonthly >= 4000 ? 'PREMIUM' : 'BALANCED',
+    planKind: plan?.categoryName || 'แผนประกัน AIA',
+    ageNote: null,
+    refLabel: 'ประมาณการเบื้องต้น',
+    sourceNote: null,
   };
 }
 
 /**
- * Evaluates, filters, and ranks all active AIA plans against the user's tap-only profile.
+ * Evaluates, filters (including official brochure age eligibility), and ranks active AIA plans.
  */
 export function evaluateAndFilterPlans(plans = [], profile = {}) {
-  const activePlans = plans.filter((p) => p && p.isActive !== false);
+  const ageBand = profile.ageBand || '30_39';
+  const activePlans = plans.filter(
+    (p) => p && p.isActive !== false && isPlanEligibleForAge(p, ageBand)
+  );
   const incomeObj = INCOME_BANDS.find((b) => b.id === profile.incomeBand) || INCOME_BANDS[1];
   const budgetCapObj = BUDGET_CAPS.find((b) => b.id === profile.budgetCap) || BUDGET_CAPS[0];
-  const selectedGoals = Array.isArray(profile.goals) && profile.goals.length > 0
-    ? profile.goals
-    : ['HEALTH'];
+  const selectedGoals =
+    Array.isArray(profile.goals) && profile.goals.length > 0 ? profile.goals : ['HEALTH'];
   const coverageTier = profile.coverageTier || 'BALANCED';
   const onlyInBudget = Boolean(profile.onlyInBudget);
 
-  // Effective monthly ceiling: user explicit cap, or auto-derived from income band
   const effectiveBudgetMax =
-    budgetCapObj.id === 'AUTO'
-      ? incomeObj.suggestedBudgetMax
-      : budgetCapObj.maxMonthly;
+    budgetCapObj.id === 'AUTO' ? incomeObj.suggestedBudgetMax : budgetCapObj.maxMonthly;
 
   const evaluated = activePlans.map((plan) => {
     const est = estimatePlanPremium(plan, profile);
@@ -324,19 +358,24 @@ export function evaluateAndFilterPlans(plans = [], profile = {}) {
       if (goalInfo) reasons.push(`ตรงโจทย์${goalInfo.label}`);
     }
 
-    // 2. Budget fit
-    let budgetFit = 'IN_BUDGET';
-    if (effectiveBudgetMax === Infinity || est.monthlyMin <= effectiveBudgetMax) {
-      score += 14;
-      budgetFit = 'IN_BUDGET';
-      reasons.push('อยู่ในงบประมาณที่เลือก');
-    } else if (est.monthlyMin <= effectiveBudgetMax * 1.35) {
-      score += 6;
-      budgetFit = 'STRETCH';
-      reasons.push('สูงกว่างบเล็กน้อยแต่คุ้มครองเพิ่ม');
+    // 2. Budget fit (only scored numerically for TABLE plans; BESPOKE plans are custom-quoted)
+    let budgetFit = 'BESPOKE';
+    if (est.pricingMode === 'TABLE' && est.monthlyMin !== null) {
+      if (effectiveBudgetMax === Infinity || est.monthlyMin <= effectiveBudgetMax) {
+        score += 14;
+        budgetFit = 'IN_BUDGET';
+        reasons.push('อยู่ในงบประมาณที่เลือก');
+      } else if (est.monthlyMin <= effectiveBudgetMax * 1.35) {
+        score += 6;
+        budgetFit = 'STRETCH';
+        reasons.push('สูงกว่างบเล็กน้อยแต่คุ้มครองเพิ่ม');
+      } else {
+        score -= 8;
+        budgetFit = 'PREMIUM';
+      }
     } else {
-      score -= 8;
-      budgetFit = 'PREMIUM';
+      score += 6;
+      reasons.push('ประเมินเบี้ยตามทุนและพอร์ตจริง');
     }
 
     // 3. Tier alignment
@@ -357,12 +396,11 @@ export function evaluateAndFilterPlans(plans = [], profile = {}) {
       reasons.push(`ลดหย่อนภาษีได้สูงสุด ${est.taxCap.toLocaleString()} บ.`);
     }
 
-    // Cap 40–99
     const matchScore = Math.max(40, Math.min(99, Math.round(score)));
-    const incomeSharePct = Math.max(
-      0.5,
-      Math.round(((est.monthlyMin / incomeObj.midpoint) * 100) * 10) / 10
-    );
+    const incomeSharePct =
+      est.pricingMode === 'TABLE' && est.monthlyMin !== null
+        ? Math.max(0.5, Math.round((est.monthlyMin / incomeObj.midpoint) * 100 * 10) / 10)
+        : null;
 
     return {
       plan,
@@ -375,23 +413,25 @@ export function evaluateAndFilterPlans(plans = [], profile = {}) {
     };
   });
 
-  // Prefer goal-matched plans first, then matchScore desc, then monthlyMin asc
   let filtered = evaluated.filter((item) => item.goalMatched);
   if (filtered.length === 0) {
     filtered = evaluated;
   }
 
   if (onlyInBudget && effectiveBudgetMax !== Infinity) {
-    const budgetMatches = filtered.filter((item) => item.budgetFit === 'IN_BUDGET');
-    filtered = budgetMatches;
+    filtered = filtered.filter(
+      (item) => item.budgetFit === 'IN_BUDGET' || item.budgetFit === 'BESPOKE'
+    );
   }
 
   filtered.sort((a, b) => {
     if (b.matchScore !== a.matchScore) return b.matchScore - a.matchScore;
-    return a.estimate.monthlyMin - b.estimate.monthlyMin;
+    const aMin = a.estimate.monthlyMin ?? Number.MAX_SAFE_INTEGER;
+    const bMin = b.estimate.monthlyMin ?? Number.MAX_SAFE_INTEGER;
+    return aMin - bMin;
   });
 
-  const topPlan = filtered[0] || null;
+  const topTablePlan = filtered.find((item) => item.estimate.pricingMode === 'TABLE') || null;
   const maxTaxPotential = selectedGoals.reduce((acc, g) => {
     const cap = CATEGORY_TAX_CAP[g] || 0;
     return Math.max(acc, cap);
@@ -406,8 +446,8 @@ export function evaluateAndFilterPlans(plans = [], profile = {}) {
       suggestedBudgetMin: incomeObj.suggestedBudgetMin,
       suggestedBudgetMax: incomeObj.suggestedBudgetMax,
       effectiveBudgetMax,
-      topMonthlyMin: topPlan?.estimate.monthlyMin ?? null,
-      topMonthlyMax: topPlan?.estimate.monthlyMax ?? null,
+      topMonthlyMin: topTablePlan?.estimate.monthlyMin ?? null,
+      topMonthlyMax: topTablePlan?.estimate.monthlyMax ?? null,
       maxTaxPotential,
     },
   };
@@ -435,9 +475,16 @@ export function buildProfileLeadNotes(profile, planItem = null) {
   ];
 
   if (planItem?.plan) {
-    lines.push(
-      `• แผนที่สนใจ: ${planItem.plan.name} (ประมาณการ ฿${planItem.estimate.monthlyMin.toLocaleString()}–฿${planItem.estimate.monthlyMax.toLocaleString()}/เดือน)`
-    );
+    if (planItem.estimate?.pricingMode === 'TABLE' && planItem.estimate.yearlyMin) {
+      const ref = planItem.estimate.refLabel ? ` • ${planItem.estimate.refLabel}` : '';
+      lines.push(
+        `• แผนที่สนใจ: ${planItem.plan.name} (อ้างอิงโบรชัวร์ ฿${planItem.estimate.monthlyMin.toLocaleString()}–฿${planItem.estimate.monthlyMax.toLocaleString()}/เดือน${ref})`
+      );
+    } else {
+      lines.push(
+        `• แผนที่สนใจ: ${planItem.plan.name} (ขอให้ทีมงาน Living Wealth 365 ประเมินเบี้ยจริงเฉพาะบุคคล)`
+      );
+    }
   }
 
   return lines.join('\n');

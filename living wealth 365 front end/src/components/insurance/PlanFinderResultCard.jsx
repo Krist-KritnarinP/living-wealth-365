@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Sparkles, CheckCircle2, ArrowRight, FileText, Eye } from 'lucide-react';
+import { Sparkles, CheckCircle2, ArrowRight, FileText, Eye, MessageCircle } from 'lucide-react';
 import FramedImage from '../common/FramedImage';
 import { resolveAssetUrl } from '../../api';
 
@@ -12,6 +12,11 @@ export default function PlanFinderResultCard({
   onQuotePlan,
 }) {
   const { plan, estimate, matchScore, budgetFit, incomeSharePct, reasons } = item;
+  const isBespoke = estimate.pricingMode === 'BESPOKE';
+  const sameMonthly =
+    !isBespoke && estimate.monthlyMin !== null && estimate.monthlyMin === estimate.monthlyMax;
+  const sameYearly =
+    !isBespoke && estimate.yearlyMin !== null && estimate.yearlyMin === estimate.yearlyMax;
 
   return (
     <article
@@ -51,6 +56,8 @@ export default function PlanFinderResultCard({
                   ? 'badge-success text-white'
                   : budgetFit === 'STRETCH'
                   ? 'badge-warning text-warning-content'
+                  : budgetFit === 'BESPOKE'
+                  ? 'badge-info text-white'
                   : 'badge-outline text-base-content/75'
               }`}
             >
@@ -58,11 +65,15 @@ export default function PlanFinderResultCard({
                 ? 'อยู่ในงบของคุณ'
                 : budgetFit === 'STRETCH'
                 ? 'สูงกว่างบเล็กน้อย'
+                : budgetFit === 'BESPOKE'
+                ? 'ประเมินเบี้ยเฉพาะบุคคล'
                 : 'ระดับพรีเมียม'}
             </span>
-            <span className="badge badge-ghost text-xs font-semibold px-2.5 py-1">
-              {plan.categoryName || plan.category}
-            </span>
+            {estimate.planKind && (
+              <span className="badge badge-ghost text-xs font-semibold px-2.5 py-1">
+                {estimate.planKind}
+              </span>
+            )}
           </div>
 
           <div>
@@ -77,26 +88,65 @@ export default function PlanFinderResultCard({
             </p>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-base-100/95 border border-secondary/35 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <div className="text-[11px] font-bold text-base-content/65">
-                ค่าเบี้ยประมาณการ ({selectedGenderLabel} • {selectedAgeLabel})
+          {/* Pricing Box: Official AIA Brochure Table OR Bespoke Advisor Quote */}
+          {isBespoke ? (
+            <div className="p-3.5 rounded-2xl bg-primary/5 border border-primary/25 flex items-start gap-3">
+              <div className="w-9 h-9 rounded-xl bg-primary/12 text-primary flex items-center justify-center shrink-0 mt-0.5">
+                <MessageCircle className="w-4 h-4" />
               </div>
-              <div className="text-lg sm:text-xl font-black text-primary leading-tight mt-0.5">
-                ฿{fmt(estimate.monthlyMin)} – ฿{fmt(estimate.monthlyMax)}
-                <span className="text-xs font-bold text-base-content/65"> /เดือน</span>
+              <div className="min-w-0 space-y-0.5">
+                <div className="text-sm font-black text-primary leading-snug">
+                  {estimate.bespokeHeadline}
+                </div>
+                <p className="text-xs text-base-content/75 leading-relaxed">
+                  {estimate.bespokeSubtext}
+                </p>
+                {estimate.ageNote && (
+                  <p className="text-[11px] font-semibold text-base-content/60 pt-0.5">
+                    {estimate.ageNote}
+                  </p>
+                )}
               </div>
             </div>
+          ) : (
+            <div className="p-3.5 rounded-2xl bg-base-100/95 border border-secondary/35 space-y-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div className="text-[11px] font-bold text-base-content/65">
+                    เบี้ยอ้างอิงจากโบรชัวร์ ({selectedGenderLabel} • {selectedAgeLabel})
+                  </div>
+                  <div className="text-lg sm:text-xl font-black text-primary leading-tight mt-0.5">
+                    {sameMonthly
+                      ? `฿${fmt(estimate.monthlyMin)}`
+                      : `฿${fmt(estimate.monthlyMin)} – ฿${fmt(estimate.monthlyMax)}`}
+                    <span className="text-xs font-bold text-base-content/65"> /เดือน</span>
+                  </div>
+                </div>
 
-            <div className="text-left sm:text-right">
-              <div className="text-xs font-bold text-secondary">
-                ≈ ฿{fmt(estimate.yearlyMin)} – ฿{fmt(estimate.yearlyMax)} /ปี
+                <div className="text-left sm:text-right">
+                  <div className="text-xs font-bold text-secondary">
+                    ≈{' '}
+                    {sameYearly
+                      ? `฿${fmt(estimate.yearlyMin)}`
+                      : `฿${fmt(estimate.yearlyMin)} – ฿${fmt(estimate.yearlyMax)}`}{' '}
+                    /ปี
+                  </div>
+                  {incomeSharePct !== null && (
+                    <div className="text-[11px] text-base-content/65">
+                      คิดเป็นประมาณ {incomeSharePct}% ของรายได้
+                    </div>
+                  )}
+                </div>
               </div>
-              <div className="text-[11px] text-base-content/65">
-                คิดเป็นประมาณ {incomeSharePct}% ของรายได้
-              </div>
+
+              {estimate.refLabel && (
+                <div className="text-[11px] text-base-content/65 pt-1 border-t border-base-300/40 flex flex-wrap items-center justify-between gap-1">
+                  <span>อ้างอิง: {estimate.refLabel}</span>
+                  {estimate.ageNote && <span>{estimate.ageNote}</span>}
+                </div>
+              )}
             </div>
-          </div>
+          )}
 
           <div className="space-y-1.5">
             {plan.coverageAmount && (
@@ -124,7 +174,7 @@ export default function PlanFinderResultCard({
               onClick={() => onQuotePlan(item)}
               className="btn btn-primary btn-sm rounded-xl font-bold gap-1.5 px-4 shadow-xs"
             >
-              <span>ขอใบเสนอราคาจริงแผนนี้</span>
+              <span>{isBespoke ? 'ติดต่อทีมงานประเมินเบี้ยแผนนี้' : 'ขอใบเสนอราคาจริงแผนนี้'}</span>
               <ArrowRight className="w-3.5 h-3.5 shrink-0" />
             </button>
 
