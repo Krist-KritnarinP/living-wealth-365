@@ -128,7 +128,7 @@ export default function TaxInputSections({
           </h3>
           <span className="text-xs font-semibold text-success flex items-center gap-1">
             <CheckCircle2 className="w-3.5 h-3.5" />
-            ลดหย่อนส่วนตัว 60,000 บ. (อัตโนมัติ)
+            ลดหย่อนส่วนตัว 60,000 บ.
           </span>
         </div>
 
@@ -329,7 +329,7 @@ export default function TaxInputSections({
               />
             </div>
             <span className="text-[11px] text-base-content/60">
-              ไม่เกิน 15% ของเงินได้ (โอนเติมก้อนประกันชีวิต 100,000 บ.แรกได้อัตโนมัติ)
+              ไม่เกิน 15% ของเงินได้ (โอนเติมก้อนประกันชีวิตได้หากยังใช้ไม่เต็ม)
             </span>
           </div>
 

@@ -162,7 +162,7 @@ export default function LeadCaptureForm({
           {currentUser && (
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold mb-1">
               <CheckCircle className="w-3.5 h-3.5" />
-              <span>ล็อกอินในชื่อ: {currentUser.name} (ระบบกรอกข้อมูลให้อัตโนมัติ)</span>
+              <span>ล็อกอินในชื่อ: {currentUser.name}</span>
             </div>
           )}
           <h3 className="text-xl sm:text-2xl lg:text-3xl font-black text-primary">

@@ -152,7 +152,7 @@ export default function EarthEnergyPage() {
               สนใจชิ้นงาน {selectedProduct.name}
             </h3>
             <p className="py-2 text-sm text-base-content/80">
-              กรอกข้อมูลเพื่อให้ ทีมงาน Living Wealth 365 หรือทีมงาน Living Wealth ติดต่อกลับเพื่อส่งมอบข้อมูลผลึก ขนาดข้อมือ และคำแนะนำการใช้งาน
+              กรอกข้อมูลเพื่อให้ทีมงาน Living Wealth 365 ติดต่อกลับพร้อมข้อมูลผลึก ขนาดข้อมือ และคำแนะนำการใช้งาน
             </p>
 
             <div className="mt-4">

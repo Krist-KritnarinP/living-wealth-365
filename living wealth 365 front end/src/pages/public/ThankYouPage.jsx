@@ -31,7 +31,7 @@ export default function ThankYouPage() {
         {/* Verified Receipt Badge */}
         <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold">
           <ShieldCheck className="w-3.5 h-3.5 text-secondary" />
-          <span>บันทึกคำขอเข้าระบบอย่างปลอดภัยแล้ว (PDPA Encrypted)</span>
+          <span>บันทึกคำขอเข้าระบบอย่างปลอดภัยแล้ว</span>
         </div>
 
         <div className="space-y-2">

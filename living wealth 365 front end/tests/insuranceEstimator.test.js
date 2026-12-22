@@ -9,6 +9,8 @@ import {
   estimatePlanPremium,
   evaluateAndFilterPlans,
   buildProfileLeadNotes,
+  getPlanFilterTags,
+  isPrestigePlan,
 } from '../src/utils/insuranceEstimator.js';
 
 const SAMPLE_PLANS = [
@@ -298,4 +300,54 @@ test('buildProfileLeadNotes formats both TABLE and BESPOKE handoff notes cleanly
   });
   assert.ok(bespokeNotes.includes('AIA Issara Plus'));
   assert.ok(bespokeNotes.includes('ประเมินเบี้ยจริงเฉพาะบุคคล'));
+});
+
+test('PRESTIGE multi-tag filter, Health CI Hero dual-tag, and entry-level Prestige guard', () => {
+  const hero = {
+    id: '11',
+    slug: 'aia-health-ci-hero',
+    category: 'CRITICAL_ILLNESS',
+    name: 'AIA Health CI Hero',
+    isActive: true,
+  };
+  const prestige = SAMPLE_PLANS.find((p) => p.slug === 'aia-legacy-prestige');
+
+  assert.equal(isPrestigePlan(prestige), true);
+  assert.deepEqual(getPlanFilterTags(hero).sort(), ['CRITICAL_ILLNESS', 'HEALTH']);
+  assert.deepEqual(getPlanFilterTags(prestige).sort(), ['PRESTIGE', 'WHOLE_LIFE']);
+
+  const withHero = [...SAMPLE_PLANS, hero];
+
+  // Health CI Hero appears under HEALTH filter
+  const healthRes = evaluateAndFilterPlans(withHero, {
+    gender: 'FEMALE',
+    ageBand: '30_39',
+    incomeBand: '60K_120K',
+    budgetCap: 'UNLIMITED',
+    goals: ['HEALTH'],
+    coverageTier: 'BALANCED',
+  });
+  assert.ok(healthRes.recommendedPlans.some((r) => r.plan.slug === 'aia-health-ci-hero'));
+
+  // Prestige 10M+ is excluded from ESSENTIAL low-budget search unless PRESTIGE or PREMIUM is chosen
+  const essentialRes = evaluateAndFilterPlans(withHero, {
+    gender: 'MALE',
+    ageBand: '30_39',
+    incomeBand: 'UNDER_30K',
+    budgetCap: 'AUTO',
+    goals: ['WHOLE_LIFE'],
+    coverageTier: 'ESSENTIAL',
+  });
+  assert.ok(essentialRes.recommendedPlans.every((r) => r.plan.slug !== 'aia-legacy-prestige'));
+
+  // Choosing PRESTIGE explicitly returns Prestige plans
+  const prestigeRes = evaluateAndFilterPlans(withHero, {
+    gender: 'MALE',
+    ageBand: '40_49',
+    incomeBand: 'OVER_120K',
+    budgetCap: 'UNLIMITED',
+    goals: ['PRESTIGE'],
+    coverageTier: 'PREMIUM',
+  });
+  assert.ok(prestigeRes.recommendedPlans.some((r) => r.plan.slug === 'aia-legacy-prestige'));
 });

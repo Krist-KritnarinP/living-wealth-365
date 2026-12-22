@@ -35,6 +35,7 @@ const GOAL_ICONS = {
   WHOLE_LIFE: Landmark,
   ENDOWMENT: Wallet,
   INVESTMENT_LINKED: TrendingUp,
+  PRESTIGE: Sparkles,
 };
 
 const DEFAULT_PROFILE = {
@@ -117,25 +118,17 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote, onOpen
 
   return (
     <div className="w-full space-y-8 min-w-0">
-      {/* Header Banner */}
-      <div className="zen-surface rounded-3xl p-5 sm:p-7 border border-base-300/60 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="space-y-1.5 min-w-0">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary/15 border border-secondary/35 text-primary text-xs font-black tracking-wide">
-            <SlidersHorizontal className="w-3.5 h-3.5 text-secondary shrink-0" />
-            <span>AIA PLAN FINDER • ค้นหาแผนที่ใช่สำหรับคุณ</span>
-          </div>
-          <h2 className="text-2xl sm:text-3xl font-black text-primary leading-tight">
-            คัดกรองแผนประกัน AIA & ประมาณการเบี้ยเบื้องต้น
-          </h2>
-          <p className="text-sm text-base-content/75 max-w-2xl leading-relaxed">
-            เลือกช่วงอายุ รายได้ และความคุ้มครองที่ต้องการใน 4 ขั้นตอน เพื่อดูแผน AIA ที่ตรงโจทย์พร้อมช่วงค่าเบี้ยประมาณการต่อเดือนและต่อปีทันที
-          </p>
+      {/* Compact Header & Reset */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary/15 border border-secondary/35 text-primary text-xs font-black tracking-wide">
+          <SlidersHorizontal className="w-3.5 h-3.5 text-secondary shrink-0" />
+          <span>AIA PLAN FINDER</span>
         </div>
 
         <button
           type="button"
           onClick={handleReset}
-          className="btn btn-outline btn-sm rounded-xl border-base-300 font-bold gap-1.5 self-start md:self-center shrink-0"
+          className="btn btn-outline btn-sm rounded-xl border-base-300 font-bold gap-1.5 shrink-0"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>ล้างตัวกรอง</span>
@@ -333,16 +326,11 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote, onOpen
                     >
                       <Icon className="w-4 h-4" />
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="text-xs sm:text-sm font-extrabold leading-snug">
-                          {goal.label}
-                        </span>
-                        {active && <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />}
-                      </div>
-                      <p className="text-[11px] text-base-content/70 leading-snug mt-0.5">
-                        {goal.desc}
-                      </p>
+                    <div className="min-w-0 flex-1 flex items-center justify-between gap-1.5 self-center">
+                      <span className="text-xs sm:text-sm font-extrabold leading-snug">
+                        {goal.label}
+                      </span>
+                      {active && <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />}
                     </div>
                   </button>
                 );

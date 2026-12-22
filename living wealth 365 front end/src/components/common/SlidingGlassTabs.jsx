@@ -65,7 +65,7 @@ export default function SlidingGlassTabs({
     onChange(id);
     const btn = buttonRefs.current[id];
     if (btn && typeof btn.scrollIntoView === 'function') {
-      btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
     }
   };
 
@@ -81,7 +81,7 @@ export default function SlidingGlassTabs({
       : 'px-4 py-2 min-h-[42px] text-xs sm:text-sm';
 
   return (
-    <div className="max-w-full overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
+    <div className="max-w-full overflow-x-auto no-scrollbar scroll-px-3 pb-1 px-0.5">
       <div
         ref={containerRef}
         role="tablist"

@@ -10,15 +10,15 @@ import { isValidMediaUrl } from '../lib/validators.js';
 export const insurancePlansRouter = Router();
 
 const infographicKpiSchema = z.object({
-  label: z.string().trim().max(120).optional().default(''),
-  value: z.string().trim().max(150).optional().default(''),
-  hint: z.string().trim().max(200).optional().default(''),
+  label: z.string().trim().max(200).optional().default(''),
+  value: z.string().trim().max(300).optional().default(''),
+  hint: z.string().trim().max(400).optional().default(''),
 });
 
 const infographicStepSchema = z.object({
-  step: z.string().trim().max(10).optional().default('01'),
-  title: z.string().trim().max(150).optional().default(''),
-  desc: z.string().trim().max(400).optional().default(''),
+  step: z.string().trim().max(20).optional().default('01'),
+  title: z.string().trim().max(250).optional().default(''),
+  desc: z.string().trim().max(1000).optional().default(''),
 });
 
 const strictScoreSchema = z.preprocess((v) => {
@@ -30,11 +30,11 @@ const strictScoreSchema = z.preprocess((v) => {
 
 const infographicJsonSchema = z
   .object({
-    planBadge: z.string().trim().max(120).optional(),
-    taxDeductionMax: z.string().trim().max(120).optional(),
-    entryAge: z.string().trim().max(120).optional(),
-    coverageDuration: z.string().trim().max(150).optional(),
-    keyMechanism: z.string().trim().max(300).optional(),
+    planBadge: z.string().trim().max(250).optional(),
+    taxDeductionMax: z.string().trim().max(250).optional(),
+    entryAge: z.string().trim().max(250).optional(),
+    coverageDuration: z.string().trim().max(250).optional(),
+    keyMechanism: z.string().trim().max(600).optional(),
     kpis: z.array(infographicKpiSchema).max(6).optional(),
     flowSteps: z.array(infographicStepSchema).max(6).optional(),
     scores: z
@@ -45,7 +45,7 @@ const infographicJsonSchema = z
         wealthTaxReturn: strictScoreSchema,
       })
       .optional(),
-    personaTags: z.array(z.string().trim().max(100)).max(12).optional(),
+    personaTags: z.array(z.string().trim().max(400)).max(16).optional(),
   })
   .nullable()
   .optional();
@@ -53,14 +53,14 @@ const infographicJsonSchema = z
 const createInsurancePlanSchema = z.object({
   type: z.string().trim().min(1, 'กรุณาระบุประเภทแผน').max(50),
   category: z.string().trim().min(1, 'กรุณาระบุหมวดหมู่').max(50),
-  categoryName: z.string().trim().max(100).optional().default('ประกันภัยและการเงิน'),
+  categoryName: z.string().trim().max(150).optional().default('ประกันภัยและการเงิน'),
   name: z.string().trim().min(2, 'กรุณาระบุชื่อแผนอย่างน้อย 2 ตัวอักษร').max(200),
   slug: z.string().trim().max(200).optional(),
-  tagline: z.string().trim().max(400).nullable().optional(),
-  coverageAmount: z.string().trim().max(300).nullable().optional(),
-  startingPrice: z.string().trim().max(200).nullable().optional(),
+  tagline: z.string().trim().max(500).nullable().optional(),
+  coverageAmount: z.string().trim().max(400).nullable().optional(),
+  startingPrice: z.string().trim().max(300).nullable().optional(),
   features: z.union([z.string(), z.array(z.unknown()), z.record(z.string(), z.unknown())]).optional(),
-  recommendedFor: z.string().trim().max(500).nullable().optional(),
+  recommendedFor: z.string().trim().max(1000).nullable().optional(),
   description: z.string().trim().max(5000).optional().default(''),
   imageUrl: z.string().trim().max(2048).refine(isValidMediaUrl, 'URL รูปภาพต้องขึ้นต้นด้วย http://, https:// หรือ /').nullable().optional(),
   brochureUrl: z.string().trim().max(2048).refine(isValidMediaUrl, 'URL โบรชัวร์ต้องขึ้นต้นด้วย http://, https:// หรือ /').nullable().optional(),

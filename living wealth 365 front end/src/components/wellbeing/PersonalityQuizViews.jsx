@@ -77,10 +77,6 @@ export function PersonalityQuizCard({
           <ArrowLeft className="w-4 h-4" />
           <span>{currentIndex === 0 ? 'กลับหน้าเลือกโหมด' : 'ย้อนกลับ'}</span>
         </button>
-
-        <span className="text-[11px] text-base-content/55">
-          เลือกคำตอบแล้วระบบจะเลื่อนข้อถัดไปอัตโนมัติ (บันทึกค้างไว้ได้)
-        </span>
       </div>
     </div>
   );

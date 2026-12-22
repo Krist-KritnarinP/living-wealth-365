@@ -377,39 +377,41 @@ export default function InsurancePlanDetailPage() {
 
       {/* 5. INFOGRAPHIC SECTION C — COVERAGE STRUCTURE CHART + COMPLETE FEATURES */}
       <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
           {/* Left: Visual Protection Radar/Score Bars + Personas */}
-          <div className="lg:col-span-6 zen-surface rounded-3xl p-6 sm:p-8 border border-base-300/60 shadow-xs space-y-6">
-            <div className="space-y-1">
-              <span className="text-xs font-bold uppercase tracking-wider text-secondary block">
-                PROTECTION SPECTRUM
-              </span>
-              <h2 className="editorial-display text-xl sm:text-2xl font-black text-primary">
-                สัดส่วนจุดแข็งของแผนใน 4 มิติการเงิน
-              </h2>
-            </div>
+          <div className="lg:col-span-6 zen-surface rounded-3xl p-6 sm:p-8 border border-base-300/60 shadow-xs flex flex-col justify-between gap-6">
+            <div className="space-y-6">
+              <div className="space-y-1">
+                <span className="text-xs font-bold uppercase tracking-wider text-secondary block">
+                  PROTECTION SPECTRUM
+                </span>
+                <h2 className="editorial-display text-xl sm:text-2xl font-black text-primary">
+                  สัดส่วนจุดแข็งของแผนใน 4 มิติการเงิน
+                </h2>
+              </div>
 
-            <div className="space-y-4">
-              {scoreBars.map((bar) => {
-                const IconComp = bar.icon;
-                return (
-                  <div key={bar.label} className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-2 text-xs sm:text-sm font-bold text-primary">
-                      <span className="flex items-center gap-2">
-                        <IconComp className="w-4 h-4 text-secondary shrink-0" />
-                        <span>{bar.label}</span>
-                      </span>
-                      <span className="font-black text-secondary shrink-0">{bar.value}%</span>
+              <div className="space-y-4">
+                {scoreBars.map((bar) => {
+                  const IconComp = bar.icon;
+                  return (
+                    <div key={bar.label} className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2 text-xs sm:text-sm font-bold text-primary">
+                        <span className="flex items-center gap-2">
+                          <IconComp className="w-4 h-4 text-secondary shrink-0" />
+                          <span>{bar.label}</span>
+                        </span>
+                        <span className="font-black text-secondary shrink-0">{bar.value}%</span>
+                      </div>
+                      <div className="w-full h-3 rounded-full bg-base-200 overflow-hidden border border-base-300/40">
+                        <div
+                          className={`h-full rounded-full bg-linear-to-r ${bar.barClass}`}
+                          style={{ width: `${Math.min(100, Math.max(0, bar.value))}%` }}
+                        />
+                      </div>
                     </div>
-                    <div className="w-full h-3 rounded-full bg-base-200 overflow-hidden border border-base-300/40">
-                      <div
-                        className={`h-full rounded-full bg-linear-to-r ${bar.barClass}`}
-                        style={{ width: `${Math.min(100, Math.max(0, bar.value))}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
 
             {infographic?.personaTags?.length > 0 && (

@@ -103,7 +103,45 @@ export const FOCUS_GOALS = [
     desc: 'Unit Linked ยืดหยุ่น ปรับทุนและพอร์ตได้',
     taxNote: 'ปรับเบี้ยและกองทุนได้ทุกช่วงชีวิต',
   },
+  {
+    id: 'PRESTIGE',
+    label: 'ตระกูล Prestige',
+    desc: 'ทุนประกันสูง 10 ล้าน+ สำหรับผู้มีสินทรัพย์สูง',
+    taxNote: 'ออกแบบพอร์ตมรดกและสุขภาพระดับ VIP',
+  },
 ];
+
+export const PRESTIGE_SLUGS = new Set([
+  'aia-ci-supercare-prestige',
+  'aia-legacy-prestige',
+  'aia-issara-prestige-plus',
+  'aia-wealth-max-prestige',
+  'aia-infinite-wealth-prestige',
+]);
+
+export function isPrestigePlan(plan) {
+  const slug = String(plan?.slug || '').toLowerCase();
+  const name = String(plan?.name || '').toLowerCase();
+  return PRESTIGE_SLUGS.has(slug) || slug.includes('prestige') || name.includes('prestige');
+}
+
+/**
+ * Returns all filter category tags a plan matches across /wealth tabs and Plan Finder.
+ * - AIA Health CI Hero covers both HEALTH and CRITICAL_ILLNESS.
+ * - Prestige plans also match the dedicated PRESTIGE filter.
+ */
+export function getPlanFilterTags(plan) {
+  const primary = normalizeCategory(plan);
+  const tags = [primary];
+  const slug = String(plan?.slug || '').toLowerCase();
+  if (slug === 'aia-health-ci-hero' && !tags.includes('HEALTH')) {
+    tags.push('HEALTH');
+  }
+  if (isPrestigePlan(plan)) {
+    tags.push('PRESTIGE');
+  }
+  return tags;
+}
 
 export const COVERAGE_TIERS = [
   {
@@ -356,7 +394,11 @@ export function evaluateAndFilterPlans(plans = [], profile = {}) {
 
   const evaluated = activePlans.map((plan) => {
     const est = estimatePlanPremium(plan, profile);
-    const goalMatched = hasGoalFilter ? selectedGoals.includes(est.category) : true;
+    const planTags = getPlanFilterTags(plan);
+    const prestige = isPrestigePlan(plan);
+    const goalMatched = hasGoalFilter
+      ? selectedGoals.some((g) => planTags.includes(g))
+      : true;
 
     let score = 45;
     const reasons = [];
@@ -364,7 +406,8 @@ export function evaluateAndFilterPlans(plans = [], profile = {}) {
     // 1. Goal alignment (heaviest weight)
     if (hasGoalFilter && goalMatched) {
       score += 35;
-      const goalInfo = FOCUS_GOALS.find((g) => g.id === est.category);
+      const matchedGoalId = selectedGoals.find((g) => planTags.includes(g)) || est.category;
+      const goalInfo = FOCUS_GOALS.find((g) => g.id === matchedGoalId);
       if (goalInfo) reasons.push(`ตรงโจทย์${goalInfo.label}`);
     }
 
@@ -415,6 +458,7 @@ export function evaluateAndFilterPlans(plans = [], profile = {}) {
     return {
       plan,
       estimate: est,
+      isPrestige: prestige,
       goalMatched,
       budgetFit,
       matchScore,
@@ -425,6 +469,18 @@ export function evaluateAndFilterPlans(plans = [], profile = {}) {
 
   // Strictly honor selected goals — never silently dump unrelated categories
   let filtered = hasGoalFilter ? evaluated.filter((item) => item.goalMatched) : evaluated;
+
+  // Keep 10M+ Prestige plans out of entry-level/essential results unless explicitly requested
+  const wantsPrestige = selectedGoals.includes('PRESTIGE') || coverageTier === 'PREMIUM';
+  if (!wantsPrestige) {
+    filtered = filtered.filter((item) => {
+      if (!item.isPrestige) return true;
+      if (coverageTier === 'ESSENTIAL') return false;
+      if (effectiveBudgetMax !== Infinity && effectiveBudgetMax < 12000) return false;
+      return true;
+    });
+  }
+
   const goalMatchedBeforeBudget = filtered.length;
 
   if (onlyInBudget && effectiveBudgetMax !== Infinity) {

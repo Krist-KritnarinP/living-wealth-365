@@ -188,7 +188,7 @@ export default function PersonalityReport({
           isSaved ? (
             <div className="flex items-center gap-2.5 text-xs sm:text-sm text-emerald-700 [[data-theme=zen-dark]_&]:text-emerald-300 font-bold">
               <CheckCircle2 className="w-5 h-5 shrink-0" />
-              <span>บันทึกผลประเมินนี้ลงบัญชีของคุณแล้ว (สามารถเปิดดูข้ามเครื่องหรือเทียบพัฒนาการในอนาคตได้)</span>
+              <span>บันทึกผลประเมินลงบัญชีของคุณแล้ว</span>
             </div>
           ) : (
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">

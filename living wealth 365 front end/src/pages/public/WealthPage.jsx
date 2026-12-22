@@ -24,6 +24,7 @@ import PlanCard from '../../components/insurance/PlanCard';
 import InsurancePlanFinder from '../../components/insurance/InsurancePlanFinder';
 import LeadCaptureForm from '../../components/forms/LeadCaptureForm';
 import { CATEGORY_GROUPS } from '../../utils/insuranceInfographic';
+import { getPlanFilterTags } from '../../utils/insuranceEstimator';
 import FramedImage from '../../components/common/FramedImage';
 import SlidingGlassTabs from '../../components/common/SlidingGlassTabs';
 
@@ -89,27 +90,27 @@ export default function WealthPage() {
     (plan) => plan.type !== 'NON_LIFE' && plan.isActive !== false
   );
 
-  // Filter plans cleanly by AIA categories
+  // Filter plans cleanly by AIA categories (supports multi-tag Health CI Hero & Prestige)
   const filteredPlans = lifePlans.filter((plan) => {
     if (categoryFilter === 'ALL') return true;
-    if (categoryFilter === 'ACCIDENT') {
-      return plan.category === 'ACCIDENT' || plan.category === 'PA';
-    }
-    return plan.category === categoryFilter;
+    return getPlanFilterTags(plan).includes(categoryFilter);
   });
 
   const knownCategories = [...CATEGORY_GROUPS.map((g) => g.id), 'PA'];
   const uncategorizedPlans = lifePlans.filter((plan) => !knownCategories.includes(plan.category));
 
+  const countByTag = (tag) => lifePlans.filter((p) => getPlanFilterTags(p).includes(tag)).length;
+
   const filterTabs = [
     { id: 'ALL', label: 'ทั้งหมด', count: lifePlans.length },
-    { id: 'HEALTH', label: 'ประกันสุขภาพ', count: lifePlans.filter((p) => p.category === 'HEALTH').length },
-    { id: 'CRITICAL_ILLNESS', label: 'โรคร้ายแรง', count: lifePlans.filter((p) => p.category === 'CRITICAL_ILLNESS').length },
-    { id: 'ACCIDENT', label: 'อุบัติเหตุ (PA)', count: lifePlans.filter((p) => p.category === 'ACCIDENT' || p.category === 'PA').length },
-    { id: 'WHOLE_LIFE', label: 'ตลอดชีพ & มรดก', count: lifePlans.filter((p) => p.category === 'WHOLE_LIFE').length },
-    { id: 'ENDOWMENT', label: 'สะสมทรัพย์', count: lifePlans.filter((p) => p.category === 'ENDOWMENT').length },
-    { id: 'RETIREMENT', label: 'เกษียณ & บำนาญ', count: lifePlans.filter((p) => p.category === 'RETIREMENT').length },
-    { id: 'INVESTMENT_LINKED', label: 'ประกันควบการลงทุน', count: lifePlans.filter((p) => p.category === 'INVESTMENT_LINKED').length },
+    { id: 'HEALTH', label: 'ประกันสุขภาพ', count: countByTag('HEALTH') },
+    { id: 'CRITICAL_ILLNESS', label: 'โรคร้ายแรง', count: countByTag('CRITICAL_ILLNESS') },
+    { id: 'ACCIDENT', label: 'อุบัติเหตุ (PA)', count: countByTag('ACCIDENT') },
+    { id: 'WHOLE_LIFE', label: 'ตลอดชีพ & มรดก', count: countByTag('WHOLE_LIFE') },
+    { id: 'ENDOWMENT', label: 'สะสมทรัพย์', count: countByTag('ENDOWMENT') },
+    { id: 'RETIREMENT', label: 'เกษียณ & บำนาญ', count: countByTag('RETIREMENT') },
+    { id: 'INVESTMENT_LINKED', label: 'ประกันควบการลงทุน', count: countByTag('INVESTMENT_LINKED') },
+    { id: 'PRESTIGE', label: 'ตระกูล Prestige', count: countByTag('PRESTIGE') },
   ].filter((tab) => tab.id === 'ALL' || tab.count > 0);
 
   const wealthPosts = posts.filter(
@@ -245,23 +246,25 @@ export default function WealthPage() {
             )}
           </div>
 
-          {/* Important Notice Box Above Insurance Category Filters */}
-          <div className="rounded-2xl bg-amber-500/10 border border-amber-500/35 p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3 text-xs sm:text-sm text-base-content/85 leading-relaxed">
-            <div className="flex items-start gap-2.5 min-w-0">
-              <Info className="w-4 h-4 sm:w-5 sm:h-5 text-amber-600 [[data-theme=zen-dark]_&]:text-amber-400 shrink-0 mt-0.5" />
-              <p>
-                <strong className="text-primary">หมายเหตุ:</strong> ตัวเลขค่าเบี้ยที่แสดงเป็นการประมาณการเบื้องต้นตามช่วงอายุ เพศ และระดับความคุ้มครองเพื่อช่วยวางแผนงบประมาณเท่านั้น
-                เบี้ยประกันภัยจริงของ AIA ขึ้นอยู่กับอายุจริงรายปี ทุนประกันที่เลือก ประวัติสุขภาพ และขั้นอาชีพ (โดยเฉพาะประกันอุบัติเหตุ AIA PA)
-              </p>
+          {/* Important Notice Box — shown only when Finder (which has its own notice) is collapsed */}
+          {!isFinderExpanded && (
+            <div className="rounded-2xl bg-amber-500/10 border border-amber-500/35 p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3 text-xs sm:text-sm text-base-content/85 leading-relaxed">
+              <div className="flex items-start gap-2.5 min-w-0">
+                <Info className="w-4 h-4 sm:w-5 sm:h-5 text-amber-600 [[data-theme=zen-dark]_&]:text-amber-400 shrink-0 mt-0.5" />
+                <p>
+                  <strong className="text-primary">หมายเหตุ:</strong> ตัวเลขค่าเบี้ยที่แสดงเป็นการประมาณการเบื้องต้นตามช่วงอายุ เพศ และระดับความคุ้มครองเพื่อช่วยวางแผนงบประมาณเท่านั้น
+                  เบี้ยประกันภัยจริงของ AIA ขึ้นอยู่กับอายุจริงรายปี ทุนประกันที่เลือก ประวัติสุขภาพ และขั้นอาชีพ
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowDisclaimerModal(true)}
+                className="btn btn-ghost btn-xs rounded-xl text-primary font-bold shrink-0 self-end sm:self-center"
+              >
+                อ่านรายละเอียด
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => setShowDisclaimerModal(true)}
-              className="btn btn-ghost btn-xs rounded-xl text-primary font-bold shrink-0 self-end sm:self-center"
-            >
-              อ่านรายละเอียด
-            </button>
-          </div>
+          )}
 
           {/* Filter Pills — Full-width single-row scrollable Liquid Glass rail */}
           <div className="flex flex-col gap-4 pb-5 border-b border-base-300/60">
