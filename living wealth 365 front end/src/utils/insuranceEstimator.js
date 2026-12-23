@@ -12,6 +12,40 @@ export const GENDER_OPTIONS = [
 
 export const AGE_BANDS = BROCHURE_AGE_BANDS;
 
+export const AGE_PRESETS = [
+  { age: 5, label: '5 ปี' },
+  { age: 25, label: '25 ปี' },
+  { age: 35, label: '35 ปี' },
+  { age: 45, label: '45 ปี' },
+  { age: 55, label: '55 ปี' },
+  { age: 65, label: '65 ปี' },
+  { age: 78, label: '78 ปี' },
+];
+
+export const CONTRACT_FILTERS = [
+  { id: 'ALL', label: 'ทั้งหมด' },
+  { id: 'MAIN', label: 'สัญญาหลัก' },
+  { id: 'RIDER', label: 'สัญญาเพิ่มเติม' },
+];
+
+export function ageToAgeBand(age) {
+  const clamped = Math.max(0, Math.min(99, Math.round(Number(age) || 0)));
+  const found = AGE_BANDS.find((b) => clamped >= b.minAge && clamped <= b.maxAge);
+  return found ? found.id : '30_39';
+}
+
+export function getLifeStageLabel(age) {
+  const n = Math.max(0, Math.min(99, Math.round(Number(age) || 0)));
+  if (n <= 10) return 'เด็กเล็ก (แผนเด็ก)';
+  if (n <= 19) return 'วัยเรียน & เยาวชน';
+  if (n <= 29) return 'เริ่มทำงาน';
+  if (n <= 39) return 'สร้างครอบครัว';
+  if (n <= 49) return 'มั่นคง & วางแผนภาษี';
+  if (n <= 59) return 'เตรียมเกษียณ';
+  if (n <= 75) return 'วัยเกษียณ';
+  return 'ผู้สูงวัย / ปีต่ออายุ';
+}
+
 export const INCOME_BANDS = [
   {
     id: 'UNDER_30K',
@@ -219,22 +253,45 @@ function roundNice(amount) {
 }
 
 /**
- * Checks if a plan is eligible (new applicant or official brochure renewal table) in the chosen age band.
+ * Evaluates exact-age (0–99) or legacy ageBand eligibility against official AIA brochure limits.
+ * Distinguishes new-applicant eligibility ('NEW') from existing-policyholder renewal ('RENEWAL').
  */
-export function isPlanEligibleForAge(plan, ageBand = '30_39') {
+export function getPlanAgeEligibility(plan, ageOrBand = 35) {
   const spec = AIA_PLAN_RATE_SPECS[plan?.slug];
-  if (!spec) return true;
-  const bandObj = AGE_BANDS.find((b) => b.id === ageBand);
-  if (!bandObj) return true;
+  if (!spec) return { eligible: true, status: 'NEW' };
 
-  // For TABLE plans, trust the official brochure rate table entries directly
-  // (covers both new-applicant bands like 0_19/60_75 and official renewal bands like 76_99)
-  if (spec.pricingMode === 'TABLE' && spec.rates) {
-    return Boolean(spec.rates[ageBand]);
+  if (typeof ageOrBand === 'number' && Number.isFinite(ageOrBand)) {
+    const age = Math.max(0, Math.min(99, Math.round(ageOrBand)));
+    if (age >= spec.minAge && age <= spec.maxAge) {
+      return { eligible: true, status: 'NEW' };
+    }
+    if (spec.renewalMaxAge && age > spec.maxAge && age <= spec.renewalMaxAge) {
+      return { eligible: true, status: 'RENEWAL' };
+    }
+    return { eligible: false, status: 'INELIGIBLE' };
   }
 
-  // Overlap check for BESPOKE plans between selected age band [minAge, maxAge] and brochure limits
-  return bandObj.minAge <= spec.maxAge && bandObj.maxAge >= spec.minAge;
+  // Legacy string ageBand path (backward compatibility)
+  const bandObj = AGE_BANDS.find((b) => b.id === ageOrBand);
+  if (!bandObj) return { eligible: true, status: 'NEW' };
+
+  if (spec.pricingMode === 'TABLE' && spec.rates) {
+    if (!spec.rates[ageOrBand]) return { eligible: false, status: 'INELIGIBLE' };
+    const isRenewalOnly = bandObj.minAge > spec.maxAge;
+    return { eligible: true, status: isRenewalOnly ? 'RENEWAL' : 'NEW' };
+  }
+
+  const upperLimit = spec.renewalMaxAge || spec.maxAge;
+  const overlaps = bandObj.minAge <= upperLimit && bandObj.maxAge >= spec.minAge;
+  if (!overlaps) return { eligible: false, status: 'INELIGIBLE' };
+  return { eligible: true, status: bandObj.minAge > spec.maxAge ? 'RENEWAL' : 'NEW' };
+}
+
+/**
+ * Checks if a plan is eligible (new applicant or official brochure renewal) at the chosen age or band.
+ */
+export function isPlanEligibleForAge(plan, ageOrBand = '30_39') {
+  return getPlanAgeEligibility(plan, ageOrBand).eligible;
 }
 
 /**
@@ -285,7 +342,9 @@ export function parseBaseMonthlyPremium(plan) {
  */
 export function estimatePlanPremium(plan, profile = {}) {
   const category = normalizeCategory(plan);
-  const ageBand = profile.ageBand || '30_39';
+  const hasExactAge = typeof profile.age === 'number' && Number.isFinite(profile.age);
+  const ageBand = hasExactAge ? ageToAgeBand(profile.age) : (profile.ageBand || '30_39');
+  const eligibility = getPlanAgeEligibility(plan, hasExactAge ? profile.age : ageBand);
   const gender = profile.gender === 'MALE' ? 'MALE' : 'FEMALE';
   const tier = profile.coverageTier || 'BALANCED';
   const spec = AIA_PLAN_RATE_SPECS[plan?.slug];
@@ -303,6 +362,10 @@ export function estimatePlanPremium(plan, profile = {}) {
       return {
         pricingMode: 'TABLE',
         isRider: Boolean(spec.isRider),
+        eligibilityStatus: eligibility.status,
+        minAge: spec.minAge,
+        maxAge: spec.maxAge,
+        renewalMaxAge: spec.renewalMaxAge || null,
         category,
         baseMonthly: monthlyMin,
         monthlyMin,
@@ -324,6 +387,10 @@ export function estimatePlanPremium(plan, profile = {}) {
     return {
       pricingMode: 'BESPOKE',
       isRider: Boolean(spec.isRider),
+      eligibilityStatus: eligibility.status,
+      minAge: spec.minAge,
+      maxAge: spec.maxAge,
+      renewalMaxAge: spec.renewalMaxAge || null,
       category,
       baseMonthly: null,
       monthlyMin: null,
@@ -359,6 +426,10 @@ export function estimatePlanPremium(plan, profile = {}) {
   return {
     pricingMode: 'TABLE',
     isRider: false,
+    eligibilityStatus: 'NEW',
+    minAge: 0,
+    maxAge: 75,
+    renewalMaxAge: null,
     category,
     baseMonthly,
     monthlyMin,
@@ -378,15 +449,17 @@ export function estimatePlanPremium(plan, profile = {}) {
  * Evaluates, filters (including official brochure age eligibility), and ranks active AIA plans.
  */
 export function evaluateAndFilterPlans(plans = [], profile = {}) {
-  const ageBand = profile.ageBand || '30_39';
+  const hasExactAge = typeof profile.age === 'number' && Number.isFinite(profile.age);
+  const ageInput = hasExactAge ? profile.age : (profile.ageBand || '30_39');
   const activePlans = plans.filter(
-    (p) => p && p.isActive !== false && isPlanEligibleForAge(p, ageBand)
+    (p) => p && p.isActive !== false && isPlanEligibleForAge(p, ageInput)
   );
   const incomeObj = INCOME_BANDS.find((b) => b.id === profile.incomeBand) || INCOME_BANDS[1];
   const budgetCapObj = BUDGET_CAPS.find((b) => b.id === profile.budgetCap) || BUDGET_CAPS[0];
   const selectedGoals = Array.isArray(profile.goals) ? profile.goals : [];
   const hasGoalFilter = selectedGoals.length > 0;
   const coverageTier = profile.coverageTier || 'BALANCED';
+  const contractType = profile.contractType || 'ALL';
   const onlyInBudget = Boolean(profile.onlyInBudget);
 
   const effectiveBudgetMax =
@@ -486,6 +559,13 @@ export function evaluateAndFilterPlans(plans = [], profile = {}) {
     });
   }
 
+  // Optional contract type filter (Main plan vs Rider add-on)
+  if (contractType === 'MAIN') {
+    filtered = filtered.filter((item) => !item.estimate.isRider);
+  } else if (contractType === 'RIDER') {
+    filtered = filtered.filter((item) => item.estimate.isRider);
+  }
+
   const goalMatchedBeforeBudget = filtered.length;
 
   if (onlyInBudget && effectiveBudgetMax !== Infinity) {
@@ -500,6 +580,11 @@ export function evaluateAndFilterPlans(plans = [], profile = {}) {
   }
 
   filtered.sort((a, b) => {
+    // New-applicant eligible plans rank ahead of renewal-only plans at the same age
+    const aNew = a.estimate.eligibilityStatus === 'RENEWAL' ? 0 : 1;
+    const bNew = b.estimate.eligibilityStatus === 'RENEWAL' ? 0 : 1;
+    if (bNew !== aNew) return bNew - aNew;
+
     if (b.matchScore !== a.matchScore) return b.matchScore - a.matchScore;
     if (coverageTier === 'PREMIUM') {
       const aPrem = a.isPrestige || a.estimate.planTier === 'PREMIUM' ? 1 : 0;
@@ -516,10 +601,15 @@ export function evaluateAndFilterPlans(plans = [], profile = {}) {
     (acc, item) => Math.max(acc, item.estimate.taxCap || 0),
     0
   );
+  const hasRenewalPlans = filtered.some(
+    (item) => item.estimate.eligibilityStatus === 'RENEWAL'
+  );
 
   return {
     recommendedPlans: filtered,
     allGoalMatchesCount: goalMatchedBeforeBudget,
+    eligibleTotalAtAge: activePlans.length,
+    hasRenewalPlans,
     emptyReason,
     summary: {
       incomeLabel: `${incomeObj.label} ${incomeObj.sub}`,
@@ -539,7 +629,10 @@ export function evaluateAndFilterPlans(plans = [], profile = {}) {
  */
 export function buildProfileLeadNotes(profile, planItem = null) {
   const genderLabel = GENDER_OPTIONS.find((g) => g.id === profile.gender)?.label || '-';
-  const ageLabel = AGE_BANDS.find((a) => a.id === profile.ageBand)?.label || '-';
+  const hasExactAge = typeof profile.age === 'number' && Number.isFinite(profile.age);
+  const ageLabel = hasExactAge
+    ? `${Math.round(profile.age)} ปี`
+    : AGE_BANDS.find((a) => a.id === profile.ageBand)?.label || '-';
   const incomeObj = INCOME_BANDS.find((i) => i.id === profile.incomeBand);
   const budgetObj = BUDGET_CAPS.find((b) => b.id === profile.budgetCap);
   const tierLabel = COVERAGE_TIERS.find((t) => t.id === profile.coverageTier)?.label || '-';
@@ -550,7 +643,7 @@ export function buildProfileLeadNotes(profile, planItem = null) {
 
   const lines = [
     `[ผลคัดกรองแผน AIA เบื้องต้น]`,
-    `• เพศ: ${genderLabel} | ช่วงอายุ: ${ageLabel}`,
+    `• เพศ: ${genderLabel} | ${hasExactAge ? 'อายุ' : 'ช่วงอายุ'}: ${ageLabel}`,
     `• ช่วงรายได้: ${incomeObj ? `${incomeObj.label} ${incomeObj.sub}` : '-'} | งบเบี้ย: ${budgetObj?.label || 'ตามงบแนะนำ'}`,
     `• เป้าหมายความคุ้มครอง: ${goalsText || 'ทุกหมวด'} | ระดับแผน: ${tierLabel}`,
   ];

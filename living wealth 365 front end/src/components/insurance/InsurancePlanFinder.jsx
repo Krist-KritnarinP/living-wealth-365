@@ -18,11 +18,13 @@ import {
 import PlanFinderResultCard from './PlanFinderResultCard';
 import {
   GENDER_OPTIONS,
-  AGE_BANDS,
+  AGE_PRESETS,
+  CONTRACT_FILTERS,
   INCOME_BANDS,
   BUDGET_CAPS,
   FOCUS_GOALS,
   COVERAGE_TIERS,
+  getLifeStageLabel,
   evaluateAndFilterPlans,
   buildProfileLeadNotes,
 } from '../../utils/insuranceEstimator';
@@ -40,11 +42,12 @@ const GOAL_ICONS = {
 
 const DEFAULT_PROFILE = {
   gender: 'FEMALE',
-  ageBand: '30_39',
+  age: 35,
   incomeBand: '30K_60K',
   budgetCap: 'AUTO',
   goals: ['HEALTH', 'ACCIDENT'],
   coverageTier: 'BALANCED',
+  contractType: 'ALL',
   onlyInBudget: false,
 };
 
@@ -71,25 +74,35 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote, onOpen
     setProfile(DEFAULT_PROFILE);
   };
 
+  const setClampedAge = (val) => {
+    const next = Math.max(0, Math.min(99, Math.round(Number(val) || 0)));
+    setProfile((p) => ({ ...p, age: next }));
+  };
+
   const isCustomFiltered =
     profile.gender !== DEFAULT_PROFILE.gender ||
-    profile.ageBand !== DEFAULT_PROFILE.ageBand ||
+    profile.age !== DEFAULT_PROFILE.age ||
     profile.incomeBand !== DEFAULT_PROFILE.incomeBand ||
     profile.budgetCap !== DEFAULT_PROFILE.budgetCap ||
     profile.coverageTier !== DEFAULT_PROFILE.coverageTier ||
+    profile.contractType !== DEFAULT_PROFILE.contractType ||
     profile.onlyInBudget !== DEFAULT_PROFILE.onlyInBudget ||
     profile.goals.length !== DEFAULT_PROFILE.goals.length ||
     !profile.goals.every((g) => DEFAULT_PROFILE.goals.includes(g));
 
-  const { recommendedPlans, allGoalMatchesCount, emptyReason, summary } = useMemo(
-    () => evaluateAndFilterPlans(plans, profile),
-    [plans, profile]
-  );
+  const {
+    recommendedPlans,
+    allGoalMatchesCount,
+    eligibleTotalAtAge,
+    hasRenewalPlans,
+    emptyReason,
+    summary,
+  } = useMemo(() => evaluateAndFilterPlans(plans, profile), [plans, profile]);
 
   const selectedGenderLabel =
     GENDER_OPTIONS.find((g) => g.id === profile.gender)?.label || 'หญิง';
-  const selectedAgeLabel =
-    AGE_BANDS.find((a) => a.id === profile.ageBand)?.label || '30–39 ปี';
+  const selectedAgeLabel = `${profile.age} ปี`;
+  const lifeStageLabel = getLifeStageLabel(profile.age);
 
   const handleQuotePlan = (item) => {
     if (!onRequestQuote) return;
@@ -159,11 +172,11 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote, onOpen
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
         {/* LEFT COLUMN: 4 Tap-Only Filter Steps (5 cols) */}
         <div className="lg:col-span-5 zen-surface rounded-3xl p-5 sm:p-6 border border-base-300/60 space-y-6 min-w-0">
-          {/* STEP 1: Gender & Age Band */}
+          {/* STEP 1: Gender & Exact Age Scale (0–99) */}
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-sm font-black text-primary">
-                1. เพศ & ช่วงอายุของคุณ
+                1. เพศ & อายุของคุณ
               </span>
               <div className="flex items-center gap-1.5 bg-base-200/80 p-1 rounded-xl border border-base-300/50">
                 {GENDER_OPTIONS.map((g) => {
@@ -186,31 +199,97 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote, onOpen
               </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-2">
-              {AGE_BANDS.map((age) => {
-                const active = profile.ageBand === age.id;
-                return (
+            <div className="p-4 rounded-2xl bg-base-100/85 border border-base-300/70 space-y-3.5">
+              {/* Live Age Readout + Fine +/- Controls */}
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="flex items-baseline gap-2 flex-wrap">
+                    <span className="text-2xl sm:text-3xl font-black text-primary tabular-nums leading-none">
+                      {profile.age}
+                    </span>
+                    <span className="text-sm font-bold text-base-content/75">ปี</span>
+                    <span className="badge badge-secondary/15 bg-secondary/15 text-primary border-secondary/30 text-[11px] font-bold px-2.5 py-1">
+                      {lifeStageLabel}
+                    </span>
+                  </div>
+                  <div className="text-[11px] text-base-content/60 mt-1">
+                    รับประกัน ณ อายุนี้ {eligibleTotalAtAge} แผน
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 shrink-0">
                   <button
-                    key={age.id}
                     type="button"
-                    onClick={() => setProfile((p) => ({ ...p, ageBand: age.id }))}
-                    className={`p-2.5 rounded-2xl border text-center transition-all cursor-pointer min-w-0 ${
-                      active
-                        ? 'bg-primary text-primary-content border-primary shadow-sm'
-                        : 'bg-base-100/80 text-base-content border-base-300/70 hover:border-primary/40 hover:bg-base-100'
-                    }`}
+                    aria-label="ลดอายุ 1 ปี"
+                    onClick={() => setClampedAge(profile.age - 1)}
+                    disabled={profile.age <= 0}
+                    className="btn btn-xs btn-circle btn-outline border-base-300 font-black text-sm disabled:opacity-40"
                   >
-                    <div className="text-sm font-extrabold leading-tight">{age.label}</div>
-                    <div
-                      className={`text-[11px] mt-0.5 leading-tight ${
-                        active ? 'text-primary-content/80' : 'text-base-content/65'
+                    −
+                  </button>
+                  <input
+                    type="number"
+                    min={0}
+                    max={99}
+                    aria-label="ระบุอายุ (ปี)"
+                    value={profile.age}
+                    onChange={(e) => setClampedAge(e.target.value)}
+                    className="input input-xs input-bordered w-14 text-center font-black text-primary rounded-lg tabular-nums"
+                  />
+                  <button
+                    type="button"
+                    aria-label="เพิ่มอายุ 1 ปี"
+                    onClick={() => setClampedAge(profile.age + 1)}
+                    disabled={profile.age >= 99}
+                    className="btn btn-xs btn-circle btn-outline border-base-300 font-black text-sm disabled:opacity-40"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              {/* Continuous 0–99 Age Slider */}
+              <div className="space-y-1">
+                <input
+                  type="range"
+                  min={0}
+                  max={99}
+                  step={1}
+                  aria-label="เลื่อนเลือกอายุ (0 ถึง 99 ปี)"
+                  value={profile.age}
+                  onChange={(e) => setClampedAge(e.target.value)}
+                  className="range range-primary range-sm w-full"
+                />
+                <div className="flex justify-between text-[10px] font-semibold text-base-content/55 tabular-nums px-0.5">
+                  <span>0</span>
+                  <span>20</span>
+                  <span>40</span>
+                  <span>60</span>
+                  <span>80</span>
+                  <span>99 ปี</span>
+                </div>
+              </div>
+
+              {/* Quick Age Jump Presets */}
+              <div className="flex flex-wrap gap-1.5 pt-0.5">
+                {AGE_PRESETS.map((preset) => {
+                  const active = profile.age === preset.age;
+                  return (
+                    <button
+                      key={preset.age}
+                      type="button"
+                      onClick={() => setClampedAge(preset.age)}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-primary text-primary-content border-primary'
+                          : 'bg-base-200/70 text-base-content/75 border-base-300/60 hover:border-primary/40'
                       }`}
                     >
-                      {age.sub}
-                    </div>
-                  </button>
-                );
-              })}
+                      {preset.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
@@ -452,6 +531,27 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote, onOpen
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
+                {/* Contract Type Filter: All / Main Plan / Rider */}
+                <div className="inline-flex items-center gap-1 bg-base-200/80 p-0.5 rounded-xl border border-base-300/60">
+                  {CONTRACT_FILTERS.map((cf) => {
+                    const active = profile.contractType === cf.id;
+                    return (
+                      <button
+                        key={cf.id}
+                        type="button"
+                        onClick={() => setProfile((p) => ({ ...p, contractType: cf.id }))}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                          active
+                            ? 'bg-primary text-primary-content shadow-xs'
+                            : 'text-base-content/75 hover:text-primary'
+                        }`}
+                      >
+                        {cf.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
                 <label className="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-bold text-base-content/80">
                   <input
                     type="checkbox"
@@ -478,13 +578,13 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote, onOpen
             </div>
           </div>
 
-          {/* Renewal / Senior Notice when 76–99 is selected */}
-          {profile.ageBand === '76_99' && (
+          {/* Renewal Notice whenever age exceeds new-application limit for any displayed plan */}
+          {(hasRenewalPlans || profile.age >= 76) && (
             <div className="rounded-2xl bg-primary/8 border border-primary/25 p-4 flex items-start gap-2.5 text-xs sm:text-sm text-base-content/85 leading-relaxed">
               <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
               <p>
-                <strong className="text-primary">ข้อมูลช่วงอายุ 76–99 ปี (ปีต่ออายุ):</strong>{' '}
-                แบบประกัน AIA ส่วนใหญ่เปิดรับสมัครผู้เอาประกันใหม่สูงสุดถึงอายุ 75 ปี ตัวเลขที่แสดงเป็นอัตราเบี้ยปีต่ออายุสำหรับผู้ถือกรมธรรม์เดิม หากต้องการวางแผนความคุ้มครองหรือส่งต่อความมั่งคั่ง สามารถปรึกษาทีมงาน Living Wealth 365 ได้โดยตรงครับ
+                <strong className="text-primary">หมายเหตุปีต่ออายุ (อายุ {profile.age} ปี):</strong>{' '}
+                แผนที่มีป้าย <strong className="text-amber-700 [[data-theme=zen-dark]_&]:text-amber-300">ปีต่ออายุ (กรมธรรม์เดิม)</strong> เป็นอัตราเบี้ยสำหรับผู้ถือกรมธรรม์เดิมที่ต่ออายุต่อเนื่อง ไม่สามารถยื่นสมัครใหม่ที่อายุนี้ได้ หากต้องการวางแผนความคุ้มครองหรือส่งต่อมรดก สามารถปรึกษาทีมงาน Living Wealth 365 ได้โดยตรงครับ
               </p>
             </div>
           )}
@@ -494,12 +594,12 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote, onOpen
             <div className="zen-surface rounded-3xl p-8 text-center space-y-4 border border-base-300/60">
               <p className="text-base font-bold text-primary">
                 {emptyReason === 'NO_AGE_MATCH'
-                  ? `ยังไม่มีแผนในหมวดที่เลือกที่เปิดรับสมัครในช่วงอายุ ${selectedAgeLabel}`
-                  : `ยังไม่มีแผนในหมวดที่เลือกที่ต่ำกว่าเพดานงบนี้สำหรับช่วงอายุ ${selectedAgeLabel}`}
+                  ? `ยังไม่มีแผนในหมวดที่เลือกที่เปิดรับสมัครที่อายุ ${selectedAgeLabel}`
+                  : `ยังไม่มีแผนในหมวดที่เลือกที่ต่ำกว่าเพดานงบนี้สำหรับอายุ ${selectedAgeLabel}`}
               </p>
               <p className="text-sm text-base-content/70">
                 {emptyReason === 'NO_AGE_MATCH'
-                  ? 'สามารถกดล้างตัวกรองเพื่อดูหมวดอื่นที่รับประกันในช่วงอายุนี้ หรือปรึกษาทีมงาน Living Wealth 365 เพื่อดูทางเลือกที่เหมาะกับคุณครับ'
+                  ? 'ลองกดล้างตัวกรองเพื่อดูหมวดอื่นที่รับประกันที่อายุนี้ หรือปรึกษาทีมงาน Living Wealth 365 เพื่อดูทางเลือกที่เหมาะกับคุณครับ'
                   : 'ลองปิดตัวกรอง "แสดงเฉพาะแผนในงบ" หรือล้างตัวกรองเพื่อเปรียบเทียบทุกแผนที่ใกล้เคียงครับ'}
               </p>
               <div className="flex flex-wrap items-center justify-center gap-2.5">

@@ -69,11 +69,19 @@ export default function PlanFinderResultCard({
                 ? 'ประเมินเบี้ยเฉพาะบุคคล'
                 : 'ระดับพรีเมียม'}
             </span>
+            {estimate.eligibilityStatus === 'RENEWAL' && (
+              <span className="badge badge-warning text-warning-content text-xs font-black px-2.5 py-1">
+                ปีต่ออายุ (กรมธรรม์เดิม)
+              </span>
+            )}
             {item.isPrestige && (
               <span className="badge badge-secondary text-secondary-content text-xs font-black px-2.5 py-1">
                 Prestige • วงเงินสูง
               </span>
             )}
+            <span className="badge badge-outline text-[11px] font-bold px-2.5 py-1 border-base-300 text-base-content/75">
+              {estimate.isRider ? 'สัญญาเพิ่มเติม' : 'สัญญาหลัก'}
+            </span>
             {estimate.planKind && (
               <span className="badge badge-ghost text-xs font-semibold px-2.5 py-1">
                 {estimate.planKind}

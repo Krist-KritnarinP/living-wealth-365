@@ -11,6 +11,8 @@ import {
   buildProfileLeadNotes,
   getPlanFilterTags,
   isPrestigePlan,
+  ageToAgeBand,
+  getPlanAgeEligibility,
 } from '../src/utils/insuranceEstimator.js';
 
 const SAMPLE_PLANS = [
@@ -373,4 +375,60 @@ test('PRESTIGE multi-tag filter, Health CI Hero dual-tag, and entry-level Presti
     }
   );
   assert.equal(premiumWholeLife.recommendedPlans[0]?.plan.slug, 'aia-legacy-prestige');
+});
+
+test('Exact-age slider enforces precise brochure boundaries, renewal status, and contractType filter', () => {
+  assert.equal(ageToAgeBand(5), '0_19');
+  assert.equal(ageToAgeBand(35), '30_39');
+  assert.equal(ageToAgeBand(75), '60_75');
+  assert.equal(ageToAgeBand(76), '76_99');
+
+  // Health Happy Kids: 0-10 only (excluded at age 11)
+  assert.deepEqual(getPlanAgeEligibility({ slug: 'aia-health-happy-kids' }, 10), { eligible: true, status: 'NEW' });
+  assert.deepEqual(getPlanAgeEligibility({ slug: 'aia-health-happy-kids' }, 11), { eligible: false, status: 'INELIGIBLE' });
+
+  // Infinite Wealth Prestige: 18-75 only (excluded at age 17, eligible at 18 and 75)
+  assert.deepEqual(getPlanAgeEligibility({ slug: 'aia-infinite-wealth-prestige' }, 17), { eligible: false, status: 'INELIGIBLE' });
+  assert.deepEqual(getPlanAgeEligibility({ slug: 'aia-infinite-wealth-prestige' }, 18), { eligible: true, status: 'NEW' });
+  assert.deepEqual(getPlanAgeEligibility({ slug: 'aia-infinite-wealth-prestige' }, 75), { eligible: true, status: 'NEW' });
+
+  // Annuity Sure: 20-55 only (excluded at age 56)
+  assert.deepEqual(getPlanAgeEligibility({ slug: 'aia-annuity-sure' }, 55), { eligible: true, status: 'NEW' });
+  assert.deepEqual(getPlanAgeEligibility({ slug: 'aia-annuity-sure' }, 56), { eligible: false, status: 'INELIGIBLE' });
+
+  // Health CI Hero: 0-65 NEW, 66-98 RENEWAL, 99 INELIGIBLE
+  assert.deepEqual(getPlanAgeEligibility({ slug: 'aia-health-ci-hero' }, 65), { eligible: true, status: 'NEW' });
+  assert.deepEqual(getPlanAgeEligibility({ slug: 'aia-health-ci-hero' }, 66), { eligible: true, status: 'RENEWAL' });
+  assert.deepEqual(getPlanAgeEligibility({ slug: 'aia-health-ci-hero' }, 98), { eligible: true, status: 'RENEWAL' });
+  assert.deepEqual(getPlanAgeEligibility({ slug: 'aia-health-ci-hero' }, 99), { eligible: false, status: 'INELIGIBLE' });
+
+  // HB Extra: 0-70 NEW, 71-79 RENEWAL, 80 INELIGIBLE
+  assert.deepEqual(getPlanAgeEligibility({ slug: 'aia-hb-extra' }, 70), { eligible: true, status: 'NEW' });
+  assert.deepEqual(getPlanAgeEligibility({ slug: 'aia-hb-extra' }, 75), { eligible: true, status: 'RENEWAL' });
+  assert.deepEqual(getPlanAgeEligibility({ slug: 'aia-hb-extra' }, 80), { eligible: false, status: 'INELIGIBLE' });
+
+  // contractType MAIN vs RIDER filter
+  const mainOnly = evaluateAndFilterPlans(SAMPLE_PLANS, {
+    gender: 'FEMALE',
+    age: 35,
+    incomeBand: '60K_120K',
+    budgetCap: 'UNLIMITED',
+    goals: [],
+    coverageTier: 'BALANCED',
+    contractType: 'MAIN',
+  });
+  assert.ok(mainOnly.recommendedPlans.length > 0);
+  assert.ok(mainOnly.recommendedPlans.every((r) => !r.estimate.isRider));
+
+  const riderOnly = evaluateAndFilterPlans(SAMPLE_PLANS, {
+    gender: 'FEMALE',
+    age: 35,
+    incomeBand: '60K_120K',
+    budgetCap: 'UNLIMITED',
+    goals: [],
+    coverageTier: 'BALANCED',
+    contractType: 'RIDER',
+  });
+  assert.ok(riderOnly.recommendedPlans.length > 0);
+  assert.ok(riderOnly.recommendedPlans.every((r) => r.estimate.isRider));
 });

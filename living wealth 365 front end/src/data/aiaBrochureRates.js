@@ -69,6 +69,7 @@ export const AIA_PLAN_RATE_SPECS = {
     taxCap: 25000,
     minAge: 0,
     maxAge: 75,
+    renewalMaxAge: 98,
     ageNote: 'รับประกันอายุ 15 วัน – 75 ปี (แบบ Balanced 11–75 ปี • ต่ออายุถึง 98 ปี)',
     sourceNote: 'ตารางเบี้ยโบรชัวร์ AIA Health Starter (หน้า 8–9)',
     rates: {
@@ -197,6 +198,7 @@ export const AIA_PLAN_RATE_SPECS = {
     taxCap: 25000,
     minAge: 0,
     maxAge: 65,
+    renewalMaxAge: 98,
     ageNote: 'รับประกันอายุ 15 วัน – 65 ปี (ต่ออายุได้ถึง 98 ปี คุ้มครองถึงอายุ 99 ปี)',
     sourceNote: 'ตารางเบี้ยโบรชัวร์ AIA Health CI Hero (หน้า 11, แบบ Balanced)',
     rates: {
@@ -295,7 +297,8 @@ export const AIA_PLAN_RATE_SPECS = {
     taxCap: 25000,
     minAge: 0,
     maxAge: 75,
-    ageNote: 'รับประกันอายุ 15 วัน – 75 ปี (ต่ออายุได้ถึง 90 ปี)',
+    renewalMaxAge: 98,
+    ageNote: 'รับประกันอายุ 15 วัน – 75 ปี (ต่ออายุได้ถึง 98 ปี)',
     sourceNote: 'ตารางอัตราเบี้ยมาตรฐาน AIA CI Plus (หน้า 5)',
     rates: buildPer1000Table(
       {
@@ -327,6 +330,7 @@ export const AIA_PLAN_RATE_SPECS = {
     taxCap: 25000,
     minAge: 0,
     maxAge: 75,
+    renewalMaxAge: 98,
     ageNote: 'รับประกันอายุ 15 วัน – 75 ปี (รวมสัญญาเพิ่มเติม Total Care • ต่ออายุถึง 98 ปี)',
     sourceNote: 'ตารางอัตราเบี้ยมาตรฐาน AIA Multi-Pay CI Plus (หน้า 11–12)',
     rates: buildPer1000Table(
@@ -471,7 +475,7 @@ export const AIA_PLAN_RATE_SPECS = {
     taxCap: 100000,
     minAge: 0,
     maxAge: 65,
-    ageNote: 'รับประกันอายุ 15 วัน – 65 ปี (ทุนประกันตั้งแต่ 5 ล้านบาทขึ้นไป)',
+    ageNote: 'รับประกันอายุ 1 เดือน – 65 ปี (ทุนประกันตั้งแต่ 5 ล้านบาทขึ้นไป)',
     sourceNote: 'ตารางเบี้ยมาตรฐาน AIA CI SuperCare 20/99 ระดับ Prestige (หักส่วนลด 2 บ./1,000)',
     rates: buildPer1000Table(
       {
@@ -744,9 +748,9 @@ export const AIA_PLAN_RATE_SPECS = {
     planKind: 'Unit Linked • Prestige (ส่งต่อความมั่งคั่ง)',
     planTier: 'PREMIUM',
     taxCap: 100000,
-    minAge: 0,
-    maxAge: 70,
-    ageNote: 'รับประกันอายุ 15 วัน – 70 ปี (กลุ่มสินทรัพย์สูง)',
+    minAge: 18,
+    maxAge: 75,
+    ageNote: 'รับประกันอายุ 18 – 75 ปี (กลุ่มสินทรัพย์สูง)',
     bespokeHeadline: 'ติดต่อทีมงาน Living Wealth 365 เพื่อประเมินเบี้ยและจัดพอร์ต',
     bespokeSubtext: 'ออกแบบทุนส่งต่อความมั่งคั่งและพอร์ตการลงทุนระดับสากลเฉพาะบุคคล',
   },
@@ -769,7 +773,8 @@ export const AIA_PLAN_RATE_SPECS = {
     taxCap: 25000,
     minAge: 0,
     maxAge: 70,
-    ageNote: 'รับประกันอายุ 1 เดือน – 70 ปี (แนบท้ายสัญญาหลัก)',
+    renewalMaxAge: 79,
+    ageNote: 'รับประกันอายุ 1 เดือน – 70 ปี (ต่ออายุได้ถึง 79 ปี • แนบท้ายสัญญาหลัก)',
     bespokeHeadline: 'ติดต่อทีมงาน Living Wealth 365 เพื่อตรวจสอบราคาประเมิน',
     bespokeSubtext: 'คำนวณเบี้ยประกันจริงตามอายุ เพศ และวงเงินชดเชยรายวันที่ต้องการ (เช่น 1,000–5,000 บ./วัน)',
   },
@@ -781,7 +786,8 @@ export const AIA_PLAN_RATE_SPECS = {
     taxCap: 25000,
     minAge: 0,
     maxAge: 75,
-    ageNote: 'รับประกันอายุ 15 วัน – 75 ปี (ซื้อแนบท้าย AIA CI Plus เท่านั้น)',
+    renewalMaxAge: 98,
+    ageNote: 'รับประกันอายุ 15 วัน – 75 ปี (ต่ออายุได้ถึง 98 ปี • แนบท้าย AIA CI Plus เท่านั้น)',
     bespokeHeadline: 'ติดต่อทีมงาน Living Wealth 365 เพื่อตรวจสอบราคาประเมิน',
     bespokeSubtext: 'บันทึกสลักหลังวงเงิน 40% ของทุน AIA CI Plus คำนวณเบี้ยคู่กับสัญญาหลักและ AIA CI Plus ที่เลือก',
   },
