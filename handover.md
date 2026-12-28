@@ -1594,3 +1594,37 @@ npm start     # Runs on http://localhost:5001 (Health check: /api/health)
   - **Zero Lint Warnings (`41 → 0`)**: Extracted shared constants/helpers (`src/constants/orderStatusMeta.js`, `src/constants/heroSlots.js`, `src/utils/workshopMedia.js`) and eliminated all `react(set-state-in-effect)` warnings cleanly across 19 files using React 19 derived/keyed state (including `useAutoSaveDraft.js` review fix preventing spurious banner popups while typing).
   - **UI & Auth Polish**: Switched dark-navy CTA/eyebrow accents from `text-secondary` (crimson in Light Mode) to `text-amber-300` in `PdpaConsentGate.jsx`, `TaxSummaryPanel.jsx`, and `InsurancePlanFinder.jsx`; updated `activityLogger.js` to persist Admin audit logs via HttpOnly Cookie without requiring `localStorage` JWT.
 - **Verification**: Backend `node --check` + `npm test` **15/15 passed** · Frontend `oxlint` **0 warnings, 0 errors** (158 files) · strict `no-undef` **0 undefined symbols** · `npm test` **66/66 passed** · `vite build` **102 chunks, 0 circular imports**.
+
+---
+
+## Milestone Update — Dec 21–23, 2026 (21-Plan AIA Catalog, Admin Infographic CMS, PDF Attachments, 3-Agent QAQC, `pdf-lib` Upload Optimizer & Exact-Age Slider)
+
+### 1. Official 21-Plan AIA Catalog, Admin CMS Upgrades & PDF Support (`6060e8b` → `4698110`)
+- **21 Active AIA Plans in Supabase + Cloudflare R2**: Synced all 21 official AIA Thailand brochures (PDF + WebP covers on R2), including `AIA Annuity Sure` (`SU0215451`, upgraded from `BESPOKE` → `TABLE` using page-8 pay-to-60 rates), giving **13 `TABLE` + 8 `BESPOKE`** active plans across 7 categories (`HEALTH`, `CRITICAL_ILLNESS`, `ACCIDENT`, `WHOLE_LIFE`, `ENDOWMENT`, `RETIREMENT`, `INVESTMENT_LINKED`). Deactivated 5 legacy plans.
+- **Cover Framing & Blog PDF Attachments**: Aligned `PlanCard.jsx`, `PlanFinderResultCard.jsx`, and `InsurancePlanDetailPage.jsx` to 16:9 `<FramedImage>` matching Admin `CoverFramePicker`; added `Post.pdfUrl` (`prisma db push`) with Admin PDF upload, inline preview, and download on `BlogDetailPage.jsx`.
+- **Admin-Editable Insurance Infographic**: Added `InsurancePlan.infographicJson` (`Json?`), `InsuranceInfographicEditor.jsx`, and `getPlanInfographic` merge logic + unit tests.
+- **Rider Disclaimers & Clear-Filter Controls**: Marked all 7 rider plans (`isRider: true`) with prominent `"ยังไม่รวมเบี้ยประกันภัยสัญญาหลัก"` disclaimers; updated recommended budget to **10%–20%**; renamed `ประกันควบการลงทุน` and `เกษียณ & บำนาญ` (no "ลดหย่อนภาษี" copy); added clear-filter buttons across `/wealth` and `InsurancePlanFinder`.
+
+### 2. Full 3-Agent QAQC Audit & Remediation (`021d102`)
+- Audited Backend/DB, Frontend code, and live production (`https://www.livingwealth365.com`) in parallel: **0 console errors**, **0 HTTP 4xx/5xx**, **0 mobile 390px overflow**, **19/19 Supabase tables RLS enabled**, **21/21 R2 covers & PDFs verified**.
+- Fixed `Prisma.DbNull` for clearing `infographicJson`, R2 orphan cleanup on `PATCH` using `extractR2Key` (preserving `#lwframe`-only edits), hardened `isValidMediaUrl` (rejecting backslash/control-char/empty-host URLs), fixed `InsuranceInfographicEditor` typing/clearing bugs, added CSP-safe origin guards & slug-scoped inline PDF state, fixed `BlogFormModal` stale closure, and corrected `InsurancePlanFinder` KPI strip & `zen-dark` WCAG contrast.
+
+### 3. Prestige Filter, Infographic Limit Fix, Microcopy Cleanup & R2 PDF Optimization (`a3ac572`)
+- **Backend Validation Fix**: Expanded `infographicJsonSchema` & `recommendedFor` limits in `living wealth 365_backend/src/routes/insurancePlans.js` (`personaTags` 400 chars × 16, `kpis` 200–400, `flowSteps.desc` 1,000, `recommendedFor` 1,000) to fix `<=100 characters` save blocks on Thai copy.
+- **Prestige & Dual-Tag Filter**: Added `PRESTIGE` multi-tag filter (5 plans: `CI SuperCare Prestige`, `Legacy Prestige Plus`, `Issara Prestige Plus`, `Wealth Max Prestige`, `Infinite Wealth Prestige`) on `/wealth` and `InsurancePlanFinder`, dual-tagged `AIA Health CI Hero` (`HEALTH` + `CRITICAL_ILLNESS`), and prevented Prestige 10M+ plans from leaking into `ESSENTIAL`/low-budget results.
+- **UI & Microcopy Polish**: Fixed mobile tab clipping in `SlidingGlassTabs.jsx` (`inline: 'nearest'` + `scroll-px-3`), balanced 2-column heights in `InsurancePlanDetailPage.jsx`, collapsed duplicate Finder/Notice banners on `WealthPage.jsx`, fixed duplicate team name in `EarthEnergyPage.jsx`, and trimmed verbose system copy across `ThankYouPage`, `LeadCaptureForm`, `PersonalityQuizViews`, `PersonalityReport`, and `TaxInputSections`.
+- **R2 Brochure Compression**: Compressed 18/21 AIA brochure PDFs (keeping vector text 100% sharp and local originals intact) and re-uploaded to R2, reducing total brochure payload **80.50 MB → 64.40 MB (−20.0%)** (e.g., `AIA CI ProCare` −53.2%, `Wealth Max` −36.1%, `Annuity Sure` −28.6%).
+
+### 4. Automatic Lossless PDF Compression in Backend (`6ace6cc`)
+- Installed `pdf-lib` in `living wealth 365_backend/`, created `src/lib/pdfOptimizer.js` (lossless object-stream packing, zero image resolution loss, safe Render 512 MB RAM footprint, fail-safe original buffer fallback), and wired it into `src/routes/upload.js` for both R2 and local fallback uploads + added `tests/pdfOptimizer.test.js` (**17/17 backend tests passing**).
+
+### 5. Step 4 Tier Priority & Continuous 0–99 Exact-Age Slider (`41ac6f9`, `a2e80b3`)
+- **Step 4 Coverage Tier Priority (`41ac6f9`)**: Prioritized `PREMIUM` / Prestige plans cleanly at the top when `พรีเมียม / วงเงินสูง` is selected (`+22` score + tie-breaker) and added a gold `Prestige • วงเงินสูง` badge on `PlanFinderResultCard.jsx`.
+- **Full 21-Plan Brochure Eligibility Audit & DB Sync (`a2e80b3`)**: Fixed `aia-infinite-wealth-prestige` (`18–75`), `aia-ci-plus` renewal (`98`), added `renewalMaxAge` across all 6 renewable riders (`98` for `Health Starter`, `Health CI Hero`, `CI Plus`, `Multi-Pay CI Plus`, `CI Topup`; `79` for `HB Extra`), and updated the remaining 7 Supabase `categoryName` fields so all 21/21 plans have exact category labels.
+- **0–99 Exact-Age Slider & Contract Filter (`a2e80b3`)**: Replaced coarse age-band buttons in `InsurancePlanFinder.jsx` with a continuous **0–99 age slider** (`−`/`+`/direct input/quick age presets + live eligible count), exact per-year `NEW` vs `RENEWAL` eligibility status (`getPlanAgeEligibility` in `insuranceEstimator.js`), automatic `ปีต่ออายุ (กรมธรรม์เดิม)` badges, and a `ทั้งหมด / สัญญาหลัก / สัญญาเพิ่มเติม` contract-type filter.
+- **Verification**: Backend `node --check` + `npm test` **17/17 passed** · Frontend `oxlint src` **0 warnings, 0 errors** (160 files) · `npm test` **73/73 passed** · `vite build` **1.84s**.
+
+### 6. Remaining Open Items
+1. **Held Feature**: Free PDPA-friendly click-to-play YouTube embeds (`youtube-nocookie.com`) — waiting for user confirmation on placement.
+2. **Pre-Commercial Launch**: Rotate `ENCRYPTION_KEY` on Render Dashboard (using `LEGACY_ENCRYPTION_KEY`), replace test copy/placeholders in Admin CMS (`/products`, `/workshops`, `/wellbeing` & `/workshops` hero images), and delete 5 `demo_*` accounts.
+3. **Auth & Notifications Backlog**: Automated Lead/Order notifications (Email/LINE OA), Reset Password via Email, Social Login (Google/Facebook), and Email/Account Verification.
