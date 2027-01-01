@@ -22,6 +22,10 @@ function getDecryptionKeys() {
   if (process.env.LEGACY_ENCRYPTION_KEY) {
     keys.push(deriveKey(process.env.LEGACY_ENCRYPTION_KEY));
   }
+  // Read-only fallback for historical rows encrypted before ENCRYPTION_KEY was set separately from JWT_SECRET
+  if (process.env.ENCRYPTION_KEY && process.env.JWT_SECRET && process.env.JWT_SECRET !== process.env.ENCRYPTION_KEY) {
+    keys.push(deriveKey(process.env.JWT_SECRET));
+  }
   return keys;
 }
 

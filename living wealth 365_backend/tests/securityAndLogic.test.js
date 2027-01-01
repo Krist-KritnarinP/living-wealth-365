@@ -39,6 +39,18 @@ test('crypto: decrypt supports LEGACY_ENCRYPTION_KEY fallback for zero-downtime 
   assert.equal(decrypt(legacyCiphertext), '0891112222');
 });
 
+test('crypto: decrypt falls back to JWT_SECRET for historical rows encrypted before ENCRYPTION_KEY was set', () => {
+  const jwtKey = crypto.createHash('sha256').update(process.env.JWT_SECRET).digest();
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', jwtKey, iv);
+  let enc = cipher.update('0819998888', 'utf8', 'hex');
+  enc += cipher.final('hex');
+  const tag = cipher.getAuthTag();
+  const jwtCiphertext = `enc:v1:${iv.toString('hex')}:${tag.toString('hex')}:${enc}`;
+
+  assert.equal(decrypt(jwtCiphertext), '0819998888');
+});
+
 test('crypto: encrypt fails closed in production when keys are missing', () => {
   const prevEnc = process.env.ENCRYPTION_KEY;
   const prevJwt = process.env.JWT_SECRET;
