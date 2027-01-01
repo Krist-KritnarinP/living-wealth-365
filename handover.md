@@ -1691,3 +1691,21 @@ npm start     # Runs on http://localhost:5001 (Health check: /api/health)
 ### 4. Independent QAQC Diff Audit & Verification
 - Independent read-only `ponytail-review` subagent audited the full diff, catching 8 items (BigFive SVG label clamping & mobile tap/focus/normalization, duplicate reduced-transparency background, `.zen-surface` `contain: layout` modal trap, tall-section IO threshold, Safari `< 14` MQ fallback, stale `.home-scroll-hero` selectors) — **all 8 fixed and re-verified**.
 - **Final Verification**: `oxlint src` **0 warnings, 0 errors** (171 files) · `npm test` **77/77 passed** · `vite build` **2.69s, 0 circular imports**, `WellbeingPage` `40.10 kB` (Recharts `false`), `RoleSwitcher` in prod `false`.
+
+---
+
+## Milestone Update — Jan 2, 2027 (Enterprise Staging Re-Test, Zod v4 Patch Fix, Corporate Workshop Rate Limits, DR Probe & Thai In-App Browser Audit)
+
+### 1. Root-Cause Fixes Applied (Zero UI/Feature Side Effects)
+- **`living wealth 365_backend/src/routes/{products,insurancePlans,posts}.js`**: Split raw Zod field shapes (no `.default()`) for `update*Schema` so partial `PATCH` never returns spurious `400` or clobbers existing columns with defaults; added DB check preventing `PATCH { isActive: true }` / `{ published: true }` from publishing empty drafts.
+- **`living wealth 365_backend/src/index.js` & `src/middleware/rateLimiter.js`**: Split global `/api` limiter (`GET/HEAD/OPTIONS`: `1,200/15m` skipping `/health*`; mutations: `300/15m` skipping `/analytics/collect` & `/personality/anonymous-stat` so `analyticsLimiter` isn't shadowed), adjusted workshop caps (`authLimiter`: `100/15m` keeping 5-fail account lockout, `leadLimiter`: `60/15m`, `analyticsLimiter`: `180/1m`), and added `SIGTERM`/`SIGINT` graceful shutdown + `unhandledRejection` safety logger.
+- **`living wealth 365_backend/src/routes/health.js`**: Added `GET /api/health/ready` PostgreSQL readiness probe (`SELECT 1` with 3s timeout, returns `503` on DB failure) for UptimeRobot.
+- **`living wealth 365 front end/src/App.jsx`**: Rendered `div` instead of `<main>` when `isDashboard` so `DashboardLayout.jsx` provides the single semantic `<main>` landmark.
+
+### 2. Full Verification Results (Isolated Docker `postgres:16-alpine` Staging — Production Untouched)
+- **Lint / Unit Tests / Build**: Frontend `oxlint` **0 warnings / 0 errors** (171 files) · `npm test` **77/77** · `vite build` **2.14s, 95 chunks, 0 circular imports**; Backend `npm test` **21/21**.
+- **Write Integration Tests**: **18/18 PASS** (incl. 2-user `stock=1` race `[201,409]`, concurrent double-`CANCELLED` `[200,409]`, partial `PATCH` across Products/Plans/Posts with 0 fields clobbered, empty-draft publish block `400`, PDPA Art. 31/33).
+- **Playwright E2E Write Flow**: **9/9 PASS** (`0` console errors, `0` page errors, `0` 5xx, `<main>=1` on `/`, `/account/cart`, and `/admin/dashboard`).
+- **Load & Stress Test (9 Scenarios, 1,581 Requests)**: **1,581/1,581 PASS (100%, 0 `429`, 0 `5xx`)** — Corporate Wi-Fi Shared IP Read Burst `500/500`, 50 Logins `50/50`, 50 Leads `50/50`, 80 Personality Stats `80/80`, 201 Mixed Workshop POSTs + `/health/ready` `201/201`, Peak RSS **`213.9 / 512 MB` (`41.8%`)**, Peak PG Conns `6`.
+- **Docker DR Backup & Restore Drill**: `pg_dump --format=custom` → `pg_restore` into `lw365_dr_test` → exact match (`14|168|3|13|16|30|3|1`) + AES-256-GCM decryption verified (`PASS`).
+- **Parallel 2-Agent Audits**: Completed read-only audits covering Frontend Thai In-App Browser Matrix (iOS Safari ITP, LINE OA, Facebook Ads) and Backend Security/PDPA/DR. Remaining items tracked in `roadmap.md` Phase 7.

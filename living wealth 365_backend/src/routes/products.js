@@ -7,41 +7,60 @@ import { isValidMediaUrl } from '../lib/validators.js';
 
 export const productsRouter = Router();
 
-const baseProductSchema = z.object({
+const rawProductFields = {
   name: z.string().trim().min(1, 'กรุณาระบุชื่อสินค้า').max(200),
-  category: z.string().trim().max(100).optional().default('แร่ธาตุและคริสตัล'),
-  price: z.coerce.number().min(0).max(100000000).nullable().optional(),
-  description: z.string().trim().max(5000).optional().default(''),
-  imageUrl: z.string().trim().max(2048).refine(isValidMediaUrl, 'URL รูปภาพต้องขึ้นต้นด้วย http://, https:// หรือ /').nullable().optional(),
-  stoneType: z.string().trim().max(100).nullable().optional(),
-  dayOfWeek: z.string().trim().max(50).nullable().optional(),
-  aspect: z.string().trim().max(50).optional().default('CHAKRA_ENERGY'),
-  chakra: z.string().trim().max(100).nullable().optional(),
-  mineralFormula: z.string().trim().max(200).nullable().optional(),
-  isCurated: z.boolean().optional().default(true),
-  isActive: z.boolean().optional().default(true),
-  stock: z.coerce.number().int().min(0).max(100000).optional().default(10),
-});
+  category: z.string().trim().max(100),
+  price: z.coerce.number().min(0).max(100000000).nullable(),
+  description: z.string().trim().max(5000),
+  imageUrl: z.string().trim().max(2048).refine(isValidMediaUrl, 'URL รูปภาพต้องขึ้นต้นด้วย http://, https:// หรือ /').nullable(),
+  stoneType: z.string().trim().max(100).nullable(),
+  dayOfWeek: z.string().trim().max(50).nullable(),
+  aspect: z.string().trim().max(50),
+  chakra: z.string().trim().max(100).nullable(),
+  mineralFormula: z.string().trim().max(200).nullable(),
+  isCurated: z.boolean(),
+  isActive: z.boolean(),
+  stock: z.coerce.number().int().min(0).max(100000),
+};
 
-const createProductSchema = baseProductSchema.superRefine((data, ctx) => {
-  if (data.isActive && (!data.description || data.description.trim().length < 1)) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      path: ['description'],
-      message: 'กรุณาระบุรายละเอียดสินค้าก่อนเผยแพร่ (หรือกด "บันทึกร่าง" แทน)',
-    });
-  }
-});
+const createProductSchema = z
+  .object({
+    ...rawProductFields,
+    category: rawProductFields.category.optional().default('แร่ธาตุและคริสตัล'),
+    price: rawProductFields.price.optional(),
+    description: rawProductFields.description.optional().default(''),
+    imageUrl: rawProductFields.imageUrl.optional(),
+    stoneType: rawProductFields.stoneType.optional(),
+    dayOfWeek: rawProductFields.dayOfWeek.optional(),
+    aspect: rawProductFields.aspect.optional().default('CHAKRA_ENERGY'),
+    chakra: rawProductFields.chakra.optional(),
+    mineralFormula: rawProductFields.mineralFormula.optional(),
+    isCurated: rawProductFields.isCurated.optional().default(true),
+    isActive: rawProductFields.isActive.optional().default(true),
+    stock: rawProductFields.stock.optional().default(10),
+  })
+  .superRefine((data, ctx) => {
+    if (data.isActive && (!data.description || data.description.trim().length < 1)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['description'],
+        message: 'กรุณาระบุรายละเอียดสินค้าก่อนเผยแพร่ (หรือกด "บันทึกร่าง" แทน)',
+      });
+    }
+  });
 
-const updateProductSchema = baseProductSchema.partial().superRefine((data, ctx) => {
-  if (data.isActive === true && data.description !== undefined && data.description.trim().length < 1) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      path: ['description'],
-      message: 'กรุณาระบุรายละเอียดสินค้าก่อนเผยแพร่ (หรือกด "บันทึกร่าง" แทน)',
-    });
-  }
-});
+const updateProductSchema = z
+  .object(rawProductFields)
+  .partial()
+  .superRefine((data, ctx) => {
+    if (data.isActive === true && data.description !== undefined && data.description.trim().length < 1) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['description'],
+        message: 'กรุณาระบุรายละเอียดสินค้าก่อนเผยแพร่ (หรือกด "บันทึกร่าง" แทน)',
+      });
+    }
+  });
 
 /**
  * 1. GET /api/products
@@ -189,6 +208,16 @@ productsRouter.patch('/:id', authenticateUser, requireAdmin, async (req, res) =>
     }
 
     const data = parsed.data;
+    if (data.isActive === true && data.description === undefined) {
+      const existing = await prisma.product.findUnique({ where: { id }, select: { description: true } });
+      if (!existing) {
+        return res.status(404).json({ error: 'ไม่พบสินค้าที่ต้องการแก้ไข' });
+      }
+      if (!existing.description || existing.description.trim().length < 1) {
+        return res.status(400).json({ error: 'กรุณาระบุรายละเอียดสินค้าก่อนเผยแพร่ (หรือกด "บันทึกร่าง" แทน)' });
+      }
+    }
+
     const updatedProduct = await prisma.product.update({
       where: { id },
       data: {

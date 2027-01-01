@@ -50,26 +50,42 @@ const infographicJsonSchema = z
   .nullable()
   .optional();
 
-const createInsurancePlanSchema = z.object({
+const rawInsurancePlanFields = {
   type: z.string().trim().min(1, 'กรุณาระบุประเภทแผน').max(50),
   category: z.string().trim().min(1, 'กรุณาระบุหมวดหมู่').max(50),
-  categoryName: z.string().trim().max(150).optional().default('ประกันภัยและการเงิน'),
+  categoryName: z.string().trim().max(150),
   name: z.string().trim().min(2, 'กรุณาระบุชื่อแผนอย่างน้อย 2 ตัวอักษร').max(200),
-  slug: z.string().trim().max(200).optional(),
-  tagline: z.string().trim().max(500).nullable().optional(),
-  coverageAmount: z.string().trim().max(400).nullable().optional(),
-  startingPrice: z.string().trim().max(300).nullable().optional(),
-  features: z.union([z.string(), z.array(z.unknown()), z.record(z.string(), z.unknown())]).optional(),
-  recommendedFor: z.string().trim().max(1000).nullable().optional(),
-  description: z.string().trim().max(5000).optional().default(''),
-  imageUrl: z.string().trim().max(2048).refine(isValidMediaUrl, 'URL รูปภาพต้องขึ้นต้นด้วย http://, https:// หรือ /').nullable().optional(),
-  brochureUrl: z.string().trim().max(2048).refine(isValidMediaUrl, 'URL โบรชัวร์ต้องขึ้นต้นด้วย http://, https:// หรือ /').nullable().optional(),
+  slug: z.string().trim().max(200),
+  tagline: z.string().trim().max(500).nullable(),
+  coverageAmount: z.string().trim().max(400).nullable(),
+  startingPrice: z.string().trim().max(300).nullable(),
+  features: z.union([z.string(), z.array(z.unknown()), z.record(z.string(), z.unknown())]),
+  recommendedFor: z.string().trim().max(1000).nullable(),
+  description: z.string().trim().max(5000),
+  imageUrl: z.string().trim().max(2048).refine(isValidMediaUrl, 'URL รูปภาพต้องขึ้นต้นด้วย http://, https:// หรือ /').nullable(),
+  brochureUrl: z.string().trim().max(2048).refine(isValidMediaUrl, 'URL โบรชัวร์ต้องขึ้นต้นด้วย http://, https:// หรือ /').nullable(),
   infographicJson: infographicJsonSchema,
-  isActive: z.boolean().optional().default(true),
-  sortOrder: z.coerce.number().int().min(0).max(10000).optional().default(0),
+  isActive: z.boolean(),
+  sortOrder: z.coerce.number().int().min(0).max(10000),
+};
+
+const createInsurancePlanSchema = z.object({
+  ...rawInsurancePlanFields,
+  categoryName: rawInsurancePlanFields.categoryName.optional().default('ประกันภัยและการเงิน'),
+  slug: rawInsurancePlanFields.slug.optional(),
+  tagline: rawInsurancePlanFields.tagline.optional(),
+  coverageAmount: rawInsurancePlanFields.coverageAmount.optional(),
+  startingPrice: rawInsurancePlanFields.startingPrice.optional(),
+  features: rawInsurancePlanFields.features.optional(),
+  recommendedFor: rawInsurancePlanFields.recommendedFor.optional(),
+  description: rawInsurancePlanFields.description.optional().default(''),
+  imageUrl: rawInsurancePlanFields.imageUrl.optional(),
+  brochureUrl: rawInsurancePlanFields.brochureUrl.optional(),
+  isActive: rawInsurancePlanFields.isActive.optional().default(true),
+  sortOrder: rawInsurancePlanFields.sortOrder.optional().default(0),
 });
 
-const updateInsurancePlanSchema = createInsurancePlanSchema.partial();
+const updateInsurancePlanSchema = z.object(rawInsurancePlanFields).partial();
 
 /**
  * 1. GET /api/insurance-plans

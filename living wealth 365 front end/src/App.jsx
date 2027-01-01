@@ -105,6 +105,7 @@ function AppShell() {
   const enablePublicWarp = !isDashboard && !isAuthPage;
 
   useScrollWarpFallback(location.pathname, enablePublicWarp);
+  const ViewportTag = isDashboard ? 'div' : 'main';
 
   return (
     <div className="min-h-screen w-full flex flex-col bg-base-100 text-base-content antialiased selection:bg-secondary/30 selection:text-secondary relative">
@@ -119,12 +120,10 @@ function AppShell() {
       {/* Show marketing navbar only on public pages */}
       {!isDashboard && <Navbar />}
 
-      {/* Main Viewport Content */}
-      <main
-        className={`flex-1 w-full relative z-10 ${enablePublicWarp ? 'public-warp-flow' : ''}`}
-      >
+      {/* Main Viewport Content (DashboardLayout renders its own semantic <main>) */}
+      <ViewportTag className={`flex-1 w-full relative z-10 ${enablePublicWarp ? 'public-warp-flow' : ''}`}>
         <Suspense fallback={skeletonFor(location.pathname, isDashboard)}>
-        <Routes>
+          <Routes>
           {/* 🏛️ 1. The 7 Pillar Public Routes */}
           <Route path={ROUTES.HOME} element={<HomePage />} />
           <Route path={ROUTES.LIFE} element={<FeatureGate featureKey="lifeMapEnabled"><LifePage /></FeatureGate>} />
@@ -275,9 +274,9 @@ function AppShell() {
 
           {/* Fallback to Home */}
           <Route path="*" element={<Navigate to={ROUTES.HOME} replace />} />
-        </Routes>
+          </Routes>
         </Suspense>
-      </main>
+      </ViewportTag>
 
       {/* Show marketing footer & PDPA cookie banner on public pages */}
       {!isDashboard && <Footer />}

@@ -114,30 +114,34 @@
   - ทำให้ `activity_logs` เป็น append-only (ลบ `DELETE /api/activity-logs` และบันทึกจากฝั่ง Backend)
   - รันสคริปต์ Re-encrypt PII บน Render 1 ครั้งเพื่อย้ายทุกแถวมาอยู่บน `ENCRYPTION_KEY` ใหม่ + เพิ่ม `User.tokenVersion` ยกเลิก JWT ทันทีเมื่อ Logout
 - [ ] **P1 #12 — ปิดช่องโหว่ย่อยฝั่ง API & รองรับ Corporate Workshop:**
-  - เปลี่ยนรีวิวเวิร์กชอป (`POST /api/workshops/feedbacks`) เป็น `isApproved: false` รอ Admin อนุมัติ
+  - เปลี่ยนรีวิวเวิร์กชอป (`POST /api/workshops/feedbacks`) เป็น `isApproved: false` รอ Admin อนุมัติ + เพิ่ม Honeypot ใน `leads.js` และ `feedbackRoutes.js`
   - เพิ่ม `take` limit บน `GET /api/posts?includeContent=true` และ route รายการที่ยังไม่มี cap
   - ปักหมุด R2 origin เฉพาะ `pub-10dc92b49894448a9fe11f81ccc1e577.r2.dev` ใน `vercel.json` CSP, `BlogDetailPage`, `InsurancePlanDetailPage`, `r2.js`
-  - เพิ่ม Zod validation บน `PUT /api/site-config`, `workshops`, `products?aspect`, `birthDate`, ปิดช่อง CSRF เมื่อขาด `Origin`+`Sec-Fetch-Site` และ map `P2025` → `404`
-  - ปรับ Rate-Limit รองรับกลุ่มอบรม Corporate Workshop 30–60 คนบน Wi-Fi เดียวกัน, เพิ่ม DB Index (`users` active/login/locked/suspended + `insurance_plans`), เพิ่ม `SIGTERM` shutdown & `GET /api/health?db=1`
+  - เพิ่ม Zod validation บน `PUT /api/site-config`, `workshops`, `feedbackRoutes`, `products?aspect`, `birthDate`, ปิดช่อง CSRF เมื่อขาด `Origin`+`Sec-Fetch-Site`, และ map `P2025` → `404` ใน `products.js`/`workshops.js`
+  - [x] แก้ Zod v4 `.partial()` + `.default()` ใน `products.js`, `insurancePlans.js`, `posts.js` + บล็อก `PATCH` เผยแพร่ร่างว่าง
+  - [x] ปรับ Rate-Limit รองรับกลุ่มอบรม Corporate Workshop 50–100 คนบน Wi-Fi ออฟฟิศเดียวกัน (`GET=1,200/15m`, `Mutation=300/15m` ข้าม analytics endpoints, `auth=100/15m`, `lead=60/15m`, `analytics=180/1m`) + เพิ่ม `SIGTERM`/`SIGINT` graceful shutdown & `GET /api/health/ready` DB liveness probe (3s timeout)
+  - [ ] เพิ่ม DB Index (`users` active/login/locked/suspended + `insurance_plans`) และ `prisma/migrations` history
 - [ ] **P1 #13 — โครงสร้าง SEO Commercial & bfcache:** เพิ่ม `public/robots.txt`, `public/sitemap.xml`, หน้า 404 จริง, `<link rel="canonical">`, OG image `1200×630` + favicon ขนาดเล็ก, `<title>` & `<meta name="description">` ครบทุกหน้าสาธารณะ, ซ่อน `/preview/loading` ใน production, เปลี่ยน `vercel.json` เป็น `no-cache, must-revalidate` (เปิด bfcache)
 - [ ] **P1 #14 — Accessibility, วัย 30–70 ปี & Live Visual Polish:**
-  - ย้ายปุ่มลอย `"พักพลุ"` ไม่ให้ทับข้อความ Hero บน Desktop และการ์ดบน Mobile
+  - ย้ายปุ่มลอย `"พักพลุ"` ไม่ให้ทับข้อความ Hero บน Desktop และการ์ดบน Mobile (และไม่ให้โดน `CookieConsentBanner` บัง)
   - ซิงก์ข้อความ Hero default ใน `siteCustomizerDefaults.js` ให้ตรงกับ Live DB (แก้กระพริบก่อน hydrate)
   - แก้ `ScrollToTop` ไม่ให้ขัดกับลิงก์ `/about#talk` และ `/wellbeing#personality`
-  - แก้ `<main>` ซ้อน 2 ชั้นบน Dashboard + เพิ่ม Skip Link + ขยายปุ่มสัมผัส (`Navbar`, `−`/`+`) `>=44px` + ขยายฟอนต์ error/disclaimer `>=13px` + เชื่อม `htmlFor`/`id`/`autocomplete` + ซิงก์ `<html lang>`
-  - ลบคำว่า `ดูแผนประกัน AIA` จุดสุดท้ายใน `AccountHistoryPage.jsx:204` และแก้ลิงก์ `Footer.jsx:305`
+  - [x] แก้ `<main>` ซ้อน 2 ชั้นบน Dashboard (`App.jsx` ใช้ `div` เมื่อ `isDashboard`) — ยืนยันด้วย Playwright `<main>=1` ทุกหน้า
+  - [ ] เพิ่ม Skip Link + ขยายปุ่มสัมผัส (`Navbar`, `−`/`+`) `>=44px` + ขยายฟอนต์ error/disclaimer `>=13px` & inputs/selects `>=16px` + เชื่อม `htmlFor`/`id`/`autocomplete` + ซิงก์ `<html lang>` + ปิด `[class*="backdrop-blur"]` ใน `prefers-reduced-transparency` + body scroll lock ใน modal div
+  - [ ] ลบคำว่า `ดูแผนประกัน AIA` จุดสุดท้ายใน `AccountHistoryPage.jsx:204` และแก้ลิงก์ `Footer.jsx:305`
 - [ ] **P1 #15 — แก้ Race Condition & UX หน้าเครื่องมือ/CMS:**
   - ปิด `autoPromptPdpa` หน้าเกษียณ (เริ่มคำนวณบนเครื่องก่อน ขอ PDPA ตอนกดปรึกษา)
-  - ซ่อนป้าย `5.0 (0 รีวิว)` เมื่อมี 0 รีวิว, ใส่ `if (saving) return;` ใน CMS, `AbortController` ใน `AdminInsightsPage`, แก้ `฿undefined` ใน `StoneCalculator`, เพิ่มปุ่ม Pause บนสไลด์เวิร์กชอปหน้าแรก, ล็อกการกด `+`/`-` รัวใน `CartContext`, ซ่อนลิงก์ `/account/cart` & `/account/wishlist` สำหรับ Admin
+  - ซ่อนป้าย `5.0 (0 รีวิว)` เมื่อมี 0 รีวิว, ใส่ `if (saving) return;` ใน CMS, `AbortController` ใน `AdminInsightsPage`, แก้ `authSeqRef` ใน `AuthContext`, แก้ `฿undefined` ใน `StoneCalculator`, เพิ่มปุ่ม Pause บนสไลด์เวิร์กชอปหน้าแรก, ล็อกการกด `+`/`-` รัวใน `CartContext`, ซ่อนลิงก์ `/account/cart` & `/account/wishlist` สำหรับ Admin
 
 ### 🟢 P2 — Performance, UX ชั้นสูง & มาตรฐานทดสอบระดับองค์กร
 - [ ] **P2 #16 — ลดขนาด Bundle, Chrome 60fps & Asset:**
   - [x] ปรับจูนความลื่น Chrome 60fps (`.zen-surface` `blur(6px)`, entry-only scroll reveals, `SeasonalOverlay` desktop DPR=1 + scroll-yield pause), แทนที่กราฟ Radar Recharts (`-411 kB`) ใน `PersonalityReport.jsx` ด้วย Pure SVG (`BigFiveRadarSvg.jsx`), แยก `RoleSwitcher` เฉพาะ DEV, ลบไฟล์ PNG/template ไม่ได้ใช้ 7 ไฟล์ (`~580 KB`) และแยก 5 ไฟล์ใหญ่เป็นหมวด Component ชัดเจน (`insurance/`, `mutelu/`, `life/`, `data/`)
   - [ ] ย้าย 16+ div modal มาใช้ Native `<dialog>` (และลบ `logo-light.png` / `logo-icon-light.png` เพิ่มเมื่อยกเลิก PNG fallback)
 - [ ] **P2 #17 — ปิดการขาย & เนื้อหาสมบูรณ์:** เพิ่ม `embedded` prop บน `LeadCaptureForm` ลดการ์ดซ้อนการ์ดใน Modal, ปรับโทน `StoneCalculator` ให้สงบเข้าแบรนด์, แปลงป้าย `WEALTH`/`WELLBEING`/`LIFE`/`INNER_LIFE` เป็นภาษาไทย, เพิ่ม FAQ, เติมแผน `NON_LIFE` + `infographicJson`, คลิป YouTube แบบ Click-to-Play (รอยืนยันจุดวาง), Auth Backlog (Reset Password via Email, Social Login Google/Facebook, Email Verification)
-- [ ] **P2 #18 — Enterprise Pre-Production Testing:**
-  - Automated Write Integration Tests (Auth/RBAC/Orders/Stock/PDPA บน Staging DB หรือ Test Runner)
-  - Staging Environment + Playwright Full Write E2E (Guest / Customer / Admin)
-  - Load/Stress Test (จำลอง 50–100 คนพร้อมกันในห้อง Workshop)
-  - Real-Device Testing บน iOS Safari, LINE In-App Browser และ Facebook In-App Browser
-  - Backup/Restore Drill (Supabase) + Uptime Monitoring & Error Tracking (Sentry)
+- [ ] **P2 #18 — Enterprise Pre-Production Testing & In-App Browser Hardening:**
+  - [x] Automated Write Integration Tests บน Docker Postgres 16 แยก (18/18 ผ่าน — Auth, Lockout, CSRF, Stock Race 2 คน, Double-Cancel Optimistic Lock, Partial PATCH 3 routes, PDPA ม.31/33)
+  - [x] Staging Environment + Playwright Full Write E2E (9/9 ผ่าน, 0 console/page/5xx errors, `<main>=1`)
+  - [x] Load/Stress Test (1,581/1,581 requests ผ่าน 100%, Peak RSS `213.9 / 512 MB`, PG Conns `6`, 100-user Corporate Wi-Fi Burst ผ่าน 100%)
+  - [x] Docker DR Backup & Restore Drill (`pg_dump` → `pg_restore` → row count ตรงเป๊ะ 100% + ถอดรหัส AES-256-GCM ผ่าน)
+  - [ ] Real-Device & In-App Browser Hardening & Manual Test (แก้ async `window.open` ใน `CartDrawer`/`AccountCartPage`, unguarded `localStorage` 4 จุด, `URL.revokeObjectURL` sync, clipboard fallback, `viewport-fit=cover` + `dvh`, same-site API domain สำหรับ iOS ITP — แล้วทดสอบจริงบน iPhone Safari, LINE OA, Facebook Ads)
+  - [ ] Production Monitoring Setup (สมัคร UptimeRobot ฟรีชี้ `/api/health/ready`, ติดตั้ง `@sentry/node` + PII scrubbing, และตั้ง GitHub Actions `pg_dump` รายวันเข้า Private R2)

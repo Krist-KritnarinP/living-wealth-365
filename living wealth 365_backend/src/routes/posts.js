@@ -10,51 +10,77 @@ export const postsRouter = Router();
 const VALID_PILLARS = new Set(['LIFE', 'WEALTH', 'WELLBEING', 'INNER_LIFE', 'EARTH_ENERGY', 'JOURNAL', 'ABOUT']);
 const VALID_POST_TYPES = new Set(['ARTICLE', 'TOPS_NOTES', 'JOURNEY', 'EXPLORING']);
 
-const basePostSchema = z.object({
+const rawPostFields = {
   title: z.string().trim().min(2, 'กรุณาระบุหัวข้อบทความอย่างน้อย 2 ตัวอักษร').max(255),
-  slug: z.string().trim().max(300).optional(),
-  content: z.string().trim().optional().default(''),
-  excerpt: z.string().trim().max(1000).nullable().optional(),
-  imageUrl: z.string().trim().max(2048).refine(isValidMediaUrl, 'URL รูปภาพต้องขึ้นต้นด้วย http://, https:// หรือ /').nullable().optional(),
-  pdfUrl: z.string().trim().max(2048).refine(isValidMediaUrl, 'URL ไฟล์ PDF ต้องขึ้นต้นด้วย http://, https:// หรือ /').nullable().optional(),
-  category: z.string().trim().max(100).optional().default('การวางแผนการเงิน'),
-  pillar: z.string().trim().max(50).optional().default('JOURNAL'),
-  postType: z.string().trim().max(50).optional().default('ARTICLE'),
-  authorName: z.string().trim().max(100).optional().default('ทีมงาน Living Wealth 365'),
-  readTime: z.string().trim().max(50).optional().default('5 นาที'),
-  tags: z.string().trim().max(300).nullable().optional(),
-  published: z.boolean().optional().default(true),
-  seriesName: z.string().trim().max(150).nullable().optional(),
-  chapter: z.string().trim().max(200).nullable().optional(),
-  episodeCode: z.string().trim().max(30).nullable().optional(),
+  slug: z.string().trim().max(300),
+  content: z.string().trim(),
+  excerpt: z.string().trim().max(1000).nullable(),
+  imageUrl: z.string().trim().max(2048).refine(isValidMediaUrl, 'URL รูปภาพต้องขึ้นต้นด้วย http://, https:// หรือ /').nullable(),
+  pdfUrl: z.string().trim().max(2048).refine(isValidMediaUrl, 'URL ไฟล์ PDF ต้องขึ้นต้นด้วย http://, https:// หรือ /').nullable(),
+  category: z.string().trim().max(100),
+  pillar: z.string().trim().max(50),
+  postType: z.string().trim().max(50),
+  authorName: z.string().trim().max(100),
+  readTime: z.string().trim().max(50),
+  tags: z.string().trim().max(300).nullable(),
+  published: z.boolean(),
+  seriesName: z.string().trim().max(150).nullable(),
+  chapter: z.string().trim().max(200).nullable(),
+  episodeCode: z.string().trim().max(30).nullable(),
   episodeOrder: z.preprocess(
     (v) => (v === '' || v === null || v === undefined ? null : Number(v)),
-    z.number().int().min(1).max(999).nullable().optional()
+    z.number().int().min(1).max(999).nullable()
   ),
-  seoTitle: z.string().trim().max(255).nullable().optional(),
-  metaDescription: z.string().trim().max(500).nullable().optional(),
-  imageAlt: z.string().trim().max(300).nullable().optional(),
-});
+  seoTitle: z.string().trim().max(255).nullable(),
+  metaDescription: z.string().trim().max(500).nullable(),
+  imageAlt: z.string().trim().max(300).nullable(),
+};
 
-const createPostSchema = basePostSchema.superRefine((data, ctx) => {
-  if (data.published && (!data.content || data.content.trim().length < 10)) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      path: ['content'],
-      message: 'กรุณาระบุเนื้อหาบทความอย่างน้อย 10 ตัวอักษรก่อนเผยแพร่ (หรือกด "บันทึกร่าง" แทน)',
-    });
-  }
-});
+const createPostSchema = z
+  .object({
+    ...rawPostFields,
+    slug: rawPostFields.slug.optional(),
+    content: rawPostFields.content.optional().default(''),
+    excerpt: rawPostFields.excerpt.optional(),
+    imageUrl: rawPostFields.imageUrl.optional(),
+    pdfUrl: rawPostFields.pdfUrl.optional(),
+    category: rawPostFields.category.optional().default('การวางแผนการเงิน'),
+    pillar: rawPostFields.pillar.optional().default('JOURNAL'),
+    postType: rawPostFields.postType.optional().default('ARTICLE'),
+    authorName: rawPostFields.authorName.optional().default('ทีมงาน Living Wealth 365'),
+    readTime: rawPostFields.readTime.optional().default('5 นาที'),
+    tags: rawPostFields.tags.optional(),
+    published: rawPostFields.published.optional().default(true),
+    seriesName: rawPostFields.seriesName.optional(),
+    chapter: rawPostFields.chapter.optional(),
+    episodeCode: rawPostFields.episodeCode.optional(),
+    episodeOrder: rawPostFields.episodeOrder.optional(),
+    seoTitle: rawPostFields.seoTitle.optional(),
+    metaDescription: rawPostFields.metaDescription.optional(),
+    imageAlt: rawPostFields.imageAlt.optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.published && (!data.content || data.content.trim().length < 10)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['content'],
+        message: 'กรุณาระบุเนื้อหาบทความอย่างน้อย 10 ตัวอักษรก่อนเผยแพร่ (หรือกด "บันทึกร่าง" แทน)',
+      });
+    }
+  });
 
-const updatePostSchema = basePostSchema.partial().superRefine((data, ctx) => {
-  if (data.published === true && data.content !== undefined && data.content.trim().length < 10) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      path: ['content'],
-      message: 'กรุณาระบุเนื้อหาบทความอย่างน้อย 10 ตัวอักษรก่อนเผยแพร่ (หรือกด "บันทึกร่าง" แทน)',
-    });
-  }
-});
+const updatePostSchema = z
+  .object(rawPostFields)
+  .partial()
+  .superRefine((data, ctx) => {
+    if (data.published === true && data.content !== undefined && data.content.trim().length < 10) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['content'],
+        message: 'กรุณาระบุเนื้อหาบทความอย่างน้อย 10 ตัวอักษรก่อนเผยแพร่ (หรือกด "บันทึกร่าง" แทน)',
+      });
+    }
+  });
 
 /**
  * 1. GET /api/posts
@@ -241,10 +267,13 @@ postsRouter.patch('/:id', authenticateUser, requireAdmin, async (req, res) => {
 
     const existingMedia = await prisma.post.findUnique({
       where: { id },
-      select: { imageUrl: true, pdfUrl: true },
+      select: { imageUrl: true, pdfUrl: true, content: true },
     });
     if (!existingMedia) {
       return res.status(404).json({ error: 'ไม่พบบทความที่ต้องการแก้ไข' });
+    }
+    if (data.published === true && data.content === undefined && (!existingMedia.content || existingMedia.content.trim().length < 10)) {
+      return res.status(400).json({ error: 'กรุณาระบุเนื้อหาบทความอย่างน้อย 10 ตัวอักษรก่อนเผยแพร่ (หรือกด "บันทึกร่าง" แทน)' });
     }
 
     const updatedPost = await prisma.post.update({

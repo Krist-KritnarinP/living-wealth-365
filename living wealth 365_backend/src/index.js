@@ -28,6 +28,7 @@ import { analyticsRouter } from './routes/analytics.js';
 import { adminInsightsRouter } from './routes/adminInsights.js';
 import { personalityRouter } from './routes/personality.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { prisma } from './lib/prisma.js';
 
 dotenv.config();
 
@@ -95,15 +96,28 @@ app.use('/api', (req, res, next) => {
   return next();
 });
 
-// 🛡️ Baseline Global API Rate Limiter (250 req / 15 min per IP)
+// 🛡️ Baseline Global API Rate Limiters (split GET vs Mutations for shared Corporate Workshop Wi-Fi NAT)
+const ANALYTICS_POST_PATHS = new Set(['/analytics/collect', '/personality/anonymous-stat']);
 app.use(
   '/api',
   rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 250,
+    max: 1200,
+    skip: (req) => !SAFE_METHODS.has(req.method) || req.path === '/health' || req.path === '/health/' || req.path === '/health/ready',
     standardHeaders: true,
     legacyHeaders: false,
     message: { error: 'มีการร้องขอมากเกินไป กรุณารอสักครู่แล้วลองใหม่' },
+  })
+);
+app.use(
+  '/api',
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 300,
+    skip: (req) => SAFE_METHODS.has(req.method) || ANALYTICS_POST_PATHS.has(req.path),
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error: 'มีการส่งข้อมูลมากเกินไป กรุณารอสักครู่แล้วลองใหม่' },
   })
 );
 
@@ -165,6 +179,35 @@ server.on('error', (err) => {
     console.error('❌ Server startup error:', err);
   }
   process.exit(1);
+});
+
+// Graceful shutdown for Render deploys / restarts (drains in-flight Prisma transactions)
+let shuttingDown = false;
+function gracefulShutdown(signal) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  console.log(`\n🛑 [${signal}] Shutting down gracefully...`);
+  const forceTimer = setTimeout(() => {
+    console.error('⏱️ Forced shutdown after 10s timeout');
+    process.exit(1);
+  }, 10000);
+  forceTimer.unref();
+
+  server.close(async () => {
+    try {
+      await prisma.$disconnect();
+    } catch (err) {
+      console.error('Prisma disconnect error:', err?.message || err);
+    } finally {
+      clearTimeout(forceTimer);
+      process.exit(0);
+    }
+  });
+}
+process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+process.on('unhandledRejection', (reason) => {
+  console.error('❌ [Unhandled Rejection]:', reason);
 });
 
 export default app;

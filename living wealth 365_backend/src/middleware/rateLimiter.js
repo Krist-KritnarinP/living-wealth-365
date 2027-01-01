@@ -1,9 +1,9 @@
 import rateLimit from 'express-rate-limit';
 
-// 🛑 จำกัดการส่งฟอร์มขอคำปรึกษา (Leads): สูงสุด 10 ครั้ง ต่อ 15 นาที ต่อ IP
+// 🛑 จำกัดการส่งฟอร์มขอคำปรึกษา (Leads): 60 ครั้ง ต่อ 15 นาที ต่อ IP (รองรับห้อง Corporate Workshop Wi-Fi NAT + มี Honeypot กันบอท)
 export const leadLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 10,
+  max: 60,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
@@ -11,10 +11,10 @@ export const leadLimiter = rateLimit({
   },
 });
 
-// 🛑 จำกัดการพยายามเข้าสู่ระบบหรือสมัครสมาชิก (Auth): สูงสุด 20 ครั้ง ต่อ 15 นาที ต่อ IP
+// 🛑 จำกัดการพยายามเข้าสู่ระบบหรือสมัครสมาชิก (Auth): 100 ครั้ง ต่อ 15 นาที ต่อ IP (รองรับห้อง Workshop + มีล็อกบัญชี 15 นาทีเมื่อใส่รหัสผิดครบ 5 ครั้ง)
 export const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 20,
+  max: 100,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
@@ -22,10 +22,10 @@ export const authLimiter = rateLimit({
   },
 });
 
-// 🛑 จำกัดการส่งข้อมูล Analytics สาธารณะ: สูงสุด 60 ครั้ง ต่อ 1 นาที ต่อ IP (กันยิงสแปม DB)
+// 🛑 จำกัดการส่งข้อมูล Analytics สาธารณะ: 180 ครั้ง ต่อ 1 นาที ต่อ IP (รองรับผู้เข้าอบรมกดส่งแบบประเมินพร้อมกัน 100+ คน)
 export const analyticsLimiter = rateLimit({
   windowMs: 60 * 1000,
-  max: 60,
+  max: 180,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
