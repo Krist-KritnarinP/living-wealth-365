@@ -23,12 +23,17 @@ export default function AnnouncementBrandTab({ content, handleFieldChange }) {
                 </p>
               </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     {[
                       {
                         id: 'NONE',
                         title: 'ปกติ (ปิดเทศกาล)',
                         desc: 'หน้าเว็บ Apple Liquid Glass ปกติ ไม่มีของตกแต่งเทศกาล',
+                      },
+                      {
+                        id: 'NEW_YEAR_2027',
+                        title: 'สวัสดีปีใหม่ 2027 (ปีแพะ / ปีมะแม)',
+                        desc: 'พลุเฉลิมฉลองประกายทอง + น้องแพะปี 2027 เกาะปุ่ม & ป้ายอวยพร (ไม่มีตัววิ่ง)',
                       },
                       {
                         id: 'CHRISTMAS',
@@ -87,7 +92,7 @@ export default function AnnouncementBrandTab({ content, handleFieldChange }) {
                       className="toggle toggle-primary toggle-sm"
                     />
                     <span className="text-xs sm:text-sm font-semibold">
-                      เปิดเอฟเฟกต์เคลื่อนไหว (หิมะ / ประกายทอง)
+                      เปิดเอฟเฟกต์เคลื่อนไหว (หิมะ / พลุ / ประกายทอง)
                     </span>
                   </label>
 

@@ -1,6 +1,6 @@
 // Default Curated Content for Living Wealth 365
 export const DEFAULT_SITE_CONTENT = {
-  // 0. Seasonal Festive Theme ('NONE' | 'CHRISTMAS' | 'CHINESE_NEW_YEAR')
+  // 0. Seasonal Festive Theme ('NONE' | 'NEW_YEAR_2027' | 'CHRISTMAS' | 'CHINESE_NEW_YEAR' | 'HALLOWEEN' | 'SONGKRAN')
   seasonal: {
     theme: 'NONE',
     showParticles: true,

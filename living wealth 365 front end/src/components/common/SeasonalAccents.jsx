@@ -75,6 +75,30 @@ export function SeasonalLogoBadge() {
     );
   }
 
+  if (theme === 'NEW_YEAR_2027') {
+    return (
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 32 32"
+        className="w-6 h-6 sm:w-7 sm:h-7 absolute -top-2.5 -left-2 pointer-events-none drop-shadow-xs"
+      >
+        {/* Champagne Gold & Crimson Firework Burst */}
+        <g strokeLinecap="round" strokeWidth="1.9">
+          <line x1="16" y1="3" x2="16" y2="9" stroke="#FFB53B" />
+          <line x1="16" y1="23" x2="16" y2="29" stroke="#FFB53B" />
+          <line x1="3" y1="16" x2="9" y2="16" stroke="#FFB53B" />
+          <line x1="23" y1="16" x2="29" y2="16" stroke="#FFB53B" />
+          <line x1="7" y1="7" x2="11.5" y2="11.5" stroke="#B62B1C" />
+          <line x1="25" y1="7" x2="20.5" y2="11.5" stroke="#023E8D" />
+          <line x1="7" y1="25" x2="11.5" y2="20.5" stroke="#023E8D" />
+          <line x1="25" y1="25" x2="20.5" y2="20.5" stroke="#B62B1C" />
+        </g>
+        <circle cx="16" cy="16" r="3" fill="#FFB53B" stroke="#FFFFFF" strokeWidth="1" />
+        <circle cx="25.5" cy="6.5" r="1.5" fill="#FFB53B" />
+      </svg>
+    );
+  }
+
   return null;
 }
 
@@ -138,6 +162,17 @@ export function SeasonalButtonCap() {
     );
   }
 
+  if (theme === 'NEW_YEAR_2027') {
+    return (
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-2 -right-2 px-1.5 py-0.5 rounded-full bg-[#023E8D] border border-[#FFB53B] text-[9px] font-black tracking-wider text-[#FFB53B] shadow-xs leading-none"
+      >
+        2027
+      </span>
+    );
+  }
+
   return null;
 }
 
@@ -165,6 +200,12 @@ const FOOTER_BANNERS = {
     boxClass: 'bg-[#38BDF8]/10 border-[#023E8D]/20',
     title: 'สุขสันต์วันสงกรานต์ • สวัสดีปีใหม่ไทย',
     body: 'ขอให้เย็นกาย สบายใจ สุขภาพแข็งแรง และมั่งคั่งยั่งยืนตลอดปีใหม่ไทยนี้ จาก ทีมงาน Living Wealth 365',
+  },
+  NEW_YEAR_2027: {
+    img: '/seasonal/perch-goat-2027.png',
+    boxClass: 'bg-[#FFB53B]/12 border-[#FFB53B]/45',
+    title: 'สวัสดีปีใหม่ 2027 • ปีมะแมแห่งความมั่งคั่งและสมดุล',
+    body: 'ขอให้ปี 2570 นี้เป็นปีที่สุขภาพแข็งแรง การเงินมั่นคง และมีความสุขกับทุกช่วงเวลาสำคัญของชีวิต จาก ทีมงาน Living Wealth 365',
   },
 };
 

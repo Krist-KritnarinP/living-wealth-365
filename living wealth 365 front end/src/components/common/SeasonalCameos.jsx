@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 
-const SUPPORTED_THEMES = new Set(['CHRISTMAS', 'CHINESE_NEW_YEAR', 'HALLOWEEN', 'SONGKRAN']);
+const SUPPORTED_THEMES = new Set(['CHRISTMAS', 'CHINESE_NEW_YEAR', 'HALLOWEEN', 'SONGKRAN', 'NEW_YEAR_2027']);
 
 const THEME_ASSETS = {
   CHRISTMAS: {
@@ -23,6 +23,11 @@ const THEME_ASSETS = {
     flyby: '/seasonal/songkran-elephant.png',
     perch: '/seasonal/perch-songkran.png',
     durationSec: 11,
+  },
+  NEW_YEAR_2027: {
+    flyby: null, // No flying character per New Year 2027 fireworks-focused design
+    perch: '/seasonal/perch-goat-2027.png',
+    durationSec: 0,
   },
 };
 
@@ -243,7 +248,7 @@ export default function SeasonalCameos({ theme, showFlyby = true, showPerch = tr
 
   // 1. Rare Random Flyby Scheduler (first after 5-8s, then every 28-44s)
   useEffect(() => {
-    if (!showFlyby || !isSupported || !asset) {
+    if (!showFlyby || !isSupported || !asset?.flyby) {
       return undefined;
     }
 
@@ -367,39 +372,41 @@ export default function SeasonalCameos({ theme, showFlyby = true, showPerch = tr
   return (
     <>
       {/* 1. Rare Single-Sweep Sky Flyby Cameo (viewport-fixed) */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-30 overflow-hidden print:hidden">
-        {showFlyby && flyby && (
-          <div
-            key={flyby.id}
-            className="lw-seasonal-flyby absolute left-0"
-            style={{
-              top: `${flyby.topPct}%`,
-              animation: `${flyby.ltr ? 'lw-fly-ltr' : 'lw-fly-rtl'} ${flyby.durationSec}s linear forwards`,
-              willChange: 'transform, opacity',
-            }}
-          >
+      {asset.flyby && (
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-30 overflow-hidden print:hidden">
+          {showFlyby && flyby && (
             <div
-              className="lw-seasonal-submotion relative"
-              style={{ animation: 'lw-soar-y 2.8s ease-in-out infinite' }}
+              key={flyby.id}
+              className="lw-seasonal-flyby absolute left-0"
+              style={{
+                top: `${flyby.topPct}%`,
+                animation: `${flyby.ltr ? 'lw-fly-ltr' : 'lw-fly-rtl'} ${flyby.durationSec}s linear forwards`,
+                willChange: 'transform, opacity',
+              }}
             >
-              <AnimatedFlybyPuppet theme={theme} src={asset.flyby} />
+              <div
+                className="lw-seasonal-submotion relative"
+                style={{ animation: 'lw-soar-y 2.8s ease-in-out infinite' }}
+              >
+                <AnimatedFlybyPuppet theme={theme} src={asset.flyby} />
 
-              <div
-                className="lw-seasonal-gift absolute left-4 top-6"
-                style={{ animation: 'lw-gift-drop 3.2s ease-in-out 2.0s forwards', opacity: 0 }}
-              >
-                <FallingDropSvg theme={theme} color="#B62B1C" />
-              </div>
-              <div
-                className="lw-seasonal-gift absolute left-3 top-6"
-                style={{ animation: 'lw-gift-drop 3.4s ease-in-out 5.2s forwards', opacity: 0 }}
-              >
-                <FallingDropSvg theme={theme} color="#236449" />
+                <div
+                  className="lw-seasonal-gift absolute left-4 top-6"
+                  style={{ animation: 'lw-gift-drop 3.2s ease-in-out 2.0s forwards', opacity: 0 }}
+                >
+                  <FallingDropSvg theme={theme} color="#B62B1C" />
+                </div>
+                <div
+                  className="lw-seasonal-gift absolute left-3 top-6"
+                  style={{ animation: 'lw-gift-drop 3.4s ease-in-out 5.2s forwards', opacity: 0 }}
+                >
+                  <FallingDropSvg theme={theme} color="#236449" />
+                </div>
               </div>
             </div>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      )}
 
       {/* 2. Random Tiny Studio Characters Glued to Buttons (document-absolute — 0ms scroll lag) */}
       <div

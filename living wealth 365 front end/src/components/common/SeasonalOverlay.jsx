@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Snowflake, Sparkles, Droplets, Pause, Play } from 'lucide-react';
 import { useSiteCustomizer } from '../../context/SiteCustomizerContext';
+import { createFireworksEngine } from '../../utils/fireworksCanvas';
 import SeasonalCameos from './SeasonalCameos';
 
 const MUTE_KEY = 'lw365_seasonal_muted';
-const SUPPORTED_THEMES = new Set(['CHRISTMAS', 'CHINESE_NEW_YEAR', 'HALLOWEEN', 'SONGKRAN']);
+const SUPPORTED_THEMES = new Set(['CHRISTMAS', 'CHINESE_NEW_YEAR', 'HALLOWEEN', 'SONGKRAN', 'NEW_YEAR_2027']);
 
 /**
  * SeasonalOverlay — Lightweight 60fps HTML5 2D Canvas overlay for public pages.
@@ -65,6 +66,10 @@ export default function SeasonalOverlay() {
     let rafId = null;
     let isDocVisible = !document.hidden;
 
+    const fireworks = seasonalTheme === 'NEW_YEAR_2027'
+      ? createFireworksEngine({ width, height })
+      : null;
+
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
@@ -72,11 +77,12 @@ export default function SeasonalOverlay() {
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      fireworks?.resize(width, height);
     };
 
     resize();
 
-    const count = width < 640 ? 22 : 34;
+    const count = fireworks ? 0 : width < 640 ? 22 : 34;
     const particles = Array.from({ length: count }, () => {
       const variant = Math.random();
       const isHalloweenBat = seasonalTheme === 'HALLOWEEN' && variant < 0.48;
@@ -111,7 +117,9 @@ export default function SeasonalOverlay() {
       };
     });
 
-    const draw = () => {
+    let lastTime = performance.now();
+
+    const draw = (now = performance.now()) => {
       if (!isDocVisible) {
         rafId = null;
         return;
@@ -119,6 +127,15 @@ export default function SeasonalOverlay() {
 
       ctx.clearRect(0, 0, width, height);
       const isDark = document.documentElement.getAttribute('data-theme') === 'zen-dark';
+
+      if (fireworks) {
+        const dtSec = (now - lastTime) / 1000;
+        lastTime = now;
+        fireworks.step(dtSec);
+        fireworks.draw(ctx, isDark);
+        rafId = requestAnimationFrame(draw);
+        return;
+      }
 
       for (let i = 0; i < particles.length; i += 1) {
         const p = particles[i];
@@ -285,6 +302,7 @@ export default function SeasonalOverlay() {
     const handleVisibility = () => {
       isDocVisible = !document.hidden;
       if (isDocVisible && !rafId) {
+        lastTime = performance.now();
         rafId = requestAnimationFrame(draw);
       }
     };
@@ -307,6 +325,7 @@ export default function SeasonalOverlay() {
     CHINESE_NEW_YEAR: muted ? 'เปิดประกายทอง' : 'พักเอฟเฟกต์',
     HALLOWEEN: muted ? 'เปิดค้างคาว/ฟักทอง' : 'พักเอฟเฟกต์',
     SONGKRAN: muted ? 'เปิดสายน้ำ' : 'พักเอฟเฟกต์',
+    NEW_YEAR_2027: muted ? 'เปิดพลุปีใหม่' : 'พักพลุ',
   }[seasonalTheme];
 
   return (
