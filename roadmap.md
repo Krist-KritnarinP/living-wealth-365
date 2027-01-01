@@ -131,7 +131,9 @@
   - ซ่อนป้าย `5.0 (0 รีวิว)` เมื่อมี 0 รีวิว, ใส่ `if (saving) return;` ใน CMS, `AbortController` ใน `AdminInsightsPage`, แก้ `฿undefined` ใน `StoneCalculator`, เพิ่มปุ่ม Pause บนสไลด์เวิร์กชอปหน้าแรก, ล็อกการกด `+`/`-` รัวใน `CartContext`, ซ่อนลิงก์ `/account/cart` & `/account/wishlist` สำหรับ Admin
 
 ### 🟢 P2 — Performance, UX ชั้นสูง & มาตรฐานทดสอบระดับองค์กร
-- [ ] **P2 #16 — ลดขนาด Bundle & Asset (`-1.7 MB+`):** แทนที่กราฟ Radar Recharts (`417 kB`) ใน `PersonalityReport.jsx` ด้วย Pure SVG (~40 บรรทัด), ลบไฟล์ PNG/template เก่าใน `public/` & `src/assets/` (`~1.3 MB`), ย้าย 16+ div modal มาใช้ Native `<dialog>`
+- [ ] **P2 #16 — ลดขนาด Bundle, Chrome 60fps & Asset:**
+  - [x] ปรับจูนความลื่น Chrome 60fps (`.zen-surface` `blur(6px)`, entry-only scroll reveals, `SeasonalOverlay` desktop DPR=1 + scroll-yield pause), แทนที่กราฟ Radar Recharts (`-411 kB`) ใน `PersonalityReport.jsx` ด้วย Pure SVG (`BigFiveRadarSvg.jsx`), แยก `RoleSwitcher` เฉพาะ DEV, ลบไฟล์ PNG/template ไม่ได้ใช้ 7 ไฟล์ (`~580 KB`) และแยก 5 ไฟล์ใหญ่เป็นหมวด Component ชัดเจน (`insurance/`, `mutelu/`, `life/`, `data/`)
+  - [ ] ย้าย 16+ div modal มาใช้ Native `<dialog>` (และลบ `logo-light.png` / `logo-icon-light.png` เพิ่มเมื่อยกเลิก PNG fallback)
 - [ ] **P2 #17 — ปิดการขาย & เนื้อหาสมบูรณ์:** เพิ่ม `embedded` prop บน `LeadCaptureForm` ลดการ์ดซ้อนการ์ดใน Modal, ปรับโทน `StoneCalculator` ให้สงบเข้าแบรนด์, แปลงป้าย `WEALTH`/`WELLBEING`/`LIFE`/`INNER_LIFE` เป็นภาษาไทย, เพิ่ม FAQ, เติมแผน `NON_LIFE` + `infographicJson`, คลิป YouTube แบบ Click-to-Play (รอยืนยันจุดวาง), Auth Backlog (Reset Password via Email, Social Login Google/Facebook, Email Verification)
 - [ ] **P2 #18 — Enterprise Pre-Production Testing:**
   - Automated Write Integration Tests (Auth/RBAC/Orders/Stock/PDPA บน Staging DB หรือ Test Runner)

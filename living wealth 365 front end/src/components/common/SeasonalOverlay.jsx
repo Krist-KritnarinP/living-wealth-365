@@ -14,7 +14,8 @@ const SUPPORTED_THEMES = new Set(['CHRISTMAS', 'CHINESE_NEW_YEAR', 'HALLOWEEN', 
  * - CHINESE_NEW_YEAR: Drifting gold & crimson prosperity petals
  * - HALLOWEEN: Flapping mini bat flock & falling cute mini pumpkins
  * - SONGKRAN: Refreshing sky-blue water droplets & jasmine petals
- * Respects prefers-reduced-motion, pauses when tab is hidden, caps DPR at 1.5,
+ * Respects prefers-reduced-motion, pauses when tab is hidden or scrolling,
+ * caps DPR at 1 on desktop (>=1024px) and 1.5 on smaller viewports,
  * and offers a calm bottom-left toggle for visitors who prefer a still screen.
  */
 export default function SeasonalOverlay() {
@@ -31,10 +32,22 @@ export default function SeasonalOverlay() {
     }
   });
 
-  const [prefersReducedMotion] = useState(() => {
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return false;
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = (e) => setPrefersReducedMotion(e.matches);
+    if (mq.addEventListener) {
+      mq.addEventListener('change', onChange);
+      return () => mq.removeEventListener('change', onChange);
+    }
+    mq.addListener?.(onChange);
+    return () => mq.removeListener?.(onChange);
+  }, []);
 
   const canvasRef = useRef(null);
 
@@ -63,9 +76,12 @@ export default function SeasonalOverlay() {
 
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    // Cap desktop DPR at 1 to keep full-screen canvas repaint cheap on Chrome Retina displays
+    const pickDpr = (w) => (w >= 1024 ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
+    let dpr = pickDpr(width);
     let rafId = null;
     let isDocVisible = !document.hidden;
+    let scrollingUntil = 0;
 
     const fireworks = seasonalTheme === 'NEW_YEAR_2027'
       ? createFireworksEngine({ width, height })
@@ -74,11 +90,16 @@ export default function SeasonalOverlay() {
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      dpr = pickDpr(width);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       fireworks?.resize(width, height);
+    };
+
+    const handleScroll = () => {
+      // Yield GPU compositor to scrolling momentum for 120ms so Chrome scroll stays 60fps
+      scrollingUntil = performance.now() + 120;
     };
 
     resize();
@@ -123,6 +144,12 @@ export default function SeasonalOverlay() {
     const draw = (now = performance.now()) => {
       if (!isDocVisible) {
         rafId = null;
+        return;
+      }
+
+      if (now < scrollingUntil) {
+        lastTime = now;
+        rafId = requestAnimationFrame(draw);
         return;
       }
 
@@ -310,11 +337,13 @@ export default function SeasonalOverlay() {
 
     rafId = requestAnimationFrame(draw);
     window.addEventListener('resize', resize, { passive: true });
+    window.addEventListener('scroll', handleScroll, { passive: true });
     document.addEventListener('visibilitychange', handleVisibility);
 
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
+      window.removeEventListener('scroll', handleScroll);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, [isActive, muted, seasonalTheme]);

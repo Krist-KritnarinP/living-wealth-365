@@ -16,18 +16,10 @@ import {
   LogIn,
   TrendingUp,
 } from 'lucide-react';
-import {
-  ResponsiveContainer,
-  RadarChart,
-  PolarGrid,
-  PolarAngleAxis,
-  PolarRadiusAxis,
-  Radar,
-  Tooltip,
-} from 'recharts';
 import { NON_CLINICAL_DISCLAIMER } from '../../data/personalityAssessment';
 import { compareAssessments } from '../../utils/personalityScoring';
 import { ROUTES } from '../../constants/routes';
+import BigFiveRadarSvg from './BigFiveRadarSvg';
 
 export default function PersonalityReport({
   report,
@@ -114,25 +106,8 @@ export default function PersonalityReport({
           </div>
 
           {/* Radar Chart */}
-          <div className="lg:col-span-5 flex flex-col items-center">
-            <div className="w-full h-72 sm:h-80">
-              <ResponsiveContainer width="100%" height="100%">
-                <RadarChart cx="50%" cy="50%" outerRadius="72%" data={report.radarData}>
-                  <PolarGrid strokeOpacity={0.35} />
-                  <PolarAngleAxis dataKey="trait" tick={{ fontSize: 11, fontWeight: 700 }} />
-                  <PolarRadiusAxis angle={90} domain={[0, 100]} tick={{ fontSize: 10 }} />
-                  <Radar
-                    name="คะแนนของคุณ"
-                    dataKey="score"
-                    stroke="#023E8D"
-                    fill="#023E8D"
-                    fillOpacity={0.28}
-                    strokeWidth={2.5}
-                  />
-                  <Tooltip formatter={(v) => [`${v} / 100`, 'คะแนน']} />
-                </RadarChart>
-              </ResponsiveContainer>
-            </div>
+          <div className="lg:col-span-5 flex flex-col items-center space-y-2">
+            <BigFiveRadarSvg data={report.radarData} />
             <p className="text-[11px] text-base-content/60 text-center">
               กราฟ Big Five (OCEAN) — คะแนน 0–100 แสดงแนวโน้มธรรมชาติ ไม่มีคะแนนดีหรือแย่
             </p>

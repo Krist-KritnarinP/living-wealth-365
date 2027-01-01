@@ -24,13 +24,13 @@ export function useScrollWarpFallback(pathname, enabled = true) {
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          entry.target.setAttribute(
-            'data-scroll-fallback',
-            entry.isIntersecting ? 'visible' : 'pending'
-          );
+          if (entry.isIntersecting) {
+            entry.target.setAttribute('data-scroll-fallback', 'visible');
+            observer.unobserve(entry.target);
+          }
         }
       },
-      { threshold: 0.12 }
+      { threshold: 0, rootMargin: '0px 0px -40px 0px' }
     );
 
     const scanAndObserve = () => {
@@ -40,11 +40,11 @@ export function useScrollWarpFallback(pathname, enabled = true) {
         if (el.querySelector('[class*="sticky"], .modal-open, [role="dialog"]')) continue;
         observed.add(el);
         const rect = el.getBoundingClientRect();
-        el.setAttribute(
-          'data-scroll-fallback',
-          rect.top < window.innerHeight * 0.85 ? 'visible' : 'pending'
-        );
-        observer.observe(el);
+        const initiallyVisible = rect.top < window.innerHeight * 0.85;
+        el.setAttribute('data-scroll-fallback', initiallyVisible ? 'visible' : 'pending');
+        if (!initiallyVisible) {
+          observer.observe(el);
+        }
       }
     };
 

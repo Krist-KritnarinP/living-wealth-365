@@ -1665,3 +1665,29 @@ npm start     # Runs on http://localhost:5001 (Health check: /api/health)
   6. Frontend Critical Fixes: Added `lw365:session-expired` event + stale Bearer cleanup + `safeStorage` in `src/api.js` and `src/context/AuthContext.jsx`, instant synchronous `logout()`, `sessionChecked` guard in `ProtectedRoute.jsx`, fixed `CartContext.jsx` logout localStorage leak, removed `FileUploadZone.jsx` prod `demoSession('ADMIN')` call & `AdminSiteCustomizerPage.jsx` false warning, and added null-safe search/avatar guards in `AdminDashboardPage.jsx` and `AdminActivityLogPage.jsx`.
 - **Full Remaining Commercial Backlog Recorded**: Updated `roadmap.md` (Phase 7) and `note.md` with all held P0 items (`#7` Light-mode contrast/LINE OA, `#8` OIC license + `/privacy` & `/terms`, `#9` demo content/accounts, plus Render Dashboard `DATABASE_URL` `:6543` Transaction Pooler switch), P1 (`#10–#15`), and P2 (`#16–#18`, including Enterprise Write/Integration/Load/iOS Safari testing).
 - **Verification**: Backend `npm audit` **0 vulns** · `node --check` 38/38 OK · `npm test` **21/21 passed** · Frontend `npm audit` **0 vulns** · `oxlint src` **0 warnings, 0 errors** (163 files) · `npm test` **77/77 passed** · `vite build` **95 chunks, 0 circular imports**.
+
+---
+
+## Milestone Update — Jan 2, 2027 (Chrome 60fps Smoothness, Pure SVG Radar `-411 kB`, Dead Asset Purge & Modular Component Refactor)
+
+### 1. Chrome 60fps Rendering & Scroll Smoothness
+- **`src/index.css`**: Tuned scrolling card `.zen-surface` from heavy `backdrop-filter: blur(14px) saturate(175%)` to `blur(6px) saturate(135%)` + `contain: style` (keeping crisp `blur(16px) saturate(175%)` on floating `.liquid-glass-solid` chrome, Navbar, and modals), removed exit scroll-warp animations (`editorial-warp-out`, `home-hero-warp-out`) for subtle entry-only reveals, cleaned unused `.home-scroll-hero` selectors, and added `.lw-ny-veil` to `@media (prefers-reduced-transparency: reduce)`.
+- **`src/hooks/useScrollWarpFallback.js`**: Switched fallback observer to `{ threshold: 0, rootMargin: '0px 0px -40px 0px' }` (prevents tall >9,000px catalog sections from getting stuck invisible), skipped observing initially visible sections, and latched visibility via `observer.unobserve(entry.target)`.
+- **`src/components/common/SeasonalOverlay.jsx`**: Capped desktop (`>=1024px`) full-screen canvas DPR to `1` (`1.5` on smaller screens), added a passive scroll listener that yields canvas repaints for `120ms` during active scroll momentum, and added a live `prefers-reduced-motion` listener (with Safari `< 14` fallback).
+
+### 2. Bundle Lean & Dead Asset Cleanup
+- **`src/components/wellbeing/BigFiveRadarSvg.jsx` + `PersonalityReport.jsx`**: Replaced the `411 kB` Recharts `<RadarChart>` on public `/wellbeing` with a zero-dependency, mouse/touch/keyboard-accessible Pure SVG 5-axis radar chart (widened `viewBox="0 0 420 320"` with unclamped `LABEL_RADIUS = 110` so all 5 Thai labels fit cleanly on 360px mobile without overlapping the 100% ring). Recharts now only loads inside `/admin/insights`.
+- **`src/App.jsx`**: Moved `RoleSwitcher` to DEV-only `lazyWithRetry` inside `<Suspense fallback={null}>` (verified absent from production `dist/assets/*.js`).
+- **Deleted 7 verified unused assets (~580 KB)**: `src/assets/{hero.png,react.svg,vite.svg}`, `public/{favicon.svg,icons.svg,logo-dark.png,logo-icon-dark.png}` (kept `logo-light.png` & `logo-icon-light.png` as `BrandLogo.jsx` fallbacks).
+
+### 3. Clear Domain Component Architecture (100% Feature Parity)
+- `src/pages/public/WealthPage.jsx` (`572L → 382L`) → extracted `src/components/insurance/WealthArchitectureSection.jsx` & `src/components/insurance/WealthModals.jsx`.
+- `src/pages/public/InsurancePlanDetailPage.jsx` (`539L → 302L`) → extracted `src/components/insurance/PlanInfographicSection.jsx` & `src/components/insurance/PlanBrochureSection.jsx`.
+- `src/components/mutelu/StoneCalculator.jsx` (`555L → 298L`) → extracted `src/data/birthDayStones.js`.
+- `src/pages/public/ProductDetailPage.jsx` (`588L → 470L`) → extracted `src/components/mutelu/ProductDimensionsSection.jsx`.
+- `src/components/common/LifeMapTeaser.jsx` (`647L → 398L`) → extracted `src/components/life/LifeMapRadarChart.jsx`.
+- `src/components/admin/AdminRetirementPlansSection.jsx`: Moved `<ConfirmModal>` outside `<section className="zen-surface">` so fixed modals are never trapped by ancestor stacking/containment contexts.
+
+### 4. Independent QAQC Diff Audit & Verification
+- Independent read-only `ponytail-review` subagent audited the full diff, catching 8 items (BigFive SVG label clamping & mobile tap/focus/normalization, duplicate reduced-transparency background, `.zen-surface` `contain: layout` modal trap, tall-section IO threshold, Safari `< 14` MQ fallback, stale `.home-scroll-hero` selectors) — **all 8 fixed and re-verified**.
+- **Final Verification**: `oxlint src` **0 warnings, 0 errors** (171 files) · `npm test` **77/77 passed** · `vite build` **2.69s, 0 circular imports**, `WellbeingPage` `40.10 kB` (Recharts `false`), `RoleSwitcher` in prod `false`.

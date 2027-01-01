@@ -73,6 +73,7 @@ export default function AdminRetirementPlansSection() {
   };
 
   return (
+    <>
     <section
       aria-labelledby="admin-retirement-plans-title"
       className="zen-surface rounded-3xl p-6 sm:p-8 border border-base-300/60 shadow-xs space-y-5"
@@ -207,14 +208,15 @@ export default function AdminRetirementPlansSection() {
           </table>
         </div>
       )}
-      <ConfirmModal
-        isOpen={Boolean(confirmTarget)}
-        title="ยืนยันการลบข้อมูลแผนหลังเกษียณ"
-        message={confirmTarget ? `ยืนยันการลบข้อมูลแผนหลังเกษียณของ "${confirmTarget.name}" (สิทธิการลบข้อมูลตาม PDPA)?` : ''}
-        confirmLabel="ลบข้อมูล"
-        onConfirm={confirmDelete}
-        onCancel={() => setConfirmTarget(null)}
-      />
     </section>
+    <ConfirmModal
+      isOpen={Boolean(confirmTarget)}
+      title="ยืนยันการลบข้อมูลแผนหลังเกษียณ"
+      message={confirmTarget ? `ยืนยันการลบข้อมูลแผนหลังเกษียณของ "${confirmTarget.name}" (สิทธิการลบข้อมูลตาม PDPA)?` : ''}
+      confirmLabel="ลบข้อมูล"
+      onConfirm={confirmDelete}
+      onCancel={() => setConfirmTarget(null)}
+    />
+    </>
   );
 }

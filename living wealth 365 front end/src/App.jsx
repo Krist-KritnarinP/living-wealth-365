@@ -14,12 +14,15 @@ import { ROUTES } from './constants/routes';
 // Common Components
 import Navbar from './components/common/Navbar';
 import Footer from './components/common/Footer';
-import RoleSwitcher from './components/common/RoleSwitcher';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import FeatureGate from './components/common/FeatureGate';
 import AmbientBokeh from './components/common/AmbientBokeh';
 import CookieConsentBanner from './components/common/CookieConsentBanner';
 import { PageSkeleton, ArticleDetailSkeleton, DashboardSkeleton } from './components/common/Skeletons';
+
+const RoleSwitcher = import.meta.env.DEV
+  ? lazyWithRetry(() => import('./components/common/RoleSwitcher'))
+  : () => null;
 
 const VisualEditBar = lazyWithRetry(() => import('./components/common/VisualEditBar'));
 const VisualEditModal = lazyWithRetry(() => import('./components/common/VisualEditModal'));
@@ -295,8 +298,12 @@ function AppShell() {
         </Suspense>
       )}
 
-      {/* Floating Demo Role Switcher Toolbar */}
-      <RoleSwitcher />
+      {/* Floating Demo Role Switcher Toolbar (dev only) */}
+      {import.meta.env.DEV && (
+        <Suspense fallback={null}>
+          <RoleSwitcher />
+        </Suspense>
+      )}
     </div>
   );
 }
