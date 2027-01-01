@@ -19,11 +19,8 @@ export default function RetirementBudgetPage() {
             className="inline-flex items-center gap-2 text-sm font-bold text-primary hover:text-secondary transition-colors"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-            <span>กลับไปหน้าศูนย์รวมเครื่องมือ LW365</span>
+            <span>กลับไปหน้าศูนย์รวมเครื่องมือ</span>
           </Link>
-          <span className="text-xs font-bold uppercase tracking-wider text-base-content/65">
-            LIVING WEALTH 365 • RETIREMENT SERIES EP12
-          </span>
         </div>
 
         {/* Clean Focused Hero */}
@@ -33,7 +30,7 @@ export default function RetirementBudgetPage() {
             <EditableText
               fieldKey="pages.retirement.badge"
               label="ป้ายหัวข้อหน้างบหลังเกษียณ"
-              fallback="LW365 RETIREMENT BUDGET & PLANNER"
+              fallback="วางแผนงบหลังเกษียณ"
             />
           </div>
           <h1 className="editorial-display text-2xl sm:text-4xl lg:text-5xl font-black text-primary leading-[1.15]">

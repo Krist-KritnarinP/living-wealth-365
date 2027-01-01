@@ -70,7 +70,6 @@ export default function TaxInputSections({
                 className="input input-bordered w-full pl-8 rounded-xl bg-base-100 font-bold text-sm"
               />
             </div>
-            <span className="text-[11px] text-base-content/60">โบนัสหรือเงินรางวัลประจำปี</span>
           </div>
         </div>
 
@@ -183,9 +182,6 @@ export default function TaxInputSections({
           <div className="flex items-center justify-between p-3 rounded-2xl bg-base-100 border border-base-300/60">
             <div>
               <div className="text-xs font-bold text-primary">บุตรคนที่ 2+ เกิดตั้งแต่ พ.ศ. 2561 (คนละ 60,000 บ.)</div>
-              <div className="text-[11px] text-base-content/60">
-                บุตรชอบด้วยกฎหมายคนที่ 2 เป็นต้นไปที่เกิดตั้งแต่ปี 2561
-              </div>
             </div>
             <div className="flex items-center gap-2">
               <button
@@ -251,7 +247,6 @@ export default function TaxInputSections({
             </span>
             <span>ค่าลดหย่อนประกันและการวางแผนการเงิน</span>
           </h3>
-          <span className="text-xs font-semibold text-secondary">AIA Tax Advantage</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

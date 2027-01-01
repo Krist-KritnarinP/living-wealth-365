@@ -21,13 +21,13 @@ export default function TaxSummaryPanel({ taxResult, formatNumber, onOpenConsult
             <span className="text-sm font-normal text-white/80">บาท/ปี</span>
           </div>
           <div className="pt-2 flex items-center justify-between text-xs text-white/85 border-t border-white/15">
-            <span>ฐานภาษีสูงสุด (Marginal Rate):</span>
+            <span>ฐานภาษีสูงสุด:</span>
             <span className="font-bold text-amber-300 text-sm">
               {taxResult.marginalTaxRate}%
             </span>
           </div>
           <div className="flex items-center justify-between text-xs text-white/80">
-            <span>อัตราภาษีที่แท้จริง (Effective Rate):</span>
+            <span>อัตราภาษีเฉลี่ย:</span>
             <span className="font-bold">{taxResult.effectiveTaxRate}%</span>
           </div>
         </div>
@@ -66,7 +66,7 @@ export default function TaxSummaryPanel({ taxResult, formatNumber, onOpenConsult
           <div className="p-4 rounded-2xl bg-secondary/15 border border-secondary/30 space-y-2">
             <div className="flex items-center gap-1.5 text-xs font-black text-secondary uppercase tracking-wider">
               <Sparkles className="w-4 h-4 text-secondary" />
-              <span>โอกาสประหยัดภาษีเพิ่ม (Tax Saving)</span>
+              <span>โอกาสประหยัดภาษีเพิ่ม</span>
             </div>
             <p className="text-xs text-base-content/85 leading-relaxed">
               คุณยังมีโควตาลดหย่อนประกันชีวิต/บำนาญเหลืออีก{' '}

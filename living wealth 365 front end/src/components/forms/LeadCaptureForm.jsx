@@ -1,17 +1,17 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Send, CheckCircle, ShieldCheck, Clock, User, Phone, Sparkles, X } from 'lucide-react';
+import { Send, CheckCircle, Clock, User, Phone, Sparkles, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { ROUTES } from '../../constants/routes';
 import { normalizePhone, validPhone } from '../../utils/validation';
 
 export default function LeadCaptureForm({
-  defaultInterest = 'ประกันสุขภาพเหมาจ่าย AIA',
+  defaultInterest = 'ประกันสุขภาพเหมาจ่าย',
   defaultNotes = '',
   selection = null,
   title = 'นัดหมายปรึกษาเบื้องต้น',
-  subtitle = 'กรอกข้อมูลเพื่อให้ที่ปรึกษาการเงินติดต่อกลับและวิเคราะห์แผนเฉพาะบุคคล',
+  subtitle = 'ฝากชื่อและเบอร์ติดต่อ เพื่อให้ทีมงานโทรกลับในเวลาที่คุณสะดวก',
   onSuccess = null,
 }) {
   const { currentUser, addLead } = useAuth();
@@ -100,8 +100,8 @@ export default function LeadCaptureForm({
 
     const trimmedName = formData.name.trim();
     if (trimmedName.length < 2) {
-      setNameError('กรุณาระบุชื่อ-นามสกุลอย่างน้อย 2 ตัวอักษร');
-      showToast('กรุณาระบุชื่อ-นามสกุลอย่างน้อย 2 ตัวอักษร', 'warning');
+      setNameError('กรุณากรอกชื่อของคุณ');
+      showToast('กรุณากรอกชื่อของคุณ', 'warning');
       return;
     }
     setNameError('');
@@ -114,7 +114,7 @@ export default function LeadCaptureForm({
     }
 
     if (!consentAccepted) {
-      showToast('กรุณาติ๊กยินยอมให้ทีมงานติดต่อกลับตามนโยบาย PDPA ก่อนส่งคำขอ', 'warning');
+      showToast('กรุณากดยินยอมก่อนส่งข้อมูล', 'warning');
       return;
     }
 
@@ -162,7 +162,7 @@ export default function LeadCaptureForm({
           {currentUser && (
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold mb-1">
               <CheckCircle className="w-3.5 h-3.5" />
-              <span>ล็อกอินในชื่อ: {currentUser.name}</span>
+              <span>เข้าสู่ระบบในชื่อ: {currentUser.name}</span>
             </div>
           )}
           <h3 className="text-xl sm:text-2xl lg:text-3xl font-black text-primary">
@@ -278,9 +278,9 @@ export default function LeadCaptureForm({
                 onChange={(e) => setFormData({ ...formData, interest: e.target.value })}
                 className="select select-bordered w-full rounded-xl bg-base-100 focus:select-primary text-base font-medium"
               >
-                <option value="ประกันสุขภาพเหมาจ่าย AIA">ประกันสุขภาพเหมาจ่าย AIA</option>
+                <option value="ประกันสุขภาพเหมาจ่าย">ประกันสุขภาพเหมาจ่าย</option>
                 <option value="ประกันชีวิตคุ้มครองโรคร้ายแรง">ประกันชีวิตคุ้มครองโรคร้ายแรง</option>
-                <option value="ประกันอุบัติเหตุส่วนบุคคล (AIA PA)">ประกันอุบัติเหตุส่วนบุคคล (AIA PA)</option>
+                <option value="ประกันอุบัติเหตุส่วนบุคคล">ประกันอุบัติเหตุส่วนบุคคล</option>
                 <option value="วางแผนเกษียณ & บำนาญตลอดชีพ">วางแผนเกษียณ & บำนาญตลอดชีพ</option>
                 <option value="วางแผนภาษีบุคคลธรรมดา">วางแผนภาษีบุคคลธรรมดา</option>
                 <option value="ประกันวินาศภัย (รถยนต์/อัคคีภัย)">ประกันวินาศภัย (รถยนต์/อัคคีภัย)</option>
@@ -291,9 +291,9 @@ export default function LeadCaptureForm({
                 {defaultInterest &&
                   defaultInterest !== selectedItem?.name &&
                   ![
-                    'ประกันสุขภาพเหมาจ่าย AIA',
+                    'ประกันสุขภาพเหมาจ่าย',
                     'ประกันชีวิตคุ้มครองโรคร้ายแรง',
-                    'ประกันอุบัติเหตุส่วนบุคคล (AIA PA)',
+                    'ประกันอุบัติเหตุส่วนบุคคล',
                     'วางแผนเกษียณ & บำนาญตลอดชีพ',
                     'วางแผนภาษีบุคคลธรรมดา',
                     'ประกันวินาศภัย (รถยนต์/อัคคีภัย)',
@@ -329,12 +329,12 @@ export default function LeadCaptureForm({
           <div className="form-control">
             <label className="label py-1 whitespace-normal">
               <span className="label-text text-sm font-bold text-base-content whitespace-normal leading-snug">
-                รายละเอียดเพิ่มเติมหรือคำถามที่ต้องการสอบถาม (ถ้ามี)
+                คำถามเพิ่มเติม (ถ้ามี)
               </span>
             </label>
             <textarea
               rows="2"
-              placeholder="เช่น มีงบประมาณเบี้ยประกันปีละประมาณ 30,000 บาท หรือ สนใจข้อมือหินไหมทอง 16 cm"
+              placeholder="เช่น งบประมาณเบี้ยประกันต่อปี หรือรายการที่สนใจ"
               value={formData.notes}
               onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
               className="textarea textarea-bordered w-full rounded-xl bg-base-100 focus:textarea-primary text-base"
@@ -351,7 +351,7 @@ export default function LeadCaptureForm({
               required
             />
             <span>
-              ข้าพเจ้ายินยอมให้ <strong>Living Wealth 365</strong> จัดเก็บและใช้ข้อมูลติดต่อข้างต้นเพื่อติดต่อกลับและให้คำปรึกษาตามวัตถุประสงค์นี้เท่านั้น ตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล (PDPA)
+              ยินยอมให้ <strong>Living Wealth 365</strong> ใช้ข้อมูลนี้เพื่อติดต่อกลับและให้คำปรึกษาตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล (PDPA)
             </span>
           </label>
 
@@ -371,11 +371,6 @@ export default function LeadCaptureForm({
                 </>
               )}
             </button>
-          </div>
-
-          <div className="flex items-center justify-center gap-2 text-xs text-base-content/60 pt-1">
-            <ShieldCheck className="w-4 h-4 text-secondary" />
-            <span>ข้อมูลของท่านถูกเก็บรักษาเป็นความลับอย่างเคร่งครัดตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล (PDPA)</span>
           </div>
         </form>
       </div>

@@ -113,7 +113,7 @@ export default function HomePage() {
                   fieldKey="hero.description"
                   label="Hero คำบรรยายหลัก"
                   multiline
-                  fallback="ดูแลสุขภาพ เวลาที่อยู่กับคนที่รัก และความสบายใจทางการเงินไปพร้อมกัน โดย ทีมงาน Living Wealth 365"
+                  fallback="ดูแลสุขภาพ เวลาที่อยู่กับคนที่รัก และความสบายใจทางการเงินไปพร้อมกัน โดยทีมงาน Living Wealth 365"
                 />
               </p>
 
@@ -140,7 +140,7 @@ export default function HomePage() {
                     <EditableText
                       fieldKey="hero.secondaryBtnText"
                       label="ข้อความปุ่มรอง Hero"
-                      fallback="สำรวจเวิร์กชอป"
+                      fallback="ชมเวิร์กชอป & กิจกรรม"
                       maxLengthHint={24}
                     />
                   </Link>
@@ -153,7 +153,7 @@ export default function HomePage() {
                   <EditableText
                     fieldKey="hero.trust1"
                     label="ข้อความความน่าเชื่อถือ 1"
-                    fallback="วางแผนการเงิน & ประกัน AIA โดยที่ปรึกษาที่ได้รับอนุญาต"
+                    fallback="วางแผนการเงินและประกันชีวิต โดยที่ปรึกษาที่ได้รับอนุญาต"
                   />
                 </span>
                 <span className="inline-flex items-center gap-2">
@@ -161,7 +161,7 @@ export default function HomePage() {
                   <EditableText
                     fieldKey="hero.trust2"
                     label="ข้อความความน่าเชื่อถือ 2"
-                    fallback="เวิร์กชอปองค์กร & กลุ่มเล็ก • วิทยาศาสตร์แร่ธาตุ SiO₂"
+                    fallback="เวิร์กชอปองค์กร & กลุ่มเล็ก • แร่ธาตุธรรมชาติคัดสรร"
                   />
                 </span>
               </div>
@@ -209,7 +209,7 @@ export default function HomePage() {
         defaultInterest={
           selectedItem
             ? selectedItem.name
-            : `Let's Talk กับ ${content?.brand?.teamName || 'ทีมงาน Living Wealth 365'}`
+            : `ปรึกษา${content?.brand?.teamName || 'ทีมงาน Living Wealth 365'}`
         }
         defaultNotes={leadNotes}
       />

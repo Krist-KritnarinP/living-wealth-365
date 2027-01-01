@@ -102,7 +102,7 @@ export default function BlogDetailPage() {
   const metaDesc =
     post.metaDescription ||
     post.excerpt ||
-    'พื้นที่แห่งการเรียนรู้ วางแผน และสำรวจชีวิตในหลากหลายมิติ ทั้งการเงิน สุขภาพ ปัญญา และการใช้ชีวิตอย่างมีความหมาย';
+    'ความรู้และเครื่องมือวางแผนการเงิน ภาษี ประกัน สุขภาพ และการใช้ชีวิต โดยทีมงาน Living Wealth 365';
 
   return (
     <div className="w-full space-y-12 lg:space-y-16 py-8">
@@ -330,8 +330,8 @@ export default function BlogDetailPage() {
                   <FileText className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-bold uppercase tracking-wider text-secondary">
-                    DOCUMENT ATTACHMENT • เอกสารประกอบบทความ
+                  <div className="text-xs font-bold text-secondary">
+                    เอกสารประกอบบทความ
                   </div>
                   <h2 className="text-base sm:text-lg font-black text-primary leading-snug">
                     ดาวน์โหลดหรือเปิดอ่านไฟล์ PDF ประกอบบทความ
@@ -382,7 +382,7 @@ export default function BlogDetailPage() {
                   />
                 </div>
                 <p className="sm:hidden text-[11px] text-base-content/60 text-center">
-                  หากบนมือถือเลื่อนดูหลายหน้าไม่สะดวก แตะปุ่ม &ldquo;ดาวน์โหลด PDF&rdquo; ด้านบนเพื่อเปิดเต็มจอครับ
+                  หากบนมือถือเลื่อนดูหลายหน้าไม่สะดวก แตะปุ่ม &ldquo;ดาวน์โหลด PDF&rdquo; ด้านบนเพื่อเปิดเต็มจอครับ/ค่ะ
                 </p>
               </div>
             )}

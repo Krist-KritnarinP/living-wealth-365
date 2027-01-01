@@ -63,7 +63,7 @@ export default function HomeToolsStrip({ embedded = false }) {
               <EditableText
                 fieldKey="home.tools.subtitle"
                 label="คำอธิบายแถบเครื่องมือหน้าแรก"
-                fallback="ลองปรับรายได้คร่าวๆ เพื่อเห็นฐานภาษีและสิทธิลดหย่อนก่อนเข้าใช้งานเครื่องมือฉบับเต็ม"
+                fallback="เลื่อนปรับรายได้เพื่อดูฐานภาษีเบื้องต้น"
               />
             </p>
           </div>
@@ -114,7 +114,7 @@ export default function HomeToolsStrip({ embedded = false }) {
               to={ROUTES.TAX}
               className="inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:text-secondary transition-colors shrink-0"
             >
-              <span>คำนวณลดหย่อนครบทุกหมวด</span>
+              <span>คำนวณแบบละเอียด</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </Link>
           </div>

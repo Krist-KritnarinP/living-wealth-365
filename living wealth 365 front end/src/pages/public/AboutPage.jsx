@@ -32,7 +32,7 @@ export default function AboutPage() {
               <EditableText
                 fieldKey="pages.about.badge"
                 label="ป้ายหัวข้อหน้า About"
-                fallback="เกี่ยวกับเรา • ปรัชญาและเพื่อนร่วมทาง"
+                fallback="เกี่ยวกับเรา"
               />
             </div>
 
@@ -40,7 +40,7 @@ export default function AboutPage() {
               <EditableText
                 fieldKey="pages.about.titleLine1"
                 label="หัวข้อหน้า About บรรทัด 1"
-                fallback="เพื่อนร่วมทางที่พร้อมรับฟัง"
+                fallback="ที่ปรึกษาที่เริ่มจากการรับฟัง"
               />{' '}
               <br />
               <EditableText
@@ -56,7 +56,7 @@ export default function AboutPage() {
                 fieldKey="pages.about.desc"
                 label="คำอธิบายหน้า About"
                 multiline
-                fallback="Living Wealth 365 เริ่มจากความตั้งใจของ ทีมงาน Living Wealth 365 ที่อยากให้การวางแผนการเงิน และการดูแลสุขภาพกายใจเดินไปด้วยกันได้จริง เราจึงรวมความรู้ประกัน ภาษี สุขภาพ และแร่ธาตุธรรมชาติไว้ในที่เดียว"
+                fallback="Living Wealth 365 เริ่มจากความตั้งใจของทีมงานที่อยากให้การวางแผนการเงินและการดูแลสุขภาพกายใจเดินไปด้วยกันได้จริง เราจึงรวมความรู้ประกัน ภาษี สุขภาพ และแร่ธาตุธรรมชาติไว้ในที่เดียว"
               />
             </p>
 
@@ -68,7 +68,7 @@ export default function AboutPage() {
                 <EditableText
                   fieldKey="pages.about.cta1"
                   label="ปุ่มนัดหมายหน้า About"
-                  fallback="นัดหมายพูดคุยกับเรา (Let's Talk)"
+                  fallback="นัดหมายพูดคุยกับเรา"
                   maxLengthHint={34}
                 />
                 <ArrowRight className="w-4 h-4" />
@@ -80,7 +80,7 @@ export default function AboutPage() {
                 <EditableText
                   fieldKey="pages.about.cta2"
                   label="ปุ่มรู้จักทีมงานหน้า About"
-                  fallback="รู้จัก ทีมงาน Living Wealth 365"
+                  fallback="รู้จักทีมงานของเรา"
                   maxLengthHint={32}
                 />
               </a>
@@ -94,7 +94,7 @@ export default function AboutPage() {
             รู้จักทีมงาน Living Wealth 365
           </h2>
           <p className="text-sm sm:text-base zen-muted">
-            การผสานระหว่างความรอบคอบทางสถาปัตยกรรมการเงิน กับสุนทรียศาสตร์สุขภาพองค์รวมและพลังงานธรรมชาติ
+            วางแผนการเงินให้รัดกุม ควบคู่กับการดูแลสุขภาพกายและใจในชีวิตประจำวัน
           </p>
         </div>
 
@@ -124,8 +124,8 @@ export default function AboutPage() {
             </div>
 
             <div className="space-y-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-secondary">
-                Life, Wealth &amp; Wellbeing Advisory Team
+              <span className="text-xs font-bold tracking-wide text-secondary">
+                ทีมที่ปรึกษา Living Wealth 365
               </span>
               <h3 className="text-2xl sm:text-3xl font-black text-primary">
                 <EditableText
@@ -153,7 +153,7 @@ export default function AboutPage() {
               <div className="space-y-2 text-xs sm:text-sm text-base-content/80">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
-                  <span>ที่ปรึกษาการเงินและตัวแทนประกันชีวิต AIA ที่ได้รับอนุญาต</span>
+                  <span>ที่ปรึกษาการเงินและตัวแทนประกันชีวิตที่ได้รับอนุญาต</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
@@ -173,7 +173,7 @@ export default function AboutPage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
-                  <span>ออกแบบเวิร์กชอปองค์กร &amp; กลุ่มเล็ก ด้าน Longevity และ Health Sanctuary</span>
+                  <span>ออกแบบเวิร์กชอปสำหรับองค์กรและกลุ่มเล็ก ด้านการดูแลสุขภาพและการพักใจ</span>
                 </div>
               </div>
             </div>
@@ -190,35 +190,35 @@ export default function AboutPage() {
         <div className="p-8 sm:p-12 rounded-3xl zen-surface border border-base-300/60 shadow-xs space-y-8">
           <div className="text-center max-w-xl mx-auto space-y-2">
             <h2 className="text-2xl sm:text-3xl font-black text-primary">
-              3 คุณค่าหลักที่เรายึดถือ (Core Values)
+              3 หลักการทำงานของเรา
             </h2>
             <p className="text-sm zen-muted">
-              หลักยึดเหนี่ยวในทุกบทสนทนาและคำแนะนำที่เราส่งมอบให้คุณ
+              แนวทางที่เรายึดถือในทุกบทสนทนาและคำแนะนำ
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="space-y-2 text-center md:text-left">
               <span className="text-secondary font-black text-2xl">01.</span>
-              <h4 className="text-lg font-bold text-primary">Deep Listening (การรับฟังอย่างลึกซึ้ง)</h4>
+              <h4 className="text-lg font-bold text-primary">รับฟังก่อนแนะนำ</h4>
               <p className="text-xs sm:text-sm text-base-content/75 leading-relaxed">
-                เราเริ่มต้นด้วยการรับฟังเรื่องราวชีวิต ความฝัน และความกังวลของคุณโดยไม่ด่วนตัดสิน
+                เราเริ่มต้นด้วยการรับฟังเรื่องราวชีวิต เป้าหมาย และความกังวลของคุณโดยไม่เร่งรีบ
               </p>
             </div>
 
             <div className="space-y-2 text-center md:text-left">
               <span className="text-secondary font-black text-2xl">02.</span>
-              <h4 className="text-lg font-bold text-primary">Scientific Rigor (ความชัดเจนทางวิชาการ)</h4>
+              <h4 className="text-lg font-bold text-primary">อ้างอิงข้อมูลจริง</h4>
               <p className="text-xs sm:text-sm text-base-content/75 leading-relaxed">
-                ทุกคำแนะนำด้านการเงินถูกต้องตามกฎหมาย และทุกข้อมูลแร่ธาตุอ้างอิงหลักวิทยาศาสตร์และธรณีวิทยาจริง
+                คำแนะนำด้านการเงินและภาษีอ้างอิงหลักเกณฑ์จริง ส่วนข้อมูลแร่ธาตุอ้างอิงหลักธรณีวิทยาที่ตรวจสอบได้
               </p>
             </div>
 
             <div className="space-y-2 text-center md:text-left">
               <span className="text-secondary font-black text-2xl">03.</span>
-              <h4 className="text-lg font-bold text-primary">Holistic Balance (ความสมดุลองค์รวม)</h4>
+              <h4 className="text-lg font-bold text-primary">ดูแลสมดุลทั้งชีวิตและการเงิน</h4>
               <p className="text-xs sm:text-sm text-base-content/75 leading-relaxed">
-                ความมั่งคั่งเดินเคียงข้างสุขภาพที่ดีและจิตใจที่สงบ เพื่อให้คุณใช้ชีวิตในแต่ละวันได้อย่างมั่นคงและสบายใจ
+                วางแผนความมั่นคงทางการเงินควบคู่กับสุขภาพที่ดีและจิตใจที่สงบ เพื่อให้คุณใช้ชีวิตในแต่ละวันได้อย่างสบายใจ
               </p>
             </div>
           </div>
@@ -243,7 +243,7 @@ export default function AboutPage() {
           </div>
 
           <LeadCaptureForm
-            defaultInterest="Let's Talk กับ ทีมงาน Living Wealth 365 (การวางแผนชีวิตและสมดุล 6 มิติ)"
+            defaultInterest="นัดหมายพูดคุยกับทีมงาน Living Wealth 365"
             onSuccess={() => {}}
           />
         </div>

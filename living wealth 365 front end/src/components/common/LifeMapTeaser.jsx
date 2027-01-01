@@ -20,57 +20,57 @@ import {
 const DIMENSIONS = [
   {
     id: 'health',
-    name: 'Health (สุขภาพกาย)',
+    name: 'สุขภาพกาย',
     short: 'สุขภาพ',
     icon: Heart,
     color: '#10B981', // Emerald
-    desc: 'พลังงาน พลานามัย การนอนหลับ และการดูแลร่างกายระดับเซลล์',
+    desc: 'พลังงาน การนอนหลับ และการดูแลร่างกายให้แข็งแรง',
     tips: 'เริ่มจากการนอนหลับให้มีคุณภาพ 7-8 ชม. และออกกำลังกายสม่ำเสมอในโซน 2',
   },
   {
     id: 'wealth',
-    name: 'Wealth (ความมั่นคง)',
+    name: 'ความมั่นคงทางการเงิน',
     short: 'การเงิน',
     icon: Coins,
     color: '#F59E0B', // Amber
-    desc: 'สถาปัตยกรรมการเงิน การปกป้องความเสี่ยง ภาษี และพอร์ตเกษียณ',
+    desc: 'โครงสร้างการเงิน การจัดการความเสี่ยง ภาษี และแผนเกษียณ',
     tips: 'จัดสรรเงินสำรองฉุกเฉิน 6 เดือน และมีประกันสุขภาพเหมาจ่ายปกป้องเงินเก็บ',
   },
   {
     id: 'time',
-    name: 'Time (อิสรภาพของเวลา)',
+    name: 'อิสรภาพของเวลา',
     short: 'เวลา',
     icon: Clock,
     color: '#3B82F6', // Blue
     desc: 'การได้ใช้เวลาที่มีจำกัดกับสิ่งที่มีความหมายและคนที่เรารัก',
-    tips: 'จัดตารางเวลาโดยเว้นพื้นที่ว่าง (White Space) สำหรับตนเองในแต่ละสัปดาห์',
+    tips: 'จัดตารางเวลาโดยเว้นพื้นที่ว่างสำหรับตัวเองในแต่ละสัปดาห์',
   },
   {
     id: 'relationship',
-    name: 'Relationship (ความสัมพันธ์)',
+    name: 'ความสัมพันธ์',
     short: 'ความสัมพันธ์',
     icon: Users,
     color: '#EC4899', // Pink
     desc: 'ความอบอุ่นในครอบครัว มิตรภาพที่แท้จริง และพื้นที่ปลอดภัยทางใจ',
-    tips: 'มีบทสนทนาที่มีคุณภาพ (Deep Listening) กับคนสำคัญอย่างน้อยสัปดาห์ละครั้ง',
+    tips: 'มีเวลาพูดคุยและรับฟังคนสำคัญอย่างตั้งใจอย่างน้อยสัปดาห์ละครั้ง',
   },
   {
     id: 'inner',
-    name: 'Inner Life (โลกภายใน)',
+    name: 'โลกภายใน',
     short: 'โลกภายใน',
     icon: Brain,
     color: '#8B5CF6', // Purple
-    desc: 'ความเงียบสงบ สติ ปัญญาญาณ และการไม่ถูกอารมณ์ครอบงำ',
-    tips: 'ฝึกอยู่กับความเงียบ (The Art of Stillness) วันละ 10 นาทีโดยไม่จับโทรศัพท์',
+    desc: 'ความสงบ สติ และการรู้เท่าทันอารมณ์ของตัวเอง',
+    tips: 'ฝึกอยู่กับความเงียบวันละ 10 นาทีโดยไม่จับโทรศัพท์',
   },
   {
     id: 'purpose',
-    name: 'Purpose (เป้าหมายชีวิต)',
+    name: 'เป้าหมายชีวิต',
     short: 'เป้าหมาย',
     icon: Compass,
     color: '#14B8A6', // Teal
-    desc: 'การรู้ว่าตื่นขึ้นมาเพื่ออะไร และการส่งมอบคุณค่าดีๆ ให้ผู้อื่น',
-    tips: 'ทบทวนคุณค่าหลักของตนเอง (Core Values) และทำสิ่งที่มีความหมายเล็กๆ ทุกวัน',
+    desc: 'การรู้ว่าตื่นขึ้นมาเพื่ออะไร และการส่งมอบคุณค่าดี ๆ ให้ผู้อื่น',
+    tips: 'ทบทวนคุณค่าที่สำคัญกับตัวเอง และทำสิ่งที่มีความหมายเล็ก ๆ ทุกวัน',
   },
 ];
 
@@ -205,13 +205,13 @@ export default function LifeMapTeaser({ standalone = false }) {
         <div>
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 border border-primary/25 text-primary text-xs font-black tracking-wide mb-2 shadow-xs">
             <Sparkles className="w-4 h-4 text-secondary shrink-0" />
-            <span>LIVING WEALTH LIFE MAP • ประเมินสมดุล 6 มิติ</span>
+            <span>ประเมินสมดุลชีวิต 6 มิติ</span>
           </div>
           <h2 className="text-2xl sm:text-3xl font-black text-primary tracking-tight">
             สำรวจ "วงล้อชีวิต" ของคุณในวันนี้
           </h2>
           <p className="text-sm text-base-content/75 mt-1">
-            เลื่อนเกจวัด (1-10) เพื่อจำลองภาพสะท้อนชีวิตและสังเกตการเคลื่อนไหวของวงล้อแบบเรียลไทม์
+            เลื่อนแถบคะแนน (1–10) เพื่อดูภาพรวมสมดุลชีวิตของคุณในตอนนี้
           </p>
         </div>
 
@@ -229,7 +229,7 @@ export default function LifeMapTeaser({ standalone = false }) {
         <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
           <span className="text-xs font-bold uppercase tracking-wider text-base-content/70 flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-secondary" />
-            <span>ลองกดเลือก "สูตรสมดุลจำลอง" เพื่อดู Animation วงล้อ:</span>
+            <span>ลองดูตัวอย่างสมดุลชีวิต:</span>
           </span>
         </div>
 
@@ -627,7 +627,7 @@ export default function LifeMapTeaser({ standalone = false }) {
 
             <div className="p-3.5 rounded-xl bg-base-200/60 border border-base-300/40 text-xs text-base-content/80 transition-all duration-300">
               <span className="font-bold text-primary block mb-1">
-                ข้อสังเกตจาก ทีมงาน Living Wealth 365 สำหรับมิติ {lowest.name} ({scores[lowest.id]}/10):
+                ข้อสังเกตจากทีมงาน Living Wealth 365 สำหรับมิติ {lowest.name} ({scores[lowest.id]}/10):
               </span>
               <span>{lowest.tips}</span>
             </div>
@@ -636,7 +636,7 @@ export default function LifeMapTeaser({ standalone = false }) {
               href="/about#talk"
               className="btn btn-secondary btn-sm text-white w-full rounded-xl font-bold gap-2 mt-2 shadow-xs hover:shadow-md transition-all active:scale-98"
             >
-              <span>สนทนาออกแบบสมดุลชีวิตกับ ทีมงาน Living Wealth 365</span>
+              <span>นัดคุยเรื่องวางแผนชีวิตกับทีมงาน</span>
               <ArrowRight className="w-4 h-4" />
             </a>
           </div>

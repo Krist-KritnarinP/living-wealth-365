@@ -47,7 +47,7 @@ export default function EarthEnergyPage() {
               <EditableText
                 fieldKey="pages.earthEnergy.badge"
                 label="ป้ายหัวข้อหน้า Earth & Energy"
-                fallback="เสาหลักที่ 5 • แร่ธาตุธรรมชาติ & พลังจักระ"
+                fallback="แร่ธาตุธรรมชาติ"
               />
             </div>
 
@@ -55,13 +55,13 @@ export default function EarthEnergyPage() {
               <EditableText
                 fieldKey="pages.earthEnergy.titleLine1"
                 label="หัวข้อหน้า Earth & Energy บรรทัด 1"
-                fallback="เมื่อวิทยาศาสตร์แร่ธาตุ"
+                fallback="แร่ธาตุธรรมชาติคัดสรร"
               />{' '}
               <br />
               <EditableText
                 fieldKey="pages.earthEnergy.titleLine2"
                 label="หัวข้อหน้า Earth & Energy บรรทัด 2"
-                fallback="บรรจบกับพลังงานแห่งการตระหนักรู้"
+                fallback="เพื่อความสงบในทุกวัน"
                 className="text-secondary"
               />
             </h1>
@@ -71,7 +71,7 @@ export default function EarthEnergyPage() {
                 fieldKey="pages.earthEnergy.desc"
                 label="คำอธิบายหน้า Earth & Energy"
                 multiline
-                fallback="เราคัดสรรแร่ธรรมชาติและคริสตัลแท้ผ่าน 4 มุมมองที่ตรวจสอบได้ ได้แก่ โครงสร้างแร่และคุณสมบัติเพียโซอิเล็กทริก (SiO₂), ประวัติศาสตร์แหล่งกำเนิด, การใช้ประกอบการเจริญสติ, และความงดงามตามธรรมชาติ คัดสรรโดย ทีมงาน Living Wealth 365"
+                fallback="แร่ธรรมชาติและคริสตัลแท้ที่คัดสรรจากโครงสร้างแร่ แหล่งกำเนิด และความงดงามตามธรรมชาติ เพื่อใช้ประกอบการพักใจและดูแลสมาธิในชีวิตประจำวัน"
               />
             </p>
 

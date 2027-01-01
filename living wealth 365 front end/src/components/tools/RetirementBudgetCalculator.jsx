@@ -219,7 +219,7 @@ export default function RetirementBudgetCalculator({
             }`}
           >
             <Calculator className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>โหมดพื้นฐาน (งบรายเดือน)</span>
+            <span>งบรายเดือนพื้นฐาน</span>
           </button>
 
           <button
@@ -235,15 +235,9 @@ export default function RetirementBudgetCalculator({
             }`}
           >
             <LineChart className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>โหมดวางแผนเชิงลึก (เงินเฟ้อ + กราฟ)</span>
+            <span>วางแผนเชิงลึกและเงินเฟ้อ</span>
           </button>
         </div>
-
-        <p className="text-xs sm:text-sm text-base-content/75">
-          {mode === 'BASIC'
-            ? 'ประเมินรายรับ รายจ่าย และส่วนต่างต่อเดือน-ต่อปีได้ทันที'
-            : 'คำนวณอายุ เงินเฟ้อ เงินสะสม ผลตอบแทน และกราฟจำลองจนถึงอายุขัย'}
-        </p>
       </div>
 
       {/* Main 2-Column Responsive Workspace */}

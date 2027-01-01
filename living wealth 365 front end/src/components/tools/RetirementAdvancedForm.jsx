@@ -19,15 +19,12 @@ export default function RetirementAdvancedForm({
   return (
     <div className="zen-surface rounded-3xl border border-base-300/70 p-5 sm:p-7 lg:p-8 space-y-6">
       <div className="border-b border-base-300/50 pb-4 space-y-1">
-        <p className="text-xs font-bold uppercase tracking-wider text-secondary">
-          โหมดวางแผนเชิงลึก (Phase 2)
+        <p className="text-xs font-bold tracking-wide text-secondary">
+          วางแผนเชิงลึก
         </p>
         <h2 className="text-lg sm:text-xl font-black text-primary">
           สมมติฐานอายุ เงินเฟ้อ เงินสะสม และผลตอบแทน
         </h2>
-        <p className="text-xs sm:text-sm text-base-content/75">
-          จำลองมูลค่าค่าใช้จ่ายหลังปรับเงินเฟ้อและแนวโน้มเงินสะสมตั้งแต่วันนี้จนถึงอายุขัยคาดการณ์
-        </p>
       </div>
 
       {/* Quick Risk/Return Presets */}

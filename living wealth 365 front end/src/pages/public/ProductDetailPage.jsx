@@ -107,7 +107,7 @@ export default function ProductDetailPage() {
   const handleLineOrder = () => {
     if (!product) return;
     const priceFormatted = typeof product.price === 'number' ? product.price.toLocaleString() : product.price;
-    const text = `สวัสดี ทีมงาน Living Wealth 365 สนใจสั่งซื้อและสอบถามข้อมูลแร่ธาตุคัดสรร:\n\n• ชิ้นงาน: ${product.name}\n• รหัสสินค้า: ${product.id}\n• จำนวน: ${quantity} ชิ้น\n• ราคาโดยประมาณ: ฿${priceFormatted}\n\nรบกวนแนะนำขนาดข้อมือและขั้นตอนการจัดส่งเพิ่มเติม`;
+    const text = `สวัสดีทีมงาน Living Wealth 365 สนใจสอบถามแร่ธาตุคัดสรรครับ/ค่ะ:\n\n• ชิ้นงาน: ${product.name}\n• รหัสสินค้า: ${product.id}\n• จำนวน: ${quantity} ชิ้น\n• ราคาโดยประมาณ: ฿${priceFormatted}\n\nรบกวนแนะนำขนาดข้อมือและขั้นตอนการจัดส่งเพิ่มเติม`;
     const lineUrl = `https://line.me/R/ti/p/@livingwealth365?text=${encodeURIComponent(text)}`;
     window.open(lineUrl, '_blank', 'noopener,noreferrer');
   };
@@ -189,7 +189,7 @@ export default function ProductDetailPage() {
             className="btn btn-ghost btn-sm rounded-full font-bold gap-2 text-primary hover:bg-primary/10 px-3"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>กลับไปคลังแร่ธาตุทั้งหมด (Earth & Energy)</span>
+            <span>กลับไปคลังแร่ธาตุ</span>
           </button>
 
           <div className="flex items-center gap-2">
@@ -205,7 +205,7 @@ export default function ProductDetailPage() {
                   isWishlisted ? 'fill-error text-error' : ''
                 }`}
               />
-              <span>{isWishlisted ? 'บันทึกแล้ว' : 'บันทึกลง Wishlist'}</span>
+              <span>{isWishlisted ? 'บันทึกแล้ว' : 'บันทึกรายการโปรด'}</span>
             </button>
           </div>
         </div>
@@ -243,10 +243,10 @@ export default function ProductDetailPage() {
                 <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white text-xs font-bold drop-shadow-md">
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/50 backdrop-blur-md">
                     <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>ผลึกแร่ธรรมชาติแท้ 100% (Natural Authentic)</span>
+                    <span>ผลึกแร่ธรรมชาติแท้</span>
                   </span>
                   <span className="px-2.5 py-1 rounded-full bg-black/50 backdrop-blur-md">
-                    คัดสรรโดย ทีมงาน Living Wealth 365
+                    คัดสรรโดยทีมงาน Living Wealth 365
                   </span>
                 </div>
               </div>
@@ -298,7 +298,7 @@ export default function ProductDetailPage() {
                     <div className="p-3.5 rounded-2xl bg-base-200/40 border border-base-300/40 space-y-1">
                       <div className="flex items-center gap-1.5 text-xs font-bold text-primary">
                         <Atom className="w-4 h-4 text-info shrink-0" />
-                        <span>สูตรโครงสร้างแร่ (Formula)</span>
+                        <span>สูตรโครงสร้างแร่</span>
                       </div>
                       <p className="text-xs font-mono font-semibold text-base-content/85 wrap-break-word">
                         {product.mineralFormula}
@@ -310,7 +310,7 @@ export default function ProductDetailPage() {
                     <div className="p-3.5 rounded-2xl bg-base-200/40 border border-base-300/40 space-y-1">
                       <div className="flex items-center gap-1.5 text-xs font-bold text-secondary">
                         <Sparkles className="w-4 h-4 shrink-0" />
-                        <span>จักระและคลื่นพลังงาน (Chakra)</span>
+                        <span>จักระและสมาธิ</span>
                       </div>
                       <p className="text-xs font-semibold text-base-content/85 wrap-break-word">
                         {product.chakra}
@@ -413,7 +413,7 @@ export default function ProductDetailPage() {
                   className="btn btn-ghost btn-sm w-full rounded-xl font-bold text-xs gap-1.5 text-base-content/75 hover:text-primary"
                 >
                   <Send className="w-3.5 h-3.5 text-secondary" />
-                  <span>ต้องการคำแนะนำขนาดข้อมือ หรือปรึกษา ทีมงาน Living Wealth 365 โดยตรง</span>
+                  <span>สอบถามขนาดข้อมือ หรือปรึกษาทีมงานโดยตรง</span>
                 </button>
               </div>
             </div>
@@ -429,7 +429,7 @@ export default function ProductDetailPage() {
               4 มิติแห่งการคัดสรร โดย Living Wealth 365
             </h2>
             <p className="text-xs sm:text-sm text-base-content/70 mt-1">
-              เรามองลึกกว่าความเชื่อทั่วไป สู่ความกลมกลืนระหว่างวิทยาศาสตร์และจิตวิญญาณ
+              เลือกจากโครงสร้างแร่แท้และแหล่งกำเนิด พร้อมแนวทางใช้ประกอบการพักใจ
             </p>
           </div>
 
@@ -442,7 +442,7 @@ export default function ProductDetailPage() {
                 1. วิทยาศาสตร์แร่ธาตุ
               </h3>
               <p className="text-xs text-base-content/75 leading-relaxed">
-                โครงสร้างผลึกธรรมชาติ (Crystal Lattice) มีคุณสมบัติเพียโซอิเล็กทริก (Piezoelectricity) ช่วยสร้างความถี่การสั่นพ้องที่เสถียร
+                ตรวจสอบโครงสร้างผลึกธรรมชาติและแหล่งกำเนิดของแร่แท้แต่ละชิ้น
               </p>
             </div>
 
@@ -454,7 +454,7 @@ export default function ProductDetailPage() {
                 2. จักระและการเจริญสติ
               </h3>
               <p className="text-xs text-base-content/75 leading-relaxed">
-                ใช้เป็นเครื่องเตือนสติสัมปชัญญะ (Mindful Anchor) ขณะทำงานหรือนั่งสมาธิ ช่วยดึงจิตใจกลับคืนสู่ปัจจุบันขณะ
+                ใช้เป็นเครื่องเตือนสติขณะทำงานหรือนั่งสมาธิ ช่วยให้ใจกลับมาอยู่กับปัจจุบัน
               </p>
             </div>
 
@@ -475,10 +475,10 @@ export default function ProductDetailPage() {
                 🌿
               </div>
               <h3 className="font-black text-base text-primary">
-                4. การดูแลและล้างพลังงาน
+                4. การดูแลรักษา
               </h3>
               <p className="text-xs text-base-content/75 leading-relaxed">
-                แนะนำการทำความสะอาดด้วยน้ำไหล แสงจันทร์ หรือขันคลื่นเสียง (Singing Bowl) เพื่อรักษาความบริสุทธิ์ของพลังงาน
+                ดูแลทำความสะอาดง่ายด้วยน้ำไหล หรือใช้ประกอบช่วงเวลาพักผ่อนเงียบ ๆ
               </p>
             </div>
           </div>
@@ -554,7 +554,7 @@ export default function ProductDetailPage() {
         <div className="modal modal-open z-50">
           <div className="modal-box rounded-3xl zen-surface border border-base-300 max-w-lg p-6 sm:p-8">
             <h3 className="font-black text-xl text-primary">
-              ปรึกษา ทีมงาน Living Wealth 365 เรื่อง {product.name}
+              ปรึกษาทีมงาน Living Wealth 365 เรื่อง {product.name}
             </h3>
             <p className="py-2 text-sm text-base-content/80">
               กรอกข้อมูลเพื่อให้ทีมงาน Living Wealth 365 ติดต่อกลับเพื่อวัดขนาดข้อมือ ส่งรูปผลึกมุมใกล้ และคำแนะนำการดูแล

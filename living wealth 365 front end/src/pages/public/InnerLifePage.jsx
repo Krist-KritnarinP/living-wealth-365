@@ -69,7 +69,7 @@ export default function InnerLifePage() {
               <EditableText
                 fieldKey="pages.innerLife.badge"
                 label="ป้ายหัวข้อหน้า Inner Life"
-                fallback="เสาหลักที่ 4 • ศิลปะแห่งความเงียบสงบภายใน"
+                fallback="ความสงบภายในและฝึกสติ"
               />
             </div>
 
@@ -77,7 +77,7 @@ export default function InnerLifePage() {
               <EditableText
                 fieldKey="pages.innerLife.titleLine1"
                 label="หัวข้อหน้า Inner Life บรรทัด 1"
-                fallback="The Art of Stillness"
+                fallback="หยุดพักใจสักครู่"
               />{' '}
               <br />
               <EditableText
@@ -105,7 +105,7 @@ export default function InnerLifePage() {
                 <EditableText
                   fieldKey="pages.innerLife.cta1"
                   label="ปุ่มหลักหน้า Inner Life"
-                  fallback="เริ่มช่วงเวลาพักสติ (Mindfulness Pause)"
+                  fallback="เริ่มฝึกหายใจพักใจ"
                   maxLengthHint={36}
                 />
                 <ArrowRight className="w-4 h-4" />
@@ -125,10 +125,10 @@ export default function InnerLifePage() {
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 border border-primary/25 text-primary text-xs font-black tracking-wide shadow-xs">
               <Sparkles className="w-3.5 h-3.5 text-secondary shrink-0" />
-              <span>DAILY PRACTICE • ฝึกสติวันละนิด</span>
+              <span>ฝึกสติวันละนิด</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-black text-primary">
-              Mindfulness Pause: วางทุกอย่างลงสักครู่
+              วางทุกอย่างลงสักครู่
             </h2>
             <p className="text-sm zen-muted max-w-md mx-auto">
               หลับตาลง ผ่อนคลายกล้ามเนื้อไหล่ และโฟกัสกับลมหายใจเข้า-ออกอย่างอ่อนโยน
@@ -235,10 +235,10 @@ export default function InnerLifePage() {
       <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16">
         <div className="text-center max-w-2xl mx-auto space-y-3 mb-12">
           <h2 className="text-2xl sm:text-3xl font-black text-primary">
-            4 หลักการสำรวจโลกภายใน (Inner Framework)
+            4 หลักการดูแลใจในชีวิตประจำวัน
           </h2>
           <p className="text-sm sm:text-base zen-muted">
-            การเปลี่ยนผ่านจากความกังวลสู่ความมั่นคงทางจิตวิญญาณ
+            ฝึกสังเกตใจให้สงบและตัดสินใจได้ชัดเจนขึ้น
           </p>
         </div>
 
@@ -247,9 +247,9 @@ export default function InnerLifePage() {
             <div className="w-10 h-10 rounded-xl bg-purple-500/15 text-purple-600 flex items-center justify-center font-bold">
               01
             </div>
-            <h3 className="text-base font-bold text-primary">Observer Mind</h3>
+            <h3 className="text-base font-bold text-primary">ใจที่เป็นผู้สังเกต</h3>
             <p className="text-xs text-base-content/75 leading-relaxed">
-              เราไม่ใช่ความคิดหรืออารมณ์ แต่เราคือ "ผู้รู้" ที่เฝ้าดูความคิดเหล่านั้นเกิดขึ้นและดับไป
+              ฝึกสังเกตความคิดและอารมณ์ที่ผ่านเข้ามา โดยไม่ไหลตามไปทันที
             </p>
           </div>
 
@@ -257,7 +257,7 @@ export default function InnerLifePage() {
             <div className="w-10 h-10 rounded-xl bg-blue-500/15 text-blue-600 flex items-center justify-center font-bold">
               02
             </div>
-            <h3 className="text-base font-bold text-primary">Radical Acceptance</h3>
+            <h3 className="text-base font-bold text-primary">ยอมรับตามความเป็นจริง</h3>
             <p className="text-xs text-base-content/75 leading-relaxed">
               ยอมรับความจริงตรงหน้าตามความเป็นจริง โดยไม่เอาความอยากหรือความกลัวเข้าไปปรุงแต่ง
             </p>
@@ -267,9 +267,9 @@ export default function InnerLifePage() {
             <div className="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-600 flex items-center justify-center font-bold">
               03
             </div>
-            <h3 className="text-base font-bold text-primary">Sacred Solitude</h3>
+            <h3 className="text-base font-bold text-primary">ช่วงเวลาสงบกับตัวเอง</h3>
             <p className="text-xs text-base-content/75 leading-relaxed">
-              การอยู่คนเดียวอย่างมีคุณภาพ ไม่ใช่ความเหงา แต่คือช่วงเวลาที่จิตใจได้ตกผลึกและสร้างสรรค์
+              เวลาที่ได้อยู่กับตัวเองอย่างสงบ ช่วยให้ความคิดตกผลึกและตัดสินใจได้ชัดขึ้น
             </p>
           </div>
 
@@ -277,9 +277,9 @@ export default function InnerLifePage() {
             <div className="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-600 flex items-center justify-center font-bold">
               04
             </div>
-            <h3 className="text-base font-bold text-primary">Daily Gratitude</h3>
+            <h3 className="text-base font-bold text-primary">ขอบคุณสิ่งดี ๆ ในแต่ละวัน</h3>
             <p className="text-xs text-base-content/75 leading-relaxed">
-              สังเกตสิ่งดีๆ เล็กๆ รอบตัวในแต่ละวัน เพื่อปรับคลื่นความถี่ของหัวใจให้อยู่ในโหมดความอุดมสมบูรณ์
+              สังเกตเรื่องดี ๆ เล็กน้อยรอบตัวในแต่ละวัน ช่วยให้ใจเบาสบายและมองโลกได้สมดุลขึ้น
             </p>
           </div>
         </div>

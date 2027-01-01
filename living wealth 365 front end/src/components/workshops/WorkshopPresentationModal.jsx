@@ -170,38 +170,40 @@ export default function WorkshopPresentationModal({
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            {/* Deck Mode Switcher: Built-in vs Canva/PPT Slide Deck */}
-            <div className="inline-flex items-center p-0.5 rounded-xl bg-base-200 border border-base-300/70">
-              <button
-                type="button"
-                onClick={() => {
-                  setDeckMode('builtin');
-                  setSlideIndex(0);
-                }}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                  deckMode === 'builtin'
-                    ? 'bg-primary text-white shadow-xs'
-                    : 'text-base-content/75 hover:text-primary'
-                }`}
-              >
-                สไลด์หลักสูตร
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setDeckMode('custom');
-                  setSlideIndex(0);
-                }}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1 ${
-                  deckMode === 'custom'
-                    ? 'bg-primary text-white shadow-xs'
-                    : 'text-base-content/75 hover:text-primary'
-                }`}
-              >
-                <FileImage className="w-3.5 h-3.5" />
-                <span>สไลด์ Canva / PPT</span>
-              </button>
-            </div>
+            {/* Deck Mode Switcher: Built-in vs Custom Slide Deck (shown only when custom slides exist) */}
+            {hasCustomSlides && (
+              <div className="inline-flex items-center p-0.5 rounded-xl bg-base-200 border border-base-300/70">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDeckMode('builtin');
+                    setSlideIndex(0);
+                  }}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                    deckMode === 'builtin'
+                      ? 'bg-primary text-white shadow-xs'
+                      : 'text-base-content/75 hover:text-primary'
+                  }`}
+                >
+                  สไลด์หลักสูตร
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDeckMode('custom');
+                    setSlideIndex(0);
+                  }}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1 ${
+                    deckMode === 'custom'
+                      ? 'bg-primary text-white shadow-xs'
+                      : 'text-base-content/75 hover:text-primary'
+                  }`}
+                >
+                  <FileImage className="w-3.5 h-3.5" />
+                  <span>สไลด์ภาพ</span>
+                </button>
+              </div>
+            )}
 
             <button
               type="button"
@@ -260,38 +262,22 @@ export default function WorkshopPresentationModal({
                 )}
               </div>
             ) : (
-              <div className="w-full max-w-2xl rounded-3xl bg-base-100 border border-dashed border-primary/35 p-6 sm:p-10 text-center space-y-4 shadow-xs">
-                <div className="w-14 h-14 rounded-2xl bg-secondary/15 text-secondary mx-auto flex items-center justify-center">
-                  <Layers className="w-7 h-7" />
+              <div className="w-full max-w-lg rounded-3xl bg-base-100 border border-base-300/70 p-6 sm:p-10 text-center space-y-4 shadow-xs my-auto">
+                <div className="w-12 h-12 rounded-2xl bg-secondary/15 text-secondary mx-auto flex items-center justify-center">
+                  <Layers className="w-6 h-6" />
                 </div>
-                <h3 className="text-xl sm:text-2xl font-black text-primary">
-                  รองรับสไลด์จาก Canva และ PowerPoint โดยตรงบนเว็บ
+                <h3 className="text-lg sm:text-xl font-black text-primary">
+                  ยังไม่มีชุดสไลด์เสริมสำหรับหลักสูตรนี้
                 </h3>
-                <p className="text-sm sm:text-base text-base-content/80 leading-relaxed">
-                  เพื่อให้ฟอนต์ภาษาไทยและกราฟิกไม่เพี้ยน 100% และโหลดลื่นไม่หน่วงเว็บ
-                  ระบบออกแบบให้แสดงชุดภาพสไลด์ 16:9 (JPG/WebP) หรือไฟล์ PDF ที่ Export จาก Canva / PowerPoint ขึ้น Cloudflare R2
-                  โดยโหลดทีละหน้าแบบ Lazy Load
+                <p className="text-sm text-base-content/75 leading-relaxed">
+                  คุณสามารถดูรายละเอียดและกำหนดการครบถ้วนได้ในโหมดสไลด์หลักสูตร
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-left text-xs pt-2">
-                  <div className="p-3 rounded-2xl bg-base-200/70 border border-base-300/60">
-                    <div className="font-black text-primary">1. Export 16:9</div>
-                    <p className="text-base-content/70 mt-0.5">บันทึกจาก Canva / PPT เป็นชุดรูป JPG/WebP หรือ PDF</p>
-                  </div>
-                  <div className="p-3 rounded-2xl bg-base-200/70 border border-base-300/60">
-                    <div className="font-black text-primary">2. อัปขึ้น R2</div>
-                    <p className="text-base-content/70 mt-0.5">เก็บไฟล์บน CDN ของเว็บเอง ไม่ต้องลิงก์ออกไป Canva</p>
-                  </div>
-                  <div className="p-3 rounded-2xl bg-base-200/70 border border-base-300/60">
-                    <div className="font-black text-primary">3. พรีเซ้นต์เต็มจอ</div>
-                    <p className="text-base-content/70 mt-0.5">เลื่อนสไลด์ด้วยคีย์บอร์ด ← → ลื่นทุกอุปกรณ์</p>
-                  </div>
-                </div>
                 <button
                   type="button"
                   onClick={() => setDeckMode('builtin')}
                   className="btn btn-primary btn-sm rounded-xl font-bold mt-2"
                 >
-                  กลับไปดูสไลด์หลักสูตรบนเว็บ
+                  กลับไปดูสไลด์หลักสูตร
                 </button>
               </div>
             )

@@ -95,7 +95,7 @@ export default function InsurancePlanDetailPage() {
           ไม่พบข้อมูลแผนประกันที่คุณต้องการ
         </h1>
         <p className="text-sm text-base-content/75 max-w-md mx-auto">
-          แผนประกันนี้อาจถูกอัปเดตหรือปรับเปลี่ยนชื่อ ลองกลับไปเลือกชมจากคลังแผนประกัน AIA ทั้งหมดของเราได้เลยครับ
+          แผนประกันนี้อาจถูกอัปเดตหรือปรับชื่อ ลองกลับไปเลือกชมจากหน้ารวมแผนประกันทั้งหมดได้เลยครับ
         </p>
         <Link to={ROUTES.WEALTH} className="btn btn-primary rounded-full font-bold gap-2">
           <ArrowLeft className="w-4 h-4" />
@@ -110,25 +110,25 @@ export default function InsurancePlanDetailPage() {
   const scoreBars = isNonLife
     ? [
         {
-          label: 'ความคุ้มครองทรัพย์สิน & สินทรัพย์หลัก (Asset Shield)',
+          label: 'ความคุ้มครองทรัพย์สินหลัก',
           value: infographic?.scores?.criticalIllness ?? 85,
           icon: ShieldCheck,
           barClass: 'from-sky-500 to-blue-600',
         },
         {
-          label: 'คุ้มครองบุคคลภายนอก & ความรับผิด (Third-Party Liability)',
+          label: 'คุ้มครองบุคคลภายนอกและความรับผิด',
           value: infographic?.scores?.legacyProtection ?? 82,
           icon: Landmark,
           barClass: 'from-indigo-500 to-violet-600',
         },
         {
-          label: 'ช่วยเหลือฉุกเฉิน & ค่ารักษาที่เกี่ยวข้อง (Emergency Care)',
+          label: 'ช่วยเหลือฉุกเฉินและค่ารักษา',
           value: infographic?.scores?.medicalShield ?? 78,
           icon: HeartPulse,
           barClass: 'from-rose-500 to-amber-500',
         },
         {
-          label: 'ความคุ้มค่าของเบี้ย & เงื่อนไขเคลม (Value & Claims)',
+          label: 'ความคุ้มค่าของเบี้ยและเงื่อนไขเคลม',
           value: infographic?.scores?.wealthTaxReturn ?? 88,
           icon: TrendingUp,
           barClass: 'from-emerald-500 to-teal-600',
@@ -136,25 +136,25 @@ export default function InsurancePlanDetailPage() {
       ]
     : [
         {
-          label: 'เกราะป้องกันค่ารักษาพยาบาล (Medical Shield)',
+          label: 'ความคุ้มครองค่ารักษาพยาบาล',
           value: infographic?.scores?.medicalShield ?? 70,
           icon: HeartPulse,
           barClass: 'from-sky-500 to-blue-600',
         },
         {
-          label: 'คุ้มครองโรคร้ายแรง & รายได้ (Critical Care)',
+          label: 'คุ้มครองโรคร้ายแรงและรายได้',
           value: infographic?.scores?.criticalIllness ?? 60,
           icon: Activity,
           barClass: 'from-rose-500 to-amber-500',
         },
         {
-          label: 'ความมั่นคงครอบครัว & ส่งต่อมรดก (Legacy)',
+          label: 'ความมั่นคงครอบครัวและมรดก',
           value: infographic?.scores?.legacyProtection ?? 65,
           icon: Landmark,
           barClass: 'from-indigo-500 to-violet-600',
         },
         {
-          label: 'สิทธิลดหย่อนภาษี & มูลค่าการเงิน (Tax & Return)',
+          label: 'สิทธิลดหย่อนภาษีและมูลค่าเงินออม',
           value: infographic?.scores?.wealthTaxReturn ?? 75,
           icon: TrendingUp,
           barClass: 'from-emerald-500 to-teal-600',
@@ -196,7 +196,7 @@ export default function InsurancePlanDetailPage() {
                 className="btn btn-outline btn-secondary btn-sm rounded-full font-bold gap-1.5"
               >
                 <FileText className="w-4 h-4" />
-                <span>{isNonLife ? 'เปิดโบรชัวร์แผนประกัน (PDF)' : 'เปิดโบรชัวร์ AIA (PDF)'}</span>
+                <span>เปิดโบรชัวร์แผนประกัน</span>
                 <Download className="w-3.5 h-3.5" />
               </a>
             )}
@@ -245,7 +245,7 @@ export default function InsurancePlanDetailPage() {
                     {plan.categoryName}
                   </span>
                   <span className="badge badge-outline font-bold text-xs px-3 py-2.5">
-                    {plan.type === 'NON_LIFE' ? 'ประกันวินาศภัย' : 'AIA Life & Health'}
+                    {plan.type === 'NON_LIFE' ? 'ประกันวินาศภัย' : 'ประกันชีวิตและสุขภาพ'}
                   </span>
                   {infographic?.coverageDuration && (
                     <span className="inline-flex items-center gap-1 text-xs font-bold text-primary bg-primary/10 border border-primary/20 px-3 py-1 rounded-full">
@@ -301,9 +301,9 @@ export default function InsurancePlanDetailPage() {
         <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-secondary flex items-center gap-1.5">
+              <span className="text-xs font-bold tracking-wide text-secondary flex items-center gap-1.5">
                 <Layers className="w-3.5 h-3.5" />
-                <span>PLAN OVERVIEW • สรุปจุดเด่นแบบเข้าใจง่ายใน 30 วินาที</span>
+                <span>สรุปจุดเด่นแผน</span>
               </span>
               <h2 className="editorial-display text-2xl sm:text-3xl font-black text-primary mt-1">
                 ตัวเลขสำคัญของแผน {plan.name}
@@ -339,8 +339,8 @@ export default function InsurancePlanDetailPage() {
       {infographic?.flowSteps && (
         <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 space-y-6">
           <div className="space-y-1">
-            <span className="text-xs font-bold uppercase tracking-wider text-secondary block">
-              HOW IT PROTECTS YOU • กลไกการทำงานของความคุ้มครอง
+            <span className="text-xs font-bold tracking-wide text-secondary block">
+              กลไกความคุ้มครอง
             </span>
             <h2 className="editorial-display text-2xl sm:text-3xl font-black text-primary">
               ลำดับสิทธิประโยชน์และการดูแลทีละขั้นตอน
@@ -382,11 +382,8 @@ export default function InsurancePlanDetailPage() {
           <div className="lg:col-span-6 zen-surface rounded-3xl p-6 sm:p-8 border border-base-300/60 shadow-xs flex flex-col justify-between gap-6">
             <div className="space-y-6">
               <div className="space-y-1">
-                <span className="text-xs font-bold uppercase tracking-wider text-secondary block">
-                  PROTECTION SPECTRUM
-                </span>
                 <h2 className="editorial-display text-xl sm:text-2xl font-black text-primary">
-                  สัดส่วนจุดแข็งของแผนใน 4 มิติการเงิน
+                  สัดส่วนจุดแข็งของแผนใน 4 มิติ
                 </h2>
               </div>
 
@@ -466,16 +463,16 @@ export default function InsurancePlanDetailPage() {
             <div className="zen-surface rounded-3xl p-6 sm:p-8 border border-secondary/35 shadow-xs space-y-4">
               <div className="flex items-start justify-between gap-4">
                 <div className="space-y-1">
-                  <span className="text-xs font-bold uppercase tracking-wider text-secondary block">
-                    {isNonLife ? 'POLICY BROCHURE (PDF)' : 'OFFICIAL AIA BROCHURE (PDF)'}
+                  <span className="text-xs font-bold tracking-wide text-secondary block">
+                    โบรชัวร์แผนประกัน
                   </span>
                   <h3 className="text-lg sm:text-xl font-black text-primary">
                     เอกสารรายละเอียดแผนประกันอย่างเป็นทางการ
                   </h3>
                   <p className="text-xs sm:text-sm text-base-content/75 leading-relaxed">
                     {resolvedPdfUrl
-                      ? 'สามารถดาวน์โหลดหรือเปิดอ่านตารางผลประโยชน์และเงื่อนไขความคุ้มครองฉบับเต็มได้โดยตรง'
-                      : 'สอบถามทีมที่ปรึกษาเพื่อรับตารางเบี้ยและโบรชัวร์ฉบับอัปเดตล่าสุดเฉพาะความต้องการของคุณ'}
+                      ? 'ดาวน์โหลดหรือเปิดอ่านตารางผลประโยชน์และเงื่อนไขความคุ้มครองฉบับเต็มได้โดยตรง'
+                      : 'สอบถามทีมที่ปรึกษาเพื่อรับตารางเบี้ยและโบรชัวร์ฉบับอัปเดตล่าสุด'}
                   </p>
                 </div>
                 <div className="w-12 h-12 rounded-2xl bg-secondary/15 text-secondary flex items-center justify-center shrink-0">
@@ -492,11 +489,7 @@ export default function InsurancePlanDetailPage() {
                     className="btn btn-primary rounded-full font-bold gap-2 shadow-sm"
                   >
                     <Download className="w-4 h-4" />
-                    <span>
-                      {isNonLife
-                        ? 'เปิดอ่าน & ดาวน์โหลดโบรชัวร์ (PDF)'
-                        : 'เปิดอ่าน & ดาวน์โหลดโบรชัวร์ AIA (PDF)'}
-                    </span>
+                    <span>เปิดอ่านและดาวน์โหลดโบรชัวร์</span>
                   </a>
                   {isSafeInlinePdf && (
                     <button
@@ -505,7 +498,7 @@ export default function InsurancePlanDetailPage() {
                       className="btn btn-outline btn-primary rounded-full font-bold gap-2"
                     >
                       {showInlinePdf ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                      <span>{showInlinePdf ? 'ซ่อนตัวอย่าง PDF' : 'เปิดอ่านตัวอย่างในหน้านี้'}</span>
+                      <span>{showInlinePdf ? 'ซ่อนตัวอย่างเอกสาร' : 'เปิดอ่านตัวอย่างในหน้านี้'}</span>
                     </button>
                   )}
                 </div>
@@ -515,7 +508,7 @@ export default function InsurancePlanDetailPage() {
                 <div className="pt-3">
                   <div className="w-full h-130 rounded-2xl overflow-hidden border border-base-300 bg-base-100">
                     <iframe
-                      title={`AIA Brochure - ${plan.name}`}
+                      title={`Brochure - ${plan.name}`}
                       src={resolvedPdfUrl}
                       referrerPolicy="no-referrer"
                       className="w-full h-full"
@@ -530,29 +523,16 @@ export default function InsurancePlanDetailPage() {
 
       {/* 6. CONSULTATION & QUOTE REQUEST FORM */}
       <section id="consult-plan" className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 scroll-mt-24">
-        <div className="zen-surface rounded-3xl p-6 sm:p-10 lg:p-12 border border-primary/20 shadow-sm space-y-6">
-          <div className="text-center max-w-2xl mx-auto space-y-2">
-            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 border border-primary/25 text-primary text-xs font-black shadow-xs">
-              <Sparkles className="w-3.5 h-3.5 text-secondary shrink-0" />
-              <span>CUSTOMIZE YOUR COVERAGE • ออกแบบเฉพาะช่วงอายุ</span>
-            </span>
-            <h2 className="editorial-display text-2xl sm:text-3xl font-black text-primary">
-              ขอใบเสนอราคาและปรึกษาแผน {plan.name}
-            </h2>
-            <p className="text-sm sm:text-base text-base-content/75 leading-relaxed">
-              กรอกข้อมูลด้านล่าง เพื่อให้ <strong>ทีมงาน Living Wealth 365</strong> หรือทีมที่ปรึกษาคำนวณเบี้ยประกันเฉพาะอายุและออกแบบพอร์ตคุ้มครองให้เหมาะสมที่สุด (ฟรี ไม่มีค่าใช้จ่าย)
-            </p>
-          </div>
-
-          <LeadCaptureForm
-            defaultInterest={
-              isNonLife
-                ? `ประกันวินาศภัย: ${plan.name}`
-                : `แผนประกัน AIA: ${plan.name}`
-            }
-            onSuccess={() => {}}
-          />
-        </div>
+        <LeadCaptureForm
+          title={`ขอใบเสนอราคาและปรึกษาแผน ${plan.name}`}
+          subtitle="ฝากข้อมูลเพื่อให้ทีมงาน Living Wealth 365 คำนวณเบี้ยเฉพาะช่วงอายุให้ฟรี"
+          defaultInterest={
+            isNonLife
+              ? `ประกันวินาศภัย: ${plan.name}`
+              : `แผนประกัน: ${plan.name}`
+          }
+          onSuccess={() => {}}
+        />
       </section>
     </div>
   );

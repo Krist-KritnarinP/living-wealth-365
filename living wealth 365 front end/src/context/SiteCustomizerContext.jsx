@@ -10,7 +10,7 @@ import {
 import { siteConfigApi } from '../api';
 import { extractApiError } from '../utils/draftStorage';
 
-const STORAGE_KEY = 'lw365_site_customizer_v6';
+const STORAGE_KEY = 'lw365_site_customizer_v7';
 const SAVE_DEBOUNCE_MS = 650;
 
 const SiteCustomizerContext = createContext(null);
@@ -21,6 +21,7 @@ function readCachedContent() {
     localStorage.removeItem('lw365_site_customizer_v3');
     localStorage.removeItem('lw365_site_customizer_v4');
     localStorage.removeItem('lw365_site_customizer_v5');
+    localStorage.removeItem('lw365_site_customizer_v6');
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
       const parsed = JSON.parse(saved);

@@ -1626,5 +1626,30 @@ npm start     # Runs on http://localhost:5001 (Health check: /api/health)
 
 ### 6. Remaining Open Items
 1. **Held Feature**: Free PDPA-friendly click-to-play YouTube embeds (`youtube-nocookie.com`) — waiting for user confirmation on placement.
-2. **Pre-Commercial Launch**: Rotate `ENCRYPTION_KEY` on Render Dashboard (using `LEGACY_ENCRYPTION_KEY`), replace test copy/placeholders in Admin CMS (`/products`, `/workshops`, `/wellbeing` & `/workshops` hero images), and delete 5 `demo_*` accounts.
+2. **Pre-Commercial Launch**: Replace remaining test/coming-soon copy in Admin CMS (`/products`, `/workshops`, `/wellbeing` & `/workshops` hero images) and delete 5 `demo_*` accounts when ready.
 3. **Auth & Notifications Backlog**: Automated Lead/Order notifications (Email/LINE OA), Reset Password via Email, Social Login (Google/Facebook), and Email/Account Verification.
+
+---
+
+## Milestone Update — Jan 1, 2027 (New Year 2027 Theme & 2.0s Splash, Production Key Rotation & Full Anti-AI-Slop Copy Overhaul)
+
+### 1. New Year 2027 (Year of the Goat) Theme & 2.0s Liquid-Glass Splash (`3a380ab`, `4e75ac6`)
+- Added `NEW_YEAR_2027` seasonal theme with 60fps 2D Canvas fireworks (`src/utils/fireworksCanvas.js`, `tests/fireworksCanvas.test.js`), peeking baby goat artwork (`public/seasonal/perch-goat-2027.png`), Admin Customizer 2×3 switcher, and live activation in Supabase `SiteConfig`.
+- Built frameless 2.0s Apple Liquid-Glass welcome splash (`NewYearWelcomeSplash.jsx`, `src/utils/seasonalSplashGate.js`, `tests/seasonalSplashGate.test.js`, `public/seasonal/splash-goat-2027.webp` 28 KB) on Home (`/`) with waving-hoof GPU animation, Method 1 in-memory page-load gate (shows on full load/reload/new tab, never repeats on SPA returns), and 4 QAQC fixes (instant `ScrollToTop`, StrictMode rAF gate, exit `@keyframes` + double-tap guard, WCAG skip-button contrast).
+
+### 2. Zero-Downtime Production Encryption Key Rotation (`760060f`)
+- Added read-only `JWT_SECRET` legacy decryption fallback in `living wealth 365_backend/src/lib/crypto.js` + unit test (**18/18 backend tests passing**).
+- User configured new `ENCRYPTION_KEY`, `LEGACY_ENCRYPTION_KEY`, and `IP_HASH_SECRET` on Render Production and local `.env`; verified clean live PII decryption on `/admin/dashboard` (`0` raw `enc:v1:` artifacts).
+
+### 3. Full Site-Wide Anti-AI-Slop & Human-Write Copy Overhaul (53 Audit Items + No Generic Brand Naming)
+- **Codebase Copy Cleanup (~45 frontend files)**:
+  - Removed all generic `"AIA"` brand mentions from UI chrome, headings, buttons, meta descriptions, forms, calculators, and generic labels (preserving official individual product names from Supabase DB and brochure rate tables intact).
+  - Eliminated Tier 1 system leaks (`WorkshopPresentationModal` Cloudflare R2/CDN dev notes, `WorkshopsPage` duplicate `ทีมงาน ทีมงาน`, `AdvisoryStepRows` outdated `ภาษี 2568` & hidden `สมดุล 6 มิติ`, `ThankYouPage` `My History`/`วัตถุมงคล`, `CookieConsentBanner` `HttpOnly Session`/`Browser Fingerprinting`, `PdpaConsentGate` `PDPA-2562-v1`, `RetirementAdvancedForm` `(Phase 2)`, `RetirementBudgetPage` `EP12`, `Footer` duplicate brand copyright, `ProductCard` `(ไม่เปิดหน้าต่าง)`, `LifeMapTeaser` `ดู Animation วงล้อ`).
+  - Replaced Tier 2 AI-slop phrasing (`ไม่ใช่แค่... แต่คือ...`, `ไม่ได้เริ่มจาก...`, `สถาปัตยกรรมการเงิน`, `เพื่อนร่วมทาง`, `ผสาน`, `ปลดล็อก`, `ยกระดับ`, `ศิลปะแห่งความเงียบสงบ`, `เสาหลักที่ 1–5`).
+  - Collapsed Tier 3 clutter (`TaxPlanningPage` double hero header via `hideHeader={true}`, `WealthPage` auto-opening modal + triple stacked disclaimers, `PersonalityIntroView` 250-word academic wall into `<details>`, `PdpaConsentGate` modal copy, `LeadCaptureForm` duplicate PDPA lines, `ToolsHubPage` 5-step filler strip, `PlanFinderResultCard` capped at 3 top badges, `RegisterPage` duplicate birthday note & password hints).
+  - Removed Tier 4 redundant English parentheticals & bilingual eyebrows across Wealth, Tax, Wellbeing, Life, Inner Life, Earth & Energy, About, Login, Register, and EN `LanguageContext`.
+  - Bumped `SiteCustomizerContext.jsx` cache key to `lw365_site_customizer_v7`.
+- **Live Supabase DB Sync**:
+  - Updated `site_configs` (`key: 'default'`) to remove `Admin A & Admin B`, `PILLAR 7`, broken Hero multi-spaces, Hero CTA mismatch (`/workshops`), and AI-slop copy while preserving all uploaded R2 hero/team images, contact phone/email, and `seasonal.theme: "NEW_YEAR_2027"`.
+  - Cleaned AI-slop text in live `workshops` DB rows (`crystal-gridwork-workshop`, `miracle-harmony-corporate-sq-leadership`) while preserving existing coming-soon markers as requested.
+- **Verification**: Frontend `oxlint src` **0 warnings, 0 errors** (163 files) · `npm test` **77/77 passed** · `vite build` **0 warnings** · Backend `npm test` **18/18 passed**.

@@ -25,7 +25,7 @@ export default function TaxPlanningPage() {
           <ChevronRight className="w-3.5 h-3.5 text-base-content/40 shrink-0" />
           <li>
             <Link to={ROUTES.WEALTH} className="hover:text-primary transition-colors">
-              สถาปัตยกรรมการเงิน (Wealth)
+              วางแผนการเงินและประกัน
             </Link>
           </li>
           <ChevronRight className="w-3.5 h-3.5 text-base-content/40 shrink-0" />
@@ -50,7 +50,7 @@ export default function TaxPlanningPage() {
               <EditableText
                 fieldKey="pages.tax.titleLine1"
                 label="หัวข้อหน้าวางแผนภาษี บรรทัด 1"
-                fallback="กลยุทธ์และวางแผนภาษี AIA"
+                fallback="คำนวณและวางแผนภาษี"
               />{' '}
               <br />
               <EditableText
@@ -66,7 +66,7 @@ export default function TaxPlanningPage() {
                 fieldKey="pages.tax.desc"
                 label="คำอธิบายหน้าวางแผนภาษี"
                 multiline
-                fallback="เครื่องคำนวณนี้ช่วยให้คุณเห็นฐานภาษีที่แท้จริง (Marginal Tax Rate) และวางแผนใช้สิทธิลดหย่อนจากประกันชีวิต สุขภาพ และบำนาญให้คุ้มค่าตามเกณฑ์กรมสรรพากร"
+                fallback="คำนวณฐานภาษีจริงและวางแผนใช้สิทธิลดหย่อนจากประกันชีวิต สุขภาพ และบำนาญให้คุ้มค่าตามเกณฑ์กรมสรรพากร"
               />
             </p>
 
@@ -78,7 +78,7 @@ export default function TaxPlanningPage() {
                 <span className="text-[10px] text-base-content/65 block">คุ้มครองชีวิต & สุขภาพ</span>
               </div>
               <div className="p-3 rounded-2xl bg-base-200/50 border border-base-300/40 space-y-1">
-                <span className="text-[11px] font-bold text-secondary uppercase block">ประกันบำนาญ (Annuity)</span>
+                <span className="text-[11px] font-bold text-secondary uppercase block">ประกันบำนาญ</span>
                 <span className="text-sm sm:text-base font-black text-primary">ลดหย่อน 2 แสน</span>
                 <span className="text-[10px] text-base-content/65 block">กระแสเงินสดหลังเกษียณ</span>
               </div>
@@ -89,15 +89,15 @@ export default function TaxPlanningPage() {
               </div>
               <div className="p-3 rounded-2xl bg-base-200/50 border border-base-300/40 space-y-1">
                 <span className="text-[11px] font-bold text-secondary uppercase block">คำปรึกษาส่วนตัว</span>
-                <span className="text-sm sm:text-base font-black text-primary">ปรึกษาเบื้องต้นอย่างเป็นกลาง</span>
-                <span className="text-[10px] text-base-content/65 block">โดย ทีมงาน Living Wealth 365</span>
+                <span className="text-sm sm:text-base font-black text-primary">ปรึกษาฟรี</span>
+                <span className="text-[10px] text-base-content/65 block">โดยทีมงาน Living Wealth 365</span>
               </div>
             </div>
       </PageHeroSection>
 
       {/* 🧮 2. CORE INTERACTIVE TAX CALCULATOR ENGINE */}
       <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16">
-        <TaxCalculator hideHeader={false} />
+        <TaxCalculator hideHeader={true} />
       </section>
 
       {/* 💡 3. GUIDANCE & RELATED WEALTH PLANNING */}
@@ -111,7 +111,7 @@ export default function TaxPlanningPage() {
               สำรวจแผนประกันที่ช่วยลดหย่อนภาษี
             </h3>
             <p className="text-sm text-base-content/75 leading-relaxed">
-              เปรียบเทียบแผนประกันสุขภาพเหมาจ่าย โรคร้ายแรงเจอจ่ายหลายรอบ และประกันบำนาญที่ออกแบบมาเพื่อลดหย่อนภาษีสูงสุด
+              เปรียบเทียบแผนประกันสุขภาพเหมาจ่าย โรคร้ายแรง และประกันบำนาญที่ใช้สิทธิลดหย่อนภาษีได้เต็มเกณฑ์
             </p>
             <Link
               to={ROUTES.WEALTH}
@@ -127,16 +127,16 @@ export default function TaxPlanningPage() {
               <Award className="w-6 h-6" />
             </div>
             <h3 className="text-xl font-bold text-primary">
-              ต้องการที่ปรึกษาจัดโครงสร้างภาษีเฉพาะบุคคล?
+              ต้องการที่ปรึกษาช่วยวางแผนภาษีส่วนตัว?
             </h3>
             <p className="text-sm text-base-content/75 leading-relaxed">
-              ไม่ว่าจะเป็นภาษีเงินเดือน ภาษีฟรีแลนซ์ หรือการวางแผน Keyman Protection สำหรับนิติบุคคล เรายินดีร่วมพูดคุยอย่างเป็นกันเอง
+              ไม่ว่าจะเป็นภาษีเงินเดือน ฟรีแลนซ์ หรือการวางแผนภาษีนิติบุคคล ยินดีช่วยดูและแนะนำอย่างตรงไปตรงมา
             </p>
             <Link
               to="/about#talk"
               className="btn btn-secondary btn-sm rounded-xl font-bold gap-2 text-white inline-flex"
             >
-              <span>นัดหมายพูดคุยกับเรา (Let's Talk)</span>
+              <span>นัดหมายพูดคุยกับเรา</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>

@@ -55,7 +55,7 @@ export default function PlanCard({ plan, onSelectPlan }) {
         {/* Header Meta */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs font-bold text-primary bg-primary/10 px-3 py-1 rounded-full">
-            {plan.categoryName || (isNonLife ? 'ประกันวินาศภัย' : 'แผนประกัน AIA')}
+            {plan.categoryName || (isNonLife ? 'ประกันวินาศภัย' : 'แผนประกันชีวิตและสุขภาพ')}
           </span>
           {plan.startingPrice && (
             <span className="text-xs sm:text-sm font-bold text-base-content bg-secondary/20 px-3 py-1 rounded-full tabular-nums">
@@ -128,7 +128,7 @@ export default function PlanCard({ plan, onSelectPlan }) {
             className="btn btn-outline btn-primary btn-sm w-full rounded-xl font-bold gap-1.5 text-xs shadow-xs"
           >
             <FileText className="w-3.5 h-3.5" />
-            <span>{isNonLife ? 'ดาวน์โหลดโบรชัวร์แผนประกัน (PDF)' : 'ดาวน์โหลดโบรชัวร์ AIA (PDF)'}</span>
+            <span>ดาวน์โหลดโบรชัวร์แผนประกัน</span>
             <Download className="w-3.5 h-3.5 ml-auto opacity-70" />
           </a>
         )}

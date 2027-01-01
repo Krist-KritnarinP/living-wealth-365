@@ -50,41 +50,33 @@ export default function PlanFinderResultCard({
             <span className="badge badge-primary font-bold text-xs px-2.5 py-1">
               ตรงโจทย์ {matchScore}%
             </span>
-            <span
-              className={`badge text-xs font-bold px-2.5 py-1 ${
-                budgetFit === 'IN_BUDGET'
-                  ? 'badge-success'
-                  : budgetFit === 'STRETCH'
-                  ? 'badge-warning text-warning-content'
-                  : budgetFit === 'BESPOKE'
-                  ? 'badge-info'
-                  : 'badge-outline text-base-content/75'
-              }`}
-            >
-              {budgetFit === 'IN_BUDGET'
-                ? 'อยู่ในงบของคุณ'
-                : budgetFit === 'STRETCH'
-                ? 'สูงกว่างบเล็กน้อย'
-                : budgetFit === 'BESPOKE'
-                ? 'ประเมินเบี้ยเฉพาะบุคคล'
-                : 'ระดับพรีเมียม'}
-            </span>
-            {estimate.eligibilityStatus === 'RENEWAL' && (
+            {estimate.eligibilityStatus === 'RENEWAL' ? (
               <span className="badge badge-warning text-warning-content text-xs font-black px-2.5 py-1">
                 ปีต่ออายุ (กรมธรรม์เดิม)
               </span>
-            )}
-            {item.isPrestige && (
+            ) : item.isPrestige ? (
               <span className="badge badge-secondary text-secondary-content text-xs font-black px-2.5 py-1">
                 Prestige • วงเงินสูง
               </span>
-            )}
-            <span className="badge badge-outline text-[11px] font-bold px-2.5 py-1 border-base-300 text-base-content/75">
-              {estimate.isRider ? 'สัญญาเพิ่มเติม' : 'สัญญาหลัก'}
-            </span>
-            {estimate.planKind && (
-              <span className="badge badge-ghost text-xs font-semibold px-2.5 py-1">
-                {estimate.planKind}
+            ) : (
+              <span
+                className={`badge text-xs font-bold px-2.5 py-1 ${
+                  budgetFit === 'IN_BUDGET'
+                    ? 'badge-success'
+                    : budgetFit === 'STRETCH'
+                    ? 'badge-warning text-warning-content'
+                    : budgetFit === 'BESPOKE'
+                    ? 'badge-info'
+                    : 'badge-outline text-base-content/75'
+                }`}
+              >
+                {budgetFit === 'IN_BUDGET'
+                  ? 'อยู่ในงบของคุณ'
+                  : budgetFit === 'STRETCH'
+                  ? 'สูงกว่างบเล็กน้อย'
+                  : budgetFit === 'BESPOKE'
+                  ? 'ประเมินเบี้ยเฉพาะบุคคล'
+                  : 'ระดับพรีเมียม'}
               </span>
             )}
           </div>
@@ -96,6 +88,10 @@ export default function PlanFinderResultCard({
             >
               {plan.name}
             </Link>
+            <div className="text-xs font-semibold text-base-content/60 mt-0.5">
+              {estimate.isRider ? 'สัญญาเพิ่มเติม' : 'สัญญาหลัก'}
+              {estimate.planKind ? ` • ${estimate.planKind}` : ''}
+            </div>
             <p className="text-xs sm:text-sm text-base-content/75 mt-1 leading-relaxed">
               {plan.tagline}
             </p>

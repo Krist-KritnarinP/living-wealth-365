@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   AlertCircle,
 } from 'lucide-react';
-import { PDPA_CONSENT_VERSION } from '../../constants/financialTools';
 
 const PREFERRED_TIMES = [
   'ช่วงเช้า (09:00 – 12:00)',
@@ -18,12 +17,12 @@ const PREFERRED_TIMES = [
 function validateField(field, value) {
   const trimmed = String(value || '').trim();
   if (field === 'name' && trimmed.length < 2) {
-    return 'กรุณาระบุชื่อ-นามสกุลอย่างน้อย 2 ตัวอักษร';
+    return 'กรุณากรอกชื่อของคุณ';
   }
   if (field === 'phone') {
     const digits = trimmed.replace(/\D/g, '');
     if (digits.length < 9 || digits.length > 15) {
-      return 'กรุณาระบุเบอร์โทรศัพท์ให้ถูกต้อง (9–15 หลัก)';
+      return 'กรุณากรอกเบอร์โทรศัพท์ 9–10 หลัก';
     }
   }
   return '';
@@ -115,7 +114,7 @@ export default function RetirementConsultForm({
             ทีมงาน Living Wealth 365 ได้รับสรุปแผนงบประมาณหลังเกษียณของคุณแล้ว และจะติดต่อกลับตามช่วงเวลาที่ระบุภายใน 24 ชั่วโมง
           </p>
           <p className="text-xs font-semibold text-base-content/65">
-            รหัสอ้างอิง: <span className="font-mono text-primary">{submittedRef}</span> • บันทึกความยินยอมตาม {PDPA_CONSENT_VERSION}
+            รหัสอ้างอิง: <span className="font-mono text-primary">{submittedRef}</span>
           </p>
         </div>
       </div>
@@ -134,7 +133,7 @@ export default function RetirementConsultForm({
               บันทึกแผนและส่งปรึกษาที่ปรึกษา Living Wealth 365
             </h3>
             <p className="text-xs sm:text-sm text-base-content/75">
-              ข้อมูลติดต่อและผลคำนวณจะถูกจัดเก็บอย่างปลอดภัยตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล ({PDPA_CONSENT_VERSION})
+              ข้อมูลติดต่อและผลคำนวณจะถูกเก็บรักษาตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล (PDPA)
             </p>
           </div>
         </div>

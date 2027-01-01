@@ -48,7 +48,7 @@ export default function Footer() {
                 fieldKey="footer.aboutText"
                 label="Footer คำแนะนำแบรนด์"
                 multiline
-                fallback="พื้นที่รวบรวมความรู้และเครื่องมือวางแผนชีวิต การเงิน สุขภาพ และแร่ธาตุธรรมชาติ โดย ทีมงาน Living Wealth 365"
+                fallback="ความรู้และเครื่องมือวางแผนการเงิน ประกันชีวิตและสุขภาพ และแร่ธาตุธรรมชาติ โดยทีมงาน Living Wealth 365"
               />
             </p>
             <div className="p-3 rounded-xl bg-base-200/50 border border-base-300/40 text-xs text-base-content/70 italic flex items-start gap-2">
@@ -56,7 +56,7 @@ export default function Footer() {
               <EditableText
                 fieldKey="footer.quote"
                 label="Footer คำคม"
-                fallback='"เพื่อนร่วมทางที่พร้อมรับฟังและช่วยวางแผนชีวิตให้เหมาะกับคุณในทุกช่วงวัย"'
+                fallback='"รับฟังก่อนเสมอ เพื่อให้คุณวางแผนชีวิตและการเงินได้อย่างสบายใจ"'
               />
             </div>
           </div>
@@ -75,7 +75,7 @@ export default function Footer() {
                     className="hover:text-primary transition-colors flex items-center gap-1.5"
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                    <span>สมดุลชีวิต 6 มิติ (Life Map)</span>
+                    <span>สมดุลชีวิต 6 มิติ</span>
                     {!lifeMapEnabled && isAdmin && (
                       <span className="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 text-[9px] font-black">
                         ซ่อน
@@ -160,7 +160,7 @@ export default function Footer() {
                     className="hover:text-primary transition-colors flex items-center gap-1.5"
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                    <span>ประกันชีวิต AIA &amp; สถาปัตยกรรมการเงิน</span>
+                    <span>ประกันชีวิตและสุขภาพ</span>
                     {!wealthEnabled && isAdmin && (
                       <span className="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 text-[9px] font-black">
                         ซ่อน
@@ -208,7 +208,7 @@ export default function Footer() {
                     className="hover:text-primary transition-colors flex items-center gap-1.5"
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                    <span>โลกภายใน &amp; ศิลปะแห่งความเงียบสงบ</span>
+                    <span>โลกภายในและฝึกสติ</span>
                     {!wellbeingEnabled && isAdmin && (
                       <span className="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 text-[9px] font-black">
                         ซ่อน
@@ -224,7 +224,7 @@ export default function Footer() {
                     className="hover:text-primary transition-colors flex items-center gap-1.5"
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                    <span>วารสาร &amp; บันทึกความคิดทีมงาน Living Wealth 365</span>
+                    <span>บทความและวารสาร</span>
                     {!journalEnabled && isAdmin && (
                       <span className="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 text-[9px] font-black">
                         ซ่อน
@@ -240,7 +240,7 @@ export default function Footer() {
           <div className="space-y-3">
             <h4 className="text-base font-bold text-primary tracking-wide flex items-center gap-2">
               <HeartHandshake className="w-4 h-4 text-secondary" />
-              <span>เพื่อนร่วมทาง &amp; ติดต่อเรา</span>
+              <span>ติดต่อเรา</span>
             </h4>
             <div className="space-y-2.5 text-sm text-base-content/80">
               <div className="flex items-center gap-2">
@@ -288,7 +288,7 @@ export default function Footer() {
             <EditableText
               fieldKey="footer.copyright"
               label="Footer ลิขสิทธิ์"
-              fallback={`© ${CURRENT_YEAR} Living Wealth 365 by ทีมงาน Living Wealth 365. All rights reserved.`}
+              fallback={`© ${CURRENT_YEAR} Living Wealth 365. All rights reserved.`}
             />
           </p>
           <div className="flex items-center gap-6">

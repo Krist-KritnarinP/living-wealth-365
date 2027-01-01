@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
 import { ShieldCheck, Lock, UserCheck, Settings2, CheckCircle2 } from 'lucide-react';
-import { PDPA_CONSENT_VERSION } from '../../constants/financialTools';
 
 /**
  * Native <dialog> PDPA Consent Gate (Zen Glass Theme)
@@ -52,11 +51,11 @@ export default function PdpaConsentGate({ open, currentMode, onSelectMode, onClo
             <ShieldCheck className="w-6 h-6" aria-hidden="true" />
           </div>
           <div className="space-y-1">
-            <p className="text-xs font-bold tracking-wider uppercase text-amber-300">
-              การคุ้มครองข้อมูลส่วนบุคคล ({PDPA_CONSENT_VERSION})
+            <p className="text-xs font-bold tracking-wide text-amber-300">
+              การคุ้มครองข้อมูลส่วนบุคคล (PDPA)
             </p>
             <h1 id="pdpa-consent-title" className="text-lg sm:text-xl font-black leading-snug">
-              เลือกรูปแบบความเป็นส่วนตัวก่อนเริ่มวางแผนงบประมาณหลังเกษียณ
+              เลือกรูปแบบความเป็นส่วนตัวก่อนเริ่มคำนวณ
             </h1>
           </div>
         </div>
@@ -64,43 +63,35 @@ export default function PdpaConsentGate({ open, currentMode, onSelectMode, onClo
         {/* Body */}
         <div className="p-6 sm:p-8 space-y-5 bg-base-100">
           <p id="pdpa-consent-desc" className="text-sm sm:text-base text-base-content/85 leading-relaxed">
-            ตามพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (PDPA) คุณสามารถเลือกได้ว่าจะให้ระบบบันทึกข้อมูลและผลคำนวณเพื่อส่งต่อให้ที่ปรึกษาของ{' '}
-            <span className="font-bold text-primary">Living Wealth 365</span> ติดต่อกลับ หรือจะใช้งานแบบคำนวณส่วนตัวบนอุปกรณ์ของคุณโดยไม่เก็บข้อมูลใดๆ บนเซิร์ฟเวอร์
+            คุณเลือกได้ว่าจะคำนวณส่วนตัวบนเครื่องนี้โดยไม่เก็บข้อมูล หรืออนุญาตให้บันทึกแผนเมื่อคุณกดส่งปรึกษาทีมงาน{' '}
+            <span className="font-bold text-primary">Living Wealth 365</span>
           </p>
 
           {/* 2 Clear Consent Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="rounded-2xl border border-primary/25 bg-primary/5 p-4 space-y-2.5">
+            <div className="rounded-2xl border border-primary/25 bg-primary/5 p-4 space-y-2">
               <div className="flex items-center gap-2 text-primary font-bold text-sm">
                 <UserCheck className="w-4 h-4 text-secondary shrink-0" aria-hidden="true" />
-                <span>ยินยอมบันทึกข้อมูลเพื่อคุยกับที่ปรึกษา</span>
+                <span>บันทึกเพื่อคุยกับที่ปรึกษา</span>
               </div>
-              <ul className="text-xs sm:text-sm text-base-content/80 space-y-1.5 list-disc pl-4 leading-relaxed">
-                <li>บันทึกชื่อ ช่องทางติดต่อ และสรุปงบประมาณหลังเกษียณเมื่อคุณกดส่งแผน</li>
-                <li>ใช้เพื่อการวิเคราะห์และให้คำปรึกษาโดย ทีมงาน Living Wealth 365 เท่านั้น</li>
-                <li>ไม่เผยแพร่ให้บุคคลภายนอก และแจ้งขอแก้ไขหรือลบข้อมูลได้ทุกเมื่อ</li>
-              </ul>
+              <p className="text-xs sm:text-sm text-base-content/80 leading-relaxed">
+                บันทึกสรุปแผนเมื่อคุณกดส่งคำขอ เพื่อใช้ปรึกษากับทีมงานเท่านั้น และขอแก้ไขหรือลบได้ทุกเมื่อ
+              </p>
             </div>
 
-            <div className="rounded-2xl border border-base-300/80 bg-base-200/45 p-4 space-y-2.5">
+            <div className="rounded-2xl border border-base-300/80 bg-base-200/45 p-4 space-y-2">
               <div className="flex items-center gap-2 text-primary font-bold text-sm">
                 <Lock className="w-4 h-4 text-success shrink-0" aria-hidden="true" />
                 <span>คำนวณส่วนตัว (ไม่เก็บข้อมูล)</span>
               </div>
-              <ul className="text-xs sm:text-sm text-base-content/80 space-y-1.5 list-disc pl-4 leading-relaxed">
-                <li>ประมวลผลตัวเลขทั้งหมดภายในเบราว์เซอร์ของคุณเท่านั้น</li>
-                <li>ไม่มีการส่งข้อมูลรายรับ รายจ่าย หรือข้อมูลส่วนตัวขึ้นเซิร์ฟเวอร์</li>
-                <li>ยังสามารถคัดลอกผลสรุปและพิมพ์บันทึกเป็น PDF ได้ครบถ้วน</li>
-              </ul>
+              <p className="text-xs sm:text-sm text-base-content/80 leading-relaxed">
+                ประมวลผลบนอุปกรณ์ของคุณเท่านั้น ไม่ส่งตัวเลขขึ้นเซิร์ฟเวอร์ และคัดลอกหรือพิมพ์สรุปได้ครบ
+              </p>
             </div>
           </div>
 
-          <p className="text-xs text-base-content/70 leading-relaxed">
-            หมายเหตุ: คุณสามารถเปลี่ยนการเลือกความเป็นส่วนตัวได้ตลอดเวลาจากแถบสถานะด้านบนของเครื่องคำนวณ
-          </p>
-
           {/* Native Dialog Form Controls */}
-          <form method="dialog" className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3 pt-2">
+          <form method="dialog" className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3 pt-1">
             <button
               type="submit"
               value="PRIVACY_ONLY"
@@ -108,7 +99,7 @@ export default function PdpaConsentGate({ open, currentMode, onSelectMode, onClo
               className="btn btn-outline border-base-300 text-base-content hover:bg-base-200 rounded-xl min-h-12 px-5 font-bold gap-2 cursor-pointer"
             >
               <Lock className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>คำนวณส่วนตัว (ไม่เก็บข้อมูล)</span>
+              <span>คำนวณส่วนตัว</span>
             </button>
             <button
               type="submit"
@@ -116,7 +107,7 @@ export default function PdpaConsentGate({ open, currentMode, onSelectMode, onClo
               className="btn btn-primary rounded-xl min-h-12 px-6 font-bold gap-2 cursor-pointer"
             >
               <ShieldCheck className="w-4 h-4 text-amber-300 shrink-0" aria-hidden="true" />
-              <span>ยินยอมเก็บข้อมูลเพื่อปรึกษาที่ปรึกษา</span>
+              <span>บันทึกเพื่อปรึกษาที่ปรึกษา</span>
             </button>
           </form>
         </div>
@@ -195,14 +186,9 @@ export function PdpaStatusBar({ mode, onSelectMode, onOpenDialog }) {
         <span>
           <strong className="font-bold">
             {isConsent
-              ? 'ยินยอม PDPA แล้ว: พร้อมบันทึกแผนเพื่อปรึกษาที่ปรึกษา'
-              : 'โหมดคำนวณส่วนตัว: ไม่เก็บข้อมูลบนเซิร์ฟเวอร์'}
+              ? 'โหมดบันทึกเพื่อปรึกษาที่ปรึกษา (PDPA)'
+              : 'โหมดคำนวณส่วนตัว (ไม่เก็บข้อมูล)'}
           </strong>
-          <span className="hidden md:inline text-base-content/75">
-            {isConsent
-              ? ' — ข้อมูลจะถูกบันทึกเมื่อคุณกดยืนยันส่งด้านล่างเท่านั้น'
-              : ' — ประมวลผลทั้งหมดภายในเบราว์เซอร์ของคุณ'}
-          </span>
         </span>
       </div>
 

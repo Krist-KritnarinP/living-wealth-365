@@ -62,8 +62,8 @@ export default function PersonalityReport({
                 <Sparkles className="w-3.5 h-3.5 text-secondary" />
                 <span>
                   {report.mode === 'DEEP'
-                    ? 'รายงานฉบับละเอียด (IPIP-50)'
-                    : 'ผลสแกนเบื้องต้น (Fast Screen TIPI-10)'}
+                    ? 'รายงานฉบับละเอียด (50 ข้อ)'
+                    : 'ผลสำรวจเบื้องต้น (10 ข้อ)'}
                 </span>
               </span>
               {report.createdAt && (
@@ -200,7 +200,7 @@ export default function PersonalityReport({
                   className="checkbox checkbox-primary checkbox-sm mt-0.5"
                 />
                 <span>
-                  ยินยอมให้บันทึก<strong>เฉพาะคะแนนสรุป 5 มิติและบุคลิกภาพหลัก</strong>ลงในบัญชีสมาชิกของฉันตาม PDPA เพื่อดูย้อนหลังข้ามเครื่อง (ไม่เก็บคำตอบรายข้อ และลบออกได้ทุกเมื่อ)
+                  ยินยอมให้บันทึก<strong>เฉพาะคะแนนสรุป 5 มิติ</strong>ลงในบัญชีสมาชิกของฉันตาม PDPA เพื่อดูย้อนหลังข้ามเครื่อง (ไม่เก็บคำตอบรายข้อ และลบออกได้ทุกเมื่อ)
                 </span>
               </label>
 
@@ -266,7 +266,7 @@ export default function PersonalityReport({
       {/* 4. Detailed 5-Trait Breakdown (Healthspan + Finance + Research Citations) */}
       <div className="space-y-4">
         <h4 className="text-lg sm:text-xl font-black text-primary">
-          วิเคราะห์เจาะลึกทั้ง 5 มิติ (Big Five • OCEAN)
+          วิเคราะห์เจาะลึกทั้ง 5 มิติ
         </h4>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -303,7 +303,7 @@ export default function PersonalityReport({
                     <Heart className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                     <div>
                       <strong className="text-emerald-800 [[data-theme=zen-dark]_&]:text-emerald-300">
-                        แนวทางดูแล Healthspan:{' '}
+                        แนวทางดูแลสุขภาพระยะยาว:{' '}
                       </strong>
                       <span className="text-base-content/80">{t.healthspanTip}</span>
                     </div>
@@ -383,7 +383,7 @@ export default function PersonalityReport({
       <div className="p-4 sm:p-5 rounded-2xl bg-base-200/70 border border-base-300/70 flex items-start gap-3 text-xs text-base-content/75 leading-relaxed">
         <AlertCircle className="w-4 h-4 text-primary shrink-0 mt-0.5" />
         <div>
-          <strong className="text-primary">หมายเหตุสำคัญ (Non-Clinical Disclaimer): </strong>
+          <strong className="text-primary">หมายเหตุสำคัญ: </strong>
           {NON_CLINICAL_DISCLAIMER} หากคุณกำลังเผชิญความเครียดสะสม ภาวะซึมเศร้า หรือปัญหาสุขภาพจิตที่กระทบการใช้ชีวิตประจำวัน แนะนำให้ปรึกษาแพทย์หรือนักจิตวิทยาคลินิกโดยตรง
         </div>
       </div>

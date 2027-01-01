@@ -28,7 +28,7 @@ export default function WellbeingPage() {
           <EditableText
             fieldKey="pages.wellbeing.badge"
             label="ป้ายหัวข้อหน้า Wellbeing"
-            fallback="เสาหลักที่ 3 • สุขภาพระดับเซลล์และอายุวัฒนะ"
+            fallback="สุขภาพและอายุยืน"
           />
         </div>
 
@@ -42,7 +42,7 @@ export default function WellbeingPage() {
           <EditableText
             fieldKey="pages.wellbeing.titleLine2"
             label="หัวข้อหน้า Wellbeing บรรทัด 2"
-            fallback="Healthspan เหนือ Lifespan"
+            fallback="มีอายุยืนพร้อมสุขภาพที่แข็งแรง"
             className="text-secondary"
           />
         </h1>
@@ -73,7 +73,7 @@ export default function WellbeingPage() {
             <EditableText
               fieldKey="pages.wellbeing.cta2"
               label="ปุ่มรองหน้า Wellbeing"
-              fallback="ปรึกษาแนวทาง Longevity กับ ทีมงาน Living Wealth 365"
+              fallback="ปรึกษาแนวทางดูแลสุขภาพ"
               maxLengthHint={46}
             />
           </Link>
@@ -102,7 +102,7 @@ export default function WellbeingPage() {
               บทความและวิทยาศาสตร์ในหมวดสุขภาพและอายุวัฒนะ
             </h2>
             <p className="text-sm zen-muted mt-1">
-              คำแนะนำด้านการนอน การชะลอวัย และสุขภาพองค์รวมโดย ทีมงาน Living Wealth 365
+              คำแนะนำด้านการนอน การชะลอวัย และสุขภาพโดยทีมงาน Living Wealth 365
             </p>
           </div>
           <Link

@@ -9,7 +9,6 @@ import {
   Calendar,
   Lock,
   ArrowRight,
-  Sparkles,
   CheckCircle2,
   XCircle,
   ShieldCheck,
@@ -134,7 +133,7 @@ export default function RegisterPage() {
             <label className="label py-1">
               <span className="label-text text-xs font-bold flex items-center gap-1.5 text-base-content">
                 <AtSign className="w-3.5 h-3.5 text-primary" />
-                ชื่อผู้ใช้ (Username) <span className="text-error">*</span>
+                ชื่อผู้ใช้ <span className="text-error">*</span>
               </span>
               <span className="label-text-alt text-[11px] text-base-content/60">
                 ภาษาอังกฤษ ตัวเลข หรือ _ (3-30 ตัวอักษร)
@@ -246,7 +245,7 @@ export default function RegisterPage() {
             <label className="label py-1">
               <span className="label-text text-xs font-bold flex items-center gap-1.5 text-base-content">
                 <Calendar className="w-3.5 h-3.5 text-secondary" />
-                วันเกิด (ไม่บังคับ - ใช้คำนวณหินมงคล)
+                วันเกิด (ไม่บังคับ — ใช้แนะนำแร่ธาตุตามวันเกิด)
               </span>
             </label>
             <input
@@ -292,7 +291,7 @@ export default function RegisterPage() {
               type="password"
               name="password"
               required
-              placeholder="เริ่มต้นมาตรฐานอย่างน้อย 8 ตัวอักษร"
+              placeholder="อย่างน้อย 8 ตัวอักษร"
               value={formData.password}
               onChange={(e) => handleChange('password', e.target.value)}
               className={`input input-bordered w-full rounded-xl bg-base-100 text-sm focus:input-primary ${
@@ -340,7 +339,7 @@ export default function RegisterPage() {
                   ) : (
                     <X className="w-3.5 h-3.5 text-base-content/40 shrink-0" />
                   )}
-                  <span>อย่างน้อย 8 ตัวอักษร (ง่าย)</span>
+                  <span>อย่างน้อย 8 ตัวอักษร</span>
                 </div>
 
                 {/* เกณฑ์ 2: ตัวพิมพ์ใหญ่และพิมพ์เล็ก */}
@@ -372,7 +371,7 @@ export default function RegisterPage() {
                   ) : (
                     <X className="w-3.5 h-3.5 text-base-content/40 shrink-0" />
                   )}
-                  <span>มีตัวเลข 0-9 (ปานกลาง)</span>
+                  <span>มีตัวเลข 0-9</span>
                 </div>
 
                 {/* เกณฑ์ 4: อักขระพิเศษ */}
@@ -388,7 +387,7 @@ export default function RegisterPage() {
                   ) : (
                     <X className="w-3.5 h-3.5 text-base-content/40 shrink-0" />
                   )}
-                  <span>มีอักขระพิเศษ (@$!%*?#&) (ยาก)</span>
+                  <span>มีอักขระพิเศษ (@$!%*?#&)</span>
                 </div>
               </div>
             </div>
@@ -434,14 +433,6 @@ export default function RegisterPage() {
                 {fieldErrors.confirmPassword}
               </span>
             )}
-          </div>
-
-          {/* Mu-Tae-Lu Helper Badge */}
-          <div className="p-3 rounded-2xl bg-secondary/10 border border-secondary/20 flex items-center gap-2.5 text-xs text-secondary font-semibold">
-            <Sparkles className="w-4 h-4 shrink-0 text-secondary" />
-            <span>
-              วันเกิดจะถูกนำไปใช้ในระบบคำนวณหินมงคลประจำตัว 365 วันโดยอัตโนมัติ
-            </span>
           </div>
 
           {/* Submit Button */}

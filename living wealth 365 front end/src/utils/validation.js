@@ -121,7 +121,7 @@ export function evaluatePasswordStrength(password = '') {
       score: 1,
       percent: 40,
       level: 'weak',
-      labelTh: 'ง่าย (Weak)',
+      labelTh: 'อ่อน',
       labelEn: 'Weak',
       color: 'bg-warning',
       textColor: 'text-warning',
@@ -133,7 +133,7 @@ export function evaluatePasswordStrength(password = '') {
       score: 2,
       percent: 75,
       level: 'medium',
-      labelTh: 'ปานกลาง (Medium)',
+      labelTh: 'ปานกลาง',
       labelEn: 'Medium',
       color: 'bg-info',
       textColor: 'text-info',
@@ -145,7 +145,7 @@ export function evaluatePasswordStrength(password = '') {
       score: 3,
       percent: 100,
       level: 'strong',
-      labelTh: 'ยาก / ปลอดภัยสูง (Strong)',
+      labelTh: 'ปลอดภัยสูง',
       labelEn: 'Strong',
       color: 'bg-success',
       textColor: 'text-success',
@@ -161,7 +161,7 @@ export function evaluatePasswordStrength(password = '') {
 export function validateRegistration(data) {
   const errors = {};
   if (!data.username?.trim()) {
-    errors.username = 'ระบุชื่อผู้ใช้ (Username)';
+    errors.username = 'ระบุชื่อผู้ใช้';
   } else if (!validUsername(data.username)) {
     errors.username = 'ใช้ตัวอักษรภาษาอังกฤษ ตัวเลข หรือ _ ความยาว 3–30 ตัวอักษร';
   }

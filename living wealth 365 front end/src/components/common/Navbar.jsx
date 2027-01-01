@@ -105,14 +105,14 @@ export default function Navbar() {
       icon: BookOpen,
       items: [
         {
-          label: language === 'th' ? "บทความ & เรื่องเล่าวางแผนชีวิต" : "Journal & Life Stories",
-          desc: language === 'th' ? 'ซีรีส์เกษียณ 36 ตอน ภาษี และบันทึกจาก ทีมงาน Living Wealth 365' : 'Retirement 36 series, tax insights & founder notes',
+          label: language === 'th' ? 'บทความและวารสาร' : 'Journal & Articles',
+          desc: language === 'th' ? 'ซีรีส์เกษียณ 36 ตอน ภาษี และบันทึกจากทีมงาน' : 'Retirement 36 series, tax insights & advisor notes',
           path: ROUTES.JOURNAL,
           icon: Feather,
           hiddenForUser: !journalEnabled,
         },
         {
-          label: language === 'th' ? 'สมดุลชีวิต 6 มิติ (Life Map)' : 'Life Map (6 Dimensions)',
+          label: language === 'th' ? 'สมดุลชีวิต 6 มิติ' : 'Life Balance (6D)',
           desc: language === 'th' ? 'ออกแบบเป้าหมายชีวิต เวลา และความสุขรอบด้าน' : 'Purpose, time design & 6 life dimensions',
           path: ROUTES.LIFE,
           icon: Compass,
@@ -134,7 +134,7 @@ export default function Navbar() {
       items: [
         {
           label: language === 'th' ? 'ศูนย์รวมเครื่องมือทั้งหมด' : 'All Financial Tools Hub',
-          desc: language === 'th' ? 'เครื่องคำนวณและชุดวางแผนชีวิตการเงินของ Living Wealth 365 ทั้งหมด' : 'Explore the complete Living Wealth 365 financial tools suite',
+          desc: language === 'th' ? 'รวมเครื่องคำนวณภาษีและงบหลังเกษียณ' : 'Explore all financial & retirement tools',
           path: ROUTES.TOOLS,
           icon: Brain,
           hiddenForUser: !toolsEnabled,
@@ -161,8 +161,8 @@ export default function Navbar() {
       icon: Sparkles,
       items: [
         {
-          label: language === 'th' ? 'ประกันชีวิต & สุขภาพ AIA' : 'AIA Life & Health Protection',
-          desc: language === 'th' ? 'เปรียบเทียบแผนสุขภาพ โรคร้ายแรง บำนาญ พร้อมระบบคัดกรองและคำนวณเบี้ย' : 'Protection, health & annuity plans with instant premium estimator',
+          label: language === 'th' ? 'ประกันชีวิต & สุขภาพ' : 'Life & Health Protection',
+          desc: language === 'th' ? 'เปรียบเทียบแผนสุขภาพ โรคร้ายแรง และบำนาญ พร้อมคัดกรองเบี้ย' : 'Health, critical illness & annuity plans with premium filter',
           path: ROUTES.WEALTH,
           icon: Coins,
           hiddenForUser: !wealthEnabled,
@@ -176,7 +176,7 @@ export default function Navbar() {
         },
         {
           label: language === 'th' ? 'แร่ธาตุ & หินธรรมชาติคัดสรร' : 'Curated Minerals & Crystals',
-          desc: language === 'th' ? 'แคตตาล็อกแร่ธาตุ SiO₂ และหินธรรมชาติคัดสรรประจำวันเกิด' : 'Curated mineralogy & natural crystals',
+          desc: language === 'th' ? 'แร่ธาตุธรรมชาติและหินคัดสรรประจำวันเกิด' : 'Curated mineralogy & natural crystals',
           path: ROUTES.EARTH_ENERGY,
           icon: Gem,
           hiddenForUser: !earthEnergyEnabled,

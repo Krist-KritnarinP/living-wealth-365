@@ -176,7 +176,7 @@ export default function WorkshopsPage() {
                 fieldKey="pages.workshops.desc"
                 label="คำอธิบายหน้า Workshops"
                 multiline
-                fallback="พื้นที่เรียนรู้และลงมือทำจริง เพื่อฟื้นฟูพลังใจ พัฒนาศักยภาพ และสร้างความสมดุลให้ชีวิตการทำงาน — ออกแบบยืดหยุ่นได้ทั้งสำหรับกลุ่มเล็กและองค์กร"
+                fallback="เวิร์กชอปลงมือทำจริงสำหรับองค์กรและกลุ่มเล็ก เพื่อดูแลใจและจัดสมดุลชีวิตการทำงาน ปรับรูปแบบและหัวข้อให้เหมาะกับกลุ่มของคุณได้"
               />
             </p>
 
@@ -239,7 +239,7 @@ export default function WorkshopsPage() {
               เลือกดูรายละเอียดแต่ละหลักสูตร
             </h2>
             <p className="text-sm sm:text-base text-base-content/75">
-              กดเข้าไปดูรายละเอียดเชิงลึก (Pain Point, กระบวนการ, เครดิตองค์กร และรีวิว) หรือเปิดโหมดพรีเซ้นต์ได้ทันที
+              เลือกดูรายละเอียดแต่ละหลักสูตร หรือเปิดโหมดพรีเซ้นต์ได้ทันที
             </p>
           </div>
 
@@ -416,7 +416,7 @@ export default function WorkshopsPage() {
       <WorkshopCreditsSection
         eyebrow="องค์กรที่เคยร่วมโครงการ"
         heading="เครดิตองค์กรและกลุ่มผู้เข้าร่วมโครงการ"
-        subtitle="องค์กร ทีมงาน และกลุ่มผู้เข้าร่วมที่ไว้วางใจออกแบบกิจกรรมร่วมกับ ทีมงาน Living Wealth 365"
+        subtitle="องค์กร ทีมงาน และกลุ่มผู้เข้าร่วมที่ไว้วางใจออกแบบกิจกรรมร่วมกับทีมงาน Living Wealth 365"
         credits={overviewCredits}
       />
 
@@ -440,7 +440,7 @@ export default function WorkshopsPage() {
               สนใจจัดเวิร์กชอปสำหรับองค์กรหรือกลุ่มเล็ก?
             </h2>
             <p className="text-base text-base-content/80 leading-relaxed">
-              ฝากชื่อและเบอร์ติดต่อไว้ได้เลยครับ ทีมงาน ทีมงาน Living Wealth 365 จะติดต่อกลับเพื่อช่วยออกแบบหัวข้อ
+              ฝากชื่อและเบอร์ติดต่อไว้ได้เลยครับ/ค่ะ ทีมงาน Living Wealth 365 จะติดต่อกลับเพื่อช่วยออกแบบหัวข้อ
               ระยะเวลา และจัดเตรียมอุปกรณ์ให้เหมาะกับจำนวนผู้เข้าร่วมของคุณ
             </p>
             <div className="p-5 rounded-2xl zen-surface border border-base-300/60 space-y-2 text-sm text-base-content/80">

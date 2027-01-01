@@ -219,7 +219,7 @@ export const CHAPTER_MILESTONES = [
     chapterTitle: 'ผ่านครึ่งทางแล้ว! (30/50 ข้อ)',
     factTitle: 'เกร็ดจิตวิทยาการเงิน (Journal of Economic Psychology)',
     factBody:
-      'งานวิจัยของ Donnelly et al. ชี้ว่าความสบายใจทางการเงินไม่ได้ขึ้นอยู่กับรายได้เพียงอย่างเดียว แต่ขึ้นกับ "ระบบจัดการเงินที่เข้ากับนิสัยของตัวเอง"',
+      'งานวิจัยของ Donnelly et al. ชี้ว่าความสบายใจทางการเงินขึ้นอยู่กับ "ระบบจัดการเงินที่เข้ากับนิสัยของตัวเอง" พอ ๆ กับระดับรายได้',
   },
   {
     afterIndex: 40,
@@ -236,7 +236,7 @@ export const CHAPTER_MILESTONES = [
 export const ARCHETYPES = {
   CALM_ARCHITECT: {
     key: 'CALM_ARCHITECT',
-    thaiTitle: 'สถาปนิกชีวิตผู้สงบนิ่ง',
+    thaiTitle: 'นักวางแผนที่นิ่งและรอบคอบ',
     enSubtitle: 'The Calm Life Architect',
     tagline: 'วางแผนเป็นระบบ ใจนิ่งภายใต้ความกดดัน และสร้างความมั่นคงได้อย่างยั่งยืน',
     strengths: [
@@ -246,7 +246,7 @@ export const ARCHETYPES = {
     ],
     watchOut:
       'อาจเผลอแบกรับความรับผิดชอบไว้คนเดียวหรือเข้มงวดกับแผนจนลืมให้รางวัลตัวเอง ควรจัดเวลาพักผ่อนแบบไม่มีตารางบ้าง',
-    recommendedPillar: { label: 'วางแผนการเงิน & ประกัน AIA', path: '/wealth' },
+    recommendedPillar: { label: 'วางแผนการเงินและประกันชีวิต', path: '/wealth' },
   },
   MINDFUL_EXPLORER: {
     key: 'MINDFUL_EXPLORER',
@@ -362,7 +362,7 @@ export const TRAIT_INTERPRETATIONS = {
     },
     MODERATE: {
       levelLabel: 'ปานกลาง',
-      summary: 'คุณผสมผสานความคุ้นเคยที่มั่นใจได้เข้ากับการเปิดรับแนวคิดใหม่ได้อย่างพอดี',
+      summary: 'คุณเลือกเก็บวิธีเดิมที่ได้ผลไว้ พร้อมเปิดรับแนวทางใหม่เมื่อเห็นประโยชน์จริง',
       healthspanTip: 'เลือกปรับกิจวัตรสุขภาพทีละ 1–2 เรื่องที่มีหลักฐานวิทย์รองรับชัด เช่น การนอนและการเดินเร็ว จะทำได้ต่อเนื่องที่สุด',
       financeStyle: 'ตัดสินใจการเงินอย่างสมดุล ชอบแผนที่เข้าใจง่ายแต่พร้อมปรับปรุงเมื่อมีข้อมูลใหม่ที่ชัดเจน',
       citationKeys: ['goldberg1990'],

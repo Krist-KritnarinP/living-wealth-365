@@ -16,9 +16,9 @@ export const LIFE_CATEGORIES = [
   },
   {
     id: 'ACCIDENT',
-    label: 'ACCIDENT — อุบัติเหตุส่วนบุคคล (AIA PA)',
+    label: 'ACCIDENT — อุบัติเหตุส่วนบุคคล (PA)',
     shortLabel: 'อุบัติเหตุ (PA)',
-    categoryName: 'ประกันอุบัติเหตุส่วนบุคคล (AIA PA)',
+    categoryName: 'ประกันอุบัติเหตุส่วนบุคคล (PA)',
   },
   {
     id: 'WHOLE_LIFE',

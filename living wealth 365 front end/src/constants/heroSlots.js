@@ -8,7 +8,7 @@ export const HERO_IMAGE_ASPECT_CLASSES = {
 
 export const SUBPAGE_HERO_SLOTS = [
   { key: 'wellbeing', label: 'Wellbeing (สุขภาพ)', route: ROUTES.WELLBEING },
-  { key: 'wealth', label: 'Wealth & ประกัน AIA', route: ROUTES.WEALTH },
+  { key: 'wealth', label: 'Wealth & แผนประกัน', route: ROUTES.WEALTH },
   { key: 'earthEnergy', label: 'Earth & Energy (แร่ธาตุ)', route: ROUTES.EARTH_ENERGY },
   { key: 'life', label: 'Life Map (ออกแบบชีวิต)', route: ROUTES.LIFE },
   { key: 'innerLife', label: 'Inner Life (โลกภายใน)', route: ROUTES.INNER_LIFE },

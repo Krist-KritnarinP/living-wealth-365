@@ -61,13 +61,7 @@ export default function WealthPage() {
 
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [selectedPlanForModal, setSelectedPlanForModal] = useState(null);
-  const [showDisclaimerModal, setShowDisclaimerModal] = useState(() => {
-    try {
-      return sessionStorage.getItem(DISCLAIMER_SESSION_KEY) !== '1';
-    } catch {
-      return true;
-    }
-  });
+  const [showDisclaimerModal, setShowDisclaimerModal] = useState(false);
 
   const handleAcknowledgeDisclaimer = () => {
     try {
@@ -120,13 +114,13 @@ export default function WealthPage() {
   return (
     <div className="w-full space-y-16 lg:space-y-24 py-8">
       {/* 1. HERO SECTION */}
-      <PageHeroSection pageKey="wealth" alt="Wealth Architecture & AIA">
+      <PageHeroSection pageKey="wealth" alt="การวางแผนการเงินและประกันชีวิต">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/25 text-primary text-xs sm:text-sm font-black tracking-wide shadow-xs">
               <Coins className="w-4 h-4 text-secondary shrink-0" />
               <EditableText
                 fieldKey="pages.wealth.badge"
                 label="ป้ายหัวข้อหน้า Wealth"
-                fallback="เสาหลักที่ 2 • สถาปัตยกรรมการเงิน & ประกัน AIA"
+                fallback="ประกันชีวิตและสุขภาพ • วางแผนการเงิน"
               />
             </div>
 
@@ -165,7 +159,7 @@ export default function WealthPage() {
                 }`}
               >
                 <ShieldCheck className="w-4 h-4 shrink-0" />
-                <span>แผนประกันชีวิต AIA & คัดกรองประมาณการเบี้ย</span>
+                <span>แผนประกันและคัดกรองเบี้ย</span>
               </button>
 
               <button
@@ -177,7 +171,7 @@ export default function WealthPage() {
                 }`}
               >
                 <Layers className="w-4 h-4 shrink-0" />
-                <span>สถาปัตยกรรม 4 เสาหลัก</span>
+                <span>วางแผนการเงิน 4 เสาหลัก</span>
               </button>
 
               <Link
@@ -194,7 +188,7 @@ export default function WealthPage() {
                 className="btn btn-md btn-outline border-base-300 rounded-2xl font-bold px-5 gap-2 text-base-content/80 hover:text-primary hover:border-primary transition-all"
               >
                 <Umbrella className="w-4 h-4 shrink-0 text-secondary" />
-                <span>ประกันวินาศภัย (รถ/บ้าน/เดินทาง)</span>
+                <span>ประกันวินาศภัย</span>
                 <ArrowRight className="w-3.5 h-3.5 shrink-0 opacity-60" />
               </Link>
             </div>
@@ -213,10 +207,10 @@ export default function WealthPage() {
                 </div>
                 <div className="min-w-0">
                   <div className="text-sm sm:text-base font-black text-primary leading-snug">
-                    ระบบคัดกรอง & ประมาณการเบี้ยแผนประกัน AIA
+                    คัดกรองแผนประกันและประมาณการเบี้ย
                   </div>
                   <p className="text-xs sm:text-sm text-base-content/75 leading-snug mt-0.5">
-                    เลือกช่วงอายุ เพศ และเป้าหมายความคุ้มครอง เพื่อดูช่วงเบี้ยประมาณการและแผนที่ตรงโจทย์ได้ทันที
+                    เลือกอายุ เพศ และเป้าหมาย เพื่อดูแผนและเบี้ยอ้างอิงที่ตรงงบ
                   </p>
                 </div>
               </div>
@@ -225,7 +219,7 @@ export default function WealthPage() {
                 onClick={() => setIsFinderExpanded((prev) => !prev)}
                 className="btn btn-secondary text-secondary-content btn-sm sm:btn-md rounded-2xl font-black px-5 gap-1.5 shrink-0 shadow-xs"
               >
-                <span>{isFinderExpanded ? 'ย่อตัวคัดกรอง' : 'เปิดตัวคัดกรอง & ประมาณการเบี้ย'}</span>
+                <span>{isFinderExpanded ? 'ย่อตัวคัดกรอง' : 'เปิดตัวคัดกรองแผน'}</span>
                 <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isFinderExpanded ? 'rotate-180' : ''}`} />
               </button>
             </div>
@@ -237,7 +231,7 @@ export default function WealthPage() {
                   onOpenDisclaimer={() => setShowDisclaimerModal(true)}
                   onRequestQuote={({ plan, interest, notes }) =>
                     setSelectedPlanForModal({
-                      name: interest || plan?.name || 'แผนประกัน AIA',
+                      name: interest || plan?.name || 'แผนประกันชีวิตและสุขภาพ',
                       prefillNotes: notes || '',
                     })
                   }
@@ -252,8 +246,7 @@ export default function WealthPage() {
               <div className="flex items-start gap-2.5 min-w-0">
                 <Info className="w-4 h-4 sm:w-5 sm:h-5 text-amber-600 [[data-theme=zen-dark]_&]:text-amber-400 shrink-0 mt-0.5" />
                 <p>
-                  <strong className="text-primary">หมายเหตุ:</strong> ตัวเลขค่าเบี้ยที่แสดงเป็นการประมาณการเบื้องต้นตามช่วงอายุ เพศ และระดับความคุ้มครองเพื่อช่วยวางแผนงบประมาณเท่านั้น
-                  เบี้ยประกันภัยจริงของ AIA ขึ้นอยู่กับอายุจริงรายปี ทุนประกันที่เลือก ประวัติสุขภาพ และขั้นอาชีพ
+                  <strong className="text-primary">หมายเหตุ:</strong> ตัวเลขค่าเบี้ยเป็นการประมาณการเบื้องต้นตามโบรชัวร์ เบี้ยจริงขึ้นอยู่กับอายุ ทุนประกัน ประวัติสุขภาพ และขั้นอาชีพ
                 </p>
               </div>
               <button
@@ -271,11 +264,8 @@ export default function WealthPage() {
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
               <div>
                 <h2 className="text-2xl font-black text-primary">
-                  แผนประกัน AIA แยกตามหมวดหมู่ (Protection & Wealth Solutions)
+                  แผนประกันแยกตามหมวดหมู่
                 </h2>
-                <p className="text-sm zen-muted mt-0.5">
-                  คลิกที่แผนประกันแต่ละใบเพื่อดูสรุปความคุ้มครองแบบเข้าใจง่าย พร้อมโบรชัวร์ AIA (PDF)
-                </p>
               </div>
               {categoryFilter !== 'ALL' && (
                 <button
@@ -284,7 +274,7 @@ export default function WealthPage() {
                   className="btn btn-outline btn-sm rounded-xl border-base-300 font-bold gap-1.5 self-start sm:self-auto shrink-0"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                  <span>ล้างตัวกรอง (ดูทั้งหมด)</span>
+                  <span>ล้างตัวกรอง</span>
                 </button>
               )}
             </div>
@@ -293,7 +283,7 @@ export default function WealthPage() {
               tabs={filterTabs}
               activeId={categoryFilter}
               onChange={setCategoryFilter}
-              ariaLabel="กรองแผนประกัน AIA ตามหมวดหมู่"
+              ariaLabel="กรองแผนประกันตามหมวดหมู่"
             />
           </div>
 
@@ -343,7 +333,7 @@ export default function WealthPage() {
                 <div className="space-y-5">
                   <div className="flex items-end justify-between pb-2 border-b border-base-300/50">
                     <h3 className="editorial-display text-xl sm:text-2xl font-black text-primary">
-                      แผนความคุ้มครองเพิ่มเติม (Other Solutions)
+                      แผนความคุ้มครองเพิ่มเติม
                     </h3>
                     <span className="badge badge-outline font-bold text-xs px-3 py-2">
                       {uncategorizedPlans.length} แผน
@@ -380,7 +370,7 @@ export default function WealthPage() {
         <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 space-y-12 animate-fade-in">
           <div className="text-center max-w-2xl mx-auto space-y-3">
             <h2 className="text-2xl sm:text-3xl font-black text-primary">
-              สถาปัตยกรรมการเงิน 4 เสาหลัก (Financial Architecture)
+              วางแผนการเงิน 4 เสาหลัก
             </h2>
             <p className="text-sm sm:text-base zen-muted">
               สร้างความมั่นคงที่แท้จริง ไม่ให้พายุเศรษฐกิจหรือปัญหาสุขภาพมาสั่นคลอนครอบครัวของคุณ
@@ -501,7 +491,7 @@ export default function WealthPage() {
               สนใจปรึกษาแผน {selectedPlanForModal.name}
             </h3>
             <p className="py-2 text-sm text-base-content/80">
-              กรอกข้อมูลเพื่อให้ ทีมงาน Living Wealth 365 หรือทีมที่ปรึกษาติดต่อกลับเพื่อวางแผนเฉพาะบุคคลอย่างเป็นกลาง
+              ฝากข้อมูลเพื่อให้ทีมงาน Living Wealth 365 ติดต่อกลับและช่วยวางแผนให้เหมาะกับคุณ
             </p>
 
             <div className="mt-4">
@@ -548,7 +538,7 @@ export default function WealthPage() {
                     id="aia-disclaimer-title"
                     className="text-lg sm:text-xl font-black text-primary leading-snug"
                   >
-                    หมายเหตุการประมาณการเบี้ยประกันภัย AIA
+                    หมายเหตุการประมาณการเบี้ยประกันภัย
                   </h3>
                 </div>
               </div>
@@ -558,9 +548,8 @@ export default function WealthPage() {
                   <strong>หมายเหตุ:</strong> ตัวเลขค่าเบี้ยที่แสดงเป็นการประมาณการเบื้องต้นตามช่วงอายุ เพศ และระดับความคุ้มครองเพื่อช่วยวางแผนงบประมาณเท่านั้น
                 </p>
                 <p>
-                  เบี้ยประกันภัยจริงของ AIA ขึ้นอยู่กับ{' '}
-                  <strong>อายุจริงรายปี, ทุนประกันที่เลือก, ประวัติสุขภาพ และขั้นอาชีพ</strong>{' '}
-                  (โดยเฉพาะประกันอุบัติเหตุ AIA PA)
+                  เบี้ยประกันภัยจริงขึ้นอยู่กับ{' '}
+                  <strong>อายุจริงรายปี ทุนประกันที่เลือก ประวัติสุขภาพ และขั้นอาชีพ</strong>
                 </p>
               </div>
 

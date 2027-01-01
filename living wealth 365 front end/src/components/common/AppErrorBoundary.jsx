@@ -46,9 +46,9 @@ export default class AppErrorBoundary extends Component {
             <div className="w-12 h-12 mx-auto rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
               <RefreshCw className="w-6 h-6 animate-spin" />
             </div>
-            <h1 className="text-lg font-black text-primary">กำลังอัปเดตหน้าเว็บเป็นเวอร์ชันล่าสุด...</h1>
+            <h1 className="text-lg font-black text-primary">กำลังโหลดหน้าเว็บเวอร์ชันล่าสุด...</h1>
             <p className="text-sm text-base-content/70">
-              เว็บไซต์มีการอัปเดตใหม่ ระบบกำลังโหลดหน้านี้ใหม่อัตโนมัติสักครู่ครับ
+              หน้าเว็บเพิ่งอัปเดตใหม่ รอสักครู่ครับ
             </p>
           </div>
         </div>
@@ -62,9 +62,9 @@ export default class AppErrorBoundary extends Component {
             <RefreshCw className="w-6 h-6" />
           </div>
           <div className="space-y-2">
-            <h1 className="text-xl font-black text-primary">เกิดข้อผิดพลาดในการแสดงผลหน้านี้</h1>
+            <h1 className="text-xl font-black text-primary">โหลดหน้านี้ไม่สำเร็จ</h1>
             <p className="text-sm text-base-content/70 leading-relaxed">
-              อาจเกิดจากการอัปเดตระบบหรือการเชื่อมต่อขัดข้องชั่วคราว กดรีโหลดเพื่อใช้งานต่อได้ทันทีครับ
+              อาจเกิดจากการอัปเดตหน้าเว็บหรืออินเทอร์เน็ตสะดุด ลองโหลดหน้าใหม่อีกครั้งครับ
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
@@ -74,7 +74,7 @@ export default class AppErrorBoundary extends Component {
               className="btn btn-primary rounded-2xl gap-2 text-white font-bold"
             >
               <RefreshCw className="w-4 h-4" />
-              <span>รีโหลดหน้านี้</span>
+              <span>โหลดหน้าใหม่</span>
             </button>
             <button
               type="button"

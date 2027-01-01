@@ -17,7 +17,7 @@ export const FINANCIAL_TOOLS = [
       'สำรวจค่าใช้จ่ายหลังเกษียณทั้ง 6 หมวด เปรียบเทียบกับรายได้คาดการณ์ พร้อมจำลองเงินเฟ้อและแนวโน้มเงินสะสมจนถึงอายุขัย',
     path: ROUTES.TOOL_RETIREMENT_BUDGET,
     iconName: 'Wallet',
-    highlights: ['โหมดพื้นฐาน 7 ช่องคำนวณทันที', 'โหมดวางแผนเชิงลึกพร้อมกราฟ', 'เลือกความเป็นส่วนตัวตาม PDPA ได้'],
+    highlights: ['โหมดพื้นฐาน 7 ช่องคำนวณทันที', 'โหมดวางแผนเชิงลึกพร้อมกราฟ', 'เลือกคำนวณส่วนตัวแบบไม่เก็บข้อมูลได้'],
   },
   {
     id: 'tax-calculator',
@@ -39,7 +39,7 @@ export const FINANCIAL_TOOLS = [
     episode: 'EP28',
     status: 'LIVE',
     category: 'PROTECTION',
-    title: 'คัดกรองและประมาณการแผนประกัน AIA',
+    title: 'คัดกรองและประมาณการแผนประกัน',
     englishTitle: 'Family Protection & Plan Finder',
     description:
       'คัดกรองแผนความคุ้มครองสุขภาพ โรคร้ายแรง อุบัติเหตุ และบำนาญตามช่วงวัย เป้าหมาย และงบประมาณ',
@@ -59,7 +59,7 @@ export const FINANCIAL_TOOLS = [
       'สำรวจภาพรวมสมดุลชีวิตทั้งด้านการเงิน สุขภาพ ความสัมพันธ์ อาชีพ การเติบโต และความสงบภายใน',
     path: ROUTES.LIFE,
     iconName: 'Compass',
-    highlights: ['เรดาร์ชาร์ต 6 มิติแบบโต้ตอบ', 'เห็นจุดแข็งและด้านที่ควรดูแล', 'บันทึกแนวทางพัฒนาต่อได้'],
+    highlights: ['กราฟสมดุลชีวิต 6 มิติ', 'เห็นจุดแข็งและด้านที่ควรดูแล', 'บันทึกแนวทางพัฒนาต่อได้'],
   },
   {
     id: 'retirement-income-gap',
@@ -187,7 +187,7 @@ export const RETIREMENT_EXPENSE_FIELDS = [
   {
     key: 'debt',
     label: 'ภาระหนี้สิน',
-    helper: 'ยอดผ่อนชำระที่คาดว่ายังคงมีอยู่หลังเกษียณ (หากไม่มีให้เว้นว่างหรือใส่ 0)',
+    helper: 'ยอดผ่อนที่คาดว่ายังมีอยู่หลังเกษียณ',
     unit: 'บาท/เดือน',
     period: 'monthly',
     iconName: 'CreditCard',
@@ -196,7 +196,7 @@ export const RETIREMENT_EXPENSE_FIELDS = [
   {
     key: 'annualIrregular',
     label: 'ค่าใช้จ่ายไม่ประจำต่อปี',
-    helper: 'ภาษีรถยนต์ ซ่อมแซมใหญ่ หรือค่าเดินทางประจำปี (ระบบจะเฉลี่ยหาร 12 เดือนให้อัตโนมัติ)',
+    helper: 'ภาษีรถ ซ่อมบ้าน หรือเดินทางประจำปี (เฉลี่ยเป็นรายเดือนให้)',
     unit: 'บาท/ปี',
     period: 'yearly',
     iconName: 'CalendarDays',

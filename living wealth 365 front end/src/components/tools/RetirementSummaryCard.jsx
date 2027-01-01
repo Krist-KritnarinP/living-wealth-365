@@ -30,11 +30,8 @@ export default function RetirementSummaryCard({
       <div className="rounded-3xl bg-[#023E8D] dark:bg-[#0D2444] text-white p-6 sm:p-8 shadow-xl border border-[#023E8D]/80 dark:border-primary/30 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="space-y-0.5">
-            <p className="text-xs font-bold uppercase tracking-wider text-amber-300">
-              สรุปผลการคำนวณ
-            </p>
             <h2 className="text-lg sm:text-xl font-black text-white">
-              02 — งบประมาณหลังเกษียณของคุณ
+              2. สรุปงบประมาณของคุณ
             </h2>
           </div>
           <span className={`px-3 py-1 rounded-full text-xs font-bold border ${gapBadge.cls}`}>

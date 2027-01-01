@@ -49,9 +49,9 @@ export default function CartDrawer() {
           item.price * item.quantity
         ).toLocaleString()})`
     );
-    return `สวัสดี ทีมงาน Living Wealth 365 สนใจสั่งซื้อรายการจาก Living Wealth 365:\n${lines.join(
+    return `สวัสดีทีมงาน Living Wealth 365 สนใจสั่งซื้อรายการนี้ครับ/ค่ะ:\n${lines.join(
       '\n'
-    )}\nยอดรวม: ฿${cartTotal.toLocaleString()}\nรบกวน ทีมงาน Living Wealth 365 แนะนำรายละเอียดและการจัดส่งเพิ่มเติมครับ/ค่ะ`;
+    )}\nยอดรวม: ฿${cartTotal.toLocaleString()}\nรบกวนแนะนำรายละเอียดและการจัดส่งเพิ่มเติมครับ/ค่ะ`;
   };
 
   const handleCopyAndLine = async () => {
@@ -123,7 +123,7 @@ export default function CartDrawer() {
                   ยังไม่มีรายการในตะกร้า
                 </p>
                 <p className="text-xs text-base-content/65 max-w-xs">
-                  เลือกชมแร่ธาตุธรรมชาติและคริสตัลคัดสรรโดย ทีมงาน Living Wealth 365 แล้วเพิ่มรายการที่สนใจลงตะกร้า
+                  เลือกชมแร่ธาตุธรรมชาติแล้วเพิ่มรายการที่สนใจลงตะกร้า
                 </p>
               </div>
               <Link
@@ -221,7 +221,7 @@ export default function CartDrawer() {
                 className="btn btn-ghost btn-xs text-primary gap-1"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
-                <span>เปิดหน้าตะกร้าเต็ม</span>
+                <span>ดูตะกร้าสินค้า</span>
               </Link>
 
               <button

@@ -311,7 +311,7 @@ export default function StoneCalculator({ onSelectStone }) {
         <div className="text-center max-w-2xl mx-auto space-y-2 mb-6">
           <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary/10 border border-primary/25 text-primary text-xs font-black tracking-wide shadow-xs">
             <Sparkles className="w-3.5 h-3.5 text-secondary shrink-0" />
-            <span>ระบบคำนวณหินมงคลเฉพาะบุคคล 365 วัน • เสริมดวงดึงดูดทรัพย์</span>
+            <span>แนะนำแร่ธาตุตามวันเกิด</span>
           </div>
 
           <h3 className="text-xl sm:text-2xl lg:text-3xl font-black text-primary tracking-tight">
@@ -327,7 +327,7 @@ export default function StoneCalculator({ onSelectStone }) {
           </h3>
 
           <p className="text-xs sm:text-sm text-base-content/75 leading-relaxed">
-            ผสานศาสตร์อัญมณีเข้ากับดวงชะตา เพื่อเสริมพลังกระแสเงินสด ความสุข และความคุ้มครองตลอด 365 วัน
+            เลือกดูแร่ธาตุธรรมชาติและโทนสีที่เหมาะกับวันเกิดของคุณ
           </p>
         </div>
 

@@ -170,7 +170,7 @@ export default function ProductCard({ product, onSelectForLead }) {
             className={`btn btn-sm flex-1 rounded-xl font-bold gap-1.5 min-w-[110px] ${
               isOutOfStock ? 'btn-disabled opacity-60' : 'btn-primary'
             }`}
-            title={isOutOfStock ? 'สินค้าหมดชั่วคราว' : 'เพิ่มลงในตะกร้า (ไม่เปิดหน้าต่าง)'}
+            title={isOutOfStock ? 'สินค้าหมดชั่วคราว' : 'เพิ่มลงในตะกร้า'}
           >
             <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
             <span>{isOutOfStock ? 'สินค้าหมด' : 'ใส่ตะกร้า'}</span>

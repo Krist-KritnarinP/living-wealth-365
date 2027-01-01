@@ -86,7 +86,7 @@ export default function HomeEditorialOfferings({
               <EditableText
                 fieldKey="journal.title"
                 label="หมวดวารสาร หัวข้อ"
-                fallback="วารสารความคิดและ บันทึกความคิดทีมงาน Living Wealth 365"
+                fallback="บทความและวารสาร"
               />
             </h2>
           </div>
@@ -107,7 +107,7 @@ export default function HomeEditorialOfferings({
 
         {featuredPosts.length === 0 ? (
           <p className="text-sm text-base-content/70 py-6">
-            กำลังเตรียมบทความชุดใหม่จาก ทีมงาน Living Wealth 365
+            กำลังเตรียมบทความชุดใหม่จากทีมงาน Living Wealth 365
           </p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -170,14 +170,14 @@ export default function HomeEditorialOfferings({
             <EditableText
               fieldKey="home.offerings.badge"
               label="คำโปรยหมวดบริการหน้าแรก"
-              fallback="เมื่อคุณพร้อมลงมือวางแผนและดูแลตัวเองอย่างต่อเนื่อง"
+              fallback="บริการและเครื่องมือ"
             />
           </span>
           <h2 id="home-offerings-heading" className="editorial-display text-2xl sm:text-3xl lg:text-4xl font-bold text-primary">
             <EditableText
               fieldKey="home.offerings.title"
               label="หัวข้อหมวดบริการหน้าแรก"
-              fallback="บริการ กิจกรรม และสิ่งที่เราคัดสรรไว้ให้คุณ"
+              fallback="สิ่งที่เราคัดสรรและพร้อมดูแล"
             />
           </h2>
         </div>
@@ -198,7 +198,7 @@ export default function HomeEditorialOfferings({
                 <EditableText
                   fieldKey="home.offerings.wealth.badge"
                   label="ป้ายหมวดการเงินและประกัน"
-                  fallback="วางแผนการเงิน ภาษี & ประกัน AIA"
+                  fallback="วางแผนการเงิน ภาษี และประกันชีวิต"
                 />
                 {!wealthEnabled && !nonLifeEnabled && isAdmin && (
                   <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 text-[10px] font-black">
@@ -210,7 +210,7 @@ export default function HomeEditorialOfferings({
                 <EditableText
                   fieldKey="home.offerings.wealth.title"
                   label="หัวข้อหมวดการเงินและประกัน"
-                  fallback="โครงสร้างการเงินและความคุ้มครองที่เข้าใจง่าย"
+                  fallback="ความคุ้มครองที่เข้าใจง่าย"
                 />
               </h3>
               <p className="text-sm sm:text-base text-base-content/80 leading-relaxed max-w-2xl">
@@ -218,7 +218,7 @@ export default function HomeEditorialOfferings({
                   fieldKey="home.offerings.wealth.desc"
                   label="คำอธิบายหมวดการเงินและประกัน"
                   multiline
-                  fallback="เปรียบเทียบแผนประกันสุขภาพเหมาจ่าย โรคร้ายแรง อุบัติเหตุ และบำนาญหลังเกษียณอย่างเป็นระบบ ช่วยโอนย้ายความเสี่ยงและใช้สิทธิลดหย่อนภาษีให้เหมาะกับจังหวะชีวิต"
+                  fallback="เริ่มวางแผนจากสิ่งที่คุณอยากปกป้อง แล้วค่อยเลือกแผนความคุ้มครองที่พอดีกับงบ ทั้งสุขภาพ โรคร้ายแรง อุบัติเหตุ และบำนาญ"
                 />
               </p>
               <div className="flex flex-wrap items-center gap-2 pt-1 -ml-3.5">
@@ -229,8 +229,8 @@ export default function HomeEditorialOfferings({
                   >
                     <EditableText
                       fieldKey="home.offerings.wealth.cta1"
-                      label="ปุ่มสำรวจแผนประกัน AIA"
-                      fallback="สำรวจแผนประกัน AIA & คัดกรองประมาณการเบี้ย"
+                      label="ปุ่มสำรวจแผนประกันชีวิต"
+                      fallback="ค้นหาแผนประกันชีวิตและสุขภาพ"
                       maxLengthHint={42}
                     />
                     {!wealthEnabled && isAdmin && (
@@ -249,7 +249,7 @@ export default function HomeEditorialOfferings({
                     <EditableText
                       fieldKey="home.offerings.wealth.cta2"
                       label="ปุ่มประกันวินาศภัย"
-                      fallback="ประกันวินาศภัย (รถยนต์ บ้าน & เดินทาง)"
+                      fallback="ดูประกันวินาศภัย"
                       maxLengthHint={38}
                     />
                     {!nonLifeEnabled && isAdmin && (
@@ -281,7 +281,7 @@ export default function HomeEditorialOfferings({
                   <span className="text-xs sm:text-sm text-base-content/75 font-normal">รถ บ้าน เดินทาง &amp; ธุรกิจ</span>
                 </li>
                 <li className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                  <span>วางแผนลดหย่อนภาษี 2569</span>
+                  <span>วางแผนลดหย่อนภาษีประจำปี</span>
                   <span className="text-xs sm:text-sm text-base-content/75 font-normal">จัดสรรสิทธิอย่างคุ้มค่า</span>
                 </li>
               </ul>
@@ -311,7 +311,7 @@ export default function HomeEditorialOfferings({
                   <EditableText
                     fieldKey="minerals.title"
                     label="หมวดแร่ธาตุ หัวข้อ"
-                    fallback="แร่ธาตุธรรมชาติ คัดสรรตามหลักวิทยาศาสตร์และจักระ"
+                    fallback="แร่ธาตุธรรมชาติคัดสรร"
                   />
                 </h3>
               </div>

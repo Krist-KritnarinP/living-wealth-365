@@ -60,13 +60,13 @@ export default function ToolsHubPage() {
   return (
     <div className="w-full space-y-12 lg:space-y-16 py-8">
       {/* Header Banner */}
-      <PageHeroSection pageKey="tools" alt="LW365 Financial Planning Tools" paddingClass="p-6 sm:p-10 lg:p-14" leftClassName="space-y-5">
+      <PageHeroSection pageKey="tools" alt="เครื่องมือวางแผนการเงินและชีวิต" paddingClass="p-6 sm:p-10 lg:p-14" leftClassName="space-y-5">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold tracking-wide">
             <Wallet className="w-3.5 h-3.5 text-secondary" aria-hidden="true" />
             <EditableText
               fieldKey="pages.tools.badge"
               label="ป้ายหัวข้อหน้าศูนย์รวมเครื่องมือ"
-              fallback="ศูนย์รวมเครื่องมือวางแผนชีวิตและการเงิน"
+              fallback="เครื่องมือวางแผน"
             />
           </div>
 
@@ -74,7 +74,7 @@ export default function ToolsHubPage() {
             <EditableText
               fieldKey="pages.tools.titleLine1"
               label="หัวข้อหน้าศูนย์รวมเครื่องมือ บรรทัด 1"
-              fallback="ชุดเครื่องมือวางแผนชีวิตและการเงิน"
+              fallback="เครื่องมือวางแผนการเงินและชีวิต"
             />{' '}
             <EditableText
               fieldKey="pages.tools.titleLine2"
@@ -89,35 +89,16 @@ export default function ToolsHubPage() {
               fieldKey="pages.tools.desc"
               label="คำอธิบายหน้าศูนย์รวมเครื่องมือ"
               multiline
-              fallback="ต่อยอดจากการอ่านบทความสู่การลงมือวางแผนด้วยตัวเลขของคุณเอง ใช้งานได้ทันทีบนทุกอุปกรณ์ พร้อมตัวเลือกความเป็นส่วนตัวตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล (PDPA)"
+              fallback="ทดลองคำนวณภาษี งบหลังเกษียณ และคัดกรองแผนประกันด้วยตัวเลขของคุณเอง ใช้งานได้ทันทีบนทุกอุปกรณ์"
             />
           </p>
-
-          {/* Flow Strip */}
-          <div className="flex flex-wrap items-center gap-2 pt-2 text-xs sm:text-sm font-bold text-primary">
-            {['อ่านบทความ', 'เข้าใจหลักการ', 'คำนวณตัวเลขจริง', 'วางแผนชีวิต', 'ลงมือทำอย่างมั่นใจ'].map(
-              (step, idx, arr) => (
-                <span key={step} className="inline-flex items-center gap-2">
-                  <span className="px-3 py-1 rounded-full bg-base-200/80 border border-base-300/70">
-                    {step}
-                  </span>
-                  {idx < arr.length - 1 && (
-                    <ArrowRight className="w-3.5 h-3.5 text-secondary shrink-0" aria-hidden="true" />
-                  )}
-                </span>
-              )
-            )}
-          </div>
       </PageHeroSection>
 
       {/* Active / Live Tools */}
       <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 space-y-6">
-        <div className="space-y-1">
-          <span className="text-xs font-bold uppercase tracking-wider text-secondary block">
-            พร้อมใช้งานแล้ววันนี้
-          </span>
+        <div>
           <h2 className="editorial-display text-2xl sm:text-3xl font-black text-primary">
-            เครื่องมือวางแผนที่เปิดให้บริการ
+            เครื่องมือที่เปิดใช้งาน
           </h2>
         </div>
 

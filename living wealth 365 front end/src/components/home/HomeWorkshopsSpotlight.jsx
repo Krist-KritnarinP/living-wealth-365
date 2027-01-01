@@ -123,7 +123,7 @@ export default function HomeWorkshopsSpotlight({ workshopsEnabled, isAdmin }) {
             <EditableText
               fieldKey="home.offerings.workshops.title"
               label="หัวข้อหมวดเวิร์กชอป"
-              fallback="เวิร์กชอป & ประสบการณ์ลงมือทำจริง"
+              fallback="เวิร์กชอปและกิจกรรมลงมือทำ"
             />
           </h2>
           <p className="text-sm sm:text-base text-base-content/80 leading-relaxed max-w-2xl">
@@ -131,7 +131,7 @@ export default function HomeWorkshopsSpotlight({ workshopsEnabled, isAdmin }) {
               fieldKey="home.offerings.workshops.desc"
               label="คำอธิบายหมวดเวิร์กชอป"
               multiline
-              fallback="กิจกรรมเชิงปฏิบัติการที่ผสานการออกแบบหินมงคล การดูแลสุขภาพใจ และการวางแผนชีวิต-การเงิน มีทั้งรูปแบบองค์กรและกลุ่มเล็ก พร้อมดูรายละเอียดกระบวนการและเสียงตอบรับจากผู้เข้าร่วมจริง"
+              fallback="เวิร์กชอปสำหรับองค์กรและกลุ่มเล็ก จัดกิจกรรมดูแลใจ วางแผนการเงิน และออกแบบหินธรรมชาติร่วมกัน"
             />
           </p>
           <Link

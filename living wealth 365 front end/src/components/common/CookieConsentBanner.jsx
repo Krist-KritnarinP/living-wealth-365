@@ -47,7 +47,7 @@ function CookiePreferencesModal({ initialAnalytics, onEssentialOnly, onSave, onC
                 </span>
               </div>
               <p className="text-xs text-base-content/70 leading-relaxed">
-                จำเป็นสำหรับการเข้าสู่ระบบอย่างปลอดภัย (HttpOnly Session), การบันทึกตะกร้าสินค้า, และธีมสีของเว็บไซต์
+                ช่วยให้เข้าสู่ระบบ เก็บตะกร้า และจำโหมดสีของหน้าเว็บได้
               </p>
             </div>
             <input
@@ -63,10 +63,10 @@ function CookiePreferencesModal({ initialAnalytics, onEssentialOnly, onSave, onC
           <div className="p-4 rounded-2xl bg-base-100 border border-base-300/70 flex items-start justify-between gap-4">
             <div className="space-y-1">
               <span className="text-sm font-bold text-primary block">
-                2. คุกกี้เพื่อการวิเคราะห์และปรับปรุงบริการ (Analytics)
+                2. คุกกี้วิเคราะห์เพื่อปรับปรุงเนื้อหา
               </span>
               <p className="text-xs text-base-content/70 leading-relaxed">
-                ช่วยให้ทีมงานเข้าใจว่าบทความและเครื่องมือใดมีประโยชน์ โดยเก็บเฉพาะภาพรวมและลบประวัติอัตโนมัติใน 60 วัน (ไม่ทำ Browser Fingerprinting และคุณสามารถถอนความยินยอมได้ตลอดเวลา)
+                ช่วยให้รู้ว่าบทความและเครื่องมือไหนมีประโยชน์ ข้อมูลจะถูกลบอัตโนมัติใน 60 วัน และปิดได้ทุกเมื่อ
               </p>
             </div>
             <input
@@ -132,10 +132,10 @@ export default function CookieConsentBanner() {
               </div>
               <div className="space-y-1 text-xs sm:text-sm">
                 <h3 className="font-extrabold text-primary flex items-center gap-1.5">
-                  <span>เราเคารพความเป็นส่วนตัวของคุณ (PDPA)</span>
+                  <span>ความเป็นส่วนตัวและคุกกี้</span>
                 </h3>
                 <p className="text-base-content/75 leading-relaxed">
-                  เว็บไซต์ใช้คุกกี้ที่จำเป็นเพื่อให้ระบบเข้าสู่ระบบและตะกร้าสินค้าทำงานได้ และขออนุญาตใช้คุกกี้วิเคราะห์เพื่อพัฒนาเนื้อหาให้ตรงใจคุณมากขึ้น โดยไม่เก็บข้อมูลอ่อนไหวและไม่ส่งต่อบุคคลภายนอก
+                  เว็บใช้คุกกี้ที่จำเป็นสำหรับการเข้าสู่ระบบและตะกร้าสินค้า และขออนุญาตใช้คุกกี้วิเคราะห์เพื่อปรับปรุงเนื้อหา โดยไม่ส่งต่อข้อมูลให้บุคคลภายนอก
                 </p>
               </div>
             </div>

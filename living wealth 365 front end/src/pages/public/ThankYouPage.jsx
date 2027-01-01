@@ -36,18 +36,18 @@ export default function ThankYouPage() {
 
         <div className="space-y-2">
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-primary">
-            เราได้รับข้อมูลของท่านเรียบร้อยแล้ว!
+            ได้รับข้อมูลของคุณแล้ว
           </h1>
           <p className="text-sm sm:text-base text-base-content/75 max-w-lg mx-auto leading-relaxed">
-            ขอบพระคุณ{customerName ? `คุณ ${customerName}` : 'ที่ไว้วางใจ'}ให้{' '}
-            <span className="font-bold text-primary">Living Wealth 365</span> เป็นผู้ดูแลความมั่นคงทางการเงินและพลังใจของท่าน
+            ขอบคุณ{customerName ? `คุณ${customerName}` : 'ที่ไว้วางใจ'}ที่ติดต่อทีมงาน{' '}
+            <span className="font-bold text-primary">Living Wealth 365</span>
           </p>
         </div>
 
         {/* Lead Reference Card */}
         <div className="bg-base-100/90 rounded-2xl p-5 border border-base-300 text-left space-y-3 max-w-lg mx-auto shadow-xs">
           <div className="flex items-center justify-between text-xs sm:text-sm border-b border-base-300/50 pb-2">
-            <span className="text-base-content/60">รหัสอ้างอิงคำขอ (Reference ID):</span>
+            <span className="text-base-content/60">รหัสอ้างอิงคำขอ:</span>
             <span className="font-mono font-bold text-primary">{leadId}</span>
           </div>
 
@@ -97,7 +97,7 @@ export default function ThankYouPage() {
               className="btn btn-outline rounded-xl font-bold gap-2"
             >
               <FileText className="w-4 h-4" />
-              <span>ติดตามสถานะที่ My History</span>
+              <span>ดูประวัติคำขอ</span>
             </Link>
           ) : (
             <Link
@@ -105,7 +105,7 @@ export default function ThankYouPage() {
               className="btn btn-outline rounded-xl font-bold gap-2"
             >
               <Heart className="w-4 h-4 text-error" />
-              <span>ชมวัตถุมงคลต่อ</span>
+              <span>ชมแร่ธาตุธรรมชาติต่อ</span>
             </Link>
           )}
         </div>

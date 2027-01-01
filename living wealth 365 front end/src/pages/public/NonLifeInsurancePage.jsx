@@ -163,7 +163,7 @@ export default function NonLifeInsurancePage() {
                 to={ROUTES.WEALTH}
                 className="btn btn-outline border-base-300 btn-md rounded-2xl font-bold px-5 gap-2 text-base-content/80 hover:text-primary hover:border-primary"
               >
-                <span>ดูประกันชีวิต &amp; สุขภาพ AIA</span>
+                <span>ดูประกันชีวิตและสุขภาพ</span>
                 <ArrowRight className="w-4 h-4 shrink-0 opacity-70" />
               </Link>
 
@@ -181,10 +181,7 @@ export default function NonLifeInsurancePage() {
 
       {/* 2. 4 CORE NON-LIFE PROTECTION PILLARS */}
       <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 space-y-6">
-        <div className="space-y-1">
-          <span className="text-xs font-bold uppercase tracking-wider text-secondary block">
-            ASSET &amp; LIABILITY COVERAGE
-          </span>
+        <div>
           <h2 className="text-2xl sm:text-3xl font-black text-primary">
             กลุ่มความคุ้มครองวินาศภัยที่ให้บริการ
           </h2>
@@ -231,15 +228,9 @@ export default function NonLifeInsurancePage() {
       <section id="non-life-plans-section" className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 space-y-8 scroll-mt-24">
         <div className="flex flex-col gap-4 border-b border-base-300/60 pb-5">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-secondary">
-              เปรียบเทียบแผนประกันวินาศภัย
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-black text-primary mt-1">
+            <h2 className="text-2xl sm:text-3xl font-black text-primary">
               แผนประกันวินาศภัยแนะนำ ({filteredPlans.length})
             </h2>
-            <p className="text-sm text-base-content/70 mt-1">
-              เลือกหมวดหมู่ที่ต้องการดูรายละเอียด วงเงินคุ้มครอง โบรชัวร์ PDF หรือขอเทียบเบี้ยจากหลายบริษัท
-            </p>
           </div>
 
           {/* Single-Row Scrollable Category Filter Rail */}
@@ -320,29 +311,15 @@ export default function NonLifeInsurancePage() {
 
       {/* 4. CONSULTATION & QUOTE REQUEST FORM */}
       <section id="consult-form" className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 scroll-mt-24">
-        <div className="zen-surface rounded-3xl p-6 sm:p-10 lg:p-12 border border-primary/20 shadow-xs space-y-6">
-          <div className="text-center max-w-2xl mx-auto space-y-2">
-            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 border border-primary/25 text-primary text-xs font-black shadow-xs">
-              <Shield className="w-3.5 h-3.5 text-secondary shrink-0" />
-              <span>ขอใบเสนอราคา &amp; เปรียบเทียบแผน</span>
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-black text-primary">
-              ขอคำปรึกษา &amp; ประเมินเบี้ยประกันวินาศภัย
-            </h2>
-            <p className="text-sm sm:text-base text-base-content/75 leading-relaxed">
-              แจ้งข้อมูลเบื้องต้น (เช่น รุ่นรถ/ปีรถ มูลค่าบ้าน หรือประเทศที่เดินทาง)
-              ที่ปรึกษาจะช่วยเทียบข้อเสนอและเงื่อนไขการเคลมให้อย่างเป็นกลางครับ
-            </p>
-          </div>
-
-          <LeadCaptureForm
-            defaultInterest={
-              selectedPlan?.name || 'ประกันวินาศภัย (รถยนต์/อัคคีภัย)'
-            }
-            defaultNotes={selectedPlan?.prefillNotes || ''}
-            onSuccess={() => setSelectedPlan(null)}
-          />
-        </div>
+        <LeadCaptureForm
+          title="ขอเช็กเบี้ยและเปรียบเทียบประกันวินาศภัย"
+          subtitle="แจ้งรุ่นรถ มูลค่าบ้าน หรือประเทศที่เดินทาง เพื่อให้ทีมงานช่วยเทียบข้อเสนอและเงื่อนไขการเคลม"
+          defaultInterest={
+            selectedPlan?.name || 'ประกันวินาศภัย (รถยนต์/อัคคีภัย)'
+          }
+          defaultNotes={selectedPlan?.prefillNotes || ''}
+          onSuccess={() => setSelectedPlan(null)}
+        />
       </section>
     </div>
   );

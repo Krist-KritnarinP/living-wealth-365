@@ -33,7 +33,7 @@ export default function FeatureGate({ featureKey, children }) {
             </span>
             <h1 className="text-2xl font-bold text-primary">{featureName}</h1>
             <p className="text-sm text-base-content/75 leading-relaxed">
-              ขณะนี้หน้านี้ปิดปรับปรุงชั่วคราวเพื่อให้ทีมงาน Living Wealth 365 พัฒนาเนื้อหาและข้อมูลให้สมบูรณ์ยิ่งขึ้น
+              กำลังอัปเดตเนื้อหาส่วนนี้ กลับมาชมได้เร็ว ๆ นี้ครับ
             </p>
           </div>
           <div className="pt-2">

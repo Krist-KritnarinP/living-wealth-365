@@ -38,14 +38,11 @@ export default function RetirementBasicForm({
       {/* Section Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-base-300/50 pb-4">
         <div className="space-y-1">
-          <p className="text-xs font-bold uppercase tracking-wider text-secondary">
-            ขั้นตอนที่ 01
-          </p>
           <h2 className="text-lg sm:text-xl font-black text-primary">
-            01 — สำรวจงบประมาณหลังเกษียณของคุณ
+            1. กรอกค่าใช้จ่ายและรายได้หลังเกษียณ
           </h2>
           <p className="text-xs sm:text-sm text-base-content/75">
-            กรอกประมาณการค่าใช้จ่ายและรายได้ตามรูปแบบชีวิตที่ต้องการ (หน่วยเป็นบาท)
+            ประมาณการค่าใช้จ่ายตามรูปแบบชีวิตที่ต้องการ (บาท)
           </p>
         </div>
 

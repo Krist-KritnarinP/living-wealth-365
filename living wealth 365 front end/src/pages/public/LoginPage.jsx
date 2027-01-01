@@ -49,7 +49,7 @@ export default function LoginPage() {
             เข้าสู่ระบบ
           </h1>
           <p className="text-sm text-base-content/70">
-            ยินดีต้อนรับสู่ Living Wealth 365 Platform
+            เข้าสู่ระบบ Living Wealth 365
           </p>
         </div>
 
@@ -65,7 +65,7 @@ export default function LoginPage() {
             <label className="label py-1">
               <span className="label-text text-xs font-bold flex items-center gap-1.5">
                 <Mail className="w-3.5 h-3.5 text-primary" />
-                อีเมล หรือ Username
+                อีเมลหรือชื่อผู้ใช้
               </span>
             </label>
             <input

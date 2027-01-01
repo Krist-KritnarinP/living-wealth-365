@@ -21,7 +21,7 @@ export default function LifePage() {
               <EditableText
                 fieldKey="pages.life.badge"
                 label="ป้ายหัวข้อหน้า Life"
-                fallback="เสาหลักที่ 1 • การออกแบบชีวิตและสมดุล 6 มิติ"
+                fallback="การออกแบบชีวิตและสมดุล 6 มิติ"
               />
             </div>
 
@@ -69,7 +69,7 @@ export default function LifePage() {
                 <EditableText
                   fieldKey="pages.life.cta2"
                   label="ปุ่มรองหน้า Life"
-                  fallback="ปรึกษาการออกแบบชีวิตกับ ทีมงาน Living Wealth 365"
+                  fallback="ปรึกษาการออกแบบชีวิต"
                   maxLengthHint={44}
                 />
               </Link>
@@ -97,7 +97,7 @@ export default function LifePage() {
             <div className="w-12 h-12 rounded-2xl bg-secondary/15 text-secondary flex items-center justify-center font-black text-xl">
               01
             </div>
-            <h3 className="text-xl font-bold text-primary">Clarify Your Non-Negotiables</h3>
+            <h3 className="text-xl font-bold text-primary">ชัดในสิ่งที่สำคัญที่สุด</h3>
             <p className="text-sm text-base-content/75 leading-relaxed">
               กำหนดให้ชัดเจนว่าอะไรคือสิ่งที่คุณ "ไม่ยอมแลก" ไม่ว่าจะเป็นสุขภาพของตนเอง เวลาอาหารค่ำกับครอบครัว หรือความสงบสุขในจิตใจ
             </p>
@@ -107,7 +107,7 @@ export default function LifePage() {
             <div className="w-12 h-12 rounded-2xl bg-primary/15 text-primary flex items-center justify-center font-black text-xl">
               02
             </div>
-            <h3 className="text-xl font-bold text-primary">Build Protective Foundations</h3>
+            <h3 className="text-xl font-bold text-primary">สร้างเกราะคุ้มครองพื้นฐาน</h3>
             <p className="text-sm text-base-content/75 leading-relaxed">
               ถ่ายโอนความเสี่ยงทางสุขภาพและอุบัติเหตุ เพื่อให้คุณไม่ต้องกังวลว่าวิกฤตเพียงครั้งเดียวจะมาทำลายเป้าหมายชีวิตที่คุณสร้างมา
             </p>
@@ -117,7 +117,7 @@ export default function LifePage() {
             <div className="w-12 h-12 rounded-2xl bg-secondary/15 text-secondary flex items-center justify-center font-black text-xl">
               03
             </div>
-            <h3 className="text-xl font-bold text-primary">Live Fully in Each Season</h3>
+            <h3 className="text-xl font-bold text-primary">ใช้ชีวิตเต็มที่ในทุกช่วงวัย</h3>
             <p className="text-sm text-base-content/75 leading-relaxed">
               เรียนรู้ที่จะมีความสุขในแต่ละฤดูกาลของชีวิต ทั้งช่วงสร้างเนื้อสร้างตัว ช่วงเติบโต และช่วงเกษียณสำราญอย่างมีศักดิ์ศรี
             </p>
@@ -133,7 +133,7 @@ export default function LifePage() {
               บทความและบันทึกในหมวด Life
             </h2>
             <p className="text-sm zen-muted mt-1">
-              ตกผลึกทางความคิดจาก ทีมงาน Living Wealth 365 เพื่อชีวิตที่เบาใจและมีความหมาย
+              บทบันทึกจากทีมงาน Living Wealth 365 เพื่อชีวิตที่เบาใจและมีความหมาย
             </p>
           </div>
           <Link
@@ -199,7 +199,7 @@ export default function LifePage() {
               to="/about#talk"
               className="btn btn-secondary btn-md sm:btn-lg text-white rounded-2xl font-bold px-8 shadow-md gap-2"
             >
-              <span>นัดหมาย Let's Talk กับ ทีมงาน Living Wealth 365</span>
+              <span>นัดหมายพูดคุยกับทีมงาน Living Wealth 365</span>
               <ArrowRight className="w-5 h-5" />
             </Link>
           </div>

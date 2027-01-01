@@ -11,25 +11,25 @@ const QUICK_LINE_TOPICS = [
     id: 'WORKSHOP',
     label: 'จัดเวิร์กชอป',
     advisor: 'ทีมงาน Living Wealth 365',
-    message: `สวัสดีครับ/ค่ะ ทีมงาน Living Wealth 365\nสนใจสอบถามการจัดเวิร์กชอป (องค์กร / กลุ่มเล็ก) จากเว็บไซต์ Living Wealth 365\nรบกวนขอรายละเอียดหัวข้อและช่วงเวลาที่สะดวกพูดคุยครับ/ค่ะ`,
+    message: `สวัสดีทีมงาน Living Wealth 365\nสนใจสอบถามการจัดเวิร์กชอปสำหรับองค์กรหรือกลุ่มเล็ก รบกวนขอรายละเอียดและเวลาที่สะดวกคุยครับ/ค่ะ`,
   },
   {
     id: 'INSURANCE',
-    label: 'ประกันสุขภาพ / AIA',
+    label: 'ประกันชีวิตและสุขภาพ',
     advisor: 'ทีมงาน Living Wealth 365',
-    message: `สวัสดีครับ/ค่ะ ทีมงาน Living Wealth 365\nสนใจปรึกษาและเปรียบเทียบแผนประกันสุขภาพ / โรคร้ายแรง / อุบัติเหตุ AIA จาก Living Wealth 365\nอยากขอคำแนะนำให้เหมาะกับช่วงอายุและงบประมาณครับ/ค่ะ`,
+    message: `สวัสดีทีมงาน Living Wealth 365\nสนใจปรึกษาและเปรียบเทียบแผนประกันสุขภาพ โรคร้ายแรง หรืออุบัติเหตุ ให้เหมาะกับช่วงอายุและงบประมาณครับ/ค่ะ`,
   },
   {
     id: 'TAX',
     label: 'ภาษี & เกษียณ',
     advisor: 'ทีมงาน Living Wealth 365',
-    message: `สวัสดีครับ/ค่ะ ทีมงาน Living Wealth 365\nสนใจปรึกษาเรื่องการวางแผนภาษีและการเตรียมงบเกษียณผ่าน Living Wealth 365 ครับ/ค่ะ`,
+    message: `สวัสดีทีมงาน Living Wealth 365\nสนใจปรึกษาการวางแผนภาษีและการเตรียมงบหลังเกษียณครับ/ค่ะ`,
   },
   {
     id: 'ENERGY',
     label: 'แร่ธาตุ & หินคัดสรร',
     advisor: 'ทีมงาน Living Wealth 365',
-    message: `สวัสดีค่ะ ทีมงาน Living Wealth 365\nสนใจปรึกษาการเลือกแร่ธาตุและหินธรรมชาติแท้ให้เหมาะกับวันเกิดและเป้าหมายชีวิตค่ะ`,
+    message: `สวัสดีทีมงาน Living Wealth 365\nสนใจปรึกษาการเลือกแร่ธาตุและหินธรรมชาติแท้ให้เหมาะกับวันเกิดครับ/ค่ะ`,
   },
 ];
 
@@ -125,7 +125,7 @@ export default function HomeSoftConnect({
                 <EditableText
                   fieldKey="home.connect.aboutLink"
                   label="ลิงก์ทำความรู้จักทีมงาน"
-                  fallback="ทำความรู้จัก ทีมงาน Living Wealth 365"
+                  fallback="ทำความรู้จักทีมงาน Living Wealth 365"
                   maxLengthHint={36}
                 />
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -145,7 +145,7 @@ export default function HomeSoftConnect({
                 />
               </div>
               <p className="text-sm text-base-content/80">
-                เลือกหัวข้อที่สนใจเพื่อคัดลอกข้อความเริ่มต้นคุยกับ <strong>{currentTopic.advisor}</strong>
+                เลือกหัวข้อแล้วกดคัดลอกข้อความไปวางใน LINE ได้เลย
               </p>
             </div>
 
@@ -175,7 +175,7 @@ export default function HomeSoftConnect({
                 }`}
               >
                 {copied ? <Check className="w-4 h-4" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
-                <span>{copied ? 'คัดลอกข้อความแล้ว วางใน LINE ได้เลย' : 'คัดลอกข้อความทัก LINE'}</span>
+                <span>{copied ? 'คัดลอกข้อความแล้ว' : 'คัดลอกข้อความทัก LINE'}</span>
               </button>
 
               <button
@@ -204,7 +204,7 @@ export default function HomeSoftConnect({
               }
               subtitle={
                 content?.leadForm?.subtitle ||
-                'ทีมงานจะติดต่อกลับตามช่วงเวลาที่คุณสะดวกโดยเฉพาะ'
+                'ทีมงานจะติดต่อกลับตามช่วงเวลาที่คุณสะดวก'
               }
             />
           </div>

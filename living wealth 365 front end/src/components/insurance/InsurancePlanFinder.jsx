@@ -123,8 +123,8 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote, onOpen
       .filter(Boolean)
       .join(' + ');
     onRequestQuote({
-      plan: { name: `จัดพอร์ตประกัน AIA: ${goalNames || 'คุ้มครองรอบด้าน'}` },
-      interest: `ขอใบเสนอราคาพอร์ต AIA (${goalNames || 'คุ้มครองรอบด้าน'})`,
+      plan: { name: `จัดพอร์ตประกัน: ${goalNames || 'คุ้มครองรอบด้าน'}` },
+      interest: `ขอใบเสนอราคาพอร์ตประกัน (${goalNames || 'คุ้มครองรอบด้าน'})`,
       notes: buildProfileLeadNotes(profile, null),
     });
   };
@@ -135,7 +135,7 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote, onOpen
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary/15 border border-secondary/35 text-primary text-xs font-black tracking-wide">
           <SlidersHorizontal className="w-3.5 h-3.5 text-secondary shrink-0" />
-          <span>AIA PLAN FINDER</span>
+          <span>ตัวคัดกรองแผนประกัน</span>
         </div>
 
         <button
@@ -153,8 +153,7 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote, onOpen
         <div className="flex items-start gap-2.5 min-w-0">
           <Info className="w-4 h-4 sm:w-5 sm:h-5 text-amber-600 [[data-theme=zen-dark]_&]:text-amber-400 shrink-0 mt-0.5" />
           <p>
-            <strong className="text-primary">หมายเหตุสำคัญ:</strong> ตัวเลขค่าเบี้ยของแผนที่มีตารางมาตรฐานดึงอ้างอิงจากโบรชัวร์ AIA ตามเพศและช่วงอายุ โดยแผนประเภทสัญญาเพิ่มเติมจะแสดงเฉพาะค่าเบี้ยสัญญาเพิ่มเติม (ยังไม่รวมเบี้ยประกันภัยสัญญาหลัก) ส่วนกลุ่ม Unit Linked / Prestige / สัญญาแนบท้ายจะประเมินเบี้ยจริงเฉพาะบุคคลโดยทีมงาน Living Wealth 365
-            เบี้ยประกันภัยจริงขึ้นอยู่กับอายุจริงรายปี ทุนประกันที่เลือก ประวัติสุขภาพ และขั้นอาชีพ
+            <strong className="text-primary">หมายเหตุ:</strong> ค่าเบี้ยเป็นการประมาณการตามโบรชัวร์ (สัญญาเพิ่มเติมยังไม่รวมสัญญาหลัก) ส่วน Unit Linked และกลุ่ม Prestige ประเมินเบี้ยเฉพาะบุคคลโดยทีมงาน Living Wealth 365
           </p>
         </div>
         {onOpenDisclaimer && (
@@ -520,7 +519,7 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote, onOpen
             {/* Result Counter & In-Budget Filter Toggle */}
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-base-300/50">
               <div className="text-xs sm:text-sm font-bold text-primary">
-                พบแผน AIA ที่ตรงโจทย์{' '}
+                พบแผนที่ตรงโจทย์{' '}
                 <span className="text-secondary font-black">{recommendedPlans.length} แผน</span>
                 {profile.onlyInBudget && allGoalMatchesCount > recommendedPlans.length && (
                   <span className="text-base-content/60 font-medium">
@@ -651,14 +650,14 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote, onOpen
           {/* Combined Portfolio Consultation CTA */}
           <div className="rounded-3xl bg-primary text-primary-content p-5 sm:p-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1 min-w-0">
-              <div className="text-xs font-bold uppercase tracking-wider text-amber-300 [[data-theme=zen-dark]_&]:text-primary-content/90">
-                1-ON-1 TAILORED QUOTATION BY ทีมงาน Living Wealth 365
+              <div className="text-xs font-bold tracking-wide text-amber-300 [[data-theme=zen-dark]_&]:text-primary-content/90">
+                คำนวณเบี้ยเฉพาะบุคคล • ทีมงาน Living Wealth 365
               </div>
               <h3 className="text-lg sm:text-xl font-black leading-snug">
-                อยากได้ตารางเบี้ยจริง AIA แบบรวมหลายแผนในงบเดียว?
+                อยากได้ตารางเบี้ยจริงแบบรวมหลายแผนในงบเดียว?
               </h3>
               <p className="text-xs sm:text-sm text-primary-content/85 leading-relaxed">
-                ส่งสรุปความต้องการนี้ให้ ทีมงาน Living Wealth 365 ช่วยคำนวณเบี้ยประกันรายปีและเปรียบเทียบแผนที่เหมาะสมที่สุด
+                ส่งตัวเลือกนี้ให้ทีมงาน Living Wealth 365 ช่วยคำนวณเบี้ยรายปีและเทียบแผนที่เหมาะกับคุณ
               </p>
             </div>
             <button

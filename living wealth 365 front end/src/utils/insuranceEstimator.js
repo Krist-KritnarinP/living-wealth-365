@@ -438,7 +438,7 @@ export function estimatePlanPremium(plan, profile = {}) {
     yearlyMax: monthlyMax * 12,
     taxCap: CATEGORY_TAX_CAP[category] ?? 25000,
     planTier: baseMonthly < 1300 ? 'ESSENTIAL' : baseMonthly >= 4000 ? 'PREMIUM' : 'BALANCED',
-    planKind: plan?.categoryName || 'แผนประกัน AIA',
+    planKind: plan?.categoryName || 'แผนประกัน',
     ageNote: null,
     refLabel: 'ประมาณการเบื้องต้น',
     sourceNote: null,
@@ -642,7 +642,7 @@ export function buildProfileLeadNotes(profile, planItem = null) {
     .join(', ');
 
   const lines = [
-    `[ผลคัดกรองแผน AIA เบื้องต้น]`,
+    `[ผลคัดกรองแผนประกันเบื้องต้น]`,
     `• เพศ: ${genderLabel} | ${hasExactAge ? 'อายุ' : 'ช่วงอายุ'}: ${ageLabel}`,
     `• ช่วงรายได้: ${incomeObj ? `${incomeObj.label} ${incomeObj.sub}` : '-'} | งบเบี้ย: ${budgetObj?.label || 'ตามงบแนะนำ'}`,
     `• เป้าหมายความคุ้มครอง: ${goalsText || 'ทุกหมวด'} | ระดับแผน: ${tierLabel}`,
