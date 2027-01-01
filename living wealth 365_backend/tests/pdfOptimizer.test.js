@@ -26,3 +26,12 @@ test('pdfOptimizer safely returns original buffer when input is corrupt or non-P
   assert.equal(result.savedBytes, 0);
   assert.equal(result.buffer, garbage);
 });
+
+test('pdfOptimizer skips buffers larger than 8 MB RAM-safe threshold cleanly', async () => {
+  const { MAX_PDF_OPTIMIZE_BYTES } = await import('../src/lib/pdfOptimizer.js');
+  const oversized = Buffer.alloc(MAX_PDF_OPTIMIZE_BYTES + 16, 0x20);
+  const result = await optimizePdfBuffer(oversized);
+  assert.equal(result.optimized, false);
+  assert.equal(result.skippedReason, 'EXCEEDS_RAM_SAFE_LIMIT');
+  assert.equal(result.buffer, oversized);
+});

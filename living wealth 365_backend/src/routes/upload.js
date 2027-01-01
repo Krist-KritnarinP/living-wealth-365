@@ -88,11 +88,13 @@ const storage = isR2Configured
       },
     });
 
+const MAX_UPLOAD_SIZE_MB = 15;
+
 const upload = multer({
   storage,
   fileFilter,
   limits: {
-    fileSize: 25 * 1024 * 1024, // จำกัดขนาดสูงสุด 25MB
+    fileSize: MAX_UPLOAD_SIZE_MB * 1024 * 1024, // จำกัดขนาดสูงสุด 15MB (ปลอดภัยกับ Render 512MB RAM)
   },
 });
 
@@ -106,7 +108,7 @@ uploadRouter.get('/status', authenticateUser, requireAdmin, (req, res) => {
     isR2: isR2Configured,
     bucket: R2_BUCKET_NAME || null,
     publicDomain: R2_PUBLIC_DOMAIN,
-    maxFileSizeMB: 25,
+    maxFileSizeMB: MAX_UPLOAD_SIZE_MB,
   });
 });
 
@@ -157,7 +159,7 @@ uploadRouter.post(
     upload.single('file')(req, res, (err) => {
       if (err instanceof multer.MulterError) {
         if (err.code === 'LIMIT_FILE_SIZE') {
-          return res.status(400).json({ error: 'ขนาดไฟล์เกินกำหนด (สูงสุดไม่เกิน 25MB)' });
+          return res.status(400).json({ error: `ขนาดไฟล์เกินกำหนด (สูงสุดไม่เกิน ${MAX_UPLOAD_SIZE_MB}MB)` });
         }
         return res.status(400).json({ error: `Multer error: ${err.message}` });
       } else if (err) {
@@ -216,6 +218,10 @@ uploadRouter.post(
           filename,
           mimetype: detectedMime,
         });
+        const uploadedSize = uploadBuffer.length;
+        // Release raw buffer references immediately so GC can reclaim heap on 512MB Render container
+        uploadBuffer = null;
+        req.file.buffer = null;
 
         return res.status(201).json({
           message: 'อัปโหลดไฟล์ขึ้น Cloudflare R2 สำเร็จเรียบร้อย',
@@ -224,12 +230,22 @@ uploadRouter.post(
           filename,
           originalname: req.file.originalname,
           mimetype: detectedMime,
-          size: uploadBuffer.length,
+          size: uploadedSize,
           ...(pdfOpt?.optimized
             ? { originalSize: pdfOpt.originalSize, savedBytes: pdfOpt.savedBytes }
             : {}),
           storage: 'CLOUDFLARE_R2',
           isR2: true,
+        });
+      }
+
+      // ป้องกันการเขียนไฟล์ลง Ephemeral Disk บน Production หากตั้งค่า R2 ขาดหาย
+      if (process.env.NODE_ENV === 'production') {
+        if (req.file.path && fs.existsSync(req.file.path)) {
+          fs.unlinkSync(req.file.path);
+        }
+        return res.status(503).json({
+          error: 'ระบบจัดเก็บไฟล์ Cloudflare R2 ยังไม่พร้อมใช้งาน กรุณาตรวจสอบการตั้งค่าเซิร์ฟเวอร์',
         });
       }
 

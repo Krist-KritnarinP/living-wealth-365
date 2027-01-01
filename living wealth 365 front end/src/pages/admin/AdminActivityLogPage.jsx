@@ -38,13 +38,14 @@ export default function AdminActivityLogPage() {
   }, []);
 
   const filteredLogs = useMemo(() => {
+    const term = searchTerm.toLowerCase();
     return logs.filter((log) => {
       const matchSearch =
-        log.targetTitle.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        log.details.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        log.adminName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        log.adminEmail.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (log.securityPin && log.securityPin.includes(searchTerm));
+        (log.targetTitle || '').toLowerCase().includes(term) ||
+        (log.details || '').toLowerCase().includes(term) ||
+        (log.adminName || '').toLowerCase().includes(term) ||
+        (log.adminEmail || '').toLowerCase().includes(term) ||
+        (log.securityPin && String(log.securityPin).includes(searchTerm));
 
       const matchAction = actionFilter === 'ALL' || log.actionType === actionFilter;
       return matchSearch && matchAction;
@@ -237,7 +238,7 @@ export default function AdminActivityLogPage() {
                       <td className="whitespace-nowrap">
                         <div className="flex items-center gap-2">
                           <div className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-[10px] shrink-0">
-                            {log.adminName.charAt(0)}
+                            {(log.adminName || '?').charAt(0)}
                           </div>
                           <div>
                             <span className="font-bold text-primary block leading-tight">

@@ -57,10 +57,11 @@ export default function AdminDashboardPage() {
 
   const filteredLeads = leads.filter((l) => {
     const matchesStatus = filterStatus === 'ALL' || l.status === filterStatus;
+    const term = searchTerm.toLowerCase();
     const matchesSearch =
-      l.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      l.phone.includes(searchTerm) ||
-      l.interest.toLowerCase().includes(searchTerm.toLowerCase());
+      (l.name || '').toLowerCase().includes(term) ||
+      (l.phone || '').includes(searchTerm) ||
+      (l.interest || '').toLowerCase().includes(term);
     return matchesStatus && matchesSearch;
   });
 
@@ -263,7 +264,7 @@ export default function AdminDashboardPage() {
                         <div className="flex items-center gap-3">
                           <div className="avatar placeholder shrink-0">
                             <div className="bg-primary/10 text-primary font-black rounded-2xl w-11 h-11 flex items-center justify-center text-sm border border-primary/20 shadow-xs">
-                              {lead.name.charAt(0)}
+                              {(lead.name || '?').charAt(0)}
                             </div>
                           </div>
                           <div className="flex flex-col min-w-0">

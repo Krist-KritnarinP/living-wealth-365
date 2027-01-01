@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import {
   authApi,
   insurancePlansApi,
@@ -18,31 +18,75 @@ function readStorage(key, fallback) {
   }
 }
 
+function readRawStorage(key, fallback = null) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw !== null ? raw : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeStorage(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Ignore Safari Private Mode / QuotaExceededError
+  }
+}
+
+function writeRawStorage(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function removeStorage(key) {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   // Theme state
   const [theme, setTheme] = useState(() => {
-    return localStorage.getItem('lw365_theme') || 'zen-light';
+    return readRawStorage('lw365_theme', 'zen-light') || 'zen-light';
   });
 
   // Current user state (Guest by default, or loaded from localStorage)
   const [currentUser, setCurrentUser] = useState(() => readStorage('lw365_user', null));
+  // Real guests start verified (instant redirect); any stored user/token/cookie marker waits for getMe()
+  const [sessionChecked, setSessionChecked] = useState(
+    () =>
+      !(
+        readStorage('lw365_user', null) ||
+        readRawStorage('lw365_token') ||
+        readRawStorage('lw365_has_session') === '1'
+      )
+  );
+  const authSeqRef = useRef(0);
+  const pendingLogoutRef = useRef(null);
 
   // Data states (v3 cache key refreshes catalog cleanly with AIA PA & 6 categories)
   const [insurancePlans, setInsurancePlans] = useState(() => {
-    localStorage.removeItem('lw365_plans');
-    localStorage.removeItem('lw365_plans_v2');
+    removeStorage('lw365_plans');
+    removeStorage('lw365_plans_v2');
     return readStorage('lw365_plans_v3', []);
   });
   const [posts, setPosts] = useState(() => {
-    localStorage.removeItem('lw365_posts');
-    localStorage.removeItem('lw365_posts_v2');
+    removeStorage('lw365_posts');
+    removeStorage('lw365_posts_v2');
     return readStorage('lw365_posts_v3', []);
   });
   const [products, setProducts] = useState(() => readStorage('lw365_products', []));
   const [leads, setLeads] = useState(() => {
-    localStorage.removeItem('lw365_leads');
+    removeStorage('lw365_leads');
     return [];
   });
   const [wishlist, setWishlist] = useState(() => readStorage('lw365_wishlist', []));
@@ -52,71 +96,89 @@ export function AuthProvider({ children }) {
   // Sync theme to document html
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('lw365_theme', theme);
+    writeRawStorage('lw365_theme', theme);
   }, [theme]);
 
-  // Persist user and token
+  // Persist user safely (explicit sign-out paths handle key removal so mount never wipes token/has_session)
   useEffect(() => {
     if (currentUser) {
-      localStorage.setItem('lw365_user', JSON.stringify(currentUser));
-    } else {
-      localStorage.removeItem('lw365_user');
-      localStorage.removeItem('lw365_token');
+      writeStorage('lw365_user', currentUser);
+      writeRawStorage('lw365_has_session', '1');
     }
   }, [currentUser]);
 
   // Persist wishlist
   useEffect(() => {
-    localStorage.setItem('lw365_wishlist', JSON.stringify(wishlist));
+    writeStorage('lw365_wishlist', wishlist);
   }, [wishlist]);
 
   // Persist posts
   useEffect(() => {
-    localStorage.setItem('lw365_posts_v3', JSON.stringify(posts));
+    writeStorage('lw365_posts_v3', posts);
   }, [posts]);
 
   // Persist products
   useEffect(() => {
-    localStorage.setItem('lw365_products', JSON.stringify(products));
+    writeStorage('lw365_products', products);
   }, [products]);
 
   // Persist insurance plans
   useEffect(() => {
-    localStorage.setItem('lw365_plans_v3', JSON.stringify(insurancePlans));
+    writeStorage('lw365_plans_v3', insurancePlans);
   }, [insurancePlans]);
 
+  // Clear local auth state immediately if mid-session token refresh fails in api.js
+  useEffect(() => {
+    const handleSessionExpired = () => {
+      removeStorage('lw365_token');
+      removeStorage('lw365_user');
+      removeStorage('lw365_leads');
+      removeStorage('lw365_has_session');
+      setCurrentUser(null);
+      setLeads([]);
+      setWishlist([]);
+      setSessionChecked(true);
+    };
+    window.addEventListener('lw365:session-expired', handleSessionExpired);
+    return () => window.removeEventListener('lw365:session-expired', handleSessionExpired);
+  }, []);
+
   // 🔄 ดึงข้อมูล Live จาก Backend API
-  const refreshData = useCallback(async ({ silent = false } = {}) => {
+  const refreshData = useCallback(async ({ silent = false, user = null } = {}) => {
     try {
       if (!silent) setLoading(true);
 
-      // 1. หากมี Token หรือแคช User เดิม ตรวจสอบเซสชันจริงและต่ออายุ Token ก่อนดึง Catalog
-      // เพื่อให้ Admin เห็นฉบับร่างทันทีแม้ Access Token เพิ่งหมดอายุ
-      let authenticatedUser = null;
-      const token = localStorage.getItem('lw365_token');
-      const cachedUser = localStorage.getItem('lw365_user');
-      if (token || cachedUser) {
-        const userRes = await authApi.getMe().then(
-          (value) => ({ status: 'fulfilled', value }),
-          (reason) => ({ status: 'rejected', reason })
-        );
+      // 1. ตรวจสอบเซสชันจริงและต่ออายุ Token ก่อนดึง Catalog (รองรับทั้ง Cookie-only, Safari Private และ Bearer fallback)
+      let authenticatedUser = user;
+      if (!authenticatedUser) {
+        const token = readRawStorage('lw365_token');
+        const cachedUser = readRawStorage('lw365_user');
+        const hasSession = readRawStorage('lw365_has_session') === '1';
+        if (token || cachedUser || hasSession) {
+          const userRes = await authApi.getMe().then(
+            (value) => ({ status: 'fulfilled', value }),
+            (reason) => ({ status: 'rejected', reason })
+          );
 
-        if (userRes.status === 'fulfilled' && userRes.value?.user) {
-          authenticatedUser = userRes.value.user;
-          setCurrentUser(authenticatedUser);
-        } else {
-          // หากเซสชันหมดอายุ/ไม่ถูกต้อง (401/403) ล้างสถานะ stale user ทันทีเพื่อป้องกันหน้า Admin/Member ค้าง
-          const status = userRes.reason?.response?.status;
-          if (status === 401 || status === 403) {
-            localStorage.removeItem('lw365_token');
-            localStorage.removeItem('lw365_user');
-            localStorage.removeItem('lw365_leads');
-            setCurrentUser(null);
-            setLeads([]);
-            setWishlist([]);
+          if (userRes.status === 'fulfilled' && userRes.value?.user) {
+            authenticatedUser = userRes.value.user;
+            setCurrentUser(authenticatedUser);
+          } else {
+            // หากเซสชันหมดอายุ/ไม่ถูกต้อง (401/403) ล้างสถานะ stale user ทันทีเพื่อป้องกันหน้า Admin/Member ค้าง
+            const status = userRes.reason?.response?.status;
+            if (status === 401 || status === 403) {
+              removeStorage('lw365_token');
+              removeStorage('lw365_user');
+              removeStorage('lw365_leads');
+              removeStorage('lw365_has_session');
+              setCurrentUser(null);
+              setLeads([]);
+              setWishlist([]);
+            }
           }
         }
       }
+      setSessionChecked(true);
 
       // 2. ดึงข้อมูลสาธารณะ (Plans, Posts, Products) + ข้อมูลส่วนตัว (Leads, Wishlist) แบบขนาน
       const [fetchedPlans, fetchedPosts, fetchedProducts, leadsRes, wishlistRes] =
@@ -184,6 +246,7 @@ export function AuthProvider({ children }) {
     } catch (err) {
       console.warn('[Data Fetch Notice] ใช้ข้อมูลแคชในเบราว์เซอร์ชั่วคราว:', err.message);
     } finally {
+      setSessionChecked(true);
       setLoading(false);
     }
   }, []);
@@ -201,78 +264,109 @@ export function AuthProvider({ children }) {
 
   // 🔐 Authentication Actions
   const login = async ({ identifier, password }) => {
+    if (pendingLogoutRef.current) {
+      await pendingLogoutRef.current;
+    }
+    authSeqRef.current += 1;
     const res = await authApi.login({ identifier, password });
     if (res.token) {
-      localStorage.setItem('lw365_token', res.token);
+      writeRawStorage('lw365_token', res.token);
     }
+    writeRawStorage('lw365_has_session', '1');
     setCurrentUser(res.user);
-    await refreshData();
+    setSessionChecked(true);
+    await refreshData({ user: res.user });
     return res;
   };
 
   const register = async (userData) => {
+    if (pendingLogoutRef.current) {
+      await pendingLogoutRef.current;
+    }
+    authSeqRef.current += 1;
     const storedConsent = readStorage('lw365_cookie_consent_v1', null);
     const analyticsConsent = Boolean(storedConsent?.analytics);
     const res = await authApi.register({ ...userData, analyticsConsent });
     if (res.token) {
-      localStorage.setItem('lw365_token', res.token);
+      writeRawStorage('lw365_token', res.token);
     }
+    writeRawStorage('lw365_has_session', '1');
     setCurrentUser(res.user);
-    await refreshData();
+    setSessionChecked(true);
+    await refreshData({ user: res.user });
     return res;
   };
 
   const logout = async () => {
-    try {
-      await authApi.logout();
-    } catch {
-      // Ignore network errors on logout
-    } finally {
-      localStorage.removeItem('lw365_token');
-      localStorage.removeItem('lw365_user');
-      localStorage.removeItem('lw365_leads');
-      setCurrentUser(null);
-      setWishlist([]);
-      setLeads([]);
-      // Re-fetch public-only catalog so admin drafts/inactive items are cleared from localStorage
-      refreshData();
-    }
+    const seq = ++authSeqRef.current;
+    const prevToken = readRawStorage('lw365_token');
+    // Clear UI/local state immediately so logout feels instant even during Render cold start
+    removeStorage('lw365_token');
+    removeStorage('lw365_user');
+    removeStorage('lw365_leads');
+    removeStorage('lw365_has_session');
+    setCurrentUser(null);
+    setWishlist([]);
+    setLeads([]);
+    setSessionChecked(true);
+
+    // Preserve Bearer header for Safari ITP cache eviction/audit log, and guard against immediate re-login race
+    const config = prevToken ? { headers: { Authorization: `Bearer ${prevToken}` } } : undefined;
+    const logoutPromise = authApi
+      .logout(config)
+      .catch(() => {})
+      .finally(() => {
+        if (pendingLogoutRef.current === logoutPromise) {
+          pendingLogoutRef.current = null;
+        }
+        if (authSeqRef.current === seq) {
+          refreshData({ silent: true });
+        }
+      });
+    pendingLogoutRef.current = logoutPromise;
   };
 
   // 1-Click Fast Login Presets (สำหรับทดสอบในโหมด Dev เท่านั้น)
   const loginAsCustomer = async (customData) => {
     try {
+      if (pendingLogoutRef.current) await pendingLogoutRef.current;
+      authSeqRef.current += 1;
       const res = await authApi.demoSession('CUSTOMER');
       if (res?.token) {
-        localStorage.setItem('lw365_token', res.token);
+        writeRawStorage('lw365_token', res.token);
       }
-      if (res?.user) {
-        setCurrentUser(customData ? { ...res.user, ...customData } : res.user);
-      }
-      await refreshData();
+      const nextUser = res?.user ? (customData ? { ...res.user, ...customData } : res.user) : null;
+      if (nextUser) setCurrentUser(nextUser);
+      setSessionChecked(true);
+      await refreshData({ user: nextUser });
       return res;
     } catch (err) {
       if (import.meta.env.PROD) throw err;
       const { MOCK_USERS } = await loadMockData();
       setCurrentUser(customData ? { ...MOCK_USERS.customer, ...customData } : MOCK_USERS.customer);
+      setSessionChecked(true);
     }
   };
 
   const loginAsAdmin = async () => {
     try {
+      if (pendingLogoutRef.current) await pendingLogoutRef.current;
+      authSeqRef.current += 1;
       const res = await authApi.demoSession('ADMIN');
       if (res?.token) {
-        localStorage.setItem('lw365_token', res.token);
+        writeRawStorage('lw365_token', res.token);
       }
       if (res?.user) {
         setCurrentUser(res.user);
       }
-      await refreshData();
+      setSessionChecked(true);
+      await refreshData({ user: res?.user || null });
       return res;
     } catch (err) {
       if (import.meta.env.PROD) throw err;
       const { MOCK_USERS } = await loadMockData();
       setCurrentUser(MOCK_USERS.admin);
+      setSessionChecked(true);
     }
   };
 
@@ -495,6 +589,7 @@ export function AuthProvider({ children }) {
         theme,
         toggleTheme,
         currentUser,
+        sessionChecked,
         loading,
         refreshData,
         login,

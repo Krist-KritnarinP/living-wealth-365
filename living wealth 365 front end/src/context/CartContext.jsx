@@ -72,9 +72,12 @@ export function CartProvider({ children }) {
 
     const syncUserCart = async () => {
       if (!userId) {
-        prevUserIdRef.current = null;
         const guestItems = await Promise.resolve(readGuestCart());
-        if (active) setCartItems(guestItems);
+        if (active) {
+          // Only mark guest mode after state transitions to guestItems so logout never writes user cart to localStorage
+          setCartItems(guestItems);
+          prevUserIdRef.current = null;
+        }
         return;
       }
 
@@ -253,14 +256,13 @@ export function CartProvider({ children }) {
           items: currentItems.map((i) => ({ productId: i.id, quantity: i.quantity })),
         });
         setCartItems([]);
-        if (!userId) writeGuestCart([]);
         return { success: true, order: res.order };
       } catch (err) {
         const msg = extractApiError(err, 'ไม่สามารถสร้างคำสั่งจองสินค้าได้');
         return { success: false, error: msg };
       }
     },
-    [userId]
+    []
   );
 
   const openCart = useCallback(() => setIsCartOpen(true), []);

@@ -8,7 +8,7 @@ import {
   AlertCircle,
   Link as LinkIcon,
 } from 'lucide-react';
-import { uploadApi, authApi, resolveAssetUrl } from '../../api';
+import { uploadApi, resolveAssetUrl } from '../../api';
 import { compressImage } from '../../utils/imageCompressor';
 import { stripImageFrame } from '../../utils/imageFrame';
 import {
@@ -64,8 +64,8 @@ export default function FileUploadZone({
       return;
     }
 
-    if (file.size > 25 * 1024 * 1024) {
-      setErrorMessage('ไฟล์มีขนาดเกินกำหนด (สูงสุดไม่เกิน 25MB)');
+    if (file.size > 15 * 1024 * 1024) {
+      setErrorMessage('ไฟล์มีขนาดเกินกำหนด (สูงสุดไม่เกิน 15MB)');
       return;
     }
 
@@ -80,19 +80,6 @@ export default function FileUploadZone({
     try {
       setUploading(true);
       setProgress(5);
-
-      // 🛡️ ตรวจสอบความถูกต้องของ Token ก่อนอัปโหลด (หากหลุดหรือยังไม่มี ให้ดึงใหม่อัตโนมัติ)
-      let token = localStorage.getItem('lw365_token');
-      if (!token) {
-        try {
-          const authRes = await authApi.demoSession('ADMIN');
-          if (authRes?.token) {
-            localStorage.setItem('lw365_token', authRes.token);
-          }
-        } catch (tokenErr) {
-          console.warn('[Pre-upload token warning]:', tokenErr.message);
-        }
-      }
 
       // ⚡ บีบอัดภาพอัตโนมัติ (Client-Side Auto Compression) ก่อนส่งขึ้น Cloudflare R2
       let uploadTarget = file;
@@ -384,8 +371,8 @@ export default function FileUploadZone({
             </p>
             <p className="text-[11px] text-base-content/60 mt-0.5">
               {isPdf
-                ? 'รองรับไฟล์เอกสาร PDF (ขนาดไม่เกิน 25MB)'
-                : 'รองรับไฟล์ JPG, PNG, WebP (ขนาดไม่เกิน 25MB)'}
+                ? 'รองรับไฟล์เอกสาร PDF (ขนาดไม่เกิน 15MB)'
+                : 'รองรับไฟล์ JPG, PNG, WebP (ขนาดไม่เกิน 15MB)'}
             </p>
           </div>
         </div>

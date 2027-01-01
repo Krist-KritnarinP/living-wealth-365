@@ -2,7 +2,7 @@ import { Router } from 'express';
 import crypto from 'crypto';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
-import { authenticateUser, requireAdmin, optionalUser } from '../middleware/auth.js';
+import { authenticateUser, requireAdmin } from '../middleware/auth.js';
 import { leadLimiter } from '../middleware/rateLimiter.js';
 import { encrypt, decrypt } from '../lib/crypto.js';
 import { getBangkokDateKey } from '../lib/security.js';
@@ -29,8 +29,8 @@ const updateStatusSchema = z.object({
   notes: z.string().trim().max(2000).optional(),
 });
 
-function generateOrderCode() {
-  const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+export function generateOrderCode() {
+  const datePart = getBangkokDateKey().replace(/-/g, '');
   const randPart = crypto.randomBytes(3).toString('hex').toUpperCase();
   return `LW365-${datePart}-${randPart}`;
 }
@@ -54,7 +54,7 @@ const HOLDS_STOCK = new Set(['RESERVED', 'SOLD']);
  * 1. POST /api/orders
  * สร้างคำสั่งซื้อ/การจองสินค้า (ตัดสต็อกแบบ Atomic transaction + ล้างตะกร้าอัตโนมัติ)
  */
-ordersRouter.post('/', leadLimiter, optionalUser, async (req, res) => {
+ordersRouter.post('/', leadLimiter, authenticateUser, async (req, res) => {
   try {
     const parsed = createOrderSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -63,14 +63,15 @@ ordersRouter.post('/', leadLimiter, optionalUser, async (req, res) => {
 
     const { customerName, customerPhone, notes, items } = parsed.data;
 
-    // Aggregate duplicate productIds safely
+    // Aggregate duplicate productIds safely and sort to avoid multi-row PostgreSQL lock deadlocks
     const qtyByProduct = new Map();
     for (const item of items) {
       qtyByProduct.set(item.productId, (qtyByProduct.get(item.productId) || 0) + item.quantity);
     }
+    const sortedEntries = [...qtyByProduct.entries()].sort(([a], [b]) => a.localeCompare(b));
 
     const createdOrder = await prisma.$transaction(async (tx) => {
-      const productIds = [...qtyByProduct.keys()];
+      const productIds = sortedEntries.map(([id]) => id);
       const products = await tx.product.findMany({
         where: { id: { in: productIds } },
         select: { id: true, name: true, price: true, stock: true, isActive: true },
@@ -80,15 +81,23 @@ ordersRouter.post('/', leadLimiter, optionalUser, async (req, res) => {
       const orderItemsData = [];
       let totalAmount = 0;
 
-      for (const [productId, quantity] of qtyByProduct.entries()) {
+      for (const [productId, quantity] of sortedEntries) {
         const product = productMap.get(productId);
         if (!product || !product.isActive) {
           throw Object.assign(new Error('มีสินค้าบางรายการไม่พร้อมจำหน่ายแล้ว'), { statusCode: 400 });
         }
 
-        // Atomic conditional decrement to prevent overselling under concurrency
+        const unitPrice = Number(product.price);
+        if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
+          throw Object.assign(
+            new Error(`สินค้า "${product.name}" ยังไม่กำหนดราคาจำหน่าย กรุณาติดต่อทีมงาน`),
+            { statusCode: 400 }
+          );
+        }
+
+        // Atomic conditional decrement to prevent overselling and mid-checkout deactivation races
         const updated = await tx.product.updateMany({
-          where: { id: productId, stock: { gte: quantity } },
+          where: { id: productId, isActive: true, stock: { gte: quantity } },
           data: { stock: { decrement: quantity } },
         });
         if (updated.count === 0) {
@@ -98,7 +107,6 @@ ordersRouter.post('/', leadLimiter, optionalUser, async (req, res) => {
           );
         }
 
-        const unitPrice = Number(product.price || 0);
         totalAmount += unitPrice * quantity;
         orderItemsData.push({
           productId: product.id,
@@ -111,7 +119,7 @@ ordersRouter.post('/', leadLimiter, optionalUser, async (req, res) => {
       const order = await tx.order.create({
         data: {
           orderCode: generateOrderCode(),
-          userId: req.user?.id || null,
+          userId: req.user.id,
           customerName,
           customerPhone: encrypt(customerPhone),
           notes: notes ? encrypt(notes) : null,
@@ -124,23 +132,22 @@ ordersRouter.post('/', leadLimiter, optionalUser, async (req, res) => {
         include: { items: true },
       });
 
-      // Clear DB cart if logged in
-      if (req.user?.id) {
-        await tx.cartItem.deleteMany({
-          where: { userId: req.user.id },
-        });
-      }
-
-      // อัปเดตสถิติ Order รายวัน (Anonymous Aggregate)
-      const todayKey = getBangkokDateKey();
-      await tx.dailyAnalyticsSummary.upsert({
-        where: { date: todayKey },
-        create: { date: todayKey, newOrders: 1 },
-        update: { newOrders: { increment: 1 } },
+      await tx.cartItem.deleteMany({
+        where: { userId: req.user.id },
       });
 
       return order;
     });
+
+    // อัปเดตสถิติ Order รายวันนอก transaction เพื่อไม่ให้หน่วงหรือกระทบการจองสต็อก
+    const todayKey = getBangkokDateKey();
+    prisma.dailyAnalyticsSummary
+      .upsert({
+        where: { date: todayKey },
+        create: { date: todayKey, newOrders: 1 },
+        update: { newOrders: { increment: 1 } },
+      })
+      .catch((err) => console.warn('[Order Analytics Warning]:', err?.message || err));
 
     return res.status(201).json({
       message: 'บันทึกคำสั่งจองสินค้าและล็อกสต็อกเรียบร้อยแล้ว',
@@ -234,9 +241,12 @@ ordersRouter.patch('/:id/status', authenticateUser, requireAdmin, async (req, re
 
       const wasHolding = HOLDS_STOCK.has(existing.status);
       const willHold = HOLDS_STOCK.has(nextStatus);
+      const sortedItems = [...existing.items].sort((a, b) =>
+        String(a.productId || '').localeCompare(String(b.productId || ''))
+      );
 
       if (wasHolding && !willHold) {
-        for (const item of existing.items) {
+        for (const item of sortedItems) {
           if (!item.productId) continue;
           await tx.product.updateMany({
             where: { id: item.productId },
@@ -244,7 +254,7 @@ ordersRouter.patch('/:id/status', authenticateUser, requireAdmin, async (req, re
           });
         }
       } else if (!wasHolding && willHold) {
-        for (const item of existing.items) {
+        for (const item of sortedItems) {
           if (!item.productId) continue;
           const deducted = await tx.product.updateMany({
             where: { id: item.productId, stock: { gte: item.quantity } },

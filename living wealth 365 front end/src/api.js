@@ -10,9 +10,42 @@ export const api = axios.create({
   withCredentials: true, // รองรับ HttpOnly Secure Cookie
 });
 
+function safeGetStorage(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function safeSetStorage(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Ignore storage quota/private-mode errors
+  }
+}
+
+function safeRemoveStorage(key) {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function notifySessionExpired() {
+  safeRemoveStorage('lw365_token');
+  safeRemoveStorage('lw365_user');
+  safeRemoveStorage('lw365_has_session');
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('lw365:session-expired'));
+  }
+}
+
 // Interceptor สำหรับใส่ JWT Token อัตโนมัติในทุก Request (Fallback เมื่อ 3rd-party cookie ถูกบล็อก)
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('lw365_token');
+  const token = safeGetStorage('lw365_token');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -39,7 +72,10 @@ api.interceptors.response.use(
             .post('/auth/refresh')
             .then((res) => {
               if (res.data?.token) {
-                localStorage.setItem('lw365_token', res.data.token);
+                safeSetStorage('lw365_token', res.data.token);
+              } else {
+                // Cookie-only refresh succeeded: clear stale Bearer so retry relies on fresh HttpOnly cookie
+                safeRemoveStorage('lw365_token');
               }
               return res.data;
             })
@@ -50,9 +86,12 @@ api.interceptors.response.use(
         const refreshed = await refreshPromise;
         if (refreshed?.token) {
           originalReq.headers.Authorization = `Bearer ${refreshed.token}`;
+        } else if (originalReq.headers) {
+          delete originalReq.headers.Authorization;
         }
         return api(originalReq);
       } catch (refreshErr) {
+        notifySessionExpired();
         return Promise.reject(refreshErr);
       }
     }
@@ -78,7 +117,7 @@ export const authApi = {
     api.put('/auth/consent', { analyticsConsent, consentVersion: 'PDPA-2562-v1' }).then((res) => res.data),
   exportMyData: () => api.get('/auth/export-my-data').then((res) => res.data),
   deleteMyAccount: (password) => api.delete('/auth/me', { data: { password } }).then((res) => res.data),
-  logout: () => api.post('/auth/logout').then((res) => res.data),
+  logout: (config) => api.post('/auth/logout', null, config).then((res) => res.data),
 };
 
 // 📊 Lean Analytics & Admin Insights APIs (PDPA-Compliant)

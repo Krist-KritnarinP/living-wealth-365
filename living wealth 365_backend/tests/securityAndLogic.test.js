@@ -182,3 +182,33 @@ test('dailySummaryQueue: serializes concurrent updates per dateKey without lost 
   );
   assert.equal(counter, 10);
 });
+
+test('dailySummaryQueue: rejected task does not cause unhandledRejection or wedge queue', async () => {
+  const { withDateLock } = await import('../src/lib/dailySummaryQueue.js');
+  const unhandled = [];
+  const onUnhandled = (reason) => unhandled.push(reason);
+  process.on('unhandledRejection', onUnhandled);
+  try {
+    await assert.rejects(
+      () =>
+        withDateLock('2027-01-01-err', async () => {
+          throw new Error('simulated transient DB blip');
+        }),
+      /simulated transient DB blip/
+    );
+    const nextVal = await withDateLock('2027-01-01-err', async () => 'recovered');
+    assert.equal(nextVal, 'recovered');
+    await new Promise((r) => setImmediate(r));
+    assert.equal(unhandled.length, 0, 'cleanup promise must never emit unhandledRejection');
+  } finally {
+    process.off('unhandledRejection', onUnhandled);
+  }
+});
+
+test('orders generateOrderCode: uses Bangkok date format LW365-YYYYMMDD-HEX', async () => {
+  const { generateOrderCode } = await import('../src/routes/orders.js');
+  const { getBangkokDateKey } = await import('../src/lib/security.js');
+  const expectedDate = getBangkokDateKey().replace(/-/g, '');
+  const code = generateOrderCode();
+  assert.match(code, new RegExp(`^LW365-${expectedDate}-[0-9A-F]{6}$`));
+});

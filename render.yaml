@@ -21,7 +21,19 @@ services:
         value: 1h
       - key: ENCRYPTION_KEY
         sync: false
+      - key: LEGACY_ENCRYPTION_KEY
+        sync: false
       - key: IP_HASH_SECRET
         generateValue: true
+      - key: R2_ACCOUNT_ID
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: R2_BUCKET_NAME
+        sync: false
+      - key: R2_PUBLIC_DOMAIN
+        sync: false
       - key: CORS_ORIGIN
-        value: https://livingwealth365.vercel.app
+        value: https://www.livingwealth365.com

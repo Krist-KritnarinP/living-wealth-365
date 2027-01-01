@@ -1,6 +1,6 @@
 import { verifyToken } from '../lib/jwt.js';
 import { prisma } from '../lib/prisma.js';
-import { ACCESS_COOKIE_NAME, decryptField } from '../lib/security.js';
+import { ACCESS_COOKIE_NAME, REFRESH_COOKIE_NAME, decryptField } from '../lib/security.js';
 import { getCachedUser, setCachedUser } from '../lib/userCache.js';
 
 const AUTH_USER_SELECT = {
@@ -56,6 +56,12 @@ export async function authenticateUser(req, res, next) {
   try {
     const token = extractToken(req);
     if (!token) {
+      if (req.cookies?.[REFRESH_COOKIE_NAME]) {
+        return res.status(401).json({
+          error: 'เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่อีกครั้ง',
+          code: 'TOKEN_EXPIRED',
+        });
+      }
       return res.status(401).json({ error: 'กรุณาเข้าสู่ระบบก่อนดำเนินการ' });
     }
 
