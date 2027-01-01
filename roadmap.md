@@ -90,7 +90,7 @@
 - [x] **P0 #6 — Frontend Auth, Upload, Cart & Admin Safety:** เพิ่ม `lw365:session-expired` event ใน `api.js` + รองรับ Cookie-only session + ล้าง stale Bearer, ล้าง auth ทันทีตอน Logout + หุ้ม `localStorage` ด้วย safe helper ใน `AuthContext.jsx`, เพิ่ม `sessionChecked` ใน `ProtectedRoute.jsx`, แก้ Cart logout race ใน `CartContext.jsx`, ลบ `demoSession('ADMIN')` ใน `FileUploadZone.jsx` & แบนเนอร์หลอกใน `AdminSiteCustomizerPage.jsx`, ใส่ null-guard ใน `AdminDashboardPage.jsx` และ `AdminActivityLogPage.jsx`
 
 ### 🔴 P0 ที่ติดไว้รอทำต่อ (จำเป็นก่อนเปิดรับลูกค้าเชิงพาณิชย์เต็มรูปแบบ)
-- [ ] **P0 #5 (Render Dashboard — ทำเอง ~1 นาที):** สลับ `DATABASE_URL` บน Render Dashboard จาก Session Pooler (`:5432`) เป็น **Transaction Pooler (`:6543?pgbouncer=true&connection_limit=5&pool_timeout=20`)** โดยคง `DIRECT_URL` ไว้ที่ `:5432`
+- [x] **P0 #5 (Render Dashboard + Local `.env`):** สลับ `DATABASE_URL` จาก Session Pooler (`:5432`) เป็น **Transaction Pooler (`:6543?sslmode=require&pgbouncer=true&connection_limit=5&pool_timeout=20`)** และคง `DIRECT_URL` ไว้ที่ `:5432` เรียบร้อยแล้ว (ยืนยันใช้งานจริงทั้ง Render Production และ Local Prisma)
 - [ ] **P0 #7 — Contrast สี Light Mode & ลิงก์ LINE OA หน้าแรก:**
   - แก้กฎ unlayered CSS Light-Mode (`src/index.css:889-961`) ไม่ให้บังคับสีแดงทับบนการ์ด/ปุ่มกรมท่า (`1.72:1`) และเปลี่ยน `.btn-secondary:hover` จากสีแดง error เป็นสีทองเข้ม
   - แก้ปุ่ม `btn-secondary text-white` ทั้ง 16 จุด (`1.84:1`) เป็น `text-secondary-content` (`#332100`, `9.1:1`)
