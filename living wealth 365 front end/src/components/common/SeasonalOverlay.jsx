@@ -3,6 +3,7 @@ import { Snowflake, Sparkles, Droplets, Pause, Play } from 'lucide-react';
 import { useSiteCustomizer } from '../../context/SiteCustomizerContext';
 import { createFireworksEngine } from '../../utils/fireworksCanvas';
 import SeasonalCameos from './SeasonalCameos';
+import NewYearWelcomeSplash from './NewYearWelcomeSplash';
 
 const MUTE_KEY = 'lw365_seasonal_muted';
 const SUPPORTED_THEMES = new Set(['CHRISTMAS', 'CHINESE_NEW_YEAR', 'HALLOWEEN', 'SONGKRAN', 'NEW_YEAR_2027']);
@@ -336,6 +337,11 @@ export default function SeasonalOverlay() {
           aria-hidden="true"
           className="pointer-events-none fixed inset-0 w-full h-full z-30 print:hidden"
         />
+      )}
+
+      {/* 2.0s Frameless Liquid-Glass Welcome Splash on Home ('/') for New Year 2027 */}
+      {seasonalTheme === 'NEW_YEAR_2027' && (
+        <NewYearWelcomeSplash theme={seasonalTheme} showAccents={showAccents} />
       )}
 
       {/* Rare random sky flyby & random tiny button perches */}

@@ -764,6 +764,137 @@ dialog::backdrop {
     }
   }
 
+  /* New Year 2027 Frameless Liquid-Glass Welcome Splash (compositor-only: opacity + transform) */
+  .lw-ny-veil {
+    background: rgba(245, 247, 250, 0.46);
+    backdrop-filter: blur(14px) saturate(165%);
+    -webkit-backdrop-filter: blur(14px) saturate(165%);
+    opacity: 1;
+    transition: opacity 0.42s ease;
+  }
+  html[data-theme="zen-dark"] .lw-ny-veil {
+    background: rgba(10, 16, 26, 0.54);
+  }
+  .lw-ny-veil[data-closing] {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .lw-ny-halo {
+    background: radial-gradient(
+      circle,
+      rgba(255, 255, 255, 0.88) 0%,
+      rgba(255, 181, 59, 0.16) 54%,
+      transparent 76%
+    );
+  }
+  html[data-theme="zen-dark"] .lw-ny-halo {
+    background: radial-gradient(
+      circle,
+      rgba(255, 181, 59, 0.20) 0%,
+      rgba(2, 62, 141, 0.30) 50%,
+      transparent 74%
+    );
+  }
+  .lw-ny-ring {
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.95), 0 12px 36px rgba(2, 62, 141, 0.08);
+  }
+  html[data-theme="zen-dark"] .lw-ny-ring {
+    border-color: rgba(255, 209, 102, 0.26);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.16);
+  }
+  .lw-ny-goat-shadow {
+    filter: drop-shadow(0 20px 28px rgba(2, 62, 141, 0.20)) drop-shadow(0 4px 12px rgba(255, 181, 59, 0.20));
+  }
+  html[data-theme="zen-dark"] .lw-ny-goat-shadow {
+    filter: drop-shadow(0 22px 32px rgba(0, 0, 0, 0.52)) drop-shadow(0 0 24px rgba(255, 181, 59, 0.20));
+  }
+  .lw-ny-year {
+    background: linear-gradient(135deg, #023E8D 15%, #1D5DC6 52%, #D98A16 95%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  html[data-theme="zen-dark"] .lw-ny-year {
+    background: linear-gradient(135deg, #FFFFFF 10%, #93C5FD 50%, #FFD166 95%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .lw-ny-progress {
+    background: linear-gradient(90deg, #023E8D, #FFB53B);
+    transform-origin: left center;
+    animation: lw-ny-progress 2000ms linear forwards;
+  }
+  .lw-ny-stage {
+    transition: opacity 0.42s ease;
+  }
+  .lw-ny-stage[data-closing] {
+    opacity: 0;
+  }
+  .lw-ny-leg-wave {
+    transform-origin: 25% 60%;
+  }
+
+  @keyframes lw-ny-progress {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
+  }
+  @keyframes lw-ny-enter {
+    0%   { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.94); }
+    68%  { opacity: 1; transform: translate3d(0, -3px, 0) scale(1.015); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+  @keyframes lw-ny-exit {
+    0%   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    100% { opacity: 0; transform: translate3d(0, -12px, 0) scale(1.025); }
+  }
+  @keyframes lw-ny-bob {
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+    25%      { transform: translate3d(0, -5px, 0) rotate(1.6deg); }
+    52%      { transform: translate3d(0, 0, 0) rotate(-0.8deg); }
+    78%      { transform: translate3d(0, -4px, 0) rotate(1.4deg); }
+  }
+  @keyframes lw-ny-wave {
+    0%, 100% { transform: rotate(0deg); }
+    18%      { transform: rotate(15deg) translate3d(0, -2px, 0); }
+    38%      { transform: rotate(-10deg) translate3d(0, 1px, 0); }
+    58%      { transform: rotate(16deg) translate3d(0, -2px, 0); }
+    78%      { transform: rotate(-8deg) translate3d(0, 1px, 0); }
+  }
+  @keyframes lw-ny-sparkle {
+    0%, 100% { opacity: 0.25; transform: scale(0.65) rotate(0deg); }
+    40%      { opacity: 1; transform: scale(1.16) rotate(20deg); }
+    70%      { opacity: 0.8; transform: scale(0.92) rotate(-10deg); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .lw-ny-stage {
+      animation: lw-ny-enter 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .lw-ny-stage[data-closing] {
+      animation: lw-ny-exit 0.44s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    .lw-ny-goat-bob {
+      animation: lw-ny-bob 1.5s ease-in-out infinite;
+    }
+    .lw-ny-leg-wave {
+      animation: lw-ny-wave 1.2s ease-in-out infinite;
+    }
+    .lw-ny-sparkle {
+      animation: lw-ny-sparkle 1.2s ease-in-out infinite;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lw-ny-veil,
+    .lw-ny-stage {
+      transition-duration: 0.15s;
+    }
+    .lw-ny-progress {
+      animation: none;
+    }
+  }
+
 /* Day Mode (zen-light): map yellow text & hover text utilities to Accent / Error (#B62B1C) for legibility on Cloud Dancer */
 [data-theme="zen-light"] :is(
   .text-secondary,
