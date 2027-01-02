@@ -21,6 +21,7 @@ import {
   serializeSelfUser,
 } from './auth/helpers.js';
 import { profilePdpaRouter } from './auth/profilePdpaRoutes.js';
+import { passwordEmailRouter, issueVerificationEmail } from './auth/passwordEmailRoutes.js';
 
 export const authRouter = Router();
 
@@ -77,6 +78,11 @@ authRouter.post('/register', authLimiter, async (req, res) => {
       }),
       maybePruneExpiredData(prisma),
     ]);
+
+    // Fire-and-forget Soft Verify email so email latency/outage never blocks registration
+    issueVerificationEmail(newUser, { enforceCooldown: false }).catch((err) => {
+      console.warn('[Register Verify Email Notice]:', err?.message || err);
+    });
 
     const { accessToken } = await issueSessionTokens(res, newUser);
 
@@ -289,9 +295,10 @@ authRouter.post('/demo-session', authLimiter, async (req, res) => {
 });
 
 /**
- * 3–4.3 Profile, Consent & PDPA Export/Delete routes
+ * 3–4.3 Profile, Consent, PDPA Export/Delete & Password/Email Verification routes
  */
 authRouter.use('/', profilePdpaRouter);
+authRouter.use('/', passwordEmailRouter);
 
 /**
  * 5. POST /api/auth/logout

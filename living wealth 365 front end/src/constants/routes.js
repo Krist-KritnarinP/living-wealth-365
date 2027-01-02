@@ -35,7 +35,14 @@ export const ROUTES = {
   // 👤 Auth & Onboarding
   LOGIN: '/login',
   REGISTER: '/register',
+  FORGOT_PASSWORD: '/forgot-password',
+  RESET_PASSWORD: '/reset-password',
+  VERIFY_EMAIL: '/verify-email',
   THANK_YOU: '/thank-you',
+
+  // 📜 Legal & PDPA
+  PRIVACY: '/privacy',
+  TERMS: '/terms',
 
   // 💼 Customer Account
   ACCOUNT: '/account',

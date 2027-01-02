@@ -1709,3 +1709,24 @@ npm start     # Runs on http://localhost:5001 (Health check: /api/health)
 - **Load & Stress Test (9 Scenarios, 1,581 Requests)**: **1,581/1,581 PASS (100%, 0 `429`, 0 `5xx`)** — Corporate Wi-Fi Shared IP Read Burst `500/500`, 50 Logins `50/50`, 50 Leads `50/50`, 80 Personality Stats `80/80`, 201 Mixed Workshop POSTs + `/health/ready` `201/201`, Peak RSS **`213.9 / 512 MB` (`41.8%`)**, Peak PG Conns `6`.
 - **Docker DR Backup & Restore Drill**: `pg_dump --format=custom` → `pg_restore` into `lw365_dr_test` → exact match (`14|168|3|13|16|30|3|1`) + AES-256-GCM decryption verified (`PASS`).
 - **Parallel 2-Agent Audits**: Completed read-only audits covering Frontend Thai In-App Browser Matrix (iOS Safari ITP, LINE OA, Facebook Ads) and Backend Security/PDPA/DR. Remaining items tracked in `roadmap.md` Phase 7.
+
+---
+
+## Milestone Update — Jan 2, 2027 (Phase 0 & 1: Change/Reset Password, Soft Email Verification, Resend Mailer & `/privacy` + `/terms`)
+
+### 1. Database & Security Architecture
+- **`living wealth 365_backend/prisma/schema.prisma`**: Added `EmailTokenType` (`VERIFY_EMAIL`, `RESET_PASSWORD`), `User.emailVerifiedAt`, `User.passwordChangedAt`, and `EmailToken` (`email_tokens` storing SHA-256 `tokenHash` only). Pushed to Supabase PostgreSQL and enabled RLS (**`20/20` public tables RLS enabled**).
+- **`src/lib/mailer.js`**: Native-fetch Resend HTTPS client (`EMAIL_FROM="Living Wealth 365 <admin.register@livingwealth365.com>"`, `EMAIL_REPLY_TO="Merp@livingwealth365.com"`, `FRONTEND_URL` validated, full HTML escaping, 10s timeout, clean dev fallback).
+- **`src/routes/auth/passwordEmailRoutes.js` + `src/middleware/auth.js` + `src/middleware/rateLimiter.js`**:
+  - Implemented `POST /api/auth/change-password`, `/forgot-password`, `/reset-password`, `/send-verification`, and `/verify-email` (+ fire-and-forget soft verification email on `POST /api/auth/register`).
+  - Added millisecond-accurate `pwAt` claim in JWTs so changing/resetting password revokes all prior access tokens immediately (`401 SESSION_REVOKED`), plus `Cache-Control: private, no-store` on `authenticateUser`.
+  - Protected against concurrent double-consume (`updateMany` atomic claim), multi-tab email bursts (in-process 60s cooldown map), email enumeration (identical neutral `200` + fire-and-forget `/forgot-password`), suspended-account verification, and Corporate Workshop NAT throttling (`emailTokenConfirmLimiter=100/15m`).
+
+### 2. Frontend Pages & Components
+- Added `PrivacyPolicyPage.jsx` (`/privacy`), `TermsOfServicePage.jsx` (`/terms`), `ForgotPasswordPage.jsx` (`/forgot-password`), `ResetPasswordPage.jsx` (`/reset-password`), `VerifyEmailPage.jsx` (`/verify-email`), and `AccountSecurityCard.jsx` (mounted on both `/account` and `/admin/insights` Security tab).
+- Wired legal links in `Footer.jsx`, `CookieConsentBanner.jsx`, `RegisterPage.jsx`, `"ลืมรหัสผ่าน?"` in `LoginPage.jsx`, `SESSION_REVOKED` auto-logout in `src/api.js`, and `authSeqRef` race-condition guard + `applySessionUpdate` in `AuthContext.jsx`.
+
+### 3. QAQC & Verification
+- Independent `ponytail-review` subagent audited the full diff and flagged 10 items (Must-Fix 1–6 + Should-Fix 7–10) — **all 10 fixed and re-verified**.
+- Verified: Docker Staging Auth/Email suite **7/7 PASS** (0ms `pwAt` revocation, atomic `[200,400]` replay tests), Backend `npm test` **23/23**, Frontend `oxlint` **0 warnings / 0 errors**, `npm test` **77/77**, `vite build` **0 circular imports**.
+- **Pending Owner/Dev Action**: Finish adding `livingwealth365.com` DNS records from Resend into HostAtom Plesk (`Hosting & DNS → DNS Settings`) and set `RESEND_API_KEY` on Render Production Dashboard.

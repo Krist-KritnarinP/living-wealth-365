@@ -61,10 +61,12 @@ export async function recordAuthEvent(req, { userId = null, identifier = '', eve
 }
 
 export async function issueSessionTokens(res, user) {
+  const pwAt = user.passwordChangedAt ? new Date(user.passwordChangedAt).getTime() : 0;
   const accessToken = signToken({
     id: user.id,
     username: user.username,
     role: user.role,
+    pwAt,
   });
 
   const rawRefresh = generateOpaqueToken();
@@ -89,6 +91,7 @@ export function serializeSelfUser(user) {
     phone: decryptField(user.phone),
     birthDate: user.birthDate,
     role: user.role,
+    emailVerifiedAt: user.emailVerifiedAt || null,
     analyticsConsent: Boolean(user.analyticsConsent),
     consentVersion: user.consentVersion || 'PDPA-2562-v1',
     lastLoginAt: user.lastLoginAt || null,

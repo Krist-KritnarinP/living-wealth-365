@@ -84,14 +84,21 @@ export default function LoginPage() {
                 <Lock className="w-3.5 h-3.5 text-primary" />
                 รหัสผ่าน
               </span>
+              <Link
+                to={ROUTES.FORGOT_PASSWORD}
+                className="label-text-alt text-xs font-semibold text-primary hover:underline"
+              >
+                ลืมรหัสผ่าน?
+              </Link>
             </label>
             <input
               type="password"
               required
+              autoComplete="current-password"
               placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="input input-bordered w-full rounded-xl bg-base-100 text-sm"
+              className="input input-bordered w-full rounded-xl bg-base-100 text-base"
             />
           </div>
 

@@ -212,3 +212,51 @@ test('orders generateOrderCode: uses Bangkok date format LW365-YYYYMMDD-HEX', as
   const code = generateOrderCode();
   assert.match(code, new RegExp(`^LW365-${expectedDate}-[0-9A-F]{6}$`));
 });
+
+test('mailer: escapes HTML in templates, validates FRONTEND_URL, and skips safely when RESEND_API_KEY is unset', async () => {
+  const { escapeHtml, buildEmailHtml, getFrontendBaseUrl, sendEmail } = await import('../src/lib/mailer.js');
+  assert.equal(escapeHtml('<script>alert("x")</script>'), '&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;');
+  const html = buildEmailHtml({
+    title: 'ทดสอบ',
+    greeting: 'สวัสดี <img src=x onerror=alert(1)>',
+    intro: 'รายละเอียด',
+    ctaLabel: 'ยืนยัน',
+    ctaUrl: 'https://www.livingwealth365.com/verify-email?token=abc',
+  });
+  assert.ok(!html.includes('<img src=x'), 'must escape user-supplied HTML');
+  assert.ok(html.includes('&lt;img src=x onerror=alert(1)&gt;'));
+
+  const prevUrl = process.env.FRONTEND_URL;
+  const prevKey = process.env.RESEND_API_KEY;
+  process.env.FRONTEND_URL = 'javascript:alert(1)';
+  delete process.env.RESEND_API_KEY;
+  try {
+    assert.ok(getFrontendBaseUrl().startsWith('http'), 'invalid FRONTEND_URL must fall back safely');
+    const res = await sendEmail({ to: 'test@example.com', subject: 'Test', html: '<p>hi</p>', text: 'hi' });
+    assert.equal(res.delivered, false);
+    assert.equal(res.mode, 'skipped');
+  } finally {
+    if (prevUrl === undefined) delete process.env.FRONTEND_URL;
+    else process.env.FRONTEND_URL = prevUrl;
+    if (prevKey !== undefined) process.env.RESEND_API_KEY = prevKey;
+  }
+});
+
+test('auth isTokenInvalidatedByPasswordChange: rejects pre-change tokens even within 0-1s and accepts fresh pwAt tokens', async () => {
+  const { isTokenInvalidatedByPasswordChange } = await import('../src/middleware/auth.js');
+  const changedAt = new Date(1798881000500); // mid-second timestamp
+  const user = { passwordChangedAt: changedAt };
+
+  // Pre-change token with pwAt=0 (even issued in the same millisecond second) -> MUST reject
+  assert.equal(isTokenInvalidatedByPasswordChange({ pwAt: 0, iat: 1798881000 }, user), true);
+  // Pre-change token with older pwAt -> MUST reject
+  assert.equal(isTokenInvalidatedByPasswordChange({ pwAt: changedAt.getTime() - 50, iat: 1798881000 }, user), true);
+  // Fresh token signed with matching pwAt -> MUST accept
+  assert.equal(isTokenInvalidatedByPasswordChange({ pwAt: changedAt.getTime(), iat: 1798881000 }, user), false);
+  // Legacy token without pwAt issued before changedAt -> MUST reject
+  assert.equal(isTokenInvalidatedByPasswordChange({ iat: 1798881000 }, user), true);
+  // Legacy token without pwAt issued after changedAt -> MUST accept
+  assert.equal(isTokenInvalidatedByPasswordChange({ iat: 1798881001 }, user), false);
+  // User who never changed password -> MUST accept
+  assert.equal(isTokenInvalidatedByPasswordChange({ pwAt: 0, iat: 1798881000 }, { passwordChangedAt: null }), false);
+});

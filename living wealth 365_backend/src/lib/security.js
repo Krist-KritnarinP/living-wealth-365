@@ -173,6 +173,9 @@ export async function maybePruneExpiredData(prisma) {
       prisma.refreshToken.deleteMany({
         where: { expiresAt: { lt: tokenCutoff } },
       }),
+      prisma.emailToken.deleteMany({
+        where: { expiresAt: { lt: tokenCutoff } },
+      }),
     ]);
   } catch (err) {
     console.warn('[Auto-Retention Notice]:', err.message);

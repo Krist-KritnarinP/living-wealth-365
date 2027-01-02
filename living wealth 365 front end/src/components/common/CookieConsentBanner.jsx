@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Cookie, ShieldCheck, Sliders, X, Check } from 'lucide-react';
 import { useCookieConsent } from '../../context/CookieConsentContext';
+import { ROUTES } from '../../constants/routes';
 
 function CookiePreferencesModal({ initialAnalytics, onEssentialOnly, onSave, onClose }) {
   const [draftAnalytics, setDraftAnalytics] = useState(initialAnalytics);
@@ -135,7 +137,10 @@ export default function CookieConsentBanner() {
                   <span>ความเป็นส่วนตัวและคุกกี้</span>
                 </h3>
                 <p className="text-base-content/75 leading-relaxed">
-                  เว็บใช้คุกกี้ที่จำเป็นสำหรับการเข้าสู่ระบบและตะกร้าสินค้า และขออนุญาตใช้คุกกี้วิเคราะห์เพื่อปรับปรุงเนื้อหา โดยไม่ส่งต่อข้อมูลให้บุคคลภายนอก
+                  เว็บใช้คุกกี้ที่จำเป็นสำหรับการเข้าสู่ระบบและตะกร้าสินค้า และขออนุญาตใช้คุกกี้วิเคราะห์เพื่อปรับปรุงเนื้อหา โดยไม่ส่งต่อข้อมูลให้บุคคลภายนอก{' '}
+                  <Link to={ROUTES.PRIVACY} className="font-semibold text-primary underline underline-offset-2">
+                    อ่านนโยบายความเป็นส่วนตัว
+                  </Link>
                 </p>
               </div>
             </div>

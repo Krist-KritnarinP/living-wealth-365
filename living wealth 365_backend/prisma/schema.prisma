@@ -33,6 +33,11 @@ enum OrderStatus {
   RETURNED  // คืนสินค้า (คืนสต็อกอัตโนมัติ)
 }
 
+enum EmailTokenType {
+  VERIFY_EMAIL
+  RESET_PASSWORD
+}
+
 // 🏛️ 7 เสาหลักของ Living Wealth 365
 enum ContentPillar {
   LIFE           // 1. Life Planning, Purpose, Lifestyle, Living after Retirement
@@ -77,6 +82,8 @@ model User {
   role        Role       @default(CUSTOMER)
 
   // Security, Login Tracking & PDPA Consent
+  emailVerifiedAt   DateTime?
+  passwordChangedAt DateTime?
   lastLoginAt       DateTime?
   lastActiveAt      DateTime?
   loginCount        Int       @default(0)
@@ -98,6 +105,7 @@ model User {
   authEvents      AuthEventLog[]             // ประวัติการเข้า-ออกระบบ (90 วันตาม พ.ร.บ. คอมฯ)
   visitLogs       MemberVisitLog[]           // สรุปรอบการเข้าชมของสมาชิกที่ยินยอม (60 วัน)
   refreshTokens   RefreshToken[]             // Rotating Refresh Tokens สำหรับ HttpOnly Cookie
+  emailTokens     EmailToken[]               // One-time tokens สำหรับยืนยันอีเมลและรีเซ็ตรหัสผ่าน
   personalityAssessments PersonalityAssessment[] // ผลประเมินบุคลิกภาพ Big Five ที่สมาชิกยินยอมบันทึก
   
   createdAt   DateTime   @default(now())
@@ -506,4 +514,20 @@ model PersonalityAssessment {
   @@index([userId, createdAt])
   @@index([archetypeKey])
   @@map("personality_assessments")
+}
+
+// 20. One-Time Email Tokens (ยืนยันอีเมล & รีเซ็ตรหัสผ่าน — เก็บเฉพาะ SHA-256 hash)
+model EmailToken {
+  id        String         @id @default(uuid())
+  tokenHash String         @unique // SHA-256 hash ของโทเคนสุ่ม 32 bytes (ไม่เก็บ plaintext)
+  type      EmailTokenType
+  userId    String
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime       @default(now())
+
+  @@index([userId, type, createdAt])
+  @@index([expiresAt])
+  @@map("email_tokens")
 }

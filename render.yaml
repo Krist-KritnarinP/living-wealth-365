@@ -37,3 +37,11 @@ services:
         sync: false
       - key: CORS_ORIGIN
         value: https://www.livingwealth365.com
+      - key: FRONTEND_URL
+        value: https://www.livingwealth365.com
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        value: "Living Wealth 365 <admin.register@livingwealth365.com>"
+      - key: EMAIL_REPLY_TO
+        value: Merp@livingwealth365.com

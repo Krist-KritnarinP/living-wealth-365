@@ -291,23 +291,12 @@ export default function Footer() {
               fallback={`© ${CURRENT_YEAR} Living Wealth 365. All rights reserved.`}
             />
           </p>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-x-5 gap-y-2">
             {(aboutEnabled || isAdmin) && (
               <Link to={ROUTES.ABOUT} className="hover:text-primary transition-colors">เกี่ยวกับเรา</Link>
             )}
-            {(lifeMapEnabled || isAdmin) && (
-              <Link to={ROUTES.LIFE} className="hover:text-primary transition-colors inline-flex items-center gap-1">
-                <span>Life Map 6 มิติ</span>
-                {!lifeMapEnabled && isAdmin && (
-                  <span className="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 [[data-theme=zen-dark]_&]:text-amber-300 text-[9px] font-black">
-                    ซ่อน
-                  </span>
-                )}
-              </Link>
-            )}
-            {(wealthEnabled || isAdmin) && (
-              <Link to={ROUTES.WEALTH} className="hover:text-primary transition-colors">วางแผนภาษี &amp; เกษียณ</Link>
-            )}
+            <Link to={ROUTES.PRIVACY} className="hover:text-primary transition-colors">นโยบายความเป็นส่วนตัว</Link>
+            <Link to={ROUTES.TERMS} className="hover:text-primary transition-colors">ข้อกำหนดการใช้งาน</Link>
             <button
               type="button"
               onClick={openPreferences}

@@ -11,6 +11,8 @@ const AUTH_USER_SELECT = {
   phone: true,
   birthDate: true,
   role: true,
+  emailVerifiedAt: true,
+  passwordChangedAt: true,
   isSuspended: true,
   deletedAt: true,
   analyticsConsent: true,
@@ -18,6 +20,16 @@ const AUTH_USER_SELECT = {
   lastLoginAt: true,
   loginCount: true,
 };
+
+export function isTokenInvalidatedByPasswordChange(decoded, user) {
+  if (!user?.passwordChangedAt) return false;
+  const changedMs = new Date(user.passwordChangedAt).getTime();
+  if (typeof decoded?.pwAt === 'number') {
+    return decoded.pwAt !== changedMs;
+  }
+  if (!decoded?.iat) return false;
+  return decoded.iat * 1000 < changedMs;
+}
 
 async function loadActiveUser(userId) {
   const cached = getCachedUser(userId);
@@ -76,7 +88,16 @@ export async function authenticateUser(req, res, next) {
       return res.status(403).json({ error: 'บัญชีนี้ถูกระงับการใช้งานชั่วคราว กรุณาติดต่อทีมงาน Living Wealth 365' });
     }
 
-    req.user = user;
+    if (isTokenInvalidatedByPasswordChange(decoded, user)) {
+      return res.status(401).json({
+        error: 'เซสชันถูกยกเลิกหลังการเปลี่ยนรหัสผ่าน กรุณาเข้าสู่ระบบใหม่อีกครั้ง',
+        code: 'SESSION_REVOKED',
+      });
+    }
+
+    const { passwordChangedAt: _pwChanged, ...publicUser } = user;
+    req.user = publicUser;
+    res.setHeader('Cache-Control', 'private, no-store');
     next();
   } catch (error) {
     if (error.name === 'TokenExpiredError') {
@@ -105,8 +126,9 @@ export async function optionalUser(req, res, next) {
     if (token) {
       const decoded = verifyToken(token);
       const user = await loadActiveUser(decoded.id);
-      if (user && !user.isSuspended && !user.deletedAt) {
-        req.user = user;
+      if (user && !user.isSuspended && !user.deletedAt && !isTokenInvalidatedByPasswordChange(decoded, user)) {
+        const { passwordChangedAt: _pwChanged, ...publicUser } = user;
+        req.user = publicUser;
       }
     }
   } catch {

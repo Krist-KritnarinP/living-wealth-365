@@ -202,6 +202,7 @@ profilePdpaRouter.delete('/me', authenticateUser, sensitiveActionLimiter, async 
       prisma.cartItem.deleteMany({ where: { userId: fullUser.id } }),
       prisma.wishlist.deleteMany({ where: { userId: fullUser.id } }),
       prisma.refreshToken.deleteMany({ where: { userId: fullUser.id } }),
+      prisma.emailToken.deleteMany({ where: { userId: fullUser.id } }),
       prisma.lead.updateMany({
         where: { userId: fullUser.id },
         data: { name: 'ผู้ใช้ที่ขอลบบัญชี', phone: '', notes: null },
@@ -222,6 +223,8 @@ profilePdpaRouter.delete('/me', authenticateUser, sensitiveActionLimiter, async 
           email: `deleted_${shortId}_${Date.now().toString().slice(-4)}@anonymized.local`,
           phone: null,
           birthDate: null,
+          emailVerifiedAt: null,
+          passwordChangedAt: new Date(),
           password: anonPassword,
           analyticsConsent: false,
           deletedAt: new Date(),

@@ -48,9 +48,14 @@ const RetirementBudgetPage = lazyWithRetry(() => import('./pages/public/Retireme
 const WorkshopsPage = lazyWithRetry(() => import('./pages/public/WorkshopsPage'));
 const WorkshopDetailPage = lazyWithRetry(() => import('./pages/public/WorkshopDetailPage'));
 
-// Auth & Utility Pages
+// Auth, Legal & Utility Pages
 const LoginPage = lazyWithRetry(() => import('./pages/public/LoginPage'));
 const RegisterPage = lazyWithRetry(() => import('./pages/public/RegisterPage'));
+const ForgotPasswordPage = lazyWithRetry(() => import('./pages/public/ForgotPasswordPage'));
+const ResetPasswordPage = lazyWithRetry(() => import('./pages/public/ResetPasswordPage'));
+const VerifyEmailPage = lazyWithRetry(() => import('./pages/public/VerifyEmailPage'));
+const PrivacyPolicyPage = lazyWithRetry(() => import('./pages/public/PrivacyPolicyPage'));
+const TermsOfServicePage = lazyWithRetry(() => import('./pages/public/TermsOfServicePage'));
 const ThankYouPage = lazyWithRetry(() => import('./pages/public/ThankYouPage'));
 
 // Customer Pages
@@ -101,7 +106,11 @@ function AppShell() {
     location.pathname.startsWith('/account') ||
     location.pathname.startsWith('/admin');
   const isAuthPage =
-    location.pathname === ROUTES.LOGIN || location.pathname === ROUTES.REGISTER;
+    location.pathname === ROUTES.LOGIN ||
+    location.pathname === ROUTES.REGISTER ||
+    location.pathname === ROUTES.FORGOT_PASSWORD ||
+    location.pathname === ROUTES.RESET_PASSWORD ||
+    location.pathname === ROUTES.VERIFY_EMAIL;
   const enablePublicWarp = !isDashboard && !isAuthPage;
 
   useScrollWarpFallback(location.pathname, enablePublicWarp);
@@ -155,9 +164,14 @@ function AppShell() {
           <Route path="/tax-calculator" element={<Navigate to={ROUTES.TAX} replace />} />
           <Route path="/tax-planning" element={<Navigate to={ROUTES.TAX} replace />} />
 
-          {/* 🔑 Auth & Utility */}
+          {/* 🔑 Auth, Legal & Utility */}
           <Route path={ROUTES.LOGIN} element={<LoginPage />} />
           <Route path={ROUTES.REGISTER} element={<RegisterPage />} />
+          <Route path={ROUTES.FORGOT_PASSWORD} element={<ForgotPasswordPage />} />
+          <Route path={ROUTES.RESET_PASSWORD} element={<ResetPasswordPage />} />
+          <Route path={ROUTES.VERIFY_EMAIL} element={<VerifyEmailPage />} />
+          <Route path={ROUTES.PRIVACY} element={<PrivacyPolicyPage />} />
+          <Route path={ROUTES.TERMS} element={<TermsOfServicePage />} />
           <Route path={ROUTES.THANK_YOU} element={<ThankYouPage />} />
 
           {/* 👤 2. Customer Routes (Role: CUSTOMER) */}

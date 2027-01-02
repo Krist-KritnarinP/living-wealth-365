@@ -20,6 +20,7 @@ import { useCookieConsent } from '../../context/CookieConsentContext';
 import { authApi } from '../../api';
 import { ROUTES } from '../../constants/routes';
 import DashboardLayout from '../../components/common/DashboardLayout';
+import AccountSecurityCard from '../../components/account/AccountSecurityCard';
 
 export default function AccountDashboardPage() {
   const { currentUser, updateUser, logout, wishlist, leads } = useAuth();
@@ -310,6 +311,9 @@ export default function AccountDashboardPage() {
             </Link>
           </div>
         </div>
+
+        {/* Security: Email Verification & Change Password */}
+        <AccountSecurityCard />
 
         {/* PDPA Privacy & Data Rights Card */}
         <div className="zen-surface rounded-3xl p-6 sm:p-8 border border-base-300/60 shadow-xs space-y-5">

@@ -58,6 +58,10 @@ api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalReq = error.config;
+    if (error.response?.status === 401 && error.response?.data?.code === 'SESSION_REVOKED') {
+      notifySessionExpired();
+      return Promise.reject(error);
+    }
     const isExpired =
       error.response?.status === 401 &&
       error.response?.data?.code === 'TOKEN_EXPIRED' &&
@@ -117,6 +121,12 @@ export const authApi = {
     api.put('/auth/consent', { analyticsConsent, consentVersion: 'PDPA-2562-v1' }).then((res) => res.data),
   exportMyData: () => api.get('/auth/export-my-data').then((res) => res.data),
   deleteMyAccount: (password) => api.delete('/auth/me', { data: { password } }).then((res) => res.data),
+  changePassword: (data) => api.post('/auth/change-password', data).then((res) => res.data),
+  forgotPassword: (email) => api.post('/auth/forgot-password', { email }).then((res) => res.data),
+  resetPassword: (token, newPassword) =>
+    api.post('/auth/reset-password', { token, newPassword }).then((res) => res.data),
+  sendVerification: () => api.post('/auth/send-verification').then((res) => res.data),
+  verifyEmail: (token) => api.post('/auth/verify-email', { token }).then((res) => res.data),
   logout: (config) => api.post('/auth/logout', null, config).then((res) => res.data),
 };
 

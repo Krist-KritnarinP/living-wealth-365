@@ -450,6 +450,17 @@ export default function RegisterPage() {
               </>
             )}
           </button>
+
+          <p className="text-[11px] text-center text-base-content/65 leading-relaxed">
+            การสมัครสมาชิกถือว่าคุณรับทราบ{' '}
+            <Link to={ROUTES.PRIVACY} className="font-semibold text-primary hover:underline">
+              นโยบายความเป็นส่วนตัว (PDPA)
+            </Link>{' '}
+            และ{' '}
+            <Link to={ROUTES.TERMS} className="font-semibold text-primary hover:underline">
+              ข้อกำหนดการใช้งาน
+            </Link>
+          </p>
         </form>
 
         {/* Footer Login Link */}

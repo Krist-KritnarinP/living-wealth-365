@@ -14,6 +14,7 @@ import BoardOverviewTab from '../../components/admin/insights/BoardOverviewTab';
 import MemberDirectoryTab from '../../components/admin/insights/MemberDirectoryTab';
 import UserTimelineDrawer from '../../components/admin/insights/UserTimelineDrawer';
 import SecurityLogsTab from '../../components/admin/insights/SecurityLogsTab';
+import AccountSecurityCard from '../../components/account/AccountSecurityCard';
 
 const TABS = [
   { key: 'overview', label: 'ภาพรวม & กราฟ', icon: BarChart3 },
@@ -254,7 +255,10 @@ export default function AdminInsightsPage() {
         )}
 
         {activeTab === 'security' && (
-          <SecurityLogsTab securityData={securityData} loading={securityLoading} />
+          <div className="space-y-6">
+            <AccountSecurityCard />
+            <SecurityLogsTab securityData={securityData} loading={securityLoading} />
+          </div>
         )}
       </div>
 

@@ -145,6 +145,7 @@ export function AuthProvider({ children }) {
 
   // 🔄 ดึงข้อมูล Live จาก Backend API
   const refreshData = useCallback(async ({ silent = false, user = null } = {}) => {
+    const seq = authSeqRef.current;
     try {
       if (!silent) setLoading(true);
 
@@ -159,6 +160,11 @@ export function AuthProvider({ children }) {
             (value) => ({ status: 'fulfilled', value }),
             (reason) => ({ status: 'rejected', reason })
           );
+
+          // Prevent stale mount getMe() from clobbering a newer login() or logout()
+          if (authSeqRef.current !== seq) {
+            return;
+          }
 
           if (userRes.status === 'fulfilled' && userRes.value?.user) {
             authenticatedUser = userRes.value.user;
@@ -178,6 +184,7 @@ export function AuthProvider({ children }) {
           }
         }
       }
+      if (authSeqRef.current !== seq) return;
       setSessionChecked(true);
 
       // 2. ดึงข้อมูลสาธารณะ (Plans, Posts, Products) + ข้อมูลส่วนตัว (Leads, Wishlist) แบบขนาน
@@ -583,6 +590,18 @@ export function AuthProvider({ children }) {
     setProducts((prev) => prev.filter((p) => p.id !== prodId));
   };
 
+  const applySessionUpdate = useCallback((res) => {
+    authSeqRef.current += 1;
+    if (res?.token) {
+      writeRawStorage('lw365_token', res.token);
+    }
+    if (res?.user) {
+      setCurrentUser(res.user);
+      writeStorage('lw365_user', res.user);
+      writeRawStorage('lw365_has_session', '1');
+    }
+  }, []);
+
   return (
     <AuthContext.Provider
       value={{
@@ -592,6 +611,7 @@ export function AuthProvider({ children }) {
         sessionChecked,
         loading,
         refreshData,
+        applySessionUpdate,
         login,
         register,
         loginAsCustomer,

@@ -96,9 +96,8 @@
   - แก้ปุ่ม `btn-secondary text-white` ทั้ง 16 จุด (`1.84:1`) เป็น `text-secondary-content` (`#332100`, `9.1:1`)
   - เพิ่มปุ่มเปิดแชท LINE OA `@livingwealth365` พร้อมแสดง ID/QR ใน `HomeSoftConnect.jsx` และรวมลิงก์ LINE ใน `CartDrawer` / `AccountCartPage` / `ProductDetailPage` ให้ชี้ตรง `@livingwealth365` เหมือนกันทั้งหมด
 - [ ] **P0 #8 — ความน่าเชื่อถือด้านกฎหมาย คปภ. & PDPA:**
-  - แสดงชื่อ-นามสกุลและ **เลขใบอนุญาต คปภ. 10 หลัก** (ประกันชีวิต/วินาศภัย) บนหน้า `/about` และ Footer
-  - สร้างหน้า `/privacy` (นโยบายความเป็นส่วนตัว PDPA ฉบับเต็ม) และ `/terms` (ข้อกำหนดการใช้งาน) พร้อมลิงก์จาก Footer, Cookie Banner, Lead Form และ Register
-  - แสดง `content.footer.disclaimer` ใน `Footer.jsx` และทำให้เบอร์โทร/อีเมลคลิก `tel:`/`mailto:` ได้
+  - [x] สร้างหน้า `/privacy` (นโยบายความเป็นส่วนตัว PDPA ฉบับเต็ม) และ `/terms` (ข้อกำหนดการใช้งาน) พร้อมลิงก์จาก Footer, Cookie Banner และหน้าสมัครสมาชิก
+  - [ ] แสดงชื่อ-นามสกุลและ **เลขใบอนุญาต คปภ. 10 หลัก** (ประกันชีวิต/วินาศภัย) บนหน้า `/about` และ Footer + แสดง `content.footer.disclaimer` ใน `Footer.jsx` และทำให้เบอร์โทร/อีเมลคลิก `tel:`/`mailto:` ได้
 - [ ] **P0 #9 — ข้อมูลจริงในฐานข้อมูลก่อนรับลูกค้าจริง (ทำใน Admin CMS):**
   - แทนที่คำอธิบาย `"อยู่ระหว่างการทดสอบระบบครับ"` และรูป Unsplash ในสินค้าแร่ธาตุ 7 ชิ้น (`/admin/cms/products`)
   - ถอดป้าย `"!!! coming soon !!!"` / `"*** จะเปิดเร็วๆนี้***"` ออกจากเวิร์กชอป 3 หลักสูตรเมื่อพร้อมเปิดรับจอง (`/admin/cms/workshops`)
