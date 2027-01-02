@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const DEFAULT_API_BASE = import.meta.env.PROD
-  ? 'https://living-wealth-365-backend.onrender.com/api'
+  ? 'https://api.livingwealth365.com/api'
   : 'http://localhost:5001/api';
 
 export const api = axios.create({
