@@ -5,7 +5,6 @@
 
 const RESEND_ENDPOINT = 'https://api.resend.com/emails';
 const DEFAULT_EMAIL_FROM = 'Living Wealth 365 <admin.register@livingwealth365.com>';
-const DEFAULT_EMAIL_REPLY_TO = 'Merp@livingwealth365.com';
 
 export function escapeHtml(str) {
   return String(str ?? '')
@@ -43,7 +42,7 @@ export function buildEmailHtml({ title, greeting, intro, ctaLabel, ctaUrl, note,
   const safeCtaUrl = ctaUrl ? escapeHtml(ctaUrl) : '';
   const safeNote = note ? escapeHtml(note) : '';
   const safeFooter = escapeHtml(
-    footer || 'อีเมลนี้ส่งอัตโนมัติจากระบบ Living Wealth 365 หากต้องการติดต่อทีมงานสามารถตอบกลับอีเมลนี้ได้ทันที'
+    footer || 'อีเมลนี้ส่งอัตโนมัติจากระบบ Living Wealth 365 กรุณาอย่าตอบกลับอีเมลนี้'
   );
 
   return `<!DOCTYPE html>
@@ -103,7 +102,7 @@ export function buildEmailHtml({ title, greeting, intro, ctaLabel, ctaUrl, note,
 export async function sendEmail({ to, subject, html, text }) {
   const apiKey = (process.env.RESEND_API_KEY || '').trim();
   const from = (process.env.EMAIL_FROM || DEFAULT_EMAIL_FROM).trim();
-  const replyTo = (process.env.EMAIL_REPLY_TO || DEFAULT_EMAIL_REPLY_TO).trim();
+  const replyTo = (process.env.EMAIL_REPLY_TO || '').trim();
 
   if (!apiKey) {
     if (process.env.NODE_ENV === 'development') {
@@ -126,7 +125,7 @@ export async function sendEmail({ to, subject, html, text }) {
       body: JSON.stringify({
         from,
         to: Array.isArray(to) ? to : [to],
-        reply_to: replyTo,
+        ...(replyTo ? { reply_to: replyTo } : {}),
         subject,
         html,
         text,

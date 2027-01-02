@@ -43,5 +43,3 @@ services:
         sync: false
       - key: EMAIL_FROM
         value: "Living Wealth 365 <admin.register@livingwealth365.com>"
-      - key: EMAIL_REPLY_TO
-        value: Merp@livingwealth365.com
