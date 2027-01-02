@@ -62,6 +62,7 @@ export function CartProvider({ children }) {
 
   const cartItemsRef = useRef(cartItems);
   const prevUserIdRef = useRef(userId);
+  const pendingItemIdsRef = useRef(new Set());
   useEffect(() => {
     cartItemsRef.current = cartItems;
   }, [cartItems]);
@@ -179,6 +180,8 @@ export function CartProvider({ children }) {
   const removeFromCart = useCallback(
     async (id) => {
       if (userId) {
+        if (pendingItemIdsRef.current.has(id)) return;
+        pendingItemIdsRef.current.add(id);
         try {
           const serverItems = await cartApi.removeItem(id);
           if (Array.isArray(serverItems)) setCartItems(serverItems);
@@ -186,6 +189,8 @@ export function CartProvider({ children }) {
         } catch (err) {
           showToast(extractApiError(err, 'ไม่สามารถลบสินค้าออกจากตะกร้าได้'), 'error');
           return;
+        } finally {
+          pendingItemIdsRef.current.delete(id);
         }
       }
       setCartItems((prev) => prev.filter((item) => item.id !== id));
@@ -200,6 +205,8 @@ export function CartProvider({ children }) {
       const nextQty = target.quantity + delta;
 
       if (userId) {
+        if (pendingItemIdsRef.current.has(id)) return;
+        pendingItemIdsRef.current.add(id);
         try {
           const serverItems =
             nextQty <= 0
@@ -210,6 +217,8 @@ export function CartProvider({ children }) {
         } catch (err) {
           showToast(extractApiError(err, 'ไม่สามารถอัปเดตจำนวนสินค้าได้'), 'error');
           return;
+        } finally {
+          pendingItemIdsRef.current.delete(id);
         }
       }
 

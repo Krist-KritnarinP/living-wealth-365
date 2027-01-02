@@ -97,13 +97,16 @@ app.use('/api', (req, res, next) => {
 });
 
 // 🛡️ Baseline Global API Rate Limiters (split GET vs Mutations for shared Corporate Workshop Wi-Fi NAT)
+const HEALTH_SKIP_PATHS = new Set(['/health', '/health/ready']);
 const ANALYTICS_POST_PATHS = new Set(['/analytics/collect', '/personality/anonymous-stat']);
+const normalizeApiPath = (p) => (typeof p === 'string' ? p.replace(/\/+$/, '') || '/' : '/');
+
 app.use(
   '/api',
   rateLimit({
     windowMs: 15 * 60 * 1000,
     max: 1200,
-    skip: (req) => !SAFE_METHODS.has(req.method) || req.path === '/health' || req.path === '/health/' || req.path === '/health/ready',
+    skip: (req) => !SAFE_METHODS.has(req.method) || HEALTH_SKIP_PATHS.has(normalizeApiPath(req.path)),
     standardHeaders: true,
     legacyHeaders: false,
     message: { error: 'มีการร้องขอมากเกินไป กรุณารอสักครู่แล้วลองใหม่' },
@@ -114,7 +117,7 @@ app.use(
   rateLimit({
     windowMs: 15 * 60 * 1000,
     max: 300,
-    skip: (req) => SAFE_METHODS.has(req.method) || ANALYTICS_POST_PATHS.has(req.path),
+    skip: (req) => SAFE_METHODS.has(req.method) || ANALYTICS_POST_PATHS.has(normalizeApiPath(req.path)),
     standardHeaders: true,
     legacyHeaders: false,
     message: { error: 'มีการส่งข้อมูลมากเกินไป กรุณารอสักครู่แล้วลองใหม่' },
@@ -203,6 +206,7 @@ function gracefulShutdown(signal) {
       process.exit(0);
     }
   });
+  server.closeIdleConnections?.();
 }
 process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
 process.on('SIGINT', () => gracefulShutdown('SIGINT'));

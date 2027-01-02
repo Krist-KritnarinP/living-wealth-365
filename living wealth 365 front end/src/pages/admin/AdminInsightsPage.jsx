@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import DashboardLayout from '../../components/common/DashboardLayout';
 import { adminInsightsApi } from '../../api';
+import { downloadBlob } from '../../utils/downloadBlob';
 import { useToast } from '../../context/ToastContext';
 import BoardOverviewTab from '../../components/admin/insights/BoardOverviewTab';
 import MemberDirectoryTab from '../../components/admin/insights/MemberDirectoryTab';
@@ -118,14 +119,7 @@ export default function AdminInsightsPage() {
     setExporting(true);
     try {
       const blob = await adminInsightsApi.downloadBoardCsv(range);
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `lw365-insights-${range}-anonymized.csv`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
+      downloadBlob(blob, `lw365-insights-${range}-anonymized.csv`);
       showToast('ส่งออกรายงานภาพรวมแบบไม่ระบุตัวตนเรียบร้อยแล้ว', 'success');
     } catch (err) {
       showToast(err.response?.data?.error || 'ไม่สามารถส่งออกรายงานได้', 'error');

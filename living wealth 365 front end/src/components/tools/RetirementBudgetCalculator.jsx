@@ -3,6 +3,7 @@ import { Calculator, LineChart } from 'lucide-react';
 import { useToast } from '../../context/ToastContext';
 import { retirementPlansApi } from '../../api';
 import { PDPA_CONSENT_VERSION } from '../../constants/financialTools';
+import { copyText } from '../../utils/copyText';
 import {
   DEFAULT_BASIC_INPUTS,
   DEFAULT_ADVANCED_INPUTS,
@@ -117,12 +118,12 @@ export default function RetirementBudgetCalculator({
       basicResult,
       advancedResult: mode === 'ADVANCED' ? advancedResult : null,
     });
-    try {
-      await navigator.clipboard.writeText(text);
+    const ok = await copyText(text);
+    if (ok) {
       setCopied(true);
       showToast('คัดลอกสรุปผลการวางแผนเรียบร้อยแล้ว', 'success');
       setTimeout(() => setCopied(false), 2500);
-    } catch {
+    } else {
       showToast('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาลองอีกครั้ง', 'error');
     }
   };

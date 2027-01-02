@@ -233,7 +233,7 @@ export default function InsurancePlanFinder({ plans = [], onRequestQuote, onOpen
                     aria-label="ระบุอายุ (ปี)"
                     value={profile.age}
                     onChange={(e) => setClampedAge(e.target.value)}
-                    className="input input-xs input-bordered w-14 text-center font-black text-primary rounded-lg tabular-nums"
+                    className="input input-bordered h-8 min-h-8 px-1 w-14 text-center text-base font-black text-primary rounded-lg tabular-nums"
                   />
                   <button
                     type="button"

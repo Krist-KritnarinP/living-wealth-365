@@ -79,6 +79,7 @@ export default function LeadCaptureForm({
   const [phoneError, setPhoneError] = useState('');
   const [nameError, setNameError] = useState('');
   const [consentAccepted, setConsentAccepted] = useState(false);
+  const [website, setWebsite] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handlePhoneChange = (val) => {
@@ -127,6 +128,7 @@ export default function LeadCaptureForm({
         interest: formData.interest,
         preferredTime: formData.preferredTime,
         notes: formData.notes.trim(),
+        website,
         selection: selectedItem,
       });
 
@@ -136,7 +138,7 @@ export default function LeadCaptureForm({
       }
       navigate(ROUTES.THANK_YOU, {
         state: {
-          leadId: newLead?.id || '',
+          leadId: newLead?.id && newLead.id !== 'ignored' ? newLead.id : '',
           interest: formData.interest,
           name: trimmedName,
           phone: cleanPhone,
@@ -207,6 +209,22 @@ export default function LeadCaptureForm({
         )}
 
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
+          {/* Spam honeypot (must stay blank for humans) */}
+          <div className="sr-only" aria-hidden="true">
+            <label htmlFor="lead-website-trap">Website</label>
+            <input
+              id="lead-website-trap"
+              name="website"
+              type="text"
+              tabIndex={-1}
+              autoComplete="new-password"
+              data-1p-ignore="true"
+              data-lpignore="true"
+              className="text-base"
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+            />
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Name */}
             <div className="form-control">

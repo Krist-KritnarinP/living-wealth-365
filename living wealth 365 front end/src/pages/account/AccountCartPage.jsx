@@ -15,6 +15,7 @@ import { useCart } from '../../context/CartContext';
 import { useToast } from '../../context/ToastContext';
 import { ROUTES } from '../../constants/routes';
 import { resolveAssetUrl } from '../../api';
+import { copyText } from '../../utils/copyText';
 import DashboardLayout from '../../components/common/DashboardLayout';
 
 export default function AccountCartPage() {
@@ -101,20 +102,25 @@ export default function AccountCartPage() {
     }
   };
 
-  const handleSendToLine = async () => {
+  const handleSendToLine = () => {
     if (cartItems.length === 0) return;
     const text = `สวัสดี ทีมงาน Living Wealth 365 สนใจสั่งซื้อรายการจาก Living Wealth 365:\n${buildOrderSummary()}\nรบกวนแนะนำรายละเอียดและการจัดส่งเพิ่มเติม`;
-    try {
-      await navigator.clipboard.writeText(text);
-      showToast('คัดลอกสรุปออเดอร์แล้ว กำลังเปิด LINE...', 'success');
-    } catch {
-      showToast('กำลังเปิดหน้าต่าง LINE...', 'info');
+    const lineShareUrl = `https://line.me/R/share?text=${encodeURIComponent(text)}`;
+    // Start clipboard copy while this tab still holds focus (non-blocking), then open LINE synchronously
+    // Avoid 'noopener' in window.open features because spec forces a null return value even when popup succeeds
+    copyText(text).then((ok) => {
+      if (ok) {
+        showToast('คัดลอกสรุปออเดอร์แล้ว กำลังเปิด LINE...', 'success');
+      } else {
+        showToast('กำลังเปิดหน้าต่าง LINE...', 'info');
+      }
+    });
+    const popup = window.open(lineShareUrl, '_blank');
+    if (popup) {
+      popup.opener = null;
+    } else {
+      window.location.href = lineShareUrl;
     }
-    window.open(
-      `https://line.me/R/share?text=${encodeURIComponent(text)}`,
-      '_blank',
-      'noopener,noreferrer'
-    );
   };
 
   return (

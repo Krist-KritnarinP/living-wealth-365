@@ -7,6 +7,7 @@ import { ROUTES } from '../../constants/routes';
 import { getPostTypeLabel } from '../../constants/blogMeta';
 import { postsApi, resolveAssetUrl } from '../../api';
 import { stripImageFrame } from '../../utils/imageFrame';
+import { copyText } from '../../utils/copyText';
 import {
   SERIES_TAGLINE,
   formatEpisodeCode,
@@ -442,12 +443,16 @@ export default function BlogDetailPage() {
               </Link>
             )}
             <button
-              onClick={() => {
+              onClick={async () => {
                 if (navigator.share) {
                   navigator.share({ title: post.title, url: window.location.href }).catch(() => {});
                 } else {
-                  navigator.clipboard?.writeText(window.location.href).catch(() => {});
-                  showToast('คัดลอกลิงก์บทความเรียบร้อยแล้ว', 'success');
+                  const ok = await copyText(window.location.href);
+                  if (ok) {
+                    showToast('คัดลอกลิงก์บทความเรียบร้อยแล้ว', 'success');
+                  } else {
+                    showToast('ไม่สามารถคัดลอกลิงก์ได้ในเบราว์เซอร์นี้', 'error');
+                  }
                 }
               }}
               className="btn btn-outline btn-sm rounded-xl font-bold"

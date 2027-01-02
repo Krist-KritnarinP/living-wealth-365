@@ -11,26 +11,14 @@ import { useToast } from '../../context/ToastContext';
 import PersonalityReport from './PersonalityReport';
 import PersonalityIntroView from './PersonalityIntroView';
 import { PersonalityQuizCard, PersonalityMilestoneCard } from './PersonalityQuizViews';
+import { readJsonStorage, writeJsonStorage, removeStorage } from '../../utils/safeStorage';
 
 const DRAFT_KEY = 'lw365_personality_draft_v1';
 const LAST_RESULT_KEY = 'lw365_personality_last_result_v1';
 
-function readJsonStorage(storage, key) {
-  try {
-    const raw = storage.getItem(key);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-}
-
 function writeDraftStorage(mode, answers, currentIndex) {
   const draft = { mode, answers, currentIndex, updatedAt: Date.now() };
-  try {
-    localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
-  } catch {
-    // Ignore storage error
-  }
+  writeJsonStorage(DRAFT_KEY, draft, 'local');
   return draft;
 }
 
@@ -52,14 +40,14 @@ export default function PersonalityAssessmentSection() {
 
   // Guest pending result (restored automatically once user logs in)
   const [pendingGuestResult, setPendingGuestResult] = useState(() =>
-    readJsonStorage(sessionStorage, LAST_RESULT_KEY)
+    readJsonStorage(LAST_RESULT_KEY, null, 'session')
   );
 
   // Saved cross-device history for logged-in members
   const [historyState, setHistoryState] = useState({ userId: null, items: [] });
 
   // Unfinished draft in localStorage
-  const [savedDraft, setSavedDraft] = useState(() => readJsonStorage(localStorage, DRAFT_KEY));
+  const [savedDraft, setSavedDraft] = useState(() => readJsonStorage(DRAFT_KEY, null, 'local'));
 
   const reloadHistory = useCallback(async (userId) => {
     if (!userId) return;
@@ -115,21 +103,13 @@ export default function PersonalityAssessmentSection() {
   };
 
   const clearDraft = () => {
-    try {
-      localStorage.removeItem(DRAFT_KEY);
-      setSavedDraft(null);
-    } catch {
-      // Ignore
-    }
+    removeStorage(DRAFT_KEY, 'local');
+    setSavedDraft(null);
   };
 
   const clearPendingResult = () => {
     setPendingGuestResult(null);
-    try {
-      sessionStorage.removeItem(LAST_RESULT_KEY);
-    } catch {
-      // Ignore
-    }
+    removeStorage(LAST_RESULT_KEY, 'session');
   };
 
   const startAssessment = (selectedMode) => {
@@ -168,11 +148,7 @@ export default function PersonalityAssessmentSection() {
       scores: computed.scores,
     };
     setPendingGuestResult(snapshot);
-    try {
-      sessionStorage.setItem(LAST_RESULT_KEY, JSON.stringify(snapshot));
-    } catch {
-      // Ignore
-    }
+    writeJsonStorage(LAST_RESULT_KEY, snapshot, 'session');
 
     // ส่งยอดสรุปรวมแบบ Anonymous (+1) สำหรับ Admin Insights (ไม่มี PII)
     personalityApi.recordAnonymousStat(computed.mode, computed.archetypeKey);

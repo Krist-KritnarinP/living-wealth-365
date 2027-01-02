@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { analyticsApi } from '../api';
 import { useCookieConsent } from '../context/CookieConsentContext';
 import { useAuth } from '../context/AuthContext';
+import { readRawStorage, writeRawStorage } from '../utils/safeStorage';
 
 const DAILY_VISITOR_KEY = 'lw365_visited_day';
 
@@ -110,14 +111,10 @@ export function useAnalyticsTracker() {
       if (durationSeconds < 2 && visitPathsRef.current.length === 0) return;
 
       let isNewToday = false;
-      try {
-        const today = getTodayKey();
-        if (localStorage.getItem(DAILY_VISITOR_KEY) !== today) {
-          localStorage.setItem(DAILY_VISITOR_KEY, today);
-          isNewToday = true;
-        }
-      } catch {
-        // Ignore storage error
+      const today = getTodayKey();
+      if (readRawStorage(DAILY_VISITOR_KEY) !== today) {
+        writeRawStorage(DAILY_VISITOR_KEY, today);
+        isNewToday = true;
       }
 
       const payload = JSON.stringify({
@@ -130,7 +127,7 @@ export function useAnalyticsTracker() {
       });
 
       const url = analyticsApi.collectUrl();
-      const token = localStorage.getItem('lw365_token');
+      const token = readRawStorage('lw365_token');
       // กรณีสมาชิกที่ล็อกอิน ใช้ fetch keepalive เพื่อส่งทั้ง HttpOnly Cookie และ Bearer Fallback
       if (token) {
         fetch(url, {

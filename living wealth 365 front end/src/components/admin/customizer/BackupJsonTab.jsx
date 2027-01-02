@@ -1,4 +1,5 @@
 import { Download, Check, Upload } from "lucide-react";
+import { copyText } from "../../../utils/copyText";
 
 export default function BackupJsonTab({ handleExport, exportConfig, showToast, importJsonText, setImportJsonText, importError, handleImportSubmit }) {
   return (
@@ -23,9 +24,13 @@ export default function BackupJsonTab({ handleExport, exportConfig, showToast, i
                   <span>ดาวน์โหลดไฟล์ JSON ตอนนี้</span>
                 </button>
                 <button
-                  onClick={() => {
-                    navigator.clipboard.writeText(exportConfig());
-                    showToast('คัดลอกข้อความ JSON ลงคลิปบอร์ดแล้ว', 'info');
+                  onClick={async () => {
+                    const ok = await copyText(exportConfig());
+                    if (ok) {
+                      showToast('คัดลอกข้อความ JSON ลงคลิปบอร์ดแล้ว', 'info');
+                    } else {
+                      showToast('ไม่สามารถคัดลอก JSON ได้ในเบราว์เซอร์นี้', 'error');
+                    }
                   }}
                   className="btn btn-outline btn-sm rounded-xl gap-2"
                 >

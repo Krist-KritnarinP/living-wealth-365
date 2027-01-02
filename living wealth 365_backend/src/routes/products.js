@@ -2,20 +2,29 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { authenticateUser, requireAdmin, optionalUser } from '../middleware/auth.js';
-import { deleteR2Urls } from '../lib/r2.js';
+import { deleteR2Urls, extractR2Key } from '../lib/r2.js';
 import { isValidMediaUrl } from '../lib/validators.js';
 
 export const productsRouter = Router();
 
+const VALID_ASPECTS = ['SCIENCE', 'HISTORY', 'CULTURE', 'CHAKRA_ENERGY', 'PERSONAL_EXP'];
+
 const rawProductFields = {
   name: z.string().trim().min(1, 'กรุณาระบุชื่อสินค้า').max(200),
   category: z.string().trim().max(100),
-  price: z.coerce.number().min(0).max(100000000).nullable(),
+  price: z.preprocess(
+    (v) => {
+      if (v === null || v === undefined) return null;
+      if (typeof v === 'string') return v.trim() === '' ? null : Number(v.trim());
+      return typeof v === 'number' ? v : NaN;
+    },
+    z.number({ error: 'กรุณาระบุราคาเป็นตัวเลขที่ถูกต้อง' }).min(0, 'ราคาต้องไม่ติดลบ').max(99999999.99, 'ราคาเกินขีดจำกัดของระบบ').nullable()
+  ),
   description: z.string().trim().max(5000),
   imageUrl: z.string().trim().max(2048).refine(isValidMediaUrl, 'URL รูปภาพต้องขึ้นต้นด้วย http://, https:// หรือ /').nullable(),
   stoneType: z.string().trim().max(100).nullable(),
   dayOfWeek: z.string().trim().max(50).nullable(),
-  aspect: z.string().trim().max(50),
+  aspect: z.enum(VALID_ASPECTS, { error: 'ค่า aspect ไม่ถูกต้อง' }),
   chakra: z.string().trim().max(100).nullable(),
   mineralFormula: z.string().trim().max(200).nullable(),
   isCurated: z.boolean(),
@@ -23,7 +32,7 @@ const rawProductFields = {
   stock: z.coerce.number().int().min(0).max(100000),
 };
 
-const createProductSchema = z
+export const createProductSchema = z
   .object({
     ...rawProductFields,
     category: rawProductFields.category.optional().default('แร่ธาตุและคริสตัล'),
@@ -49,7 +58,7 @@ const createProductSchema = z
     }
   });
 
-const updateProductSchema = z
+export const updateProductSchema = z
   .object(rawProductFields)
   .partial()
   .superRefine((data, ctx) => {
@@ -70,6 +79,10 @@ productsRouter.get('/', optionalUser, async (req, res) => {
   try {
     const isAdmin = req.user?.role === 'ADMIN';
     const { aspect, chakra, category } = req.query;
+
+    if (aspect && !VALID_ASPECTS.includes(String(aspect))) {
+      return res.status(400).json({ error: 'ค่า aspect ไม่ถูกต้อง' });
+    }
 
     const where = {
       ...(isAdmin ? {} : { isActive: true }),
@@ -176,7 +189,7 @@ productsRouter.post('/', authenticateUser, requireAdmin, async (req, res) => {
         category: data.category,
         price: data.price ?? null,
         description: data.description,
-        imageUrl: data.imageUrl ?? null,
+        imageUrl: data.imageUrl || null,
         stoneType: data.stoneType ?? null,
         dayOfWeek: data.dayOfWeek ?? null,
         aspect: data.aspect,
@@ -208,14 +221,18 @@ productsRouter.patch('/:id', authenticateUser, requireAdmin, async (req, res) =>
     }
 
     const data = parsed.data;
-    if (data.isActive === true && data.description === undefined) {
-      const existing = await prisma.product.findUnique({ where: { id }, select: { description: true } });
-      if (!existing) {
-        return res.status(404).json({ error: 'ไม่พบสินค้าที่ต้องการแก้ไข' });
-      }
-      if (!existing.description || existing.description.trim().length < 1) {
-        return res.status(400).json({ error: 'กรุณาระบุรายละเอียดสินค้าก่อนเผยแพร่ (หรือกด "บันทึกร่าง" แทน)' });
-      }
+    const existing = await prisma.product.findUnique({
+      where: { id },
+      select: { description: true, isActive: true, imageUrl: true },
+    });
+    if (!existing) {
+      return res.status(404).json({ error: 'ไม่พบสินค้าที่ต้องการแก้ไข' });
+    }
+
+    const nextIsActive = data.isActive ?? existing.isActive;
+    const nextDescription = data.description !== undefined ? data.description : existing.description;
+    if (nextIsActive && (!nextDescription || nextDescription.trim().length < 1)) {
+      return res.status(400).json({ error: 'กรุณาระบุรายละเอียดสินค้าก่อนเผยแพร่ (หรือกด "บันทึกร่าง" แทน)' });
     }
 
     const updatedProduct = await prisma.product.update({
@@ -225,7 +242,7 @@ productsRouter.patch('/:id', authenticateUser, requireAdmin, async (req, res) =>
         ...(data.category !== undefined ? { category: data.category } : {}),
         ...(data.price !== undefined ? { price: data.price } : {}),
         ...(data.description !== undefined ? { description: data.description } : {}),
-        ...(data.imageUrl !== undefined ? { imageUrl: data.imageUrl } : {}),
+        ...(data.imageUrl !== undefined ? { imageUrl: data.imageUrl || null } : {}),
         ...(data.stoneType !== undefined ? { stoneType: data.stoneType } : {}),
         ...(data.dayOfWeek !== undefined ? { dayOfWeek: data.dayOfWeek } : {}),
         ...(data.aspect !== undefined ? { aspect: data.aspect } : {}),
@@ -237,8 +254,20 @@ productsRouter.patch('/:id', authenticateUser, requireAdmin, async (req, res) =>
       },
     });
 
+    // Clean up replaced/cleared R2 object (compare keys so #lwframe-only edits never delete)
+    if (
+      data.imageUrl !== undefined &&
+      existing.imageUrl &&
+      extractR2Key(existing.imageUrl) !== extractR2Key(updatedProduct.imageUrl)
+    ) {
+      await deleteR2Urls([existing.imageUrl]);
+    }
+
     res.json({ message: 'อัปเดตข้อมูลสำเร็จ', product: updatedProduct });
   } catch (error) {
+    if (error?.code === 'P2025') {
+      return res.status(404).json({ error: 'ไม่พบสินค้าที่ต้องการแก้ไข' });
+    }
     console.error('[Update Product Error]:', error);
     res.status(500).json({ error: 'ไม่สามารถอัปเดตสินค้าได้' });
   }
@@ -255,6 +284,9 @@ productsRouter.delete('/:id', authenticateUser, requireAdmin, async (req, res) =
     await deleteR2Urls([deleted.imageUrl]);
     res.json({ message: 'ลบสินค้าเรียบร้อยแล้ว' });
   } catch (error) {
+    if (error?.code === 'P2025') {
+      return res.status(404).json({ error: 'ไม่พบสินค้าที่ต้องการลบ' });
+    }
     console.error('[Delete Product Error]:', error);
     res.status(500).json({ error: 'ไม่สามารถลบสินค้าได้' });
   }

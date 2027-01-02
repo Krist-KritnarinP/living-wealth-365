@@ -409,9 +409,12 @@ export function AuthProvider({ children }) {
       interest: leadData.interest,
       preferredTime: leadData.preferredTime,
       notes: leadData.notes,
+      ...(leadData.website ? { website: leadData.website } : {}),
     });
     if (serverLead?.id) {
-      setLeads((prev) => [serverLead, ...prev]);
+      if (serverLead.id !== 'ignored') {
+        setLeads((prev) => [serverLead, ...prev]);
+      }
       return serverLead;
     }
     throw new Error('ไม่สามารถบันทึกคำขอได้ กรุณาลองใหม่อีกครั้ง');

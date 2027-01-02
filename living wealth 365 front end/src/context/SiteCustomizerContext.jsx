@@ -9,6 +9,13 @@ import {
 } from '../constants/siteCustomizerDefaults.js';
 import { siteConfigApi } from '../api';
 import { extractApiError } from '../utils/draftStorage';
+import {
+  readRawStorage,
+  writeRawStorage,
+  readJsonStorage,
+  writeJsonStorage,
+  removeStorage,
+} from '../utils/safeStorage';
 
 const STORAGE_KEY = 'lw365_site_customizer_v7';
 const SAVE_DEBOUNCE_MS = 650;
@@ -17,14 +24,13 @@ const SiteCustomizerContext = createContext(null);
 
 function readCachedContent() {
   try {
-    localStorage.removeItem('lw365_site_customizer_v2');
-    localStorage.removeItem('lw365_site_customizer_v3');
-    localStorage.removeItem('lw365_site_customizer_v4');
-    localStorage.removeItem('lw365_site_customizer_v5');
-    localStorage.removeItem('lw365_site_customizer_v6');
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      const parsed = JSON.parse(saved);
+    removeStorage('lw365_site_customizer_v2');
+    removeStorage('lw365_site_customizer_v3');
+    removeStorage('lw365_site_customizer_v4');
+    removeStorage('lw365_site_customizer_v5');
+    removeStorage('lw365_site_customizer_v6');
+    const parsed = readJsonStorage(STORAGE_KEY, null);
+    if (parsed && typeof parsed === 'object') {
       return deepMerge(DEFAULT_SITE_CONTENT, parsed);
     }
   } catch (e) {
@@ -34,11 +40,7 @@ function readCachedContent() {
 }
 
 function writeCachedContent(nextContent) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(nextContent));
-  } catch (e) {
-    console.error('Failed to cache site customizer data to localStorage', e);
-  }
+  writeJsonStorage(STORAGE_KEY, nextContent);
 }
 
 export function SiteCustomizerProvider({ children }) {
@@ -48,7 +50,7 @@ export function SiteCustomizerProvider({ children }) {
 
   // Visual in-page edit mode state (per-browser UI toggle)
   const [isVisualEditMode, setIsVisualEditMode] = useState(() => {
-    return localStorage.getItem('lw365_visual_edit_mode') === 'true';
+    return readRawStorage('lw365_visual_edit_mode') === 'true';
   });
 
   // Active modal edit field state
@@ -106,7 +108,7 @@ export function SiteCustomizerProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    localStorage.setItem('lw365_visual_edit_mode', isVisualEditMode ? 'true' : 'false');
+    writeRawStorage('lw365_visual_edit_mode', isVisualEditMode ? 'true' : 'false');
   }, [isVisualEditMode]);
 
   // Persist only sparse overrides (keys that differ from defaults) to Supabase via PUT /api/site-config
@@ -221,11 +223,7 @@ export function SiteCustomizerProvider({ children }) {
     try {
       await siteConfigApi.reset();
       applyLocalContent(DEFAULT_SITE_CONTENT);
-      try {
-        localStorage.removeItem(STORAGE_KEY);
-      } catch (e) {
-        console.error(e);
-      }
+      removeStorage(STORAGE_KEY);
       if (seq === saveSeqRef.current) {
         setSaveStatus('saved');
         setLastSavedAt(new Date().toISOString());

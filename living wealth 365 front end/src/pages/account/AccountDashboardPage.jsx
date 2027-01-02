@@ -19,6 +19,7 @@ import { useToast } from '../../context/ToastContext';
 import { useCookieConsent } from '../../context/CookieConsentContext';
 import { authApi } from '../../api';
 import { ROUTES } from '../../constants/routes';
+import { downloadBlob } from '../../utils/downloadBlob';
 import DashboardLayout from '../../components/common/DashboardLayout';
 import AccountSecurityCard from '../../components/account/AccountSecurityCard';
 
@@ -92,14 +93,7 @@ export default function AccountDashboardPage() {
     try {
       const payload = await authApi.exportMyData();
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `living-wealth-365-my-data.json`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
+      downloadBlob(blob, 'living-wealth-365-my-data.json');
       showToast('ดาวน์โหลดสำเนาข้อมูลส่วนบุคคลเรียบร้อยแล้ว', 'success');
     } catch (err) {
       showToast(err.response?.data?.error || 'ไม่สามารถดาวน์โหลดข้อมูลได้', 'error');

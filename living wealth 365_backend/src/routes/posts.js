@@ -7,8 +7,10 @@ import { isValidMediaUrl } from '../lib/validators.js';
 
 export const postsRouter = Router();
 
-const VALID_PILLARS = new Set(['LIFE', 'WEALTH', 'WELLBEING', 'INNER_LIFE', 'EARTH_ENERGY', 'JOURNAL', 'ABOUT']);
-const VALID_POST_TYPES = new Set(['ARTICLE', 'TOPS_NOTES', 'JOURNEY', 'EXPLORING']);
+const VALID_PILLAR_LIST = ['LIFE', 'WEALTH', 'WELLBEING', 'INNER_LIFE', 'EARTH_ENERGY', 'JOURNAL', 'ABOUT'];
+const VALID_POST_TYPE_LIST = ['ARTICLE', 'TOPS_NOTES', 'JOURNEY', 'EXPLORING'];
+const VALID_PILLARS = new Set(VALID_PILLAR_LIST);
+const VALID_POST_TYPES = new Set(VALID_POST_TYPE_LIST);
 
 const rawPostFields = {
   title: z.string().trim().min(2, 'กรุณาระบุหัวข้อบทความอย่างน้อย 2 ตัวอักษร').max(255),
@@ -18,8 +20,8 @@ const rawPostFields = {
   imageUrl: z.string().trim().max(2048).refine(isValidMediaUrl, 'URL รูปภาพต้องขึ้นต้นด้วย http://, https:// หรือ /').nullable(),
   pdfUrl: z.string().trim().max(2048).refine(isValidMediaUrl, 'URL ไฟล์ PDF ต้องขึ้นต้นด้วย http://, https:// หรือ /').nullable(),
   category: z.string().trim().max(100),
-  pillar: z.string().trim().max(50),
-  postType: z.string().trim().max(50),
+  pillar: z.enum(VALID_PILLAR_LIST, { error: 'ค่า pillar ไม่ถูกต้อง' }),
+  postType: z.enum(VALID_POST_TYPE_LIST, { error: 'ค่า postType ไม่ถูกต้อง' }),
   authorName: z.string().trim().max(100),
   readTime: z.string().trim().max(50),
   tags: z.string().trim().max(300).nullable(),
@@ -267,12 +269,14 @@ postsRouter.patch('/:id', authenticateUser, requireAdmin, async (req, res) => {
 
     const existingMedia = await prisma.post.findUnique({
       where: { id },
-      select: { imageUrl: true, pdfUrl: true, content: true },
+      select: { imageUrl: true, pdfUrl: true, content: true, published: true },
     });
     if (!existingMedia) {
       return res.status(404).json({ error: 'ไม่พบบทความที่ต้องการแก้ไข' });
     }
-    if (data.published === true && data.content === undefined && (!existingMedia.content || existingMedia.content.trim().length < 10)) {
+    const nextPublished = data.published ?? existingMedia.published;
+    const nextContent = data.content !== undefined ? data.content : existingMedia.content;
+    if (nextPublished && (!nextContent || nextContent.trim().length < 10)) {
       return res.status(400).json({ error: 'กรุณาระบุเนื้อหาบทความอย่างน้อย 10 ตัวอักษรก่อนเผยแพร่ (หรือกด "บันทึกร่าง" แทน)' });
     }
 

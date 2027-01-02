@@ -15,6 +15,48 @@ export const MAX_FAILED_ATTEMPTS = 5;
 export const LOCKOUT_MINUTES = 15;
 export const REFRESH_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
+const ISO_DATE_REGEX =
+  /^(\d{4})-(\d{2})-(\d{2})(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2}))?$/;
+
+export function isValidBirthDate(value) {
+  if (value === null || value === undefined || value === '') return true;
+  if (typeof value !== 'string') return false;
+  const trimmed = value.trim();
+  if (!trimmed) return true;
+
+  const match = ISO_DATE_REGEX.exec(trimmed);
+  if (!match) return false;
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const calendarCheck = new Date(Date.UTC(year, month - 1, day));
+  if (
+    calendarCheck.getUTCFullYear() !== year ||
+    calendarCheck.getUTCMonth() !== month - 1 ||
+    calendarCheck.getUTCDate() !== day
+  ) {
+    return false;
+  }
+
+  const parsed = new Date(trimmed);
+  if (Number.isNaN(parsed.getTime())) return false;
+
+  const minDate = Date.UTC(1900, 0, 1);
+  // Allow +1 day UTC buffer for Bangkok (+07:00) local-date boundary
+  const maxDate = Date.now() + 24 * 60 * 60 * 1000;
+  return parsed.getTime() >= minDate && parsed.getTime() <= maxDate;
+}
+
+export const birthDateSchema = z
+  .string()
+  .trim()
+  .max(40, 'รูปแบบวันเกิดไม่ถูกต้อง')
+  .refine(isValidBirthDate, 'กรุณาระบุวันเกิดที่ถูกต้อง (ตั้งแต่ปี 1900 และไม่เกินวันปัจจุบัน)')
+  .transform((v) => (v === '' ? null : v))
+  .nullable()
+  .optional();
+
 export const registerSchema = z.object({
   username: z
     .string()
@@ -26,14 +68,14 @@ export const registerSchema = z.object({
   email: z.string().trim().email('รูปแบบอีเมลไม่ถูกต้อง').max(100),
   password: z.string().min(8, 'รหัสผ่านต้องมีความยาวอย่างน้อย 8 ตัวอักษรตามมาตรฐานความปลอดภัย').max(128),
   phone: z.string().trim().max(20).nullable().optional(),
-  birthDate: z.string().nullable().optional(),
+  birthDate: birthDateSchema,
   analyticsConsent: z.boolean().optional(),
 });
 
 export const updateProfileSchema = z.object({
   name: z.string().trim().min(2, 'ชื่อ-นามสกุลต้องมีอย่างน้อย 2 ตัวอักษร').max(100).optional(),
   phone: z.string().trim().max(20).nullable().optional(),
-  birthDate: z.string().nullable().optional(),
+  birthDate: birthDateSchema,
 });
 
 export const consentSchema = z.object({

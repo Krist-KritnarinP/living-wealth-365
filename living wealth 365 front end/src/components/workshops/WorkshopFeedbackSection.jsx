@@ -6,7 +6,7 @@ import { useToast } from '../../context/ToastContext';
 /**
  * Reusable Workshop Feedback & Review Section:
  * - Shows average rating & participant feedback cards
- * - Includes an inline feedback submission form (publishes immediately)
+ * - Includes an inline feedback submission form (queued for admin approval)
  */
 export default function WorkshopFeedbackSection({
   eyebrow = 'เสียงสะท้อนจากผู้เข้าร่วมจริง',
@@ -23,9 +23,11 @@ export default function WorkshopFeedbackSection({
   const [rating, setRating] = useState(5);
   const [selectedWorkshopId, setSelectedWorkshopId] = useState(workshopId || '');
   const [comment, setComment] = useState('');
+  const [website, setWebsite] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [justSubmitted, setJustSubmitted] = useState(false);
+  const [submittedMessage, setSubmittedMessage] = useState('');
 
   const safeFeedbacks = Array.isArray(feedbacks) ? feedbacks : [];
   const avgRating =
@@ -58,20 +60,26 @@ export default function WorkshopFeedbackSection({
         authorRole: authorRole.trim() || 'ผู้เข้าร่วมเวิร์กชอป',
         rating,
         comment: comment.trim(),
+        website,
       };
 
       const res = await workshopsApi.submitFeedback(payload);
       const created = res.feedback;
-      if (onFeedbackCreated && created) {
+      // Only append immediately if server explicitly approved it
+      if (onFeedbackCreated && created && created.isApproved === true) {
         onFeedbackCreated(created);
       }
 
+      const successText =
+        res?.message || 'ขอบคุณสำหรับความคิดเห็น ทีมงานจะตรวจสอบและแสดงผลบนหน้าเว็บเร็วๆ นี้';
       setAuthorName('');
       setAuthorRole('');
       setRating(5);
       setComment('');
+      setWebsite('');
+      setSubmittedMessage(successText);
       setJustSubmitted(true);
-      showToast('ส่งความคิดเห็นเรียบร้อยแล้ว รีวิวของคุณแสดงบนหน้าเว็บทันที', 'success');
+      showToast(successText, 'success');
     } catch (err) {
       const apiMsg =
         err.response?.data?.error ||
@@ -193,7 +201,10 @@ export default function WorkshopFeedbackSection({
             {justSubmitted && (
               <div className="p-3.5 rounded-2xl bg-success/10 border border-success/30 text-success text-sm font-medium flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
-                <span>ส่งความคิดเห็นเรียบร้อยแล้ว รีวิวของคุณแสดงด้านซ้ายทันที</span>
+                <span>
+                  {submittedMessage ||
+                    'ขอบคุณสำหรับความคิดเห็น ทีมงานจะตรวจสอบและแสดงผลบนหน้าเว็บเร็วๆ นี้'}
+                </span>
               </div>
             )}
 
@@ -204,6 +215,22 @@ export default function WorkshopFeedbackSection({
             )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
+              {/* Spam honeypot (must stay blank for humans) */}
+              <div className="sr-only" aria-hidden="true">
+                <label htmlFor="ws-feedback-website">Website</label>
+                <input
+                  id="ws-feedback-website"
+                  name="website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="new-password"
+                  data-1p-ignore="true"
+                  data-lpignore="true"
+                  className="text-base"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                />
+              </div>
               {/* Star Rating Picker */}
               <div className="space-y-1.5">
                 <label className="text-sm font-bold text-primary block">

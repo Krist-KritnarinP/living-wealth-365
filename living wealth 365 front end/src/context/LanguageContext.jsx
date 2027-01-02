@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect } from 'react';
+import { readRawStorage, writeRawStorage } from '../utils/safeStorage';
 
 const LanguageContext = createContext(null);
 
@@ -205,19 +206,19 @@ function triggerGoogleTranslate(targetLang) {
 
 export function LanguageProvider({ children }) {
   const [language, setLanguageState] = useState(() => {
-    return localStorage.getItem('lw365_lang') || 'th';
+    return readRawStorage('lw365_lang', 'th');
   });
 
   // Apply on mount if user had previously chosen 'en'
   useEffect(() => {
-    if (localStorage.getItem('lw365_lang') === 'en') {
+    if (readRawStorage('lw365_lang') === 'en') {
       triggerGoogleTranslate('en');
     }
   }, []);
 
   const setLanguage = (newLang) => {
     setLanguageState(newLang);
-    localStorage.setItem('lw365_lang', newLang);
+    writeRawStorage('lw365_lang', newLang);
     triggerGoogleTranslate(newLang);
   };
 

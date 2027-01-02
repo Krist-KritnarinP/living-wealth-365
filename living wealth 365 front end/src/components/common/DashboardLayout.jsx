@@ -23,6 +23,7 @@ import {
   BarChart3,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { readRawStorage, writeRawStorage } from '../../utils/safeStorage';
 import { useCart } from '../../context/CartContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
@@ -44,7 +45,7 @@ export default function DashboardLayout({ children, type = 'customer' }) {
 
   // Sidebar collapse state (persisted across sessions)
   const [collapsed, setCollapsed] = useState(() => {
-    return localStorage.getItem('lw365_sidebar_collapsed') === 'true';
+    return readRawStorage('lw365_sidebar_collapsed') === 'true';
   });
 
   // Mobile drawer open state (auto-closes on route change without effect)
@@ -55,7 +56,7 @@ export default function DashboardLayout({ children, type = 'customer' }) {
   };
 
   useEffect(() => {
-    localStorage.setItem('lw365_sidebar_collapsed', collapsed ? 'true' : 'false');
+    writeRawStorage('lw365_sidebar_collapsed', collapsed ? 'true' : 'false');
   }, [collapsed]);
 
   // Close mobile drawer on Escape; support Cmd/Ctrl+B for desktop sidebar toggle

@@ -260,3 +260,88 @@ test('auth isTokenInvalidatedByPasswordChange: rejects pre-change tokens even wi
   // User who never changed password -> MUST accept
   assert.equal(isTokenInvalidatedByPasswordChange({ pwAt: 0, iat: 1798881000 }, { passwordChangedAt: null }), false);
 });
+
+test('auth birthDateSchema: validates calendar dates, rejects invalid/pre-1900/future dates, normalizes empty string to null', async () => {
+  const { birthDateSchema, updateProfileSchema } = await import('../src/routes/auth/helpers.js');
+
+  assert.equal(birthDateSchema.safeParse('1990-05-15').success, true);
+  assert.equal(birthDateSchema.safeParse('1990-05-15T00:00:00.000Z').success, true);
+  assert.equal(birthDateSchema.safeParse(null).success, true);
+  assert.equal(birthDateSchema.safeParse(undefined).success, true);
+
+  const emptyParsed = birthDateSchema.safeParse('');
+  assert.equal(emptyParsed.success, true);
+  assert.equal(emptyParsed.data, null);
+
+  // Reject impossible calendar date, rolled-over ISO, junk strings, pre-1900, and far-future
+  assert.equal(birthDateSchema.safeParse('2024-02-30').success, false);
+  assert.equal(birthDateSchema.safeParse('2024-02-30T00:00:00.000Z').success, false);
+  assert.equal(birthDateSchema.safeParse('foo 1990').success, false);
+  assert.equal(birthDateSchema.safeParse('1990').success, false);
+  assert.equal(birthDateSchema.safeParse('not-a-date').success, false);
+  assert.equal(birthDateSchema.safeParse('1899-12-31').success, false);
+  assert.equal(birthDateSchema.safeParse('2099-01-01').success, false);
+
+  // Omitting birthDate in partial profile update must stay undefined (never clear existing date)
+  const partial = updateProfileSchema.safeParse({ name: 'สมชาย ใจดี' });
+  assert.equal(partial.success, true);
+  assert.equal(partial.data.birthDate, undefined);
+});
+
+test('products schemas: price empty/whitespace/null stays null, rejects booleans, respects Decimal(10,2) max, omits untouched fields on PATCH, enforces aspect enum', async () => {
+  const { createProductSchema, updateProductSchema } = await import('../src/routes/products.js');
+
+  const emptyPrice = createProductSchema.safeParse({
+    name: 'Amethyst',
+    description: 'Natural stone',
+    price: '',
+  });
+  assert.equal(emptyPrice.success, true);
+  assert.equal(emptyPrice.data.price, null);
+
+  const wsPrice = createProductSchema.safeParse({
+    name: 'Amethyst',
+    description: 'Natural stone',
+    price: '   ',
+  });
+  assert.equal(wsPrice.success, true);
+  assert.equal(wsPrice.data.price, null);
+
+  // Booleans and arrays must NOT silently coerce to 0 or 1
+  assert.equal(
+    createProductSchema.safeParse({ name: 'X', description: 'Y', price: false }).success,
+    false
+  );
+  assert.equal(
+    createProductSchema.safeParse({ name: 'X', description: 'Y', price: true }).success,
+    false
+  );
+  assert.equal(
+    createProductSchema.safeParse({ name: 'X', description: 'Y', price: [] }).success,
+    false
+  );
+
+  const strPrice = createProductSchema.safeParse({
+    name: 'Amethyst',
+    description: 'Natural stone',
+    price: '1290.50',
+  });
+  assert.equal(strPrice.success, true);
+  assert.equal(strPrice.data.price, 1290.5);
+
+  // Overflow Decimal(10,2) must fail
+  assert.equal(
+    createProductSchema.safeParse({ name: 'X', description: 'Y', price: 100000000 }).success,
+    false
+  );
+  // Invalid aspect enum must fail
+  assert.equal(
+    createProductSchema.safeParse({ name: 'X', description: 'Y', aspect: 'INVALID_ASPECT' }).success,
+    false
+  );
+  // Partial update without price must keep price undefined (never overwrite with null/0)
+  const patch = updateProductSchema.safeParse({ stock: 5 });
+  assert.equal(patch.success, true);
+  assert.equal(patch.data.price, undefined);
+  assert.equal(patch.data.stock, 5);
+});

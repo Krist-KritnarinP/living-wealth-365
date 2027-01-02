@@ -11,6 +11,7 @@ import QuickFrameModal from '../../components/admin/QuickFrameModal';
 import BlogFormModal from '../../components/admin/blog/BlogFormModal';
 import { useAutoSaveDraft } from '../../hooks/useAutoSaveDraft';
 import { extractApiError } from '../../utils/draftStorage';
+import { copyText } from '../../utils/copyText';
 import { logActivity } from '../../utils/activityLogger';
 import {
   getPostTypeLabel,
@@ -380,9 +381,13 @@ export default function AdminBlogPage() {
                           <span className="truncate max-w-[260px]">/journal/{post.slug}</span>
                           <button
                             type="button"
-                            onClick={() => {
-                              navigator.clipboard.writeText(`${window.location.origin}/journal/${post.slug}`);
-                              showToast('คัดลอก URL บทความแล้ว', 'success');
+                            onClick={async () => {
+                              const ok = await copyText(`${window.location.origin}/journal/${post.slug}`);
+                              if (ok) {
+                                showToast('คัดลอก URL บทความแล้ว', 'success');
+                              } else {
+                                showToast('ไม่สามารถคัดลอก URL ได้ในเบราว์เซอร์นี้', 'error');
+                              }
                             }}
                             className="btn btn-ghost btn-xs px-1 h-5 min-h-0 text-base-content/55 hover:text-primary"
                             title="คัดลอก URL จริงสำหรับจดลงทะเบียนบทความ"

@@ -22,6 +22,7 @@ const createLeadSchema = z.object({
   interest: z.string().trim().min(1, 'กรุณาระบุหัวข้อหรือบริการที่สนใจ').max(200),
   preferredTime: z.string().trim().max(120).nullable().optional(),
   notes: z.string().trim().max(2000).nullable().optional(),
+  website: z.string().max(200).optional().default(''),
 });
 
 const updateLeadSchema = z.object({
@@ -44,7 +45,15 @@ leadsRouter.post('/', leadLimiter, optionalUser, async (req, res) => {
     if (!parsed.success) {
       return res.status(400).json({ error: parsed.error.issues[0]?.message || 'กรุณากรอกชื่อ, เบอร์โทรศัพท์ และบริการที่สนใจ' });
     }
-    const { name, phone, interest, preferredTime, notes } = parsed.data;
+    const { name, phone, interest, preferredTime, notes, website } = parsed.data;
+
+    // Silent honeypot drop for bots
+    if (website && website.trim().length > 0) {
+      return res.status(201).json({
+        message: 'ส่งคำขอคำปรึกษาเรียบร้อยแล้ว ทีมงานจะติดต่อกลับภายใน 24 ชั่วโมง',
+        lead: { id: 'ignored' },
+      });
+    }
 
     const newLead = await prisma.lead.create({
       data: {
@@ -145,6 +154,9 @@ leadsRouter.patch('/:id', authenticateUser, requireAdmin, async (req, res) => {
       lead: decryptFields(updatedLead, LEAD_PII_FIELDS),
     });
   } catch (error) {
+    if (error?.code === 'P2025') {
+      return res.status(404).json({ error: 'ไม่พบข้อมูลคำขอที่ต้องการแก้ไข' });
+    }
     console.error('[Update Lead Error]:', error);
     res.status(500).json({ error: 'ไม่สามารถอัปเดตสถานะได้' });
   }
@@ -162,6 +174,9 @@ leadsRouter.delete('/:id', authenticateUser, requireAdmin, async (req, res) => {
     });
     res.json({ message: 'ลบข้อมูลคำขอสำเร็จ' });
   } catch (error) {
+    if (error?.code === 'P2025') {
+      return res.status(404).json({ error: 'ไม่พบข้อมูลคำขอที่ต้องการลบ' });
+    }
     console.error('[Delete Lead Error]:', error);
     res.status(500).json({ error: 'ไม่สามารถลบข้อมูลคำขอได้' });
   }

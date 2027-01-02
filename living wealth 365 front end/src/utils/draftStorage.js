@@ -24,7 +24,11 @@ export function sanitizeDraftData(data) {
 
 function getStorage(customStorage) {
   if (customStorage) return customStorage;
-  if (typeof window !== 'undefined' && window.localStorage) return window.localStorage;
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) return window.localStorage;
+  } catch {
+    return null;
+  }
   return null;
 }
 
@@ -62,7 +66,11 @@ export function loadDraftFromStorage(key, customStorage, now = Date.now()) {
     }
     return parsed;
   } catch {
-    storage.removeItem(fullKey);
+    try {
+      storage.removeItem(fullKey);
+    } catch {
+      // ignore storage errors in restricted WebViews
+    }
     return null;
   }
 }

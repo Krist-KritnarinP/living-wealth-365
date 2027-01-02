@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import DashboardLayout from '../../components/common/DashboardLayout';
 import { getActivityLogs, fetchActivityLogs, clearActivityLogs } from '../../utils/activityLogger';
+import { downloadBlob } from '../../utils/downloadBlob';
 import { useToast } from '../../context/ToastContext';
 
 export default function AdminActivityLogPage() {
@@ -60,13 +61,8 @@ export default function AdminActivityLogPage() {
   };
 
   const handleExportJSON = () => {
-    const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(logs, null, 2));
-    const downloadAnchor = document.createElement('a');
-    downloadAnchor.setAttribute('href', dataStr);
-    downloadAnchor.setAttribute('download', `lw365-activity-logs-${Date.now()}.json`);
-    document.body.appendChild(downloadAnchor);
-    downloadAnchor.click();
-    downloadAnchor.remove();
+    const blob = new Blob([JSON.stringify(logs, null, 2)], { type: 'application/json' });
+    downloadBlob(blob, `lw365-activity-logs-${Date.now()}.json`);
     showToast('ส่งออกไฟล์ประวัติการทำงาน (JSON) สำเร็จ', 'success');
   };
 

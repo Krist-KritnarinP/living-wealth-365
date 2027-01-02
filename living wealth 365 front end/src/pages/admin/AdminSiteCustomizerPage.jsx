@@ -20,6 +20,7 @@ import {
   Undo2,
 } from 'lucide-react';
 import DashboardLayout from '../../components/common/DashboardLayout';
+import { downloadBlob } from '../../utils/downloadBlob';
 import AnnouncementBrandTab from '../../components/admin/customizer/AnnouncementBrandTab';
 import HeroTab from '../../components/admin/customizer/HeroTab';
 import GatewaysTab from '../../components/admin/customizer/GatewaysTab';
@@ -109,12 +110,7 @@ export default function AdminSiteCustomizerPage() {
   const handleExport = () => {
     const json = draftOverride ? JSON.stringify(draftOverride, null, 2) : exportConfig();
     const blob = new Blob([json], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `living-wealth-365-config-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadBlob(blob, `living-wealth-365-config-${new Date().toISOString().slice(0, 10)}.json`);
     showToast('ส่งออกไฟล์การตั้งค่า JSON สำเร็จ', 'success');
   };
 

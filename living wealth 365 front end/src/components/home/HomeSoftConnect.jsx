@@ -5,6 +5,7 @@ import { ROUTES } from '../../constants/routes';
 import EditableText from '../common/EditableText';
 import FramedImage from '../common/FramedImage';
 import LeadCaptureForm from '../forms/LeadCaptureForm';
+import { copyText } from '../../utils/copyText';
 
 const QUICK_LINE_TOPICS = [
   {
@@ -48,9 +49,9 @@ export default function HomeSoftConnect({
   const currentTopic =
     QUICK_LINE_TOPICS.find((t) => t.id === selectedTopic) || QUICK_LINE_TOPICS[0];
 
-  const handleCopy = () => {
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(currentTopic.message);
+  const handleCopy = async () => {
+    const ok = await copyText(currentTopic.message);
+    if (ok) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     }

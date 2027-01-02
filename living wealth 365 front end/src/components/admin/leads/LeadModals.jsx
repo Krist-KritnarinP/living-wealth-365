@@ -10,6 +10,7 @@ import {
   Smartphone,
 } from 'lucide-react';
 import StatusBadge from '../../common/StatusBadge';
+import { copyText } from '../../../utils/copyText';
 
 export function LeadContactModal({
   lead,
@@ -81,11 +82,15 @@ export function LeadContactModal({
           <div className="flex items-center justify-center gap-2 pt-1">
             <button
               type="button"
-              onClick={() => {
-                navigator.clipboard.writeText(lead.phone);
-                setCopiedPhone(true);
-                showToast('คัดลอกเบอร์โทรเรียบร้อยแล้ว', 'success');
-                setTimeout(() => setCopiedPhone(false), 2500);
+              onClick={async () => {
+                const ok = await copyText(lead.phone);
+                if (ok) {
+                  setCopiedPhone(true);
+                  showToast('คัดลอกเบอร์โทรเรียบร้อยแล้ว', 'success');
+                  setTimeout(() => setCopiedPhone(false), 2500);
+                } else {
+                  showToast('ไม่สามารถคัดลอกเบอร์โทรได้ในเบราว์เซอร์นี้', 'error');
+                }
               }}
               className={`btn btn-sm rounded-xl font-bold gap-1.5 transition-all ${
                 copiedPhone ? 'btn-success text-white' : 'btn-neutral'

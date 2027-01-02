@@ -16,6 +16,7 @@ import { useCart } from '../../context/CartContext';
 import { useToast } from '../../context/ToastContext';
 import { ROUTES } from '../../constants/routes';
 import { resolveAssetUrl } from '../../api';
+import { copyText } from '../../utils/copyText';
 
 export default function CartDrawer() {
   const {
@@ -54,20 +55,28 @@ export default function CartDrawer() {
     )}\nยอดรวม: ฿${cartTotal.toLocaleString()}\nรบกวนแนะนำรายละเอียดและการจัดส่งเพิ่มเติมครับ/ค่ะ`;
   };
 
-  const handleCopyAndLine = async () => {
+  const handleCopyAndLine = () => {
     const summary = buildOrderText();
-    try {
-      await navigator.clipboard.writeText(summary);
-      setCopied(true);
-      showToast('คัดลอกสรุปคำสั่งซื้อแล้ว กำลังเปิด LINE...', 'success');
-      setTimeout(() => setCopied(false), 2500);
-    } catch {
-      showToast('เปิดหน้าต่าง LINE เพื่อส่งรายการให้ที่ปรึกษา', 'info');
-    }
     const lineShareUrl = `https://line.me/R/share?text=${encodeURIComponent(
       summary
     )}`;
-    window.open(lineShareUrl, '_blank', 'noopener,noreferrer');
+    // Start clipboard copy while this tab still holds focus (non-blocking), then open LINE synchronously
+    // Avoid 'noopener' in window.open features because spec forces a null return value even when popup succeeds
+    copyText(summary).then((ok) => {
+      if (ok) {
+        setCopied(true);
+        showToast('คัดลอกสรุปคำสั่งซื้อแล้ว กำลังเปิด LINE...', 'success');
+        setTimeout(() => setCopied(false), 2500);
+      } else {
+        showToast('เปิดหน้าต่าง LINE เพื่อส่งรายการให้ทีมงาน', 'info');
+      }
+    });
+    const popup = window.open(lineShareUrl, '_blank');
+    if (popup) {
+      popup.opener = null;
+    } else {
+      window.location.href = lineShareUrl;
+    }
   };
 
   return (
@@ -227,13 +236,13 @@ export default function CartDrawer() {
               <button
                 type="button"
                 onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(buildOrderText());
+                  const ok = await copyText(buildOrderText());
+                  if (ok) {
                     setCopied(true);
                     showToast('คัดลอกข้อความสรุปรายการแล้ว', 'success');
                     setTimeout(() => setCopied(false), 2000);
-                  } catch {
-                    // ignore
+                  } else {
+                    showToast('ไม่สามารถคัดลอกข้อความได้ในเบราว์เซอร์นี้', 'error');
                   }
                 }}
                 className="btn btn-ghost btn-xs text-base-content/70 gap-1"

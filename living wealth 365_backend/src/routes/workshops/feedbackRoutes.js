@@ -15,6 +15,11 @@ const feedbackSchema = z.object({
   authorRole: z.string().trim().max(100).optional().default(''),
   rating: z.coerce.number().int().min(1).max(5).default(5),
   comment: z.string().trim().min(5, 'กรุณาเขียนความคิดเห็นอย่างน้อย 5 ตัวอักษร').max(1000),
+  website: z.string().max(200).optional().default(''),
+});
+
+const updateFeedbackSchema = z.object({
+  isApproved: z.boolean({ error: 'กรุณาระบุสถานะการอนุมัติเป็น true หรือ false' }),
 });
 
 workshopFeedbackRouter.get('/', optionalUser, async (req, res) => {
@@ -54,10 +59,27 @@ workshopFeedbackRouter.post('/', leadLimiter, async (req, res) => {
       return res.status(400).json({ error: firstError });
     }
 
-    const { workshopId, workshopSlug, authorName, authorRole, rating, comment } = parsed.data;
-    let resolvedWorkshopId = workshopId && UUID_REGEX.test(workshopId) ? workshopId : null;
+    const { workshopId, workshopSlug, authorName, authorRole, rating, comment, website } = parsed.data;
 
-    if (!resolvedWorkshopId && workshopSlug) {
+    // Silent honeypot drop for bots
+    if (website && website.trim().length > 0) {
+      return res.status(201).json({
+        message: 'ขอบคุณสำหรับความคิดเห็น ทีมงานจะตรวจสอบและแสดงผลบนหน้าเว็บเร็วๆ นี้',
+        feedback: { id: 'ignored', isApproved: false },
+      });
+    }
+
+    let resolvedWorkshopId = null;
+    if (workshopId && UUID_REGEX.test(workshopId)) {
+      const ws = await prisma.workshop.findUnique({
+        where: { id: workshopId },
+        select: { id: true },
+      });
+      if (!ws) {
+        return res.status(400).json({ error: 'ไม่พบหลักสูตรเวิร์กชอปที่ระบุ' });
+      }
+      resolvedWorkshopId = ws.id;
+    } else if (workshopSlug) {
       const ws = await prisma.workshop.findUnique({
         where: { slug: workshopSlug },
         select: { id: true },
@@ -72,7 +94,7 @@ workshopFeedbackRouter.post('/', leadLimiter, async (req, res) => {
         authorRole: authorRole || 'ผู้เข้าร่วมเวิร์กชอป',
         rating,
         comment,
-        isApproved: true,
+        isApproved: false,
       },
       include: {
         workshop: { select: { id: true, slug: true, title: true } },
@@ -80,10 +102,13 @@ workshopFeedbackRouter.post('/', leadLimiter, async (req, res) => {
     });
 
     res.status(201).json({
-      message: 'ขอบคุณสำหรับความคิดเห็น รีวิวของคุณแสดงบนหน้าเว็บเรียบร้อยแล้ว',
+      message: 'ขอบคุณสำหรับความคิดเห็น ทีมงานจะตรวจสอบและแสดงผลบนหน้าเว็บเร็วๆ นี้',
       feedback,
     });
   } catch (error) {
+    if (error?.code === 'P2003') {
+      return res.status(400).json({ error: 'ไม่พบหลักสูตรเวิร์กชอปที่ระบุ' });
+    }
     console.error('[Create Workshop Feedback Error]:', error);
     res.status(500).json({ error: 'ไม่สามารถส่งความคิดเห็นได้ กรุณาลองใหม่อีกครั้ง' });
   }
@@ -92,16 +117,22 @@ workshopFeedbackRouter.post('/', leadLimiter, async (req, res) => {
 workshopFeedbackRouter.patch('/:id', authenticateUser, requireAdmin, async (req, res) => {
   try {
     const { id } = req.params;
-    const { isApproved } = req.body;
+    const parsed = updateFeedbackSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: parsed.error.issues[0]?.message || 'ข้อมูลอัปเดตไม่ถูกต้อง' });
+    }
 
     const updated = await prisma.workshopFeedback.update({
       where: { id },
-      data: { isApproved: Boolean(isApproved) },
+      data: { isApproved: parsed.data.isApproved },
       include: { workshop: { select: { id: true, slug: true, title: true } } },
     });
 
     res.json({ message: 'อัปเดตสถานะรีวิวเรียบร้อยแล้ว', feedback: updated });
   } catch (error) {
+    if (error?.code === 'P2025') {
+      return res.status(404).json({ error: 'ไม่พบความคิดเห็นที่ต้องการแก้ไข' });
+    }
     console.error('[Update Workshop Feedback Error]:', error);
     res.status(500).json({ error: 'ไม่สามารถอัปเดตสถานะรีวิวได้' });
   }
@@ -113,6 +144,9 @@ workshopFeedbackRouter.delete('/:id', authenticateUser, requireAdmin, async (req
     await prisma.workshopFeedback.delete({ where: { id } });
     res.json({ message: 'ลบความคิดเห็นเรียบร้อยแล้ว' });
   } catch (error) {
+    if (error?.code === 'P2025') {
+      return res.status(404).json({ error: 'ไม่พบความคิดเห็นที่ต้องการลบ' });
+    }
     console.error('[Delete Workshop Feedback Error]:', error);
     res.status(500).json({ error: 'ไม่สามารถลบความคิดเห็นได้' });
   }
