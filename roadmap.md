@@ -136,7 +136,9 @@
 - [ ] **P2 #16 — ลดขนาด Bundle, Chrome 60fps & Asset:**
   - [x] ปรับจูนความลื่น Chrome 60fps (`.zen-surface` `blur(6px)`, entry-only scroll reveals, `SeasonalOverlay` desktop DPR=1 + scroll-yield pause), แทนที่กราฟ Radar Recharts (`-411 kB`) ใน `PersonalityReport.jsx` ด้วย Pure SVG (`BigFiveRadarSvg.jsx`), แยก `RoleSwitcher` เฉพาะ DEV, ลบไฟล์ PNG/template ไม่ได้ใช้ 7 ไฟล์ (`~580 KB`) และแยก 5 ไฟล์ใหญ่เป็นหมวด Component ชัดเจน (`insurance/`, `mutelu/`, `life/`, `data/`)
   - [ ] ย้าย 16+ div modal มาใช้ Native `<dialog>` (และลบ `logo-light.png` / `logo-icon-light.png` เพิ่มเมื่อยกเลิก PNG fallback)
-- [ ] **P2 #17 — ปิดการขาย & เนื้อหาสมบูรณ์:** เพิ่ม `embedded` prop บน `LeadCaptureForm` ลดการ์ดซ้อนการ์ดใน Modal, ปรับโทน `StoneCalculator` ให้สงบเข้าแบรนด์, แปลงป้าย `WEALTH`/`WELLBEING`/`LIFE`/`INNER_LIFE` เป็นภาษาไทย, เพิ่ม FAQ, เติมแผน `NON_LIFE` + `infographicJson`, คลิป YouTube แบบ Click-to-Play (รอยืนยันจุดวาง), Auth Backlog (Reset Password via Email, Social Login Google/Facebook, Email Verification)
+- [ ] **P2 #17 — ปิดการขาย & เนื้อหาสมบูรณ์:** เพิ่ม `embedded` prop บน `LeadCaptureForm` ลดการ์ดซ้อนการ์ดใน Modal, ปรับโทน `StoneCalculator` ให้สงบเข้าแบรนด์, แปลงป้าย `WEALTH`/`WELLBEING`/`LIFE`/`INNER_LIFE` เป็นภาษาไทย, เพิ่ม FAQ, เติมแผน `NON_LIFE` + `infographicJson`, คลิป YouTube แบบ Click-to-Play (รอยืนยันจุดวาง), Auth Backlog:
+  - [x] Change Password + Forgot/Reset Password + Soft Email Verification ผ่าน Resend (`admin.register@livingwealth365.com` Verified + ทดสอบส่ง/รีเซ็ตจริงแล้ว) + First-Party API `https://api.livingwealth365.com` (Render SSL Live, รอแก้ `VITE_API_URL` บน Vercel + Redeploy)
+  - [ ] Social Login (Google OAuth 2.0 + LINE Login + Facebook Login)
 - [ ] **P2 #18 — Enterprise Pre-Production Testing & In-App Browser Hardening:**
   - [x] Automated Write Integration Tests บน Docker Postgres 16 แยก (18/18 ผ่าน — Auth, Lockout, CSRF, Stock Race 2 คน, Double-Cancel Optimistic Lock, Partial PATCH 3 routes, PDPA ม.31/33)
   - [x] Staging Environment + Playwright Full Write E2E (9/9 ผ่าน, 0 console/page/5xx errors, `<main>=1`)

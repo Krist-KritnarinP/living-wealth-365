@@ -1729,4 +1729,8 @@ npm start     # Runs on http://localhost:5001 (Health check: /api/health)
 ### 3. QAQC & Verification
 - Independent `ponytail-review` subagent audited the full diff and flagged 10 items (Must-Fix 1–6 + Should-Fix 7–10) — **all 10 fixed and re-verified**.
 - Verified: Docker Staging Auth/Email suite **7/7 PASS** (0ms `pwAt` revocation, atomic `[200,400]` replay tests), Backend `npm test` **23/23**, Frontend `oxlint` **0 warnings / 0 errors**, `npm test` **77/77**, `vite build` **0 circular imports**.
-- **Pending Owner/Dev Action**: Finish adding `livingwealth365.com` DNS records from Resend into HostAtom Plesk (`Hosting & DNS → DNS Settings`) and set `RESEND_API_KEY` on Render Production Dashboard.
+- **Live Production Activation (`ea2cbab`, `5377f87`, `7249c03`)**:
+  - Updated `mailer.js` to default to **no-reply** (`Living Wealth 365 <admin.register@livingwealth365.com>`, no `Reply-To` header unless explicitly set via `EMAIL_REPLY_TO`).
+  - Added and verified all 4 HostAtom Plesk DNS records (`TXT resend._domainkey`, `CNAME rsend`, `CNAME send`, `CNAME api -> living-wealth-365-backend.onrender.com`) on `8.8.8.8` without affecting existing site (`76.76.21.21`) or corporate mail (`MX mail.livingwealth365.com`).
+  - Resend domain `livingwealth365.com` (Region Tokyo `ap-northeast-1`) **Verified & Ready**; `RESEND_API_KEY` configured on Render Production; live **Forgot/Reset Password email verified end-to-end** in real inbox.
+  - Added Render Custom Domain **`api.livingwealth365.com`** (Verified + live HTTPS `200 {"status":"ok","db":"up"}`, `OPTIONS` CORS `204`) and updated `src/api.js` + `vercel.json` CSP (`7249c03`). Remaining 30s action: update `VITE_API_URL=https://api.livingwealth365.com/api` in Vercel Dashboard Environment Variables and Redeploy.
